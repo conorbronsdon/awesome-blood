@@ -1,6 +1,6 @@
-# Pictures drawn in Blood
+# The pictures
 
-Two Blood programs that draw the pictures for this list. They use only Blood's standard library, and work out the 3D shapes, the lighting, the lettering and the PNG files themselves.
+Two Blood programs draw most of the pictures for this list, and a Python script draws the link preview. The Blood programs use only Blood's standard library, and work out the 3D shapes, the lighting, the lettering and the PNG files themselves.
 
 ## The cover
 
@@ -11,10 +11,22 @@ Two Blood programs that draw the pictures for this list. They use only Blood's s
 ```sh
 blood build src/cover.blood -o cover
 ./cover cover.png 2560 banner
-./cover social-preview.png 1280 social
 ```
 
-The number is the width. `banner` is the wide README picture, and `social` is the 2:1 one for link previews.
+The number is the width. Use `social` in place of `banner` for a 2:1 version.
+
+## The link preview
+
+![Awesome Blood, with the second word made of blood cells and dripping](social-preview.png)
+
+The picture that shows when someone shares a link to this repository. [social_preview.py](social_preview.py) draws it in Python, with cells and lighting that follow the Blood program below. From this folder:
+
+```sh
+pip install numpy pillow scipy
+python3 social_preview.py social-preview.png
+```
+
+GitHub doesn't read it from here: after a change, upload it under Settings, Social preview.
 
 ## The blood cells
 
