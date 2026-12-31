@@ -42,9 +42,21 @@ button { cursor: pointer; }
 #detail .small { font-size: .9rem; color: var(--soft); }
 #detail h3 { margin: 1rem 0 .2rem; font-size: .95rem; }
 #detail ul { list-style: none; margin: 0 -.6rem; padding: 0; }
+#detail:focus-visible { outline: none; }
+#detail li { display: flex; align-items: center; }
+#detail li .pick { flex: 1; min-width: 0; }
+.git { flex: none; padding: .5rem .6rem; border-radius: .45rem; font-size: .85rem; }
+.git:hover { background: #efdcd2; }
+.link { padding: 0; border: 0; background: none; color: #85091a; text-align: left; text-decoration: underline; text-underline-offset: .15em; }
+#detail .stars .link { font-weight: 650; }
+.sort { display: flex; gap: .4rem; margin: .8rem 0 .5rem; }
+.sort .plain { padding: .35rem .7rem; font-size: .9rem; }
+.sort .plain[aria-pressed=true] { background: #14090b; border-color: #14090b; color: #fff; }
+#within { width: 100%; margin-bottom: .4rem; padding: .55rem .7rem; border: 1px solid #b9a79c; border-radius: .5rem; background: #fff; }
+.curve { display: block; width: 100%; height: auto; margin-top: .8rem; overflow: visible; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
 .main { display: inline-block; padding: .5rem .85rem; border: 1px solid var(--red); border-radius: .5rem; background: var(--red); color: #fff; text-decoration: none; }
-.plain { padding: .5rem .85rem; border: 1px solid #b9a79c; border-radius: .5rem; background: none; }
+.plain { color: inherit; text-decoration: none; padding: .5rem .85rem; border: 1px solid #b9a79c; border-radius: .5rem; background: none; }
 .close { position: absolute; top: .6rem; right: .6rem; width: 2.25rem; height: 2.25rem; border: 0; border-radius: 50%; background: none; font-size: 1.3rem; line-height: 1; }
 .close:hover { background: #efdcd2; }
 #tools { position: fixed; z-index: 2; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); display: flex; gap: .4rem; }
@@ -54,6 +66,8 @@ button { cursor: pointer; }
 .tag { position: fixed; z-index: 1; top: 0; left: 0; display: flex; gap: .4rem; padding: .22rem .5rem; border: 0; border-radius: .4rem; background: #fbf7f0ee; box-shadow: 0 .15rem .5rem #14090b30; font-size: .85rem; font-weight: 600; white-space: nowrap; transition: opacity .2s; will-change: transform; pointer-events: none; }
 .tag span { color: var(--red); }
 .tag.off { opacity: 0; }
+.tag.ours { box-shadow: 0 0 0 1.5px var(--red), 0 .15rem .5rem #14090b30; }
+body.filling #regions, body.filling #lines, body.filling #tags { visibility: hidden !important; }
 #tip { z-index: 4; background: #14090b; color: #fff; }
 #tip span { color: #ff9c9c; }
 .region { position: fixed; z-index: 1; top: 0; left: 0; padding: .25rem .5rem; border: 0; border-radius: .45rem; background: none; text-align: left; font-weight: 650; line-height: 1.2; white-space: nowrap; }
@@ -67,6 +81,7 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
 @media (max-width: 760px) {
   #foot { display: none; }
   #detail { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 46vh; border-radius: 1rem 1rem 0 0; padding-bottom: max(1.2rem, env(safe-area-inset-bottom)); }
+  #detail.long { max-height: 72vh; }
   #tools { left: 1rem; justify-content: space-between; gap: .3rem; }
   #tools button { padding: 0 .6rem; font-size: .9rem; }
   #turn { display: none; }
@@ -100,7 +115,7 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
   <button id="in" class="panel" type="button" aria-label="Zoom in">+</button>
   <button id="whole" class="panel" type="button">Whole whale</button>
 </div>
-<p id="foot">The heart is the compiler. Each vessel ends in one public project written mostly in Blood, and is thicker the more projects and stars it feeds. Regions are approximate. <a href="https://github.com/conorbronsdon/awesome-blood">The list we check</a> · <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/map/TRACKER.md">What's new and growing</a> · Data: Blood Watch, GitHub, ExtraBinoss</p>
+<p id="foot">Each vessel ends in one public project written mostly in Blood, and is thicker the more projects and stars it feeds. New ones come in at the blowhole. Regions are approximate. <a href="https://github.com/conorbronsdon/awesome-blood">The list we check</a> · <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/map/TRACKER.md">What's new and growing</a> · Data: Blood Watch, GitHub, ExtraBinoss</p>
 <div id="still" hidden>
   <img alt="A whale filled with blood vessels. Each vessel ends at a Blood project, grouped by region." width="1920" height="1080">
   <span id="ring" hidden aria-hidden="true"></span>
@@ -137,7 +152,18 @@ const get = async path => {
 };
 
 let projects = [], rows = 0, print = 0, curated = new Map(), listLoaded = false, snapshot = null, tips = null;
-let chosen = null, whale = null;
+let chosen = null, whale = null, heart = null, list = null, growth = [];
+// A project that has just landed, for its label.
+let fresh = null;
+// The full list of every region as it was left, so that coming back finds the same place.
+const lists = REGIONS.map(() => null), unread = () => ({ query: '', newest: false, top: 0 });
+let listed = unread();
+const slug = i => REGIONS[i].toLowerCase().replace(/[^a-z]+/g, '-');
+const everything = () => [heart, list, ...projects].filter(Boolean);
+const special = p => p.index < 0;
+const GROW = 14, ADD = 'https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md';
+// The blowhole, as in main.blood, and how long the whale takes to fill.
+const HOLE = [-4.46, 1.05, 0], FILL = 4.2;
 
 // The same sum as in main.blood.
 function sum(text) {
@@ -179,7 +205,11 @@ function plant(text) {
 // ---- Drawing. The tubes are the same as in main.blood: each piece is a small box in which a shader finds the tube.
 
 const COMMON = `
-uniform vec4 turn; uniform vec3 focus; uniform vec4 lens; uniform vec2 size, middle; uniform vec4 beat;
+uniform vec4 turn; uniform vec3 focus; uniform vec4 lens; uniform vec2 size, middle; uniform vec4 beat; uniform vec2 blow;
+const vec3 HOLE = vec3(-4.46, 1.05, 0.);
+float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+// When the blood that comes in at the blowhole gets to a place.
+float land(vec3 p) { return 1. + .17 * length(p - HOLE); }
 float ramp(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0., 1.); return t * t * (3. - 2. * t); }
 vec3 swim(vec3 p) { float f = ramp(-4., 8., p.x); p.y += beat.y * (.34 * f * f * sin(beat.x * 1.3 - p.x * .28) + .05 * sin(beat.x * 1.3)); return p; }
 vec4 look(vec3 p) {
@@ -192,7 +222,7 @@ vec4 look(vec3 p) {
 const VERTEX = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 pa; layout(location=1) in vec3 pb; layout(location=2) in vec4 width; layout(location=3) in vec2 kind;
-flat out vec3 a, b; flat out vec4 r; flat out vec4 hue; flat out vec2 fog;
+flat out vec3 a, b; flat out vec4 r; flat out vec4 hue; flat out vec2 fog; flat out vec4 cell;
 ${COMMON}
 float thump(float t) {
   float p = fract(t);
@@ -203,19 +233,42 @@ float haze(float z) {
   return whole + (.8 * ramp(.25, -2.6, z) - whole) * near;
 }
 void main() {
-  vec4 sa = look(pa), sb = look(pb);
+  vec3 p0 = pa, p1 = pb;
+  cell = vec4(0.);
+  float part = 1.;
+  // 4: a cell on its way to a project, 5: a cell of a later puff, 6: the one that floats at the blowhole
+  if (kind.x > 3.5) {
+    float h = hash(pa.zxy), g = hash(pa.yzx), s = 0.;
+    if (kind.x < 5.5) {
+      float time = 1.2 + .06 * length(pa - HOLE), from = kind.x < 4.5 ? land(pa) + .4 * hash(pa) - time : width.z;
+      s = ((kind.x < 4.5 ? blow.x : blow.y) - from) / time;
+      if (s <= 0. || s >= 1.) { gl_Position = vec4(2., 2., 2., 1.); return; }
+      s = 1. - pow(1. - s, 1.5);
+      vec3 top = HOLE + vec3(.22 * (pa.x - HOLE.x) + 1.1 * (h - .5), 2.2 + 2. * g, .5 * pa.z + 1.4 * (hash(pa) - .5));
+      p0 = mix(mix(HOLE, top, s), mix(top, pa, s), s);
+      part = kind.y > .5 ? 1. - s : ramp(0., .12, s);
+    } else p0.y += .05 * sin(beat.x * 1.7);
+    float a = beat.x * (kind.x > 5.5 ? .8 : 5.) + 6.28 * h;
+    cell = vec4(normalize(vec3(.8 * sin(a), .7 * cos(a * .7 + g), .8)), 1.);
+    p1 = p0;
+  }
+  vec4 sa = look(p0), sb = look(p1);
   float ka = ramp(lens.z, lens.z * .55, sa.z), kb = ramp(lens.z, lens.z * .55, sb.z);
-  if (kind.x > 2.5) { ka = kb = ramp(lens.z + 1.2, lens.z + .8, sa.z); }
+  if (kind.x == 3.) { ka = kb = ramp(lens.z + 1.2, lens.z + .8, sa.z); }
+  if (kind.x < .5) { ka *= ramp(land(pa) - .5, land(pa) + .25, blow.x); kb *= ramp(land(pb) - .5, land(pb) + .25, blow.x); }
+  if (kind.x == 1.) { float t = blow.x - land(pa) - .4 * hash(pa); ka *= ramp(0., .12, t) * (1. + .9 * min(1., .05 / width.x) * ramp(0., .12, t) * ramp(.6, .12, t)); kb = ka; }
+  if (kind.x == 3.) { ka *= ramp(1.1, 1.7, blow.x); kb *= ramp(1.1, 1.7, blow.x); }
+  ka *= part; kb *= part;
   // kind.x: 0 a vessel, 1 a project, 2 the lit way to one, 3 the heart
   float swell = kind.x < .5 || kind.x == 2. ? 1. : 0.;
   float wa = width.x * (1. + .2 * swell * thump(beat.x * .95 - width.z * .045));
   float wb = width.y * (1. + .2 * swell * thump(beat.x * .95 - width.w * .045));
   float glow = kind.x == 2. ? ramp(beat.w + .15, beat.w - .15, width.w) : 0.;
   if (kind.x == 2.) { wa *= 1. + .25 * glow; wb *= 1. + .25 * glow; }
-  if (kind.x == 1. && kind.y > .5) { wa *= kind.y; wb *= kind.y; }
+  if (kind.x == 1.) { wa *= max(1., kind.y); wb *= max(1., kind.y); }
   float least = kind.x > 2.5 ? 0. : .6;
   float ra = max(least, wa * sa.w) * ka, rb = max(least, wb * sb.w) * kb;
-  if (max(ka, kb) < .01 || (kind.x == 2. && glow < .01)) { gl_Position = vec4(2., 2., 2., 1.); return; }
+  if (max(ka, kb) < .03 || (kind.x == 2. && glow < .01)) { gl_Position = vec4(2., 2., 2., 1.); return; }
   a = vec3(sa.xy, sa.z); b = vec3(sb.xy, sb.z); r = vec4(ra, rb, sa.w, 0.);
   fog = vec2(haze(sa.z), haze(sb.z)) * (1. - glow);
   float thick = clamp(width.y / .12, 0., 1.);
@@ -223,6 +276,7 @@ void main() {
   float wave = kind.x == 0. ? .22 * pow(max(0., sin(width.w * 1.5 - beat.x * 1.7)), 10.) : 0.;
   vec3 red = kind.x == 1. ? vec3(.70, .014, .034) : kind.x > 2.5 ? vec3(.66, .010, .028) : mix(vec3(.40, .010, .022), vec3(.68, .012, .030), thick);
   float hot = max(max(glow, wave), kind.x == 1. ? clamp(kind.y, 0., 1.) * .8 : 0.);
+  if (kind.x > 3.5) red = vec3(.80, .016, .036);
   hue = vec4(mix(red, vec3(1., .15, .05), hot), kind.x == 1. || kind.x > 2.5 ? .85 : .25 + .6 * max(thick, glow));
   float big = max(ra, rb) + 1.5;
   vec2 way = b.xy - a.xy, along = length(way) > .001 ? normalize(way) : vec2(1., 0.);
@@ -232,10 +286,30 @@ void main() {
 }`;
 const FRAGMENT = `#version 300 es
 precision highp float;
-flat in vec3 a, b; flat in vec4 r; flat in vec4 hue; flat in vec2 fog;
+flat in vec3 a, b; flat in vec4 r; flat in vec4 hue; flat in vec2 fog; flat in vec4 cell;
 out vec4 color;
 float ramp(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0., 1.); return t * t * (3. - 2. * t); }
+void paint(vec3 n, float near, float mist) {
+  gl_FragDepth = clamp(.5 - near / 40., 0., 1.);
+  float wrap = clamp((dot(n, normalize(vec3(-.55, .75, .65))) + .35) / 1.35, 0., 1.);
+  float light = .24 + .95 * wrap + .2 * (.5 + .5 * n.y);
+  vec3 mirror = vec3(2. * n.z * n.xy, 2. * n.z * n.z - 1.);
+  float shine = ramp(.80, .95, dot(mirror, normalize(vec3(-.50, .72, .55)))), edge = 1. - clamp(n.z, 0., 1.);
+  float s = (shine + edge * edge * edge * .3) * hue.w;
+  vec3 c = hue.rgb * light + s * vec3(1., .93, .90);
+  color = vec4(pow(clamp(mix(c, vec3(.76, .70, .63), mist), 0., 1.), vec3(.4545)), 1.);
+}
 void main() {
+  if (cell.w > .5) {
+    // A blood cell: a disc with a hollow in the middle.
+    vec2 on = (gl_FragCoord.xy - a.xy) / r.x;
+    vec3 out3 = vec3(on, -dot(cell.xy, on) / cell.z);
+    float wide = length(out3);
+    if (wide > 1.) discard;
+    float bend = wide < .62 ? -.75 * sin(wide / .62 * 3.1416) : 1.5 * ramp(.62, 1., wide);
+    paint(normalize(cell.xyz + out3 / (wide + .001) * bend), a.z + out3.z * r.x / r.z, fog.x);
+    return;
+  }
   vec3 along = vec3(b.xy - a.xy, (b.z - a.z) * r.z);
   float far = length(along); vec3 u = along / (far + .0001);
   vec2 p = gl_FragCoord.xy - a.xy;
@@ -256,15 +330,7 @@ void main() {
   vec2 e = p - along.xy; float q2 = dot(e, e);
   if (q2 < r.y * r.y) { float d = sqrt(r.y * r.y - q2); if (along.z + d > best) { best = along.z + d; at = 1.; n = vec3(e, d) / r.y; } }
   if (best < -9e5) discard;
-  float near = a.z + best / r.z;
-  gl_FragDepth = clamp(.5 - near / 40., 0., 1.);
-  float wrap = clamp((dot(n, normalize(vec3(-.55, .75, .65))) + .35) / 1.35, 0., 1.);
-  float light = .24 + .95 * wrap + .2 * (.5 + .5 * n.y);
-  vec3 mirror = vec3(2. * n.z * n.xy, 2. * n.z * n.z - 1.);
-  float shine = ramp(.80, .95, dot(mirror, normalize(vec3(-.50, .72, .55)))), edge = 1. - clamp(n.z, 0., 1.);
-  float s = (shine + edge * edge * edge * .3) * hue.w;
-  vec3 c = hue.rgb * light + s * vec3(1., .93, .90);
-  color = vec4(pow(clamp(mix(c, vec3(.76, .70, .63), mix(fog.x, fog.y, at)), 0., 1.), vec3(.4545)), 1.);
+  paint(n, a.z + best / r.z, mix(fog.x, fog.y, at));
 }`;
 
 class Whale {
@@ -275,11 +341,21 @@ class Whale {
     this.canvas = canvas;
     this.tree = plant(text);
     this.program = this.build();
-    this.names = Object.fromEntries(['turn', 'focus', 'lens', 'size', 'middle', 'beat'].map(n => [n, gl.getUniformLocation(this.program, n)]));
+    this.names = Object.fromEntries(['turn', 'focus', 'lens', 'size', 'middle', 'beat', 'blow'].map(n => [n, gl.getUniformLocation(this.program, n)]));
     this.vessels = this.batch(this.pipes());
     this.balls = this.batch(this.ends());
     this.lit = this.batch(new Float32Array(0));
     this.heart = this.batch(new Float32Array(36));
+    // One cell for every project, spray around them, and the one at the blowhole.
+    const cells = [];
+    for (const p of projects) cells.push(...p.at, ...p.at, Math.max(.036, p.size), 0, 0, 0, 4, 0);
+    for (let i = 0; i < 260; i++) cells.push(...this.spray(3.2), 5.5e-2 * (.4 + Math.random()), 0, 0, 0, 4, 1);
+    this.cells = this.batch(new Float32Array(cells));
+    this.sign = this.batch(new Float32Array(list ? [...list.at, ...list.at, list.size, 0, 0, 0, 6, 0] : []));
+    this.puffs = this.batch(new Float32Array(0));
+    this.blow = 99;
+    this.puffed = 99;
+    this.landing = [];
     this.scale = Math.min(2, Math.max(1.5, devicePixelRatio || 1));
     this.view = { at: [0, 0, 0], zoom: 1, yaw: .18, pitch: .16 };
     this.clock = 0;
@@ -335,8 +411,23 @@ class Whale {
     for (const p of projects) out.set([...p.at, ...p.at, p.size, p.size, 0, 0, 1, 0], p.index * 12);
     return out;
   }
+  // A place around the blowhole for a cell that goes nowhere.
+  spray(far) {
+    const turn = Math.random() * 6.283, d = far * Math.sqrt(Math.random());
+    const p = [HOLE[0] + d * Math.cos(turn), HOLE[1] + .3 + Math.random() * 1.6, d * Math.sin(turn) * .6];
+    return [...p, ...p];
+  }
+  // A later puff: a few cells that land on projects, and spray.
+  puff(targets) {
+    const out = [];
+    this.landing = targets.map((p, i) => ({ p, from: .15 + i * .5, at: .15 + i * .5 + 1.2 + .06 * apart(p.at, HOLE) }));
+    for (const { p, from } of this.landing) out.push(...p.at, ...p.at, Math.max(.075, p.size), 0, from, 0, 5, 0);
+    for (let i = 0; i < 70; i++) out.push(...this.spray(1.9), .05 * (.4 + Math.random()), 0, Math.random() ** 2 * .9, 0, 5, 1);
+    this.fill(this.puffs, new Float32Array(out));
+    this.puffed = 0;
+  }
   mark(project, value) {
-    if (!project) return;
+    if (!project || special(project)) return;
     const gl = this.gl;
     gl.bindBuffer(gl.ARRAY_BUFFER, this.balls.buffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, project.index * 48 + 44, new Float32Array([value]));
@@ -422,7 +513,8 @@ class Whale {
     gl.uniform2f(this.names.size, this.canvas.width, this.canvas.height);
     gl.uniform2f(this.names.middle, l.mx * d, this.canvas.height - l.my * d);
     gl.uniform4f(this.names.beat, this.clock, l.much, 0, this.pulse * (this.reach + .3));
-    for (const batch of [this.vessels, this.lit, this.balls, this.heart]) {
+    gl.uniform2f(this.names.blow, this.blow, this.puffed);
+    for (const batch of [this.vessels, this.lit, this.balls, this.heart, this.sign, ...(this.blow < 99 ? [this.cells] : []), ...(this.puffed < 9 ? [this.puffs] : [])]) {
       if (!batch.count) continue;
       gl.bindVertexArray(batch.array);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, batch.count);
@@ -440,6 +532,7 @@ let flight = null, touring = 0, still = calm.matches, dirty = true, over = null,
 const wake = () => { dirty = true; };
 
 function fly(to, from, seconds) {
+  filled();
   const v = whale.view, start = { at: v.at, zoom: v.zoom, yaw: v.yaw, pitch: v.pitch };
   // Turns the short way round.
   const yaw = start.yaw + ((to.yaw - start.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
@@ -458,7 +551,46 @@ function fly(to, from, seconds) {
   whale.pulse = 0;
   flight = { step, time, since: 0 };
 }
-function stop() { flight = null; if (chosen) whale.pulse = 1; endTour(); }
+// The whale fills through its blowhole when the page opens. Whoever starts to use the page gets all of it at once.
+let landed = [], nextPuff = 0, newest = [];
+const total = () => projects.length.toLocaleString('en') + ' projects' + (snapshot === null ? '' : ' on ' + day(snapshot));
+function startFilling() {
+  landed = projects.map(p => 1.2 + .17 * apart(p.at, HOLE)).sort((a, b) => a - b);
+  whale.blow = 0;
+  document.body.classList.add('filling');
+}
+function filled() {
+  if (whale.blow >= 99) return;
+  whale.blow = 99;
+  document.body.classList.remove('filling');
+  $('count').textContent = total();
+  placed = 0;
+  wake();
+}
+// Later puffs bring the newest projects again, a few at a time.
+function breathe(gap) {
+  if (whale.blow < 99) {
+    whale.blow += gap;
+    const there = landed.findIndex(t => t > whale.blow);
+    $('count').textContent = (there < 0 ? landed.length : there).toLocaleString('en') + ' projects';
+    if (whale.blow > FILL) { filled(); nextPuff = 4; }
+    return;
+  }
+  whale.puffed += gap;
+  for (const l of whale.landing) {
+    const since = whale.puffed - l.at;
+    if (since < 0 || l.done) continue;
+    if (!l.seen) { l.seen = true; if (!chosen) { fresh = l.p; placed = 0; } }
+    l.done = since > 3;
+    if (l.p !== chosen) whale.mark(l.p, l.done ? 0 : 1 + 1.6 * (1 - ramp(0, 2.5, since)));
+    if (l.done && fresh === l.p) { fresh = null; placed = 0; }
+  }
+  nextPuff -= gap;
+  if (nextPuff > 0 || chosen || region !== null || flight || touring || whale.view.zoom > 1.7 || !newest.length) return;
+  nextPuff = 9 + Math.random() * 4;
+  whale.puff(newest.splice(0, 3).map(p => { newest.push(p); return p; }));
+}
+function stop() { filled(); flight = null; if (chosen) whale.pulse = 1; endTour(); }
 function facing(p) {
   // Shows a project from its own side of the body, turned a little.
   const side = p.at[2] < -.15 ? -1 : 1;
@@ -468,16 +600,21 @@ const whole = () => fly({ at: [0, 0, 0], zoom: 1, yaw: .18 }, null, 1.6);
 
 function zoom(by, x, y) {
   stop();
-  const v = whale.view, l = whale.lens(), next = clamp(v.zoom * by, 1, 40), ratio = next / v.zoom;
+  const v = whale.view, l = whale.lens(), next = clamp(v.zoom * by, 1, GROW), ratio = next / v.zoom;
   if (ratio === 1) return;
   if (x !== undefined && ratio > 1) {
     // Goes for what is under the pointer.
-    let best = null, near = 90;
-    for (const p of projects) {
+    let best = null, near = Infinity;
+    for (const p of everything()) {
       const s = whale.look(l, p.at), d = Math.hypot(s.x - x, s.y - y) - Math.min(30, p.size * s.k);
       if (whale.kept(l, s.z) > .3 && d - s.z * 12 < near) { near = d - s.z * 12; best = s; }
     }
-    if (best) whale.deeper(best.z * Math.min(1, (ratio - 1) * 2));
+    if (best) {
+      whale.deeper(best.z * Math.min(1, (ratio - 1) * 2));
+      // Over open water it drifts to the closest project, so that there is always something to see.
+      const far = Math.hypot(best.x - x, best.y - y), pull = Math.max(0, 1 - 20 / far) * Math.min(1, (ratio - 1) * 1.2);
+      whale.drag((x - best.x) * pull, (y - best.y) * pull);
+    }
   }
   if (x !== undefined) whale.drag(-(x - l.mx) * (1 - 1 / ratio), -(y - l.my) * (1 - 1 / ratio));
   v.zoom = next;
@@ -492,7 +629,7 @@ function pick(x, y) {
   }
   const l = whale.lens();
   let best = null, score = Infinity;
-  for (const p of projects) {
+  for (const p of everything()) {
     const s = whale.look(l, p.at), kept = whale.kept(l, s.z);
     if (kept < .4 || (l.cut < 3 && s.z < -2)) continue;
     const r = p.size * s.k * kept, d = Math.hypot(s.x - x, s.y - y);
@@ -509,7 +646,8 @@ const tagPool = [];
 let shown = [];
 function label(el, p) {
   const count = document.createElement('span');
-  count.textContent = '★ ' + about(p.stars);
+  count.textContent = p === list ? '+ add yours' : p.stars === null ? '' : p === fresh ? 'new' : '★ ' + about(p.stars);
+  el.classList.toggle('ours', p === list);
   el.replaceChildren(p.short, count);
 }
 function place(l) {
@@ -520,14 +658,15 @@ function place(l) {
   if (whale.view.zoom < 1.7 && whale.w > 760) for (const el of $('regions').children) { const b = el.getBoundingClientRect(); taken.push([b.left, b.top, b.right, b.bottom]); }
   // Nothing covers the project we came for.
   if (chosen) { const s = whale.look(l, chosen.at), r = chosen.size * s.k; taken.push([s.x - r, s.y - r, s.x + r - 2, s.y + r]); }
-  const order = chosen ? [chosen, ...projects.byStars] : projects.byStars;
+  const order = [chosen, heart, list, fresh, ...projects.byStars].filter(Boolean);
   const enough = whale.view.zoom < 1.5 ? 300 : whale.view.zoom < 3 ? 60 : whale.view.zoom < 5 ? 10 : 0;
   for (const p of order) {
     if (want.length >= limit) break;
-    if (p !== chosen && (p.stars < enough || want.includes(p))) { if (p.stars < enough) break; continue; }
+    if (p !== chosen && p !== fresh && !special(p) && p.stars < enough) break;
+    if (want.includes(p)) continue;
     const s = whale.look(l, p.at);
     if (s.x < 0 || s.y < 0 || s.x > whale.w || s.y > whale.h || whale.kept(l, s.z) < .6 || (l.cut < 3 && s.z < -.9 && p !== chosen)) continue;
-    const x = s.x + p.size * s.k + 6, y = s.y - 13, box = [x, y, x + 62 + p.short.length * 7.6, y + 27];
+    const x = s.x + p.size * s.k + 6, y = s.y - 13, box = [x, y, x + (p === list ? 100 : p === fresh ? 100 : 62) + p.short.length * 7.6, y + 27];
     if (box[2] > whale.w - 4 || taken.some(t => box[0] < t[2] + 4 && t[0] < box[2] + 4 && box[1] < t[3] + 3 && t[1] < box[3] + 3)) continue;
     taken.push(box);
     want.push(p);
@@ -546,6 +685,7 @@ function place(l) {
     label(t.el, p);
     t.el.classList.remove('off');
   }
+  for (const t of tagPool) if (t.p && t.was !== (t.p === fresh)) { t.was = t.p === fresh; label(t.el, t.p); }
   shown = tagPool.filter(t => t.p);
 }
 function follow(l) {
@@ -573,7 +713,7 @@ function frame(now) {
   last = now;
   if (whale.gl.isContextLost() || (!flight && still && !dirty)) return;
   dirty = false;
-  if (!still) whale.clock += gap;
+  if (!still) { whale.clock += gap; breathe(gap); }
   if (flight) {
     flight.since += gap;
     const s = Math.min(1, flight.since / flight.time);
@@ -584,7 +724,7 @@ function frame(now) {
   whale.resize();
   whale.draw();
   const l = whale.lens();
-  if (now - placed > (flight ? 400 : 250) || still) { placed = now; place(l); }
+  if (whale.blow >= 99 && (now - placed > (flight ? 400 : 250) || still)) { placed = now; place(l); }
   follow(l);
   // A slow graphics card gets a coarser picture.
   slow = gap > .034 ? slow + 1 : Math.max(0, slow - .5);
@@ -594,13 +734,15 @@ function frame(now) {
 // ---- The card, the search box and the tour.
 
 const make = (name, text, kind) => { const el = document.createElement(name); if (text) el.textContent = text; if (kind) el.className = kind; return el; };
-const link = (text, href, kind) => { const a = make('a', text, kind); a.href = href; return a; };
+const link = (text, href, kind) => { const a = make('a', text, kind); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
 function option(p) {
   const li = make('li'), button = make('button', '', 'pick');
   button.type = 'button';
-  button.append(make('span', p.name), make('span', '★ ' + p.stars.toLocaleString('en')));
+  button.append(make('span', p.name), make('span', p.stars === null ? '' : '★ ' + p.stars.toLocaleString('en')));
   button.addEventListener('click', () => { endTour(); choose(p); $('detail').focus({ preventScroll: true }); });
-  li.append(button);
+  const open = link('GitHub', 'https://github.com/' + p.name, 'git');
+  open.setAttribute('aria-label', 'Open ' + p.name + ' on GitHub');
+  li.append(button, open);
   return li;
 }
 function closer() {
@@ -610,40 +752,70 @@ function closer() {
   button.addEventListener('click', () => { leave(); $('search').focus({ preventScroll: true }); });
   return button;
 }
+// The stars of Blood itself since the first day.
+function curve() {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  const last = growth[growth.length - 1][0], top = Math.max(...growth.map(g => g[1]));
+  const line = [[0, 0], ...growth].map(([h, n]) => (h / last * 300).toFixed(1) + ',' + (90 - n / top * 84).toFixed(1)).join(' ');
+  svg.setAttribute('viewBox', '0 0 300 92');
+  svg.setAttribute('class', 'curve');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Stars since 12 December 2026');
+  for (const [name, set] of [['polygon', { points: '0,90 ' + line + ' 300,90', fill: '#9b0a1d22' }],
+    ['polyline', { points: line, fill: 'none', stroke: '#9b0a1d', 'stroke-width': 3, 'stroke-linejoin': 'round' }]]) {
+    const el = document.createElementNS(ns, name);
+    for (const [k, v] of Object.entries(set)) el.setAttribute(k, v);
+    svg.append(el);
+  }
+  return svg;
+}
 function card(p) {
   const box = $('detail'), entry = curated.get(p.name.toLowerCase()), actions = make('div', '', 'actions');
   box.setAttribute('aria-label', 'Selected project');
-  box.replaceChildren(closer(), make('p', p.name.split('/')[0], 'owner'), make('h2', p.short),
-    make('p', '★ ' + p.stars.toLocaleString('en') + ' stars', 'stars'));
+  box.replaceChildren(closer(), make('p', p.name.split('/')[0], 'owner'), make('h2', p.short));
+  if (p.stars !== null) box.append(make('p', '★ ' + p.stars.toLocaleString('en') + ' stars', 'stars'));
   if (entry) box.append(make('p', entry.description), make('p', 'Our check: ' + (STATUS[entry.status] || 'Not checked.'), 'small'));
-  box.append(make('p', REGIONS[p.region] + ' · created ' + day(p.hours) + (snapshot === null ? '' : ' · stars from ' + day(snapshot)), 'small'));
+  if (p === heart) box.append(make('p', 'The language at the heart. Every project here is written mostly in it.'));
+  if (p === heart && growth.length) box.append(curve(), make('p', '12 December to ' + day(growth[growth.length - 1][0]), 'small'));
+  if (p === list) box.append(make('p', 'The list behind this map' + (curated.size ? ', with ' + curated.size.toLocaleString('en') + ' projects' : '') + '. Add yours with one line.'));
+  if (!special(p)) {
+    const facts = make('p', '', 'small'), all = make('button', REGIONS[p.region], 'link');
+    all.type = 'button';
+    all.addEventListener('click', () => visit(p.region, true));
+    facts.append(all, ' · created ' + day(p.hours) + (snapshot === null ? '' : ' · stars from ' + day(snapshot)));
+    box.append(facts);
+  }
   const copy = make('button', 'Copy link', 'plain');
   copy.type = 'button';
   copy.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(location.href); $('message').textContent = 'Link copied.'; }
     catch { $('message').textContent = 'Could not copy. Copy the address from your browser.'; }
   });
-  actions.append(link('Open on GitHub', 'https://github.com/' + p.name, 'main'), copy);
+  if (p === list) actions.append(link('Add your project', ADD, 'main'), link('See the list', 'https://github.com/' + p.name, 'plain'));
+  else actions.append(link('Open on GitHub', 'https://github.com/' + p.name, 'main'), copy);
   box.append(actions);
-  if (whale) {
+  if (whale && !special(p)) {
     const near = projects.filter(q => q !== p).map(q => [apart(q.at, p.at), q]).sort((a, b) => a[0] - b[0]).slice(0, 12).map(v => v[1]);
     const list = make('ul');
     near.sort((a, b) => b.stars - a.stars).slice(0, 4).forEach(q => list.append(option(q)));
     box.append(make('h3', 'Nearby'), list);
   }
   const more = make('p', '', 'small');
-  if (listLoaded && !entry) more.append(link('Yours? Add it to the list', 'https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md'), ' · ');
-  more.append(link('Wrong region? Fix it', 'https://github.com/conorbronsdon/awesome-blood/blob/main/map/regions.tsv'));
+  if (p === heart) more.append(link('Projects we check', 'https://github.com/conorbronsdon/awesome-blood'));
+  else if (!special(p) && listLoaded && !entry) more.append(link('Yours? Add it to the list', ADD), ' · ');
+  if (!special(p)) more.append(link('Wrong region? Fix it', 'https://github.com/conorbronsdon/awesome-blood/blob/main/map/regions.tsv'));
   box.append(more);
   box.hidden = false;
   box.scrollTop = 0;
   document.body.classList.add('open');
 }
 function clear() {
+  if ($('detail').classList.contains('long')) listed.top = $('detail').scrollTop;
   if (whale) { whale.mark(chosen, 0); whale.light(null); }
   chosen = null;
   region = null;
   $('detail').hidden = true;
+  $('detail').classList.remove('long');
   document.body.classList.remove('open');
   $('ring').hidden = true;
 }
@@ -659,11 +831,12 @@ function show(p) {
   if (whale) {
     whale.mark(p, 1);
     whale.light(p);
-    fly({ at: p.at, end: p.end, yaw: facing(p), zoom: clamp(.85 / (p.size + .05), 3.2, 8.5) }, before && whale.view.zoom > 2 ? before : null);
+    fly({ at: p.at, end: p.end, yaw: facing(p), zoom: clamp(.85 / (p.size + .05), 3.2, 8.5) }, before && !special(before) && !special(p) && whale.view.zoom > 2 ? before : null);
     wake();
-  } else if (tips) {
-    $('ring').style.left = tips[p.index][0] / 100 + '%';
-    $('ring').style.top = tips[p.index][1] / 100 + '%';
+  } else if (special(p) ? p.spot : tips) {
+    const spot = p.spot || tips[p.index];
+    $('ring').style.left = spot[0] / 100 + '%';
+    $('ring').style.top = spot[1] / 100 + '%';
     $('ring').hidden = false;
   }
 }
@@ -675,18 +848,62 @@ function leave() {
   if (location.hash) history.pushState(null, '', location.pathname + location.search);
   if (whale) whole();
 }
-function enter(i) {
+// A region, with its ten most starred projects or with all of them.
+function enter(i, all) {
+  const here = region === i, box = $('detail'), list = make('ul'), mine = projects.byStars.filter(p => p.region === i);
+  const total = mine.length.toLocaleString('en') + (mine.length === 1 ? ' project' : ' projects');
   endTour();
   clear();
   region = i;
-  if (location.hash) history.pushState(null, '', location.pathname + location.search);
-  const list = make('ul'), here = projects.byStars.filter(p => p.region === i);
-  here.slice(0, 10).forEach(p => list.append(option(p)));
-  $('detail').setAttribute('aria-label', 'Selected region');
-  $('detail').replaceChildren(closer(), make('h2', REGIONS[i]), make('p', here.length.toLocaleString('en') + ' projects', 'stars'), make('h3', 'Most stars'), list);
-  $('detail').hidden = false;
+  $('results').hidden = true;
+  $('search').value = '';
+  $('message').textContent = '';
+  box.setAttribute('aria-label', 'Selected region');
+  box.classList.toggle('long', !!all);
+  if (all) {
+    listed = lists[i] = lists[i] || unread();
+    const count = make('p', '', 'stars'), sort = make('div', '', 'sort'), within = make('input');
+    count.setAttribute('role', 'status');
+    within.id = 'within';
+    within.type = 'search';
+    within.autocomplete = 'off';
+    within.placeholder = 'Filter this list';
+    within.setAttribute('aria-label', 'Filter this list');
+    within.value = listed.query;
+    const fill = () => {
+      const query = listed.query.trim().toLowerCase(), found = mine.filter(p => p.name.toLowerCase().includes(query));
+      if (listed.newest) found.sort((a, b) => b.hours - a.hours);
+      list.replaceChildren(...found.map(option));
+      count.textContent = query ? found.length.toLocaleString('en') + ' of ' + total : total;
+      for (const button of sort.children) button.setAttribute('aria-pressed', (button.textContent === 'Newest') === listed.newest);
+    };
+    for (const name of ['Most stars', 'Newest']) {
+      const button = make('button', name, 'plain');
+      button.type = 'button';
+      button.addEventListener('click', () => { listed.newest = name === 'Newest'; fill(); });
+      sort.append(button);
+    }
+    within.addEventListener('input', () => { listed.query = within.value; fill(); });
+    fill();
+    box.replaceChildren(closer(), make('h2', REGIONS[i]), count, sort, within, list);
+  } else {
+    const count = make('p', '', 'stars'), open = make('button', 'See all ' + total, 'link');
+    open.type = 'button';
+    open.addEventListener('click', () => visit(i, true));
+    count.append(open);
+    mine.slice(0, 10).forEach(p => list.append(option(p)));
+    box.replaceChildren(closer(), make('h2', REGIONS[i]), count, make('h3', 'Most stars'), list);
+  }
+  box.hidden = false;
+  box.scrollTop = all ? listed.top : 0;
   document.body.classList.add('open');
-  fly({ at: projects.middles[i], zoom: i === 4 || i === 7 ? 2.4 : 2.9, yaw: .3 });
+  if (whale && !here) fly({ at: projects.middles[i], zoom: i === 4 || i === 7 ? 2.4 : 2.9, yaw: .3 });
+}
+function visit(i, all) {
+  enter(i, all);
+  $('detail').focus({ preventScroll: true });
+  const to = '#' + slug(i) + (all ? ':all' : '');
+  if (location.hash !== to) history.pushState(null, '', to);
 }
 function endTour() { clearTimeout(touring); touring = 0; $('tour').textContent = 'Tour'; }
 function tour() {
@@ -697,7 +914,7 @@ function tour() {
   const next = () => {
     if (i === stops.length) { leave(); return; }
     show(stops[i++]);
-    history.replaceState(null, '', '#' + chosen.name);
+    history[i === 1 ? 'pushState' : 'replaceState'](null, '', '#' + chosen.name);
     touring = setTimeout(next, 5200);
   };
   clear();
@@ -705,11 +922,20 @@ function tour() {
   $('tour').textContent = 'Stop tour';
 }
 function fromAddress() {
+  // What had the focus goes away with the old card.
+  const inside = $('detail').contains(document.activeElement);
+  arrive();
+  if (inside && !$('detail').hidden) $('detail').focus({ preventScroll: true });
+  else if (inside) $('search').focus({ preventScroll: true });
+}
+function arrive() {
   let name = location.hash.slice(1);
   try { name = decodeURIComponent(name); } catch { /* shown as it is */ }
   endTour();
   if (!name) { if (chosen || region !== null) { clear(); if (whale) whole(); } $('message').textContent = ''; return; }
-  const p = projects.find(p => p.name.toLowerCase() === name.toLowerCase());
+  const place = REGIONS.findIndex((_, i) => name === slug(i) || name === slug(i) + ':all');
+  if (place >= 0) { enter(place, name.endsWith(':all')); return; }
+  const p = everything().find(p => p.name.toLowerCase() === name.toLowerCase());
   if (p) { show(p); return; }
   clear();
   $('search').value = name;
@@ -721,12 +947,13 @@ function filter() {
   $('results').hidden = true;
   if (!query) { $('message').textContent = ''; return; }
   const rank = p => { const s = p.short.toLowerCase(); return s === query ? 0 : s.startsWith(query) ? 1 : 2; };
-  const found = projects.filter(p => p.name.toLowerCase().includes(query)).sort((a, b) => rank(a) - rank(b) || b.stars - a.stars || a.name.localeCompare(b.name));
+  const found = everything().filter(p => p.name.toLowerCase().includes(query)).sort((a, b) => rank(a) - rank(b) || b.stars - a.stars || a.name.localeCompare(b.name));
   found.slice(0, 20).forEach(p => $('results').append(option(p)));
   $('results').hidden = !found.length;
   $('message').textContent = found.length ? found.length.toLocaleString('en') + (found.length === 1 ? ' match.' : ' matches.') + (found.length > 20 ? ' Showing 20.' : '') : 'No matches.';
 }
 $('search').addEventListener('input', filter);
+$('search').addEventListener('focus', () => { if (whale) filled(); });
 $('search').addEventListener('keydown', event => {
   if (event.isComposing) return;
   const first = $('results').querySelector('button');
@@ -811,7 +1038,7 @@ function controls() {
     wake();
   });
   const glide = by => {
-    const v = whale.view, to = { at: v.at, zoom: clamp(v.zoom * by, 1, 40), yaw: v.yaw, pitch: v.pitch };
+    const v = whale.view, to = { at: v.at, zoom: clamp(v.zoom * by, 1, GROW), yaw: v.yaw, pitch: v.pitch };
     stop();
     if (to.zoom < 1.02) to.at = [0, 0, 0];
     const pulse = whale.pulse;
@@ -823,7 +1050,7 @@ function controls() {
   $('turn').addEventListener('click', () => { const v = whale.view; stop(); fly({ at: v.at, zoom: v.zoom, yaw: v.yaw + Math.PI / 4, pitch: v.pitch }, null, .7); });
   $('whole').addEventListener('click', leave);
   $('tour').addEventListener('click', tour);
-  const motion = on => { still = on; $('pause').textContent = on ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', on); wake(); };
+  const motion = on => { still = on; if (on) filled(); $('pause').textContent = on ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', on); wake(); };
   $('pause').addEventListener('click', () => motion(!still));
   calm.addEventListener('change', () => motion(calm.matches));
   motion(still);
@@ -843,12 +1070,13 @@ function flatPage() {
     .then(blob => { picture.src = URL.createObjectURL(blob); })
     .catch(() => { picture.src = 'map.webp'; });
   $('still').hidden = false;
-  if (!tips) return;
   $('still').addEventListener('click', event => {
     const box = $('still').getBoundingClientRect();
     let best = null, near = 28;
-    for (const p of projects) {
-      const d = Math.hypot(tips[p.index][0] / 1e4 * box.width - event.clientX + box.left, tips[p.index][1] / 1e4 * box.height - event.clientY + box.top);
+    for (const p of everything()) {
+      const spot = special(p) ? p.spot : tips && tips[p.index];
+      if (!spot) continue;
+      const d = Math.hypot(spot[0] / 1e4 * box.width - event.clientX + box.left, spot[1] / 1e4 * box.height - event.clientY + box.top);
       if (d < near) { near = d; best = p; }
     }
     if (best) choose(best);
@@ -861,14 +1089,19 @@ async function init() {
     const projectText = await get('projects.txt');
     print = sum(projectText);
     // Every file is checked with the server, and the number in the address also keeps the picture from being an older one.
-    const [vesselText, tipText, hoursText, listText] = await Promise.all([
-      maybe('vessels.txt?' + print), maybe('tips.txt?' + print), maybe('hours.txt?' + print), maybe('../projects.tsv')]);
+    const [vesselText, tipText, hoursText, starText, listText] = await Promise.all([
+      maybe('vessels.txt?' + print), maybe('tips.txt?' + print), maybe('hours.txt?' + print), maybe('stars.txt?' + print), maybe('../projects.tsv')]);
     const table = lines(projectText).map(row => row.split('\t'));
     rows = table.length;
     projects = table.map(([group, hours, stars, name = ''], index) => ({ region: Number(group), hours: Number(hours), stars: Number(stars), name, index, short: name.split('/')[1] || '' }))
       .filter(p => VALID.test(p.name) && REGIONS[p.region] && Number.isFinite(p.hours) && p.stars >= 0);
     projects.byStars = [...projects].sort((a, b) => b.stars - a.stars || a.name.localeCompare(b.name));
     if (hoursText && Number.isFinite(Number(hoursText))) snapshot = Number(hoursText);
+    if (starText !== null && lines(starText).every(row => /^\d+\t\d+$/.test(row))) growth = lines(starText).map(row => row.split('\t').map(Number));
+    // Two that aren't projects on a vessel: Blood itself at the heart, and our list at the blowhole. `spot` is where the still picture shows it.
+    const extra = (name, size, more) => projects.some(p => p.name === name) ? null : { name, short: name.split('/')[1], stars: null, at: HOLE, size, end: 0, index: -1, region: -1, ...more };
+    heart = extra('anomalyco/blood', .36, { stars: growth.length ? growth[growth.length - 1][1] : null, spot: [3448, 5528] });
+    list = extra('conorbronsdon/awesome-blood', .13);
     if (listText !== null) {
       listLoaded = true;
       const list = lines(listText).map(row => row.split('\t')), head = list.shift();
@@ -879,9 +1112,12 @@ async function init() {
       const written = lines(tipText);
       if (written.length === rows && written.every(row => /^\d+\t\d+$/.test(row))) tips = written.map(row => row.split('\t').map(Number));
     }
-    $('count').textContent = projects.length.toLocaleString('en') + ' projects' + (snapshot === null ? '' : ' on ' + day(snapshot));
+    $('count').textContent = total();
+    // Those of the last day before the snapshot.
+    newest = projects.filter(p => snapshot !== null && p.hours > snapshot - 2400).sort((a, b) => b.hours - a.hours).slice(0, 60);
     try {
       whale = new Whale($('stage'), vesselText || '');
+      if (heart) heart.at = [0, 1, 2].map(q => whale.tree.at[0][q] + [.08, -.12, .08][q]);
       projects.middles = REGIONS.map((_, i) => {
         // For the flippers and the tail, only the near one.
         const here = projects.filter(p => p.region === i && ((i !== 4 && i !== 7) || p.at[2] > 0));
@@ -891,12 +1127,13 @@ async function init() {
         const button = make('button', name, 'region');
         button.type = 'button';
         button.append(make('small', projects.filter(p => p.region === i).length.toLocaleString('en') + ' projects'));
-        button.addEventListener('click', () => enter(i));
+        button.addEventListener('click', () => visit(i));
         $('regions').append(button);
         $('lines').append(document.createElementNS('http://www.w3.org/2000/svg', 'line'));
       });
       whale.resize();
       controls();
+      if (!calm.matches && !location.hash) startFilling();
       requestAnimationFrame(frame);
     } catch (error) {
       // Positions in the still picture count only if we know that they are from the same week.
@@ -907,7 +1144,7 @@ async function init() {
     $('search').disabled = false;
     window.addEventListener('popstate', fromAddress);
     window.addEventListener('hashchange', fromAddress);
-    fromAddress();
+    arrive();
   } catch (error) {
     console.error(error);
     $('count').textContent = '';
