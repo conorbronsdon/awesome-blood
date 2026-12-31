@@ -767,7 +767,7 @@ function surprise() {
   const others = projects.filter(p => p !== chosen), p = others[Math.floor(Math.random() * others.length)];
   if (!p) return;
   endTour();
-  if (!whale || still) { choose(p); return; }
+  if (!whale || still || calm.matches) { choose(p); return; }
   filled();
   whale.puff([p], 120, .05);
   nextPuff = 9;
