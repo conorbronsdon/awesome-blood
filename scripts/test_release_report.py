@@ -106,7 +106,7 @@ class Report(unittest.TestCase):
         text = self.page()
         self.assertIn("<h2>Fixed: 3</h2>", text)
         self.assertIn("<h2>Stopped passing: 1</h2>", text)  # What the release did to the old commit stays.
-        self.assertIn("We tried another commit later, and it passes: ", text)
+        self.assertIn("Another commit passes: ", text)
         self.assertIn("First tried on 31 December 2026, last changed on 4 January 2027", text)
 
     def test_the_next_release_gets_its_own_report(self):

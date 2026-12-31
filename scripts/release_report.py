@@ -109,7 +109,7 @@ def body(report, others):
         return f'<a href="https://github.com/{html.escape(repo)}/tree/{sha}">{sha[:7]}</a>'
 
     def stopped(repo, p):
-        late = f". We tried another commit later, and it passes: {commit(repo, p['now'][1])}" if fixed(p) else ""
+        late = f". Another commit passes: {commit(repo, p['now'][1])}" if fixed(p) else ""
         return f", at commit {commit(repo, p['before'][1])}" + (f". On {before} it needed <code>blood pkg update</code>" if p["before"][0] == "update" else "") + late
 
     def update(repo, p):
@@ -142,7 +142,7 @@ blood check --all-errors</pre>
 {items(groups["update"], update)}</section>
 <section class="card">
 <h2>Fixed: {sum(map(fixed, projects.values()))}</h2>
-<p class="soft">These didn't pass on {before}, or when we first tried {blood}. We tried another commit later, and it passes on {blood}.</p>
+<p class="soft">These didn't pass on {before}, or when we first tried {blood}. Another commit passes on {blood}.</p>
 {items({repo: p for repo, p in projects.items() if fixed(p)}, lambda repo, p: f", at commit {commit(repo, p['now'][1])}")}</section>
 <section class="card">
 <h2>Not compared</h2>
