@@ -974,8 +974,9 @@ function hearing() {
   if (!Sound) { $('sound').hidden = true; return; }
   $('sound').addEventListener('click', () => {
     loud = !loud;
-    if (loud && !sound) sound = new Sound();
-    if (sound) sound[loud ? 'resume' : 'suspend']().catch(() => {});
+    // Closing it also drops what was still to be heard.
+    if (loud) (sound = new Sound()).resume().catch(() => {});
+    else { sound.close().catch(() => {}); sound = null; }
     $('sound').setAttribute('aria-pressed', loud);
     $('message').textContent = loud ? 'Heartbeat on. It gets louder near the heart.' : 'Sound off.';
   });
