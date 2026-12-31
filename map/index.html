@@ -891,7 +891,7 @@ function card(p) {
     const facts = make('p', '', 'small'), all = make('button', REGIONS[p.region], 'link');
     all.type = 'button';
     all.addEventListener('click', () => visit(p.region, true));
-    facts.append(all, (p.hours > 0 ? ' · created ' + day(p.hours) : ' · older than Blood') + (snapshot === null ? '' : ' · stars from ' + day(snapshot)));
+    facts.append(all, (p.hours > 0 ? ' · created ' + day(p.hours) : ' · created by 12 December 2026') + (snapshot === null ? '' : ' · stars from ' + day(snapshot)));
     box.append(facts);
   }
   const copy = make('button', 'Copy link', 'plain');
