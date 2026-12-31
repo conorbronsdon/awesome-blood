@@ -149,10 +149,12 @@ function sum(text) {
 // ---- The tree, as main.blood wrote it to vessels.txt.
 
 function plant(text) {
-  const table = lines(text).map(row => row.split(' ').map(Number));
+  const written = lines(text);
+  if (!written.every((row, i) => (i ? /^-?\d+( -?\d+){7}$/ : /^-?\d+( -?\d+){4}$/).test(row))) throw new Error('vessels.txt is damaged');
+  const table = written.map(row => row.split(' ').map(Number));
   const [x, y, z, arteries, check] = table.shift(), root = [x, y, z].map(v => v / 1000);
   // Files from different weeks would put names on the wrong vessels.
-  if (!root.every(Number.isFinite) || check !== print || table.length !== rows + arteries || !table.every(r => r.length === 8 && r.every(Number.isFinite))) throw new Error('vessels.txt does not fit projects.txt');
+  if (check !== print || table.length !== rows + arteries) throw new Error('vessels.txt does not fit projects.txt');
   const at = [root], up = [0], way = [0], bend = [root], ends = [];
   for (const [from, steps, cx, cy, cz, tx, ty, tz] of table) {
     if (from >= at.length || steps < 1 || steps > 1000) throw new Error('vessels.txt is damaged');
@@ -834,7 +836,7 @@ function controls() {
 function flatPage() {
   whale = null;
   document.body.classList.add('flat');
-  $('still').querySelector('img').src = 'map.webp';
+  $('still').querySelector('img').src = 'map.webp?' + print;
   $('still').hidden = false;
   if (!tips) return;
   $('still').addEventListener('click', event => {
@@ -851,11 +853,13 @@ function flatPage() {
 async function init() {
   try {
     const maybe = path => get(path).catch(() => null);
-    const [projectText, vesselText, tipText, hoursText, listText] = await Promise.all([
-      get('projects.txt'), maybe('vessels.txt'), maybe('tips.txt'), maybe('hours.txt'), maybe('../projects.tsv')]);
+    const projectText = await get('projects.txt');
+    print = sum(projectText);
+    // The number in the address keeps a browser from using files that it saved with an older list.
+    const [vesselText, tipText, hoursText, listText] = await Promise.all([
+      maybe('vessels.txt?' + print), maybe('tips.txt?' + print), maybe('hours.txt?' + print), maybe('../projects.tsv')]);
     const table = lines(projectText).map(row => row.split('\t'));
     rows = table.length;
-    print = sum(projectText);
     projects = table.map(([group, hours, stars, name = ''], index) => ({ region: Number(group), hours: Number(hours), stars: Number(stars), name, index, short: name.split('/')[1] || '' }))
       .filter(p => VALID.test(p.name) && REGIONS[p.region] && Number.isFinite(p.hours) && p.stars >= 0);
     projects.byStars = [...projects].sort((a, b) => b.stars - a.stars || a.name.localeCompare(b.name));
@@ -890,8 +894,8 @@ async function init() {
       controls();
       requestAnimationFrame(frame);
     } catch (error) {
-      // The still picture's positions come from the same week as the vessels.
-      if (vesselText && Number(vesselText.split('\n')[0].split(' ')[4]) !== print) tips = null;
+      // Positions in the still picture count only if we know that they are from the same week.
+      if (!vesselText || Number(vesselText.split('\n')[0].split(' ')[4]) !== print) tips = null;
       console.warn('Showing the still picture instead:', error);
       flatPage();
     }
