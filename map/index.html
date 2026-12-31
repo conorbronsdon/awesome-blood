@@ -71,7 +71,8 @@ button { cursor: pointer; }
 .tag span { color: var(--red); }
 .tag.off { opacity: 0; }
 .tag.ours { box-shadow: 0 0 0 1.5px var(--red), 0 .15rem .5rem #14090b30; }
-body.filling #regions, body.filling #lines, body.filling #tags { visibility: hidden !important; }
+.region, #lines line { transition: opacity .35s; }
+.wait { opacity: 0; visibility: hidden; }
 #tip { z-index: 4; background: #14090b; color: #fff; }
 #tip span { color: #ff9c9c; }
 .region { position: fixed; z-index: 1; top: 0; left: 0; padding: .25rem .5rem; border: 0; border-radius: .45rem; background: none; text-align: left; font-weight: 650; line-height: 1.2; white-space: nowrap; }
@@ -573,15 +574,22 @@ function fly(to, from, seconds) {
 // The whale fills through its blowhole when the page opens. Whoever starts to use the page gets all of it at once.
 let landed = [], nextPuff = 0, newest = [];
 const total = () => projects.length.toLocaleString('en') + ' projects' + (snapshot === null ? '' : ' on ' + day(snapshot));
+// When the blood gets to a place, and whether its label may show: a moment later.
+const reach = at => 1.2 + .17 * apart(at, HOLE), ready = at => whale.blow > reach(at) + .3;
+function unveil() {
+  projects.middles.forEach((at, i) => { for (const box of ['regions', 'lines']) $(box).children[i].classList.toggle('wait', !ready(at)); });
+}
 function startFilling() {
-  landed = projects.map(p => 1.2 + .17 * apart(p.at, HOLE)).sort((a, b) => a - b);
+  landed = projects.map(p => reach(p.at)).sort((a, b) => a - b);
   whale.blow = 0;
+  unveil();
   document.body.classList.add('filling');
 }
 function filled() {
   if (whale.blow >= 99) return;
   whale.blow = 99;
   document.body.classList.remove('filling');
+  unveil();
   $('count').textContent = total();
   placed = 0;
   wake();
@@ -592,6 +600,7 @@ function breathe(gap) {
     whale.blow += gap;
     const there = landed.findIndex(t => t > whale.blow);
     $('count').textContent = (there < 0 ? landed.length : there).toLocaleString('en') + ' projects';
+    unveil();
     if (whale.blow > FILL) { filled(); nextPuff = 4; }
     return;
   }
@@ -672,7 +681,7 @@ function label(el, p) {
 function place(l) {
   const taken = [], want = [], limit = whale.view.zoom < 1.5 ? 8 : whale.w < 760 ? 12 : 26;
   const block = id => { const b = $(id).getBoundingClientRect(); if (b.width) taken.push([b.left - 6, b.top - 6, b.right + 6, b.bottom + 6]); };
-  ['top', 'detail', 'tools'].forEach(block);
+  ['top', 'star', 'detail', 'tools'].forEach(block);
   if (whale.view.zoom < 1.7) block('foot');
   if (whale.view.zoom < 1.7 && whale.w > 760) for (const el of $('regions').children) { const b = el.getBoundingClientRect(); taken.push([b.left, b.top, b.right, b.bottom]); }
   // Nothing covers the project we came for.
@@ -690,6 +699,8 @@ function place(l) {
     taken.push(box);
     want.push(p);
   }
+  // The places are for the full whale, so no label moves while it fills. Each one waits for the blood.
+  for (let i = want.length; i--;) if (!ready(want[i].at)) want.splice(i, 1);
   for (const t of tagPool) if (t.p && !want.includes(t.p)) { t.p = null; t.el.classList.add('off'); }
   for (const p of want) {
     if (tagPool.some(t => t.p === p)) continue;
@@ -716,10 +727,11 @@ function follow(l) {
   $('regions').style.visibility = near || whale.w <= 760 ? '' : 'hidden';
   $('lines').style.visibility = near ? '' : 'hidden';
   $('foot').style.visibility = near ? '' : 'hidden';
+  const star = $('star'), under = star.offsetTop + star.offsetHeight + 8;
   if (near) REGIONS.forEach((_, i) => {
     const el = $('regions').children[i], line = $('lines').children[i], s = whale.look(l, projects.middles[i]);
     const w = el.offsetWidth, h = el.offsetHeight;
-    const x = clamp(s.x + AWAY[i][0] * l.k - w / 2, 8, whale.w - w - 8), y = clamp(s.y - AWAY[i][1] * l.k - h / 2, 8, whale.h - h - 70);
+    const x = clamp(s.x + AWAY[i][0] * l.k - w / 2, 8, whale.w - w - 8), y = clamp(s.y - AWAY[i][1] * l.k - h / 2, x + w > star.offsetLeft - 8 ? under : 8, whale.h - h - 70);
     el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     for (const [k, v] of [['x1', x + w / 2], ['y1', AWAY[i][1] > 0 ? y + h : y], ['x2', s.x], ['y2', s.y]]) line.setAttribute(k, v.toFixed(1));
   });
@@ -743,7 +755,7 @@ function frame(now) {
   whale.resize();
   whale.draw();
   const l = whale.lens();
-  if (whale.blow >= 99 && (now - placed > (flight ? 400 : 250) || still)) { placed = now; place(l); }
+  if (now - placed > (whale.blow < 99 ? 80 : flight ? 400 : 250) || still) { placed = now; place(l); }
   follow(l);
   // A slow graphics card gets a coarser picture.
   slow = gap > .034 ? slow + 1 : Math.max(0, slow - .5);
