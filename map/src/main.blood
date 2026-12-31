@@ -667,11 +667,11 @@ fn poster(gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, show: Show, w: u6
     let big = (w * ss).to_f32() / 1920.0f32
     let e = eye(show.yaw, big)
     let c = shrink(creature(ps, t, show, e, [], w * ss, h * ss, PALE), ss)
-    captions(mut c, gs, art, ps, t, show, e, big, 1.0f32, false)
+    captions(mut c, gs, art, ps, t, show, e, big, 1.0f32, false, 0.0f32)
     c
 }
 
-fn captions(mut c: Canvas, gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, show: Show, e: Eye, big: f32, head: f32, last: bool) {
+fn captions(mut c: Canvas, gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, show: Show, e: Eye, big: f32, head: f32, last: bool, was: f32) {
     let m = c.mood
     let ink = tone(m, v3(0.93f32, 0.88f32, 0.82f32), v3(0.020f32, 0.008f32, 0.010f32))
     let soft = tone(m, v3(0.50f32, 0.40f32, 0.37f32), v3(0.13f32, 0.085f32, 0.075f32))
@@ -686,6 +686,13 @@ fn captions(mut c: Canvas, gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, 
         write(mut c, gs, 0, "Find your project in the whale", 90.0f32, 118.0f32, 84.0f32, -0.02f32, ink, head)
         write(mut c, gs, 1, "conorbronsdon.github.io/awesome-blood/map", 92.0f32, 188.0f32, 62.0f32, -0.01f32, red, head)
         write(mut c, gs, 1, many, 92.0f32, 232.0f32, 32.0f32, 0.0f32, soft, head)
+    } else if was > 0.0f32 {
+        let fresh: u64 = 0
+        for p in ps { if p.born > was && p.born < show.hours { fresh += 1 } }
+        write(mut c, gs, 0, "+${commas(fresh)} projects", 90.0f32, 158.0f32, 132.0f32, -0.02f32, red, head)
+        write(mut c, gs, 0, "since ${date(was)}", 92.0f32, 238.0f32, 66.0f32, -0.02f32, ink, head)
+        // The total waits for the last one. An earlier total would count projects that the last map missed.
+        write(mut c, gs, 1, many, 92.0f32, 296.0f32, 44.0f32, 0.0f32, soft, head * ramp(show.end, show.end + 4.0f32, show.hours))
     } else {
         write(mut c, gs, 1, "github.com/conorbronsdon/awesome-blood", 92.0f32, 222.0f32, 42.0f32, -0.01f32, ink, head)
         let word = blood(mut c, gs, art, 90.0f32 + wide(gs, 0, "The ", 84.0f32, -0.02f32), 116.0f32, 84.0f32, head)
@@ -1538,7 +1545,11 @@ test "the heart" {
 }
 
 // `real` counts from the start of the film and `now` from the first day.
-fn grown(now: f32, end: f32) -> f32 {
+// The film of what's new starts in the middle of the other one, with the whale as it was `was` hours in. `was` is 0 in the whole film.
+const AGAIN: f32 = 7.0f32
+
+fn grown(now: f32, end: f32, was: f32) -> f32 {
+    if was > 0.0f32 { return was + (end + 10.0f32 - was) * ramp(AGAIN - 0.8f32, AGAIN + 3.9f32, now) }
     // The first ten days had few projects, so they go by faster. It runs 10 hours past the end so the last vessels finish growing.
     let g = sat((now - 0.3f32) / 6.6f32)
     if now < GROW {
@@ -1553,11 +1564,11 @@ fn facing(now: f32) -> f32 { 0.62f32 - 0.022f32 * now - 0.46f32 * ramp(9.8f32, 1
 // How much it swims: while we look at all of it.
 fn stroke(now: f32, after: f32) -> f32 { 0.75f32 * (ramp(4.4f32, 6.4f32, now) * (1.0f32 - ramp(DIVE - 0.5f32, FIRST - 0.2f32, now)) + ramp(after + 1.6f32, after + 3.4f32, now)) }
 
-fn shot(t: Tree, stops: Vec<Stop>, end: f32, real: f32, big: f32) -> Shot {
+fn shot(ps: Vec<Project>, t: Tree, stops: Vec<Stop>, end: f32, was: f32, real: f32, big: f32) -> Shot {
     let now = real - INTRO
     let heart = add(t.nodes[0].p, v3(0.02f32, -0.12f32, 0.0f32))
     let origin = v3(0.0f32, 0.0f32, 0.0f32)
-    let show = Show { hours: grown(now, end), end: end, clock: pulse(now), yaw: facing(now), words: 0.0f32 }
+    let show = Show { hours: grown(now, end, was), end: end, clock: pulse(now), yaw: facing(now), words: 0.0f32 }
     let after = over(stops)
     let lit: Vec<f32> = []
     let e = eye(show.yaw, big)
@@ -1586,6 +1597,20 @@ fn shot(t: Tree, stops: Vec<Stop>, end: f32, real: f32, big: f32) -> Shot {
         let gone = 1.0f32 - ramp(DIVE - 0.4f32, DIVE, now)
         head = ramp(0.6f32, 1.4f32, now) * gone
         show = Show { words: ramp(7.5f32, 8.0f32, now) * gone, ..show }
+        if was > 0.0f32 {
+            show = Show { words: 0.0f32, ..show }
+            // Closer than in the whole film: there are no labels to leave room for.
+            let s = ramp(AGAIN - 0.5f32, AGAIN + 2.5f32, now) * (1.0f32 - ramp(DIVE - 1.6f32, DIVE, now))
+            e = close(show.yaw, big, origin, 1.0f32 + 0.10f32 * s, 925.0f32 + 15.0f32 * s, 575.0f32 + 35.0f32 * s)
+            // New vessels stay bright until we dive.
+            lit = Vec.filled(t.nodes.len(), 0.0f32)
+            for k in 0..ps.len() {
+                if ps[k].born > was && show.hours > ps[k].born {
+                    // Brightest as it arrives.
+                    lit[t.tips[k]] = (0.75f32 + 0.25f32 * (1.0f32 - ramp(2.0f32, 14.0f32, show.hours - ps[k].born))) * ramp(0.0f32, 2.0f32, show.hours - ps[k].born) * gone
+                }
+            }
+        }
     } else if now < FIRST {
         let s = ramp(DIVE, FIRST, now)
         e = close(show.yaw + sway, big, mix(origin, heart, s), std.f32.pow(NEAR, s) * kick, 925.0f32 + 35.0f32 * s, 575.0f32 - 35.0f32 * s)
@@ -1662,16 +1687,16 @@ fn scene(ps: Vec<Project>, t: Tree, q: Shot, real: f32, w: u64, mut z: Vec<f32>)
 }
 
 // `ss` moments within the time the shutter is open are laid over each other, each a fraction of a pixel apart. That smooths edges and blurs what moves.
-fn frame(gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, stops: Vec<Stop>, end: f32, f: u64, w: u64, ss: u64) -> Canvas {
+fn frame(gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, stops: Vec<Stop>, end: f32, was: f32, f: u64, w: u64, ss: u64) -> Canvas {
     let real = f.to_f32() / 30.0f32
     let big = w.to_f32() / 1920.0f32
     let h = w * 9 / 16
-    let q = shot(t, stops, end, real, big)
+    let q = shot(ps, t, stops, end, was, real, big)
     let c = blank(w, h, q.mood)
     let depth: Vec<f32> = Vec.filled(w * h, -1000.0f32)
     // The faster the picture moves, the more moments it takes to blur it smoothly.
-    let a = shot(t, stops, end, std.f32.max(0.0f32, real - 0.275f32 / 30.0f32), big)
-    let b = shot(t, stops, end, real + 0.275f32 / 30.0f32, big)
+    let a = shot(ps, t, stops, end, was, std.f32.max(0.0f32, real - 0.275f32 / 30.0f32), big)
+    let b = shot(ps, t, stops, end, was, real + 0.275f32 / 30.0f32, big)
     // The place we look at, turned back from the camera's directions.
     let g = q.e
     let deep = g.at.z * g.cp - g.at.y * g.sp
@@ -1687,7 +1712,7 @@ fn frame(gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, stops: Vec<Stop>, 
     for i in 0..ss {
         let part = (i.to_f32() + 0.5f32) / ss.to_f32()
         let at = std.f32.max(0.0f32, real + (part - 0.5f32) * 0.55f32 / 30.0f32)
-        let m = shot(t, stops, end, at, big)
+        let m = shot(ps, t, stops, end, was, at, big)
         let third = i.to_f32() * 0.618034f32
         m.e = Eye { ox: m.e.ox + part - 0.5f32, oy: m.e.oy + third - std.f32.floor(third) - 0.5f32, ..m.e }
         let z: Vec<f32> = Vec.filled(w * h, -1000.0f32)
@@ -1706,7 +1731,7 @@ fn frame(gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, stops: Vec<Stop>, 
     }
     // The heart is the language, so its card opens as we reach it. It starts to count when the map does.
     let since = real - INTRO + 0.75f32
-    origin(mut c, gs, art, look(q.e, add(t.nodes[0].p, v3(0.10f32, 0.0f32, 0.0f32))), if real < INTRO + GROW { 0.0f32 } else { q.show.hours }, since, ramp(0.0f32, 0.35f32, since) * (1.0f32 - ramp(8.05f32, 8.35f32, since)))
+    if was <= 0.0f32 { origin(mut c, gs, art, look(q.e, add(t.nodes[0].p, v3(0.10f32, 0.0f32, 0.0f32))), if real < INTRO + GROW { 0.0f32 } else { q.show.hours }, since, ramp(0.0f32, 0.35f32, since) * (1.0f32 - ramp(8.05f32, 8.35f32, since))) }
     if real < INTRO { return c }
     // The last words.
     let bye = ramp(over(stops) + 7.0f32, over(stops) + 7.5f32, real - INTRO)
@@ -1723,7 +1748,7 @@ fn frame(gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, stops: Vec<Stop>, 
     }
     if q.head > 0.003f32 {
         let much = stroke(real - INTRO, over(stops))
-        captions(mut c, gs, art, ps, swum(t, real, much), q.show, q.e, big, q.head, q.last)
+        captions(mut c, gs, art, ps, swum(t, real, much), q.show, q.e, big, q.head, q.last, was)
     }
     if q.since >= 0.0f32 {
         let stop = stops[q.leg]
@@ -1751,7 +1776,7 @@ fn frame(gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, stops: Vec<Stop>, 
 fn say(kind: u64, at: f32, long: f32, loud: f32, tone: u64, side: f32) -> Cue { Cue { kind: kind, at: at, long: long, loud: loud, tone: tone, side: side } }
 
 // What to hear, from the same times.
-fn cues(ps: Vec<Project>, stops: Vec<Stop>, end: f32) -> Vec<Cue> {
+fn cues(ps: Vec<Project>, stops: Vec<Stop>, end: f32, was: f32) -> Vec<Cue> {
     let out: Vec<Cue> = []
     let after = INTRO + over(stops)
     out.push(say(SEA, 0.0f32, INTRO + 0.4f32, 0.24f32, 0, 0.0f32))
@@ -1790,8 +1815,8 @@ fn cues(ps: Vec<Project>, stops: Vec<Stop>, end: f32) -> Vec<Cue> {
     let step: u64 = 0
     let from = INTRO + 0.3f32
     while step < 1320 {
-        let a = grown(step.to_f32() * 0.005f32 + 0.3f32, end)
-        let b = grown((step + 1).to_f32() * 0.005f32 + 0.3f32, end)
+        let a = grown(step.to_f32() * 0.005f32 + 0.3f32, end, 0.0f32)
+        let b = grown((step + 1).to_f32() * 0.005f32 + 0.3f32, end, 0.0f32)
         for k in 0..ps.len() {
             if k % 24 == 0 && ps[k].born >= a && ps[k].born < b { out.push(say(PLUCK, from + step.to_f32() * 0.005f32 + hash(k, 77) * 0.02f32, 0.45f32, 0.040f32 + 0.020f32 * hash(k, 76), 6 + ps[k].group + (hash(k, 78) * 3.0f32).to_u64() * 2, hash(k, 79) * 1.6f32 - 0.8f32)) }
         }
@@ -1824,9 +1849,31 @@ fn cues(ps: Vec<Project>, stops: Vec<Stop>, end: f32) -> Vec<Cue> {
     out
 }
 
+// The sound of the film of what's new: the same from where it starts, with notes for the new projects.
+fn news_cues(ps: Vec<Project>, stops: Vec<Stop>, end: f32, was: f32) -> Vec<Cue> {
+    let from = INTRO + AGAIN
+    let out: Vec<Cue> = [say(PAD, 0.0f32, 6.0f32, 0.060f32, 1, 0.0f32), say(BOOM, 0.05f32, 1.6f32, 0.40f32, 0, 0.0f32)]
+    for q in cues(ps, stops, end, was) { if q.at >= from + 0.3f32 { out.push(Cue { at: q.at - from, ..q }) } }
+    let step: u64 = 0
+    while step < 800 {
+        let at = step.to_f32() * 0.005f32 + 0.6f32
+        let a = grown(AGAIN + at, end, was)
+        let b = grown(AGAIN + at + 0.005f32, end, was)
+        for k in 0..ps.len() {
+            if k % 6 == 0 && ps[k].born >= a && ps[k].born < b { out.push(say(PLUCK, at + hash(k, 77) * 0.02f32, 0.45f32, 0.045f32, 6 + ps[k].group + (hash(k, 78) * 3.0f32).to_u64() * 2, hash(k, 79) * 1.6f32 - 0.8f32)) }
+        }
+        step += 1
+    }
+    out
+}
+
+// How long the film of what's new is. It leaves out the other one's last words.
+fn news_length(stops: Vec<Stop>) -> f32 { over(stops) - AGAIN + 6.9f32 }
+
 // bloodmap still OUT WIDTH SAMPLES: writes the picture OUT/map.png, where the vessels end in it, and the vessels.
 // bloodmap sound OUT: writes the film's sound, OUT/sound.wav.
 // bloodmap film OUT WIDTH SAMPLES FIRST STEP LAST: writes OUT/00000.png and so on, at 30 frames a second. LAST can be past the end.
+// With `news` in place of `film`, and `news-sound` in place of `sound`: what's new since the hour in news.txt, with the projects in news.tsv.
 pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
     provide { std.sys.Host } {
         let a = std.os.args()
@@ -1844,10 +1891,16 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
             std.sys.Fs.write("${a[1]}/tips.txt", std.bytes.of_str(tips(t, show.yaw)))?
             std.sys.Fs.write("${a[1]}/vessels.txt", std.bytes.of_str(curves(t, check_of(list))))?
         } else {
-            let stops = load_stops(std.sys.Fs.read_text("film.tsv")?, ps)?
+            let news = a[0].starts_with("news")
+            let stops = load_stops(std.sys.Fs.read_text(if news { "news.tsv" } else { "film.tsv" })?, ps)?
+            let was = if news { std.num.parse_i64(std.sys.Fs.read_text("news.txt")?.trim())?.to_f32() / 100.0f32 } else { 0.0f32 }
             assert stops.len() > 0
+            if a[0] == "news-sound" {
+                std.sys.Fs.write("${a[1]}/sound.wav", wav(news_cues(ps, stops, end, was), news_length(stops)))?
+                return
+            }
             if a[0] == "sound" {
-                std.sys.Fs.write("${a[1]}/sound.wav", wav(cues(ps, stops, end), length(stops)))?
+                std.sys.Fs.write("${a[1]}/sound.wav", wav(cues(ps, stops, end, 0.0f32), length(stops)))?
                 return
             }
             assert w >= 64 && ss >= 1
@@ -1856,9 +1909,12 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
             let f = std.num.parse_u64(a[4])?
             let step = std.num.parse_u64(a[5])?
             let last = std.num.parse_u64(a[6])?
-            while f <= last && f.to_f32() < length(stops) * 30.0f32 {
+            // Where the first frame is in the whole film.
+            let skip = if news { ((INTRO + AGAIN) * 30.0f32).to_u64() } else { 0 }
+            let long = if news { news_length(stops) } else { length(stops) }
+            while f <= last && f.to_f32() < long * 30.0f32 {
                 let name = "${100000 + f}"
-                std.sys.Fs.write("${a[1]}/${name[1..6]}.png", png(frame(gs, art, ps, t, stops, end, f, w, ss)))?
+                std.sys.Fs.write("${a[1]}/${name[1..6]}.png", png(frame(gs, art, ps, t, stops, end, was, f + skip, w, ss)))?
                 f += step
             }
         }
