@@ -27,7 +27,11 @@ button { cursor: pointer; }
 .panel { background: var(--card); border-radius: .75rem; box-shadow: 0 .4rem 1.6rem #14090b40; }
 #top { position: fixed; top: max(1rem, env(safe-area-inset-top)); left: 1rem; width: min(23rem, calc(100vw - 2rem)); z-index: 3; }
 #count { color: var(--red); font-weight: 600; margin: .25rem 0 .7rem; }
-#search { width: 100%; padding: .7rem .85rem; border: 1px solid #b9a79c; border-radius: .6rem; background: var(--card); }
+#find { display: flex; gap: .4rem; }
+#random { flex: none; padding: 0 .8rem; border: 1px solid #b9a79c; border-radius: .6rem; background: var(--card); font-weight: 600; }
+#random:hover { background: #efdcd2; }
+#random:disabled { opacity: .5; cursor: default; }
+#search { flex: 1; min-width: 0; padding: .7rem .85rem; border: 1px solid #b9a79c; border-radius: .6rem; background: var(--card); }
 #results { list-style: none; margin: .35rem 0 0; padding: .25rem; max-height: min(19rem, 45vh); overflow-y: auto; }
 .pick { display: flex; justify-content: space-between; gap: 1rem; width: 100%; padding: .5rem .6rem; border: 0; border-radius: .45rem; background: none; text-align: left; overflow-wrap: anywhere; }
 .pick:hover, .pick:focus-visible { background: #efdcd2; }
@@ -66,6 +70,8 @@ button { cursor: pointer; }
 #tools { position: fixed; z-index: 2; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); display: flex; gap: .4rem; }
 #tools button { flex: none; white-space: nowrap; min-width: 2.75rem; height: 2.75rem; padding: 0 .8rem; border: 0; font-weight: 600; }
 #tools button:hover { background: #efdcd2; }
+#sound svg { display: block; width: 1.25rem; height: 1.25rem; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.6; }
+#sound[aria-pressed=true] svg { fill: var(--red); stroke: var(--red); }
 #foot { position: fixed; z-index: 2; left: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); max-width: min(34rem, calc(100vw - 33rem)); font-size: .85rem; line-height: 1.4; color: var(--soft); }
 .tag { position: fixed; z-index: 1; top: 0; left: 0; display: flex; gap: .4rem; padding: .22rem .5rem; border: 0; border-radius: .4rem; background: #fbf7f0ee; box-shadow: 0 .15rem .5rem #14090b30; font-size: .85rem; font-weight: 600; white-space: nowrap; transition: opacity .2s; will-change: transform; pointer-events: none; }
 .tag span { color: var(--red); }
@@ -84,7 +90,7 @@ button { cursor: pointer; }
 body.flat { overflow: auto; }
 body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.flat #foot { display: none; }
 @media (max-width: 760px) {
-  #foot, #star .more { display: none; }
+  #foot, .more { display: none; }
   #top h1 { padding-right: 9.6rem; }
   #detail { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 46vh; border-radius: 1rem 1rem 0 0; padding-bottom: max(1.2rem, env(safe-area-inset-bottom)); }
   #detail.long { max-height: 72vh; }
@@ -97,6 +103,10 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
   #regions { position: fixed; z-index: 2; left: 0; right: 0; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.4rem); display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding: .3rem 1rem; }
   .region { position: static; transform: none !important; background: var(--card); flex: none; font-size: .9rem; }
 }
+@media (max-width: 380px) {
+  #tools { left: .5rem; right: .5rem; gap: .2rem; }
+  #tools button { min-width: 2.5rem; padding: 0 .4rem; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -107,7 +117,10 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
 <header id="top">
   <h1>The Blood ecosystem map</h1>
   <p id="count">Loading</p>
+  <div id="find">
   <input id="search" type="search" autocomplete="off" placeholder="Find a project" aria-label="Find a project" disabled aria-describedby="message">
+  <button id="random" type="button" aria-label="Go to a random project" disabled>Random</button>
+  </div>
   <ul id="results" class="panel" aria-label="Search results" hidden></ul>
   <p id="message" role="status" aria-live="polite"></p>
 </header>
@@ -121,10 +134,11 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
 <div id="tools">
   <button id="tour" class="panel" type="button">Tour</button>
   <button id="pause" class="panel" type="button" aria-pressed="false">Pause</button>
+  <button id="sound" class="panel" type="button" aria-label="Heartbeat sound" title="Heartbeat sound" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17S2.5 12.4 2.5 7.2A3.9 3.9 0 0 1 10 5.6a3.9 3.9 0 0 1 7.5 1.6C17.5 12.4 10 17 10 17z"/></svg></button>
   <button id="turn" class="panel" type="button" aria-label="Turn the whale">&#8635;</button>
   <button id="out" class="panel" type="button" aria-label="Zoom out">&minus;</button>
   <button id="in" class="panel" type="button" aria-label="Zoom in">+</button>
-  <button id="whole" class="panel" type="button">Whole whale</button>
+  <button id="whole" class="panel" type="button">Whole<span class="more"> whale</span></button>
 </div>
 <p id="foot">Each vessel ends in one public Blood project, and is thicker the more projects and stars it feeds. New ones come in at the blowhole. Regions are approximate. <a href="https://github.com/conorbronsdon/awesome-blood">The list we check</a> · <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/map/TRACKER.md">What's new</a> · <a href="../stats/">Stats</a> · Data: Blood Watch, GitHub, ExtraBinoss</p>
 <div id="still" hidden>
@@ -227,7 +241,7 @@ function plant(text) {
 // ---- Drawing. The tubes are the same as in main.blood: each piece is a small box in which a shader finds the tube.
 
 const COMMON = `
-uniform vec4 turn; uniform vec3 focus; uniform vec4 lens; uniform vec2 size, middle; uniform vec4 beat; uniform vec2 blow;
+uniform vec4 turn; uniform vec3 focus; uniform vec4 lens; uniform vec2 size, middle; uniform vec4 beat; uniform vec2 blow; uniform vec4 poke; uniform float splash;
 const vec3 HOLE = vec3(-4.46, 1.05, 0.);
 float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 // When the blood that comes in at the blowhole gets to a place.
@@ -236,7 +250,7 @@ float ramp(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0., 1
 // The tail beats, the flippers follow and the body rises and sinks. The same sum as in heave.
 vec3 swim(vec3 p) {
   float f = ramp(-4., 8., p.x), t = beat.x;
-  p.y += beat.y * (.62 * f * f * sin(t - p.x * .3) + .13 * sin(t * .5) + .3 * ramp(1.3, 3.4, abs(p.z)) * (1. - f) * sin(t * .8 - abs(p.z)));
+  p.y += beat.y * (.62 * f * f * sin(t - p.x * .3) + .13 * sin(t * .5) + .3 * ramp(1.3, 3.4, abs(p.z)) * (1. - f) * sin(t * .8 - abs(p.z)) + beat.z * (f * f - .15));
   return p;
 }
 vec4 look(vec3 p) {
@@ -263,8 +277,17 @@ void main() {
   vec3 p0 = pa, p1 = pb;
   cell = vec4(0.);
   float part = 1.;
-  // 4: a cell on its way to a project, 5: a cell of a later puff, 6: the one that floats at the blowhole, 7: a fish
-  if (kind.x > 3.5 && kind.x < 6.5) {
+  // 4: a cell on its way to a project, 5: a cell of a later puff, 6: the one that floats at the blowhole, 7: a fish, 8: a cell of a splash
+  if (kind.x > 7.5) {
+    float s = (splash - width.z) / width.w;
+    if (s <= 0. || s >= 1.) { gl_Position = vec4(2., 2., 2., 1.); return; }
+    // Out fast, then slower and down.
+    p0 = pa + pb * (1. - (1. - s) * (1. - s)) - vec3(0., .3 * length(pb) * s * s, 0.);
+    p1 = p0;
+    part = ramp(0., .08, s) * (1. - ramp(.55, 1., s));
+    float a = splash * 6. + 6.28 * hash(pb);
+    cell = vec4(normalize(vec3(.8 * sin(a), .7 * cos(a * .7), .8)), 1.);
+  } else if (kind.x > 3.5 && kind.x < 6.5) {
     float h = hash(pa.zxy), g = hash(pa.yzx), s = 0.;
     if (kind.x < 5.5) {
       float time = 1.2 + .06 * length(pa - HOLE), from = kind.x < 4.5 ? land(pa) + .4 * hash(pa) - time : width.z;
@@ -298,16 +321,20 @@ void main() {
   if (max(ka, kb) < .03 || (kind.x == 2. && glow < .01)) { gl_Position = vec4(2., 2., 2., 1.); return; }
   a = vec3(sa.xy, sa.z); b = vec3(sb.xy, sb.z); r = vec4(ra, rb, sa.w, 0.);
   fog = vec2(haze(sa.z), haze(sb.z)) * (1. - glow) * (kind.x > 6.5 ? .4 : 1.);
+  // The wave that runs out from a poke.
+  float ring = 0.;
+  if (kind.x < 2.5 && poke.w < 3.) { float away = (length(pb - poke.xyz) - poke.w * 5.) / .55; ring = exp(-away * away) * (1. - ramp(1., 3., poke.w)); }
+  r.xy *= 1. + .45 * ring;
   float thick = clamp(width.y / .12, 0., 1.);
   // The blood runs outward as a faint lighter wave.
   float wave = kind.x == 0. ? .22 * pow(max(0., sin(width.w * 1.5 - beat.x * 1.7)), 10.) : 0.;
   vec3 red = kind.x == 1. ? vec3(.70, .014, .034) : kind.x > 2.5 ? vec3(.66, .010, .028) : mix(vec3(.40, .010, .022), vec3(.68, .012, .030), thick);
-  float hot = max(max(glow, wave), kind.x == 1. ? clamp(kind.y, 0., 1.) * .8 : 0.);
+  float hot = max(max(glow, max(wave, .9 * ring)), kind.x == 1. ? clamp(kind.y, 0., 1.) * .8 : 0.);
   if (kind.x > 3.5) red = vec3(.80, .016, .036);
   // The white of a fish's eye, and its middle.
-  if (kind.x > 6.5 && kind.y > .5) red = kind.y > 1.5 ? vec3(.02, .004, .006) : vec3(.95, .86, .78);
+  if (kind.x > 6.5 && kind.x < 7.5 && kind.y > .5) red = kind.y > 1.5 ? vec3(.02, .004, .006) : vec3(.95, .86, .78);
   hue = vec4(mix(red, vec3(1., .15, .05), hot), kind.x == 1. || kind.x > 2.5 ? .85 : .25 + .6 * max(thick, glow));
-  float big = max(ra, rb) + 1.5;
+  float big = max(r.x, r.y) + 1.5;
   vec2 way = b.xy - a.xy, along = length(way) > .001 ? normalize(way) : vec2(1., 0.);
   float s = float(gl_VertexID & 1), t = float(gl_VertexID >> 1) * 2. - 1.;
   vec2 p = mix(a.xy, b.xy, s) + along * (s * 2. - 1.) * big + vec2(-along.y, along.x) * t * big;
@@ -370,7 +397,7 @@ class Whale {
     this.canvas = canvas;
     this.tree = plant(text);
     this.program = this.build();
-    this.names = Object.fromEntries(['turn', 'focus', 'lens', 'size', 'middle', 'beat', 'blow'].map(n => [n, gl.getUniformLocation(this.program, n)]));
+    this.names = Object.fromEntries(['turn', 'focus', 'lens', 'size', 'middle', 'beat', 'blow', 'poke', 'splash'].map(n => [n, gl.getUniformLocation(this.program, n)]));
     this.vessels = this.batch(this.pipes());
     this.balls = this.batch(this.ends());
     this.lit = this.batch(new Float32Array(0));
@@ -384,6 +411,10 @@ class Whale {
     this.puffs = this.batch(new Float32Array(0));
     this.fish = this.batch(new Float32Array(0));
     this.swimming = [];
+    this.drops = this.batch(new Float32Array(0));
+    this.splashed = 99;
+    this.poked = 99;
+    this.touch = [0, 0, 0];
     this.blow = 99;
     this.puffed = 99;
     this.landing = [];
@@ -449,14 +480,29 @@ class Whale {
     return [...p, ...p];
   }
   // A later puff: a few cells that land on projects, and spray.
-  puff(targets) {
+  puff(targets, spray = 70, wait = .15) {
     const out = [];
-    this.landing = targets.map((p, i) => ({ p, from: .15 + i * .5, at: .15 + i * .5 + 1.2 + .06 * apart(p.at, HOLE) }));
+    // Those of a puff that was cut short.
+    for (const l of this.landing) if (!l.done && l.p !== chosen) this.mark(l.p, 0);
+    fresh = null;
+    this.landing = targets.map((p, i) => ({ p, from: wait + i * .5, at: wait + i * .5 + 1.2 + .06 * apart(p.at, HOLE) }));
     for (const { p, from } of this.landing) out.push(...p.at, ...p.at, Math.max(.075, p.size), 0, from, 0, 5, 0);
-    for (let i = 0; i < 70; i++) out.push(...this.spray(1.9), .05 * (.4 + Math.random()), 0, Math.random() ** 2 * .9, 0, 5, 1);
+    for (let i = 0; i < spray; i++) out.push(...this.spray(1.9), .05 * (.4 + Math.random()), 0, Math.random() ** 2 * .9, 0, 5, 1);
     this.fill(this.puffs, new Float32Array(out));
     this.puffed = 0;
   }
+  // A splash of blood cells around a project.
+  splash(project) {
+    const out = [], size = project.size;
+    for (let i = 0; i < 90; i++) {
+      const turn = Math.random() * 6.283, tilt = Math.random() * 2 - 1, flat = Math.sqrt(1 - tilt * tilt), far = size + .06 + .34 * Math.random();
+      out.push(...project.at, far * flat * Math.cos(turn), far * (tilt * .8 + .25), far * flat * Math.sin(turn), .011 + .02 * Math.random() ** 2, 0, Math.random() * .18, .9 + .8 * Math.random(), 8, 0);
+    }
+    this.fill(this.drops, new Float32Array(out));
+    this.splashed = 0;
+  }
+  // How much a poke still shakes the body.
+  flinch() { return this.poked < 4 ? 1.1 * Math.sin(this.poked * 5.5) * Math.exp(-this.poked * 1.5) * (1 - ramp(2.5, 4, this.poked)) : 0; }
   mark(project, value) {
     if (!project || special(project)) return;
     const gl = this.gl;
@@ -513,7 +559,7 @@ class Whale {
   }
   heave(l, x, z) {
     const f = ramp(-4, 8, x), t = this.clock, side = Math.abs(z);
-    return l.much * (.62 * f * f * Math.sin(t - x * .3) + .13 * Math.sin(t * .5) + .3 * ramp(1.3, 3.4, side) * (1 - f) * Math.sin(t * .8 - side));
+    return l.much * (.62 * f * f * Math.sin(t - x * .3) + .13 * Math.sin(t * .5) + .3 * ramp(1.3, 3.4, side) * (1 - f) * Math.sin(t * .8 - side) + this.flinch() * (f * f - .15));
   }
   look(l, p) {
     const py = p[1] + this.heave(l, p[0], p[2]);
@@ -601,9 +647,11 @@ class Whale {
     gl.uniform4f(this.names.lens, l.k * d, l.far, l.cut, 0);
     gl.uniform2f(this.names.size, this.canvas.width, this.canvas.height);
     gl.uniform2f(this.names.middle, l.mx * d, this.canvas.height - l.my * d);
-    gl.uniform4f(this.names.beat, this.clock, l.much, 0, this.pulse * (this.reach + .3));
+    gl.uniform4f(this.names.beat, this.clock, l.much, this.flinch(), this.pulse * (this.reach + .3));
     gl.uniform2f(this.names.blow, this.blow, this.puffed);
-    for (const batch of [this.vessels, this.lit, this.balls, this.heart, this.sign, this.fish, ...(this.blow < 99 ? [this.cells] : []), ...(this.puffed < 9 ? [this.puffs] : [])]) {
+    gl.uniform4f(this.names.poke, ...this.touch, this.poked);
+    gl.uniform1f(this.names.splash, this.splashed);
+    for (const batch of [this.vessels, this.lit, this.balls, this.heart, this.sign, this.fish, ...(this.blow < 99 ? [this.cells] : []), ...(this.puffed < 9 ? [this.puffs] : []), ...(this.splashed < 2 ? [this.drops] : [])]) {
       if (!batch.count) continue;
       gl.bindVertexArray(batch.array);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, batch.count);
@@ -617,11 +665,13 @@ class Whale {
 
 // ---- Moving around.
 
-let flight = null, touring = 0, still = calm.matches, dirty = true, over = null, region = null, last = 0, slow = 0, placed = 0;
+let splashing = null, flight = null, touring = 0, still = calm.matches, dirty = true, over = null, region = null, last = 0, slow = 0, placed = 0;
 const wake = () => { dirty = true; };
 
 function fly(to, from, seconds) {
   filled();
+  // Only the trip that asked for a splash gets one.
+  splashing = null;
   const v = whale.view, start = { at: v.at, zoom: v.zoom, yaw: v.yaw, pitch: v.pitch };
   // Turns the short way round.
   const yaw = start.yaw + ((to.yaw - start.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
@@ -663,6 +713,7 @@ function filled() {
   placed = 0;
   wake();
 }
+const upNext = () => newest.splice(0, 3).map(p => { newest.push(p); return p; });
 // Later puffs bring the newest projects again, a few at a time.
 function breathe(gap) {
   if (whale.blow < 99) {
@@ -677,7 +728,7 @@ function breathe(gap) {
   for (const l of whale.landing) {
     const since = whale.puffed - l.at;
     if (since < 0 || l.done) continue;
-    if (!l.seen) { l.seen = true; if (!chosen) { fresh = l.p; placed = 0; } }
+    if (!l.seen) { l.seen = true; if (!chosen && newest.includes(l.p)) { fresh = l.p; placed = 0; } }
     l.done = since > 3;
     if (l.p !== chosen) whale.mark(l.p, l.done ? 0 : 1 + 1.6 * (1 - ramp(0, 2.5, since)));
     if (l.done && fresh === l.p) { fresh = null; placed = 0; }
@@ -685,7 +736,7 @@ function breathe(gap) {
   nextPuff -= gap;
   if (nextPuff > 0 || chosen || region !== null || flight || touring || whale.view.zoom > 1.7 || !newest.length) return;
   nextPuff = 9 + Math.random() * 4;
-  whale.puff(newest.splice(0, 3).map(p => { newest.push(p); return p; }));
+  whale.puff(upNext());
 }
 // Now and then some fish swim by.
 function fishes(gap) {
@@ -696,7 +747,35 @@ function fishes(gap) {
   nextFish = 10 + Math.random() * 12;
   whale.school();
 }
-function stop() { filled(); flight = null; if (chosen) whale.pulse = 1; endTour(); }
+// A click on the whale where there is no project: a wave runs through its blood, it flinches and blows.
+function poke(x, y) {
+  // The body goes on from where it is, so a second poke doesn't make it jump.
+  if (still || whale.poked < 1.5) return;
+  const l = whale.lens();
+  let best = null, near = 45;
+  for (const p of projects) {
+    const s = whale.look(l, p.at), d = Math.hypot(s.x - x, s.y - y);
+    if (d < near && whale.kept(l, s.z) > .3) { near = d; best = p; }
+  }
+  if (!best) return;
+  whale.touch = best.at;
+  whale.poked = 0;
+  if (whale.view.zoom < 1.7) { whale.puff(upNext(), 240, .3); nextPuff = Math.max(nextPuff, 9); hiss(); }
+}
+// Goes to any project, right behind a blood cell that leaves the blowhole for it.
+function surprise() {
+  const others = projects.filter(p => p !== chosen), p = others[Math.floor(Math.random() * others.length)];
+  if (!p) return;
+  endTour();
+  if (!whale || still || calm.matches) { choose(p); return; }
+  filled();
+  whale.puff([p], 120, .05);
+  nextPuff = 9;
+  hiss();
+  choose(p, clamp(1.45 + .06 * apart(p.at, HOLE), 1.5, 2.6));
+  splashing = p;
+}
+function stop() { filled(); splashing = null; flight = null; if (chosen) whale.pulse = 1; endTour(); }
 function facing(p) {
   // Shows a project from its own side of the body, turned a little.
   const side = p.at[2] < -.15 ? -1 : 1;
@@ -820,15 +899,21 @@ function frame(now) {
   if (document.hidden) { last = now; return; }
   const gap = Math.min(.1, (now - last) / 1000 || 0);
   last = now;
+  listen(gap);
   if (whale.gl.isContextLost() || (!flight && still && !dirty)) return;
   dirty = false;
-  if (!still) { whale.clock += gap; breathe(gap); fishes(gap); }
+  if (!still) { whale.clock += gap; whale.poked += gap; whale.splashed += gap; breathe(gap); fishes(gap); }
   if (flight) {
     flight.since += gap;
     const s = Math.min(1, flight.since / flight.time);
     flight.step(ramp(0, 1, s));
     whale.pulse = Math.min(1, s * 1.15);
-    if (s === 1) { flight = null; placed = 0; }
+    if (s === 1) {
+      flight = null;
+      placed = 0;
+      if (splashing && splashing === chosen && !special(chosen) && !still) { whale.splash(chosen); plop(); }
+      splashing = null;
+    }
   }
   whale.resize();
   whale.draw();
@@ -840,6 +925,63 @@ function frame(now) {
   if (slow > 40 && whale.scale > .75) { whale.scale *= .8; slow = 0; }
 }
 
+// ---- Sound, off until somebody turns it on. It is made here, from no recording.
+
+let sound = null, loud = false, paused = false, tick = 0, phase = 0;
+function tone(from, to, long, level, kind = 'sine', wait = 0) {
+  const at = sound.currentTime + wait, wave = sound.createOscillator(), gain = sound.createGain();
+  wave.type = kind;
+  wave.frequency.setValueAtTime(from, at);
+  wave.frequency.exponentialRampToValueAtTime(to, at + long);
+  gain.gain.setValueAtTime(.0001, at);
+  gain.gain.exponentialRampToValueAtTime(level, at + .012);
+  gain.gain.exponentialRampToValueAtTime(.0001, at + long);
+  wave.connect(gain).connect(sound.destination);
+  wave.start(at);
+  wave.stop(at + long + .02);
+}
+// The heart is heard when it moves, and louder from close by. With reduced motion it is heard without moving, unless somebody pressed Pause.
+function listen(gap) {
+  if (!loud || (still && (paused || !calm.matches))) return;
+  tick += gap;
+  const now = ((still ? tick : whale.clock) * .95 + .06) % 1, past = at => phase < at ? now >= at : now < phase && now >= at;
+  const near = heart ? ramp(5, .3, apart(whale.view.at, heart.at)) * ramp(1, 5, whale.view.zoom) : 0, level = .22 + .5 * near;
+  // The higher note is for small speakers.
+  if (past(.02)) { tone(78, 42, .2, level); tone(165, 90, .11, level * .3, 'triangle'); }
+  if (past(.26)) { tone(92, 52, .15, level * .65); tone(195, 110, .08, level * .2, 'triangle'); }
+  phase = now;
+}
+function hiss() {
+  if (!loud) return;
+  const at = sound.currentTime, long = 1.1, noise = sound.createBufferSource(), band = sound.createBiquadFilter(), gain = sound.createGain();
+  noise.buffer = sound.createBuffer(1, sound.sampleRate * long, sound.sampleRate);
+  const data = noise.buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  band.type = 'bandpass';
+  band.Q.value = .8;
+  band.frequency.setValueAtTime(500, at);
+  band.frequency.exponentialRampToValueAtTime(1600, at + .15);
+  band.frequency.exponentialRampToValueAtTime(350, at + long);
+  gain.gain.setValueAtTime(.0001, at);
+  gain.gain.exponentialRampToValueAtTime(.2, at + .08);
+  gain.gain.exponentialRampToValueAtTime(.0001, at + long);
+  noise.connect(band).connect(gain).connect(sound.destination);
+  noise.start(at);
+}
+function plop() { if (loud) for (let i = 0; i < 5; i++) tone(260 + 90 * i, 520 + 120 * i, .09, .07, 'sine', i * .055); }
+function hearing() {
+  const Sound = window.AudioContext;
+  if (!Sound) { $('sound').hidden = true; return; }
+  $('sound').addEventListener('click', () => {
+    loud = !loud;
+    // Closing it also drops what was still to be heard.
+    if (loud) (sound = new Sound()).resume().catch(() => {});
+    else { sound.close().catch(() => {}); sound = null; }
+    $('sound').setAttribute('aria-pressed', loud);
+    $('message').textContent = loud ? 'Heartbeat on. It gets louder near the heart.' : 'Sound off.';
+  });
+}
+
 // ---- The card, the search box and the tour.
 
 const make = (name, text, kind) => { const el = document.createElement(name); if (text) el.textContent = text; if (kind) el.className = kind; return el; };
@@ -848,7 +990,7 @@ function option(p) {
   const li = make('li'), button = make('button', '', 'pick');
   button.type = 'button';
   button.append(make('span', p.name), make('span', p.stars === null ? '' : '★ ' + p.stars.toLocaleString('en')));
-  button.addEventListener('click', () => { endTour(); choose(p); $('detail').focus({ preventScroll: true }); });
+  button.addEventListener('click', () => { const other = p !== chosen; endTour(); choose(p); if (other && flight) splashing = p; $('detail').focus({ preventScroll: true }); });
   const open = link('GitHub', 'https://github.com/' + p.name, 'git');
   open.setAttribute('aria-label', 'Open ' + p.name + ' on GitHub');
   li.append(button, open);
@@ -928,7 +1070,7 @@ function clear() {
   document.body.classList.remove('open');
   $('ring').hidden = true;
 }
-function show(p) {
+function show(p, seconds) {
   const before = chosen;
   if (before === p) return;
   clear();
@@ -940,7 +1082,7 @@ function show(p) {
   if (whale) {
     whale.mark(p, 1);
     whale.light(p);
-    fly({ at: p.at, end: p.end, yaw: facing(p), zoom: clamp(.85 / (p.size + .05), 3.2, 8.5) }, before && !special(before) && !special(p) && whale.view.zoom > 2 ? before : null);
+    fly({ at: p.at, end: p.end, yaw: facing(p), zoom: clamp(.85 / (p.size + .05), 3.2, 8.5) }, before && !special(before) && !special(p) && whale.view.zoom > 2 && !seconds ? before : null, seconds);
     wake();
   } else if (special(p) ? p.spot : tips) {
     const spot = p.spot || tips[p.index];
@@ -949,7 +1091,7 @@ function show(p) {
     $('ring').hidden = false;
   }
 }
-function choose(p) { show(p); if (location.hash.slice(1) !== p.name) history.pushState(null, '', '#' + p.name); }
+function choose(p, seconds) { show(p, seconds); if (location.hash.slice(1) !== p.name) history.pushState(null, '', '#' + p.name); }
 function leave() {
   endTour();
   clear();
@@ -1119,7 +1261,7 @@ function controls() {
     spread = 0;
     if (fingers.size) return;
     stage.classList.remove('moving');
-    if (event.type === 'pointerup' && moved < 5 && event.button === 0) { const p = pick(event.clientX, event.clientY); if (p) { endTour(); choose(p); } }
+    if (event.type === 'pointerup' && moved < 5 && event.button === 0) { const x = event.clientX, y = event.clientY, p = pick(x, y); if (p) { endTour(); choose(p); } else poke(x, y); }
   };
   stage.addEventListener('pointerup', lift);
   stage.addEventListener('pointercancel', lift);
@@ -1159,8 +1301,9 @@ function controls() {
   $('turn').addEventListener('click', () => { const v = whale.view; stop(); fly({ at: v.at, zoom: v.zoom, yaw: v.yaw + Math.PI / 4, pitch: v.pitch }, null, .7); });
   $('whole').addEventListener('click', leave);
   $('tour').addEventListener('click', tour);
-  const motion = on => { still = on; if (on) filled(); if (on && calm.matches) { whale.swimming = []; whale.fill(whale.fish, new Float32Array(0)); } $('pause').textContent = on ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', on); wake(); };
-  $('pause').addEventListener('click', () => motion(!still));
+  hearing();
+  const motion = on => { still = on; if (!on) paused = false; if (on) filled(); if (on && calm.matches) { whale.swimming = []; whale.fill(whale.fish, new Float32Array(0)); } $('pause').textContent = on ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', on); wake(); };
+  $('pause').addEventListener('click', () => { motion(!still); paused = still; });
   calm.addEventListener('change', () => motion(calm.matches));
   motion(still);
   window.addEventListener('resize', () => { placed = 0; wake(); });
@@ -1251,6 +1394,8 @@ async function init() {
       flatPage();
     }
     $('search').disabled = false;
+    $('random').disabled = false;
+    $('random').addEventListener('click', surprise);
     window.addEventListener('popstate', fromAddress);
     window.addEventListener('hashchange', fromAddress);
     arrive();
