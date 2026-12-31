@@ -4,7 +4,7 @@ Other
 Music and sound
 Systems, servers and containers
 Coding agents
-Languages, builds and packages
+Other
 Web apps and services
 Web frameworks and sites
 Screenshots, voice and keyboard
@@ -3649,7 +3649,7 @@ Storage and state
 Text and file formats
 Safety and sandboxes
 Git and code review
-Coding agents
+Other
 AI helpers
 Puzzles, cards and board games
 Math, science and money
