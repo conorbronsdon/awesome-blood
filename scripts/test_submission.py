@@ -113,6 +113,13 @@ class Submission(unittest.TestCase):
                 self.assertIn("new/thing\tapps/cli\tupdate\tabcdef123456\t", self.git(self.hub, "show", "main:projects.tsv"))
                 self.assertIn("| 🔧 | [thing](https://github.com/new/thing) | Turns notes", self.git(self.hub, "show", "main:README.md"))
 
+    def test_a_project_on_the_map_gets_its_link(self):
+        self.assertEqual(submission.on_map("new/thing"), "")
+        (self.work / "map").mkdir()
+        (self.work / "map/projects.txt").write_text("4\t756\t0\tNew/Thing\n5\t1\t2\ta/new/thing-else\n")
+        self.assertIn("/awesome-blood/map/#new/thing", submission.on_map("new/thing"))
+        self.assertEqual(submission.on_map("new/thing-else"), "")
+
     def test_a_branch_behind_main_only_counts_its_own_line(self):
         self.pull(HEAD + OLD + ROW + "\n")
         (self.work / "projects.tsv").write_text(HEAD + OLD.replace("a/first", "b/second") + OLD)

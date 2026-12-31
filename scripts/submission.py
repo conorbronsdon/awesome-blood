@@ -224,6 +224,15 @@ def comment(number, sha, text, state=""):
     api(f"repos/{REPO}/issues/{number}/comments", "-f", f"body={body}")
 
 
+def on_map(repo):
+    """A link to the project on the live map, if the map has it already."""
+    table = ROOT / "map/projects.txt"
+    rows = table.read_text(encoding="utf-8").splitlines() if table.exists() else []
+    if repo.lower() not in {row.split("\t")[3].strip().lower() for row in rows if row.count("\t") >= 3}:
+        return ""
+    return f"\n\nIt's on the Blood ecosystem map too: https://conorbronsdon.github.io/awesome-blood/map/#{repo}"
+
+
 def finish(number, sha):
     try:
         _, repo, _, _ = inspect(number, sha)
@@ -243,7 +252,7 @@ def finish(number, sha):
         return f"Left open: {why}"
     publish(number, repo, commit, status)
     how = "It passes `blood check`" if status == "pass" else "It passes `blood check` after `blood pkg update`"
-    comment(number, sha, f"Added, thank you. {how}. The list tries every project again each week.")
+    comment(number, sha, f"Added, thank you. {how}. The list tries every project again each week.{on_map(repo)}")
     return f"Merged {repo}: {status}"
 
 

@@ -1,12 +1,17 @@
 name: Submissions
 # Looks for pull requests that add one project, and merges the ones that pass every rule in scripts/submission.py.
 #
-# It runs on a timer from main, not when a pull request opens. So a pull request can't change its own checks, nobody
+# It runs from main on a timer, when someone stars the list and when someone comments on a pull request. GitHub skips
+# most of the timer's runs. It doesn't run when a pull request opens, so a pull request can't change its own checks, nobody
 # has to approve runs for new contributors, and pull_request_target, which GitHub blocks by default, isn't needed.
 # No job checks out a pull request. Don't add a cache here: the check job runs strangers' code.
 on:
   schedule:
     - cron: "7,27,47 * * * *"
+  watch:
+    types: [started]
+  issue_comment:
+    types: [created]
   workflow_dispatch:
   push:
     branches: [main]
@@ -19,7 +24,7 @@ concurrency:
 
 jobs:
   find:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'issue_comment' || github.event.issue.pull_request)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
