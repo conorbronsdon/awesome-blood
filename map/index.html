@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
 <meta name="description" content="Every public project written mostly in Blood, drawn as the blood vessels of a whale. Zoom in, follow a vessel and find yours.">
 <link rel="icon" href="icon.svg">
 <title>The Blood ecosystem, inside a whale</title>
@@ -136,7 +136,7 @@ const get = async path => {
   return response.text();
 };
 
-let projects = [], rows = 0, print = 0, edition = 0, curated = new Map(), listLoaded = false, snapshot = null, tips = null;
+let projects = [], rows = 0, print = 0, curated = new Map(), listLoaded = false, snapshot = null, tips = null;
 let chosen = null, whale = null;
 
 // The same sum as in main.blood.
@@ -836,7 +836,12 @@ function controls() {
 function flatPage() {
   whale = null;
   document.body.classList.add('flat');
-  $('still').querySelector('img').src = 'map.webp?' + edition;
+  // Loaded like the other files, so that an older saved picture is never shown.
+  const picture = $('still').querySelector('img');
+  fetch('map.webp', { cache: 'no-cache' })
+    .then(response => response.ok ? response.blob() : Promise.reject(new Error('Could not load map.webp')))
+    .then(blob => { picture.src = URL.createObjectURL(blob); })
+    .catch(() => { picture.src = 'map.webp'; });
   $('still').hidden = false;
   if (!tips) return;
   $('still').addEventListener('click', event => {
@@ -858,8 +863,6 @@ async function init() {
     // Every file is checked with the server, and the number in the address also keeps the picture from being an older one.
     const [vesselText, tipText, hoursText, listText] = await Promise.all([
       maybe('vessels.txt?' + print), maybe('tips.txt?' + print), maybe('hours.txt?' + print), maybe('../projects.tsv')]);
-    // The still picture's address changes with everything that can change the picture.
-    edition = sum([projectText, vesselText, tipText, hoursText].join('\n'));
     const table = lines(projectText).map(row => row.split('\t'));
     rows = table.length;
     projects = table.map(([group, hours, stars, name = ''], index) => ({ region: Number(group), hours: Number(hours), stars: Number(stars), name, index, short: name.split('/')[1] || '' }))
