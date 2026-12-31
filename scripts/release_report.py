@@ -1,0 +1,169 @@
+"""What a Blood release changed for the projects on the list: releases/VERSION.json, and a page for each release.
+
+apply_results.py calls record() with results it has already validated. build_readme.py calls pages().
+
+A release is only compared with the one before it on the same commit of a project. Then the code is the same, and Blood is
+what we changed. Each project in the JSON has:
+  package  the folder we check
+  before   [result, commit] on the release before, or null if there was none
+  first    [result, commit] of the first answer on this release
+  now      [result, commit] of the newest answer on this release
+  same     the newest result on this release for the commit in "before"
+  silent   [reason, commit] while there is no answer yet
+"""
+import datetime
+import html
+import json
+import re
+
+FOUND = {"pass", "update", "older"}
+PASSING = {"pass", "update"}
+REASONS = {"timed-out": "the check ran out of time", "update-failed": "<code>blood pkg update</code> failed or ran out of time",
+           "clone-failed": "we couldn't download it", "no-such-package": "the folder we check wasn't there"}
+KIT = "https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/README.md"
+
+
+def record(root, version, date, lines, info, results):
+    """Add one run. LINES and INFO are the list and checked.json from before it, RESULTS is repo to (commit, result)."""
+    path = root / "releases" / f"{version}.json"
+    listed = {r[1]: r for r in lines[1:]}
+    if info["blood"] != version:
+        report = {"blood": version, "before": info["blood"], "started": date, "projects": {}}
+        for repo in results:
+            _, _, package, status, commit, _ = listed[repo]
+            known = status in FOUND and repo not in info.get("unanswered", [])
+            report["projects"][repo] = {"package": package, "before": [status, commit] if known else None}
+    elif path.exists():
+        report = json.loads(path.read_text(encoding="utf-8"))
+    else:
+        return
+    for repo, (commit, status) in results.items():
+        p = report["projects"].get(repo)
+        # Not there: added after the first check of this release. Another folder: not the same thing any more.
+        if not p or p["package"] != listed[repo][2]:
+            continue
+        if status in FOUND:
+            p.setdefault("first", [status, commit])
+            p["now"] = [status, commit]
+            p.pop("silent", None)
+            if p["before"] and p["before"][1] == commit:
+                p["same"] = status
+        elif "now" not in p:
+            p["silent"] = [status, commit]
+    report["updated"] = date
+    path.parent.mkdir(exist_ok=True)
+    # One project on each line, so a change is easy to read.
+    projects = ",\n".join(f"  {json.dumps(repo)}: {json.dumps(p)}" for repo, p in sorted(report.pop("projects").items()))
+    path.write_text(json.dumps(report)[:-1] + ', "projects": {\n' + projects + "\n}}\n", encoding="utf-8")
+
+
+def kind(p):
+    """The one group a project is counted in."""
+    if "now" not in p:
+        return "silent"
+    if not p["before"]:
+        return "new"
+    if "same" not in p:
+        return "changed"
+    if p["before"][0] in PASSING:
+        return {"pass": "kept", "update": "update", "older": "stopped"}[p["same"]]
+    return "started" if p["same"] in PASSING else "neither"
+
+
+def fixed(p):
+    """It passes on this release, at a newer commit than one that didn't pass on this release or the one before."""
+    return "now" in p and p["now"][0] in PASSING and any(old and old[0] == "older" and old[1] != p["now"][1] for old in (p["first"], p["before"]))
+
+
+def day(date):
+    date = datetime.date.fromisoformat(date)
+    return f"{date.day} {date:%B %Y}"
+
+
+def count(n, one, many):
+    return f"{n} {one if n == 1 else many}"
+
+
+def reports(root):
+    """Every report, newest release first."""
+    found = [json.loads(p.read_text(encoding="utf-8")) for p in (root / "releases").glob("*.json") if re.fullmatch(r"\d+\.\d+\.\d+", p.stem)]
+    return sorted(found, key=lambda r: [int(n) for n in r["blood"].split(".")], reverse=True)
+
+
+def body(report, others):
+    blood, before, projects = report["blood"], report["before"], report["projects"]
+    groups = {k: {repo: p for repo, p in projects.items() if kind(p) == k} for k in ("kept", "update", "stopped", "started", "neither", "changed", "silent", "new")}
+    size = {k: len(g) for k, g in groups.items()}
+    compared = size["kept"] + size["update"] + size["stopped"]
+    already = sum(p["before"][0] == "update" for p in groups["update"].values())
+
+    def items(group, say):
+        out = ""
+        for repo, p in sorted(group.items(), key=lambda item: item[0].lower()):
+            name = html.escape(repo)
+            out += f'<li><a href="../../projects/{name}/">{name}</a>{say(repo, p)}</li>\n'
+        return f"<ul>\n{out}</ul>\n" if out else "<p>None so far.</p>\n"
+
+    def commit(repo, sha):
+        return f'<a href="https://github.com/{html.escape(repo)}/tree/{sha}">{sha[:7]}</a>'
+
+    def stopped(repo, p):
+        late = f". A newer commit passes: {commit(repo, p['now'][1])}" if fixed(p) else ""
+        return f", at commit {commit(repo, p['before'][1])}" + (f". On {before} it needed <code>blood pkg update</code>" if p["before"][0] == "update" else "") + late
+
+    def update(repo, p):
+        return f", at commit {commit(repo, p['before'][1])}" + (f". It needed this on {before} too" if p["before"][0] == "update" else "")
+
+    now = [p["now"][0] for p in groups["changed"].values()]
+    lost = sum(p["before"][0] in PASSING and p["now"][0] == "older" for p in groups["changed"].values())
+    quiet = [p["silent"][0] for p in groups["silent"].values()]
+    dates = f"First tried on {day(report['started'])}" + (f", last changed on {day(report['updated'])}" if report["updated"] != report["started"] else "")
+    older = "".join(f'<a href="../{r["blood"]}/">Blood {r["blood"]}</a>' for r in others)
+    return f"""<h1>What changed with Blood {blood}?</h1>
+<p>We tried the same commit of {count(compared, "project", "projects")} that passed <code>blood check</code> on Blood {before}. On {blood}, {size["kept"]} pass as published, {size["update"]} pass after <code>blood pkg update</code>, and {size["stopped"]} don't pass.</p>
+<p class="soft">{dates}, all on Linux. A result here says nothing about a project's quality. It may work well on the release it was written for.</p>
+<section class="card">
+<h2>Is your project here?</h2>
+<p>Try the update command first. It was enough for {size["update"]} of the {size["update"] + size["stopped"]} projects that don't pass as published:</p>
+<pre>export BLOOD_TOOLCHAIN=local
+blood pkg update
+blood check --all-errors</pre>
+<p>If errors are left, read the <a href="https://github.com/anomalyco/blood/releases/tag/v{blood}">release notes for {blood}</a> and the <a href="{KIT}">update kit</a>, which has the steps for any version.</p>
+<p class="soft">We don't list causes yet. The weekly check keeps each result but not the compiler's errors, so we haven't seen why these projects stopped passing. Blood may not be the reason every time.</p>
+</section>
+<section class="card">
+<h2>Stopped passing: {size["stopped"]}</h2>
+<p class="soft">These passed on {before}. The same commit doesn't pass on {blood}, even after <code>blood pkg update</code> if Blood asked for it.</p>
+{items(groups["stopped"], stopped)}</section>
+<section class="card">
+<h2>Only need <code>blood pkg update</code>: {size["update"]}</h2>
+<p class="soft">{size["update"] - already} of these passed as published on {before}, and {already} already needed the update there.</p>
+{items(groups["update"], update)}</section>
+<section class="card">
+<h2>Fixed: {sum(map(fixed, projects.values()))}</h2>
+<p class="soft">These didn't pass on {before}, or when we first tried {blood}. A newer commit passes on {blood}.</p>
+{items({repo: p for repo, p in projects.items() if fixed(p)}, lambda repo, p: f", at commit {commit(repo, p['now'][1])}")}</section>
+<section class="card">
+<h2>Not compared</h2>
+<p>We can't tell what the release did to these:</p>
+<ul>
+<li>{count(size["changed"], "project has", "projects have")} a newer commit than the one we tried on {before}. {now.count("pass")} pass, {now.count("update")} pass after an update and {now.count("older")} don't pass. {lost} of those that don't pass did on {before}, and either the release or the project's own changes could be why.</li>
+<li>{count(size["neither"], "project doesn't", "projects don't")} pass on either release, at the same commit.</li>
+{f'<li>{count(size["started"], "project", "projects")} passed on {blood} but not on {before}, at the same commit.</li>{chr(10)}' if size["started"] else ""}<li>{count(size["new"], "project had", "projects had")} no result on {before}.</li>
+<li>{count(quiet.count("timed-out"), "check", "checks")} ran out of time, and {count(quiet.count("clone-failed"), "project", "projects")} couldn't be downloaded.</li>
+<li>{count(len(quiet) - quiet.count("timed-out") - quiet.count("clone-failed"), "project", "projects")} gave no answer for another reason.</li>
+</ul>
+{"<p>No answer yet:</p>" + chr(10) + items(groups["silent"], lambda repo, p: ": " + REASONS[p["silent"][0]]) if quiet else ""}</section>
+{f'<p class="links">Other releases: {older}</p>{chr(10)}' if older else ""}"""
+
+
+def pages(root, repos, page):
+    """The page for each release, by path. A project that left the list isn't counted or named."""
+    out, every = {}, reports(root)
+    for report in every:
+        report["projects"] = {repo: p for repo, p in report["projects"].items() if repo in repos}
+        blood = report["blood"]
+        where = f"releases/{blood}/"
+        about = f"Which Blood projects on our list stopped passing on {blood}, which only need blood pkg update, and which were fixed. The same commits, tried on {report['before']} and {blood}."
+        out[root / where / "index.html"] = page(where, f"What changed with Blood {blood}?", about, body(report, [r for r in every if r is not report]))
+    return out
