@@ -29,17 +29,18 @@ def record(root, version, date, lines, info, results):
     is repo to (commit, result)."""
     path = root / "releases" / f"{version}.json"
     listed = {r[1]: r for r in lines[1:]}
-    if info["blood"] != version:
+    was = None
+    if path.exists():  # Also when a newer release was withdrawn and this one is the newest again.
+        report = json.loads(path.read_text(encoding="utf-8"))
+        was = json.dumps(report["projects"])
+    elif info["blood"] != version:
         report = {"blood": version, "before": info["blood"], "started": date, "projects": {}}
         for repo in results:
             _, _, package, status, commit, _ = listed[repo]
             known = status in FOUND and repo not in info.get("unanswered", [])
             report["projects"][repo] = {"package": package, "before": [status, commit] if known else None}
-    elif path.exists():
-        report = json.loads(path.read_text(encoding="utf-8"))
     else:
         return False
-    was = json.dumps(report["projects"])
     for repo, (commit, status) in results.items():
         p = report["projects"].get(repo)
         # Not there: added after the first check of this release. Another folder: not the same thing any more.

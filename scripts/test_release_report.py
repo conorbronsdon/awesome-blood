@@ -126,6 +126,14 @@ class Report(unittest.TestCase):
         self.assertIn('<a href="../releases/0.0.30/">What changed with Blood 0.0.30</a>', self.index)
         self.assertIn("/releases/0.0.29/</loc>", self.sitemap)
 
+    def test_a_release_that_comes_back_keeps_its_report(self):
+        self.start(one=("pass", A))
+        self.check(one=(A, "older"))
+        self.check("0.0.30", "2027-01-04", one=(A, "pass"))
+        self.check("0.0.29", "2027-01-11", one=(A, "older"))
+        self.assertEqual({"one": "stopped"}, self.kinds())
+        self.assertIn("that passed <code>blood check</code> on Blood 0.0.28.", self.page())
+
     def test_a_project_added_during_the_check_joins_at_the_next_one(self):
         self.start(new=("pass", A))
         self.check(tried=HEAD + "".join(f"S\t{repo}\t.\tpass\t{A}\tDoes it.\n" for repo in self.steady))
