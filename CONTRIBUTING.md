@@ -45,7 +45,7 @@ It looks like this: ![Blood check](badges/conorbronsdon/blood-cut-clock.svg)
 
 It says whether the project passes `blood check` on the release shown. It says nothing about security or quality.
 
-You can also link straight to your project on [the live map](https://conorbronsdon.github.io/awesome-blood/map/). It updates every Monday with the projects that [Blood Watch](https://blood-watch.kit-langton.workers.dev) has found, so check that yours is there first:
+You can also link straight to your project on [the live map](https://conorbronsdon.github.io/awesome-blood/map/). It updates every Monday, and every project on this list is on it from then on:
 
 ```markdown
 [See it on the Blood ecosystem map](https://conorbronsdon.github.io/awesome-blood/map/#OWNER/NAME)
