@@ -23,7 +23,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 WATCH = "https://blood-watch.kit-langton.workers.dev/data/latest.json"
 CATALOG = "https://raw.githubusercontent.com/ExtraBinoss/awesome-blood/HEAD/site/public/catalog.json"
-GITHUB = "https://api.github.com/repos/"
+API = "https://api.github.com/"
+GITHUB = API + "repos/"
 START = datetime.datetime(2026, 12, 12, tzinfo=datetime.timezone.utc)
 REGIONS = ["AI and agents", "Audio, video and design", "Libraries", "Desktop and mobile apps", "Developer and command-line tools",
            "Web, data and networking", "Systems and hardware", "Games", "Learning"]
@@ -37,12 +38,23 @@ COMMON = set("a an the and or for of in to with on by is it from your you that t
 NAME = re.compile(r"[A-Za-z0-9-]{1,39}/[\w.-]{1,100}", re.ASCII)
 
 
-def download(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "awesome-blood"})
-    if url.startswith(GITHUB) and os.environ.get("GH_TOKEN"):
-        # Not sent on if GitHub redirects, as it does for a renamed project
+def sign(request):
+    """Add the token, but only for GitHub's API."""
+    if request.full_url.startswith(API) and os.environ.get("GH_TOKEN"):
         request.add_unredirected_header("Authorization", f"Bearer {os.environ['GH_TOKEN']}")
-    with urllib.request.urlopen(request, timeout=60) as answer:
+    return request
+
+
+class Redirect(urllib.request.HTTPRedirectHandler):
+    """GitHub redirects a renamed project to another address of its API, which needs the token again."""
+    def redirect_request(self, *args):
+        request = super().redirect_request(*args)
+        return request and sign(request)
+
+
+def download(url):
+    request = sign(urllib.request.Request(url, headers={"User-Agent": "awesome-blood"}))
+    with urllib.request.build_opener(Redirect).open(request, timeout=60) as answer:
         data = answer.read(64 << 20)
     return json.loads(data)
 
