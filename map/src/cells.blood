@@ -299,11 +299,11 @@ fn origin(mut c: Canvas, gs: Vec<Glyph>, art: Art, s: Spot, hours: f32, since: f
     }
     let now = stars_at(art.stars, hours)
     let number = commas(std.f32.floor(now + 0.5f32).to_u64())
-    write(mut c, gs, 0, number, x + 130.0f32, y + 242.0f32, 96.0f32, -0.025f32, ink, pop * go)
-    let beside = x + 130.0f32 + wide(gs, 0, number, 96.0f32, -0.025f32) + 20.0f32
+    write(mut c, gs, 0, number, x + 130.0f32, y + 242.0f32, 88.0f32, -0.025f32, ink, pop * go)
+    let beside = x + 130.0f32 + wide(gs, 0, number, 88.0f32, -0.025f32) + 20.0f32
     let days = std.f32.max(1.0f32, hours / 24.0f32 + 0.5f32).to_u64()
-    write(mut c, gs, 1, "stars", beside, y + 204.0f32, 38.0f32, -0.01f32, soft, pop * go)
-    write(mut c, gs, 1, if days == 1 { "in 1 day" } else { "in $days days" }, beside, y + 242.0f32, 38.0f32, -0.01f32, soft, pop * go)
+    write(mut c, gs, 1, "stars", beside, y + 206.0f32, 35.0f32, -0.01f32, soft, pop * go)
+    write(mut c, gs, 1, if days == 1 { "in 1 day" } else { "in $days days" }, beside, y + 242.0f32, 35.0f32, -0.01f32, soft, pop * go)
     // The curve so far.
     let left = x + 38.0f32
     let across = w - 76.0f32

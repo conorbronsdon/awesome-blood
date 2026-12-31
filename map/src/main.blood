@@ -1287,6 +1287,8 @@ fn finish(mut c: Canvas, z: Vec<f32>, e: Eye) {
 const BURST: f32 = 1.65f32
 const ENTER: f32 = 3.25f32
 const INTRO: f32 = 5.45f32
+// When the map starts to grow, from INTRO.
+const GROW: f32 = 0.25f32
 
 // ---- The film: the whale blows and we go in, then the heart, growth since the first day, a trip along the vessels to a few projects, and the whole again.
 
@@ -1539,7 +1541,7 @@ test "the heart" {
 fn grown(now: f32, end: f32) -> f32 {
     // The first ten days had few projects, so they go by faster. It runs 10 hours past the end so the last vessels finish growing.
     let g = sat((now - 0.3f32) / 6.6f32)
-    if now < 0.25f32 {
+    if now < GROW {
         // While we go in, everything is there. Then time runs back to the first day.
         return (end + 10.0f32) * (1.0f32 - ramp(-0.95f32, 0.2f32, now))
     }
@@ -1704,7 +1706,7 @@ fn frame(gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, stops: Vec<Stop>, 
     }
     // The heart is the language, so its card opens as we reach it. It starts to count when the map does.
     let since = real - INTRO + 0.75f32
-    origin(mut c, gs, art, look(q.e, add(t.nodes[0].p, v3(0.10f32, 0.0f32, 0.0f32))), if real < INTRO { 0.0f32 } else { q.show.hours }, since, ramp(0.0f32, 0.35f32, since) * (1.0f32 - ramp(8.05f32, 8.35f32, since)))
+    origin(mut c, gs, art, look(q.e, add(t.nodes[0].p, v3(0.10f32, 0.0f32, 0.0f32))), if real < INTRO + GROW { 0.0f32 } else { q.show.hours }, since, ramp(0.0f32, 0.35f32, since) * (1.0f32 - ramp(8.05f32, 8.35f32, since)))
     if real < INTRO { return c }
     // The last words.
     let bye = ramp(over(stops) + 7.0f32, over(stops) + 7.5f32, real - INTRO)
