@@ -253,10 +253,12 @@ def checksum(text):
 
 def sorted_text(projects, rows, known, listed, groups):
     """The sum of projects.txt, then the sub-category of each of its lines. A region that isn't divided has empty lines."""
+    # A project that only our list knows is sorted by our description of it, so that --sort needs no answer from GitHub
+    known = {**on_our_list(), **known}
     out = [str(checksum(projects))]
     for region, name in rows:
         key = name.lower()
-        texts = [known[key]["description"] if key in known else "", text_or_empty(listed[key].get("description")) if key in listed else ""]
+        texts = [text_or_empty(known[key].get("description")) if key in known else "", text_or_empty(listed[key].get("description")) if key in listed else ""]
         out.append(subcategory(name, texts, groups[region]) if region in groups else "")
     return "\n".join(out) + "\n"
 
@@ -323,9 +325,7 @@ def sort_again(watch, catalog, groups):
     """Sort the projects of the last snapshot again, and change nothing else."""
     projects = (HERE / "projects.txt").read_text(encoding="utf-8")
     rows = [(int(line.split("\t")[0]), line.split("\t")[3]) for line in projects.splitlines()]
-    # A project that only our list knows is sorted by our description of it
-    known = {**{key: {"description": r["description"]} for key, r in on_our_list().items()}, **records(watch["repos"])}
-    text = sorted_text(projects, rows, known, catalogued(catalog["entries"]), groups)
+    text = sorted_text(projects, rows, records(watch["repos"]), catalogued(catalog["entries"]), groups)
     (HERE / "sorted.txt").write_text(text, encoding="utf-8", newline="\n")
     counts = collections.Counter(zip((region for region, _ in rows), text.splitlines()[1:]))
     for region in sorted(groups):
@@ -391,7 +391,7 @@ def main():
     history.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     projects = "".join(f"{r['region']}\t{r['hours']}\t{r['stars']}\t{r['name']}\n" for r in rows)
     (HERE / "projects.txt").write_text(projects, encoding="utf-8", newline="\n")
-    (HERE / "sorted.txt").write_text(sorted_text(projects, [(r["region"], r["name"]) for r in rows], {**known, **found}, listed, groups), encoding="utf-8", newline="\n")
+    (HERE / "sorted.txt").write_text(sorted_text(projects, [(r["region"], r["name"]) for r in rows], known, listed, groups), encoding="utf-8", newline="\n")
     (HERE / "details.tsv").write_text(details(rows, watch["repos"], old), encoding="utf-8", newline="\n")
     # Rounded down, so the map can't show the next day
     (HERE / "hours.txt").write_text(f"{int((now - START).total_seconds() // 36)}\n", encoding="utf-8", newline="\n")

@@ -105,15 +105,16 @@ class Refresh(unittest.TestCase):
         self.assertEqual(rows["a/unseen"][1:], ["43200", "3"])
 
     def test_a_project_that_only_our_list_knows_gets_a_subcategory(self):
-        self.divide("Audio, video and design\tSynths\tsynth", "Audio, video and design\tDrums\tdrum")
+        self.divide("Audio, video and design\tSynths\tsynth", "Audio, video and design\tFrom our list\tx")
         self.ours([("Audio and speech", "a/unseen")], {"a/unseen": {"description": "a synth"}}, [repo("a/chess")])
         folder = self.dir / "map"
-        self.assertIn("Synths", (folder / "sorted.txt").read_text(encoding="utf-8").split("\n"))
-        # --sort doesn't ask GitHub, so it goes by the description on our list
-        (self.dir / "projects.tsv").write_text("section\trepo\tdescription\nAudio and speech\ta/unseen\ta drum machine\n", encoding="utf-8")
+        weekly = (folder / "sorted.txt").read_text(encoding="utf-8")
+        self.assertIn("From our list", weekly.split("\n"))
+        # --sort gives the same answer as the weekly update
+        (folder / "sorted.txt").unlink()
         again = subprocess.run([sys.executable, "refresh.py", "--sort", "w.json", "c.json"], cwd=folder, capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(again.returncode, 0, again.stderr)
-        self.assertIn("Drums", (folder / "sorted.txt").read_text(encoding="utf-8").split("\n"))
+        self.assertEqual((folder / "sorted.txt").read_text(encoding="utf-8"), weekly)
 
     def test_a_renamed_project_on_our_list_counts_once(self):
         renamed = {"a/before": {"full_name": "A/Now"}, "a/now": {"full_name": "A/Now"}}
