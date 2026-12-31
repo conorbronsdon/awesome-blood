@@ -52,7 +52,7 @@ class Test(unittest.TestCase):
         self.assertEqual([t for t, _ in Tags(self.page("a/one")).tags].count("script"), 1)
 
     def test_each_result_has_its_answer(self):
-        rows = [("S", f"a/{s}", ".", s, "a" * 12, "Does it.") for s in ("pass", "update", "older", "untested", "other")] + [("S", "a/silent", ".", "pass", "a" * 12, "Does it.")]
+        rows = [("S", f"a/{s}", ".", s, "a" * 12, "Does it.") for s in ("pass", "update", "older", "untested", "other")] + [("S", "a/silent", "cmd/tool", "pass", "a" * 12, "Does it.")]
         self.assertEqual(0, self.build(*rows, unanswered=["a/silent"]).returncode)
         for repo, answer, badge in (("a/pass", "Passes", "passes check"), ("a/update", "Passes after an update", "passes after update"), ("a/older", "Doesn't pass", "doesn't pass"),
                                     ("a/untested", "Not checked", "not checked"), ("a/silent", "Not checked", "not checked")):
@@ -60,6 +60,7 @@ class Test(unittest.TestCase):
             self.assertIn("Does it work on Blood 0.0.29?", self.page(repo))
             self.assertIn(f"Blood 0.0.29: {badge}", (self.root / f"badges/{repo}.svg").read_text(encoding="utf-8"))
         self.assertNotIn("We checked", self.page("a/silent"))
+        self.assertIn("The package we check is in <code>cmd/tool</code>.", self.page("a/silent"))
         self.assertIn("[➖](https://conorbronsdon.github.io/awesome-blood/projects/a/silent/)", (self.root / "README.md").read_text(encoding="utf-8"))
         self.assertFalse((self.root / "projects/a/other").exists())
         self.assertIn("1 of the 5 Blood projects on our list pass", (self.root / "projects/index.html").read_text(encoding="utf-8"))

@@ -173,7 +173,7 @@ def pages(items):
         short, long = ANSWERS[state]
         commit = f'<a href="https://github.com/{repo}/tree/{r["commit"]}">commit {r["commit"][:7]}</a>'
         if state == "untested":
-            commit = ""
+            commit = f" The package we check is in <code>{html.escape(r['package'])}</code>." if r["package"] not in (".", "-") else ""
         elif r["package"] == ".":
             commit = f" We checked {commit} on Linux."
         else:
