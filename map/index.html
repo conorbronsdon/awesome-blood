@@ -738,7 +738,7 @@ function option(p) {
   const li = make('li'), button = make('button', '', 'pick');
   button.type = 'button';
   button.append(make('span', p.name), make('span', p.stars === null ? '' : '★ ' + p.stars.toLocaleString('en')));
-  button.addEventListener('click', () => { if ($('detail').classList.contains('long')) listed.top = $('detail').scrollTop; endTour(); choose(p); $('detail').focus({ preventScroll: true }); });
+  button.addEventListener('click', () => { endTour(); choose(p); $('detail').focus({ preventScroll: true }); });
   const open = link('GitHub', 'https://github.com/' + p.name, 'git');
   open.setAttribute('aria-label', 'Open ' + p.name + ' on GitHub');
   li.append(button, open);
@@ -893,7 +893,8 @@ function enter(i, all) {
     box.replaceChildren(closer(), make('h2', REGIONS[i]), count, make('h3', 'Most stars'), list);
   }
   box.hidden = false;
-  box.scrollTop = all ? listed.top : 0;
+  const top = all ? listed.top : 0;
+  box.scrollTop = top;
   document.body.classList.add('open');
   if (whale && !here) fly({ at: projects.middles[i], zoom: i === 4 || i === 7 ? 2.4 : 2.9, yaw: .3 });
 }
@@ -965,6 +966,7 @@ $('results').addEventListener('keydown', event => {
   const buttons = Array.from($('results').querySelectorAll('button')), next = buttons.indexOf(document.activeElement) + (event.key === 'ArrowDown' ? 1 : -1);
   if (next < 0) $('search').focus(); else buttons[Math.min(next, buttons.length - 1)].focus();
 });
+$('detail').addEventListener('scroll', () => { if ($('detail').classList.contains('long')) listed.top = $('detail').scrollTop; });
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && (chosen || region !== null)) leave(); });
 
 function controls() {
@@ -1069,12 +1071,11 @@ function flatPage() {
     .then(blob => { picture.src = URL.createObjectURL(blob); })
     .catch(() => { picture.src = 'map.webp'; });
   $('still').hidden = false;
-  if (!tips) return;
   $('still').addEventListener('click', event => {
     const box = $('still').getBoundingClientRect();
     let best = null, near = 28;
     for (const p of everything()) {
-      const spot = special(p) ? p.spot : tips[p.index];
+      const spot = special(p) ? p.spot : tips && tips[p.index];
       if (!spot) continue;
       const d = Math.hypot(spot[0] / 1e4 * box.width - event.clientX + box.left, spot[1] / 1e4 * box.height - event.clientY + box.top);
       if (d < near) { near = d; best = p; }
