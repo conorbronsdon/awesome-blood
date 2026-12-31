@@ -1326,7 +1326,7 @@ let said = null;
 const sayings = () => said ||= get('about.txt?' + print).then(text => {
   const written = lines(text);
   return text.endsWith('\n') && written.shift() === String(print) && written.length === rows ? written : [];
-}).catch(() => []);
+}).catch(() => { said = null; return []; });
 function card(p) {
   const box = $('detail'), entry = curated.get(p.name.toLowerCase()), actions = make('div', '', 'actions');
   box.setAttribute('aria-label', 'Selected project');
@@ -1334,7 +1334,7 @@ function card(p) {
   if (why) {
     const line = make('p', why, 'why'), halt = make('button', 'Stop tour', 'link');
     halt.type = 'button';
-    halt.addEventListener('click', () => { endTour(); halt.remove(); $('detail').focus({ preventScroll: true }); });
+    halt.addEventListener('click', () => { endTour(); $('detail').focus({ preventScroll: true }); });
     line.append(' ', halt);
     box.append(line);
   }
@@ -1385,7 +1385,8 @@ const gains = () => growing ||= (async () => {
   if (at < 0 || table.length !== rows || !projects.every(p => table[p.index][0] === p.name)) return null;
   const since = Date.parse(days[days.length - 2].split('\t')[0]);
   return Number.isNaN(since) ? null : { since: (since - START) / 36000, of: new Map(projects.map(p => [p, Number(table[p.index][at]) || 0])) };
-})().catch(() => null);
+// After a failure, the next visit to the card asks again.
+})().catch(() => { growing = null; return null; });
 async function news() {
   endTour();
   const mine = asked, grown = await gains();
@@ -1566,7 +1567,7 @@ function visit(i, all, group) {
   const to = address(i, all, group);
   if (location.hash !== to) history.pushState(null, '', to);
 }
-function endTour() { asked++; clearTimeout(touring); touring = 0; $('tour').textContent = 'Tour'; }
+function endTour() { asked++; $('detail').querySelector('.why .link')?.remove(); clearTimeout(touring); touring = 0; $('tour').textContent = 'Tour'; }
 // The project with the most stars in each region, from the head to the tail.
 const biggest = () => [1, 0, 2, 3, 4, 8, 5, 6, 7].map(i => projects.byStars.find(p => p.region === i)).filter(Boolean);
 // On a tour, the card says which stop this is, and for what's new also why.
