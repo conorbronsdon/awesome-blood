@@ -2,7 +2,7 @@
 
 **4,389 projects on 31 December 2026.** Updated every Monday from public data.
 
-[![The Blood ecosystem drawn as the blood vessels of a whale](map.webp)](README.md)
+[![The Blood ecosystem drawn as the blood vessels of a whale](map.webp)](https://conorbronsdon.github.io/awesome-blood/map/)
 
 Looking for something that builds today? The [main list](../README.md) checks its projects against the current Blood release. This page doesn't.
 

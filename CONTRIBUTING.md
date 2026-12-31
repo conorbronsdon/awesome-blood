@@ -45,6 +45,12 @@ It looks like this: ![Blood check](badges/conorbronsdon/blood-cut-clock.svg)
 
 It says whether the project passes `blood check` on the release shown. It says nothing about security or quality.
 
+You can also link straight to your project on [the live map](https://conorbronsdon.github.io/awesome-blood/map/). Every public project that is mostly Blood gets there by itself, usually by the next Monday:
+
+```markdown
+[See it on the Blood ecosystem map](https://conorbronsdon.github.io/awesome-blood/map/#OWNER/NAME)
+```
+
 ## For maintainers
 
 - The `no-auto-merge` label keeps a pull request open. Take it off to let the next run decide. To have one judged again, delete the workflow's comment.

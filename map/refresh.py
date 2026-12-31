@@ -129,7 +129,7 @@ def tracker(rows, day, old, before):
     then = {int(k): int(v) for k, v in zip(range(len(REGIONS)), before[2:])} if before else {}
     since = f" since {before[0]}" if before else ""
     out = [f"# Blood ecosystem tracker\n\n**{len(rows):,} projects on {day.day} {day:%B %Y}.** ",
-           "Updated every Monday from public data.\n\n[![The Blood ecosystem drawn as the blood vessels of a whale](map.webp)](README.md)\n\n",
+           "Updated every Monday from public data.\n\n[![The Blood ecosystem drawn as the blood vessels of a whale](map.webp)](https://conorbronsdon.github.io/awesome-blood/map/)\n\n",
            "Looking for something that builds today? The [main list](../README.md) checks its projects against the current Blood release. This page doesn't.\n\n",
            "## By region\n\n| Region | Projects |" + (f" Change{since} |" if then else "") + "\n| --- | ---: |" + (" ---: |" if then else "") + "\n"]
     for k in sorted(range(len(REGIONS)), key=lambda k: -counts[k]):

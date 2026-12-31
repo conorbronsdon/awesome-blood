@@ -4,9 +4,9 @@
 
 **Projects written in [Blood](https://github.com/anomalyco/blood), each tried on the current compiler.**
 
-[![The Blood ecosystem drawn as the blood vessels of a humpback whale. Each vessel ends in one project.](map/map.webp)](map/README.md)
+<a href="https://conorbronsdon.github.io/awesome-blood/map/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="map/map.webp"><img src="map/opening.webp" width="100%" alt="The Blood ecosystem drawn as the blood vessels of a humpback whale. Blood cells come out of its blowhole, and each one lands on a project. Open the live map."></picture></a>
 
-**The whole ecosystem, redrawn every Monday.** Each vessel ends in one public project, and the heart is the compiler. See [what's new and growing](map/TRACKER.md).
+**[Explore the live map](https://conorbronsdon.github.io/awesome-blood/map/)**, redrawn every Monday. Each vessel ends in one public project, and the heart is the compiler. See [what's new and growing](map/TRACKER.md), or [how the map is made](map/README.md).
 
 Blood is a young systems language, still pre-alpha. New releases rename and remove things, so a project that built last week may not build today. Most entries here carry the result of a real compile check, with audio, video and agent tools up front.
 
