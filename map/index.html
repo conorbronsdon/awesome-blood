@@ -42,6 +42,18 @@ button { cursor: pointer; }
 #detail .small { font-size: .9rem; color: var(--soft); }
 #detail h3 { margin: 1rem 0 .2rem; font-size: .95rem; }
 #detail ul { list-style: none; margin: 0 -.6rem; padding: 0; }
+#detail:focus-visible { outline: none; }
+#detail li { display: flex; align-items: center; }
+#detail li .pick { flex: 1; min-width: 0; }
+.git { flex: none; padding: .5rem .6rem; border-radius: .45rem; font-size: .85rem; }
+.git:hover { background: #efdcd2; }
+.link { padding: 0; border: 0; background: none; color: #85091a; text-align: left; text-decoration: underline; text-underline-offset: .15em; }
+#detail .stars .link { font-weight: 650; }
+.sort { display: flex; gap: .4rem; margin: .8rem 0 .5rem; }
+.sort .plain { padding: .35rem .7rem; font-size: .9rem; }
+.sort .plain[aria-pressed=true] { background: #14090b; border-color: #14090b; color: #fff; }
+#within { width: 100%; margin-bottom: .4rem; padding: .55rem .7rem; border: 1px solid #b9a79c; border-radius: .5rem; background: #fff; }
+.curve { display: block; width: 100%; height: auto; margin-top: .8rem; overflow: visible; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
 .main { display: inline-block; padding: .5rem .85rem; border: 1px solid var(--red); border-radius: .5rem; background: var(--red); color: #fff; text-decoration: none; }
 .plain { padding: .5rem .85rem; border: 1px solid #b9a79c; border-radius: .5rem; background: none; }
@@ -67,6 +79,7 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
 @media (max-width: 760px) {
   #foot { display: none; }
   #detail { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 46vh; border-radius: 1rem 1rem 0 0; padding-bottom: max(1.2rem, env(safe-area-inset-bottom)); }
+  #detail.long { max-height: 72vh; }
   #tools { left: 1rem; justify-content: space-between; gap: .3rem; }
   #tools button { padding: 0 .6rem; font-size: .9rem; }
   #turn { display: none; }
@@ -137,7 +150,12 @@ const get = async path => {
 };
 
 let projects = [], rows = 0, print = 0, curated = new Map(), listLoaded = false, snapshot = null, tips = null;
-let chosen = null, whale = null;
+let chosen = null, whale = null, heart = null, growth = [];
+// The full list of a region as it was left, so that coming back from a project finds the same place.
+let listed = { region: null, query: '', newest: false, top: 0 };
+const slug = i => REGIONS[i].toLowerCase().replace(/[^a-z]+/g, '-');
+const everything = () => heart ? [heart, ...projects] : projects;
+const GROW = 14;
 
 // The same sum as in main.blood.
 function sum(text) {
@@ -336,7 +354,7 @@ class Whale {
     return out;
   }
   mark(project, value) {
-    if (!project) return;
+    if (!project || project === heart) return;
     const gl = this.gl;
     gl.bindBuffer(gl.ARRAY_BUFFER, this.balls.buffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, project.index * 48 + 44, new Float32Array([value]));
@@ -468,16 +486,21 @@ const whole = () => fly({ at: [0, 0, 0], zoom: 1, yaw: .18 }, null, 1.6);
 
 function zoom(by, x, y) {
   stop();
-  const v = whale.view, l = whale.lens(), next = clamp(v.zoom * by, 1, 40), ratio = next / v.zoom;
+  const v = whale.view, l = whale.lens(), next = clamp(v.zoom * by, 1, GROW), ratio = next / v.zoom;
   if (ratio === 1) return;
   if (x !== undefined && ratio > 1) {
     // Goes for what is under the pointer.
-    let best = null, near = 90;
-    for (const p of projects) {
+    let best = null, near = Infinity;
+    for (const p of everything()) {
       const s = whale.look(l, p.at), d = Math.hypot(s.x - x, s.y - y) - Math.min(30, p.size * s.k);
       if (whale.kept(l, s.z) > .3 && d - s.z * 12 < near) { near = d - s.z * 12; best = s; }
     }
-    if (best) whale.deeper(best.z * Math.min(1, (ratio - 1) * 2));
+    if (best) {
+      whale.deeper(best.z * Math.min(1, (ratio - 1) * 2));
+      // Over open water it drifts to the closest project, so that there is always something to see.
+      const far = Math.hypot(best.x - x, best.y - y), pull = Math.max(0, 1 - 20 / far) * Math.min(1, (ratio - 1) * 1.2);
+      whale.drag((x - best.x) * pull, (y - best.y) * pull);
+    }
   }
   if (x !== undefined) whale.drag(-(x - l.mx) * (1 - 1 / ratio), -(y - l.my) * (1 - 1 / ratio));
   v.zoom = next;
@@ -492,7 +515,7 @@ function pick(x, y) {
   }
   const l = whale.lens();
   let best = null, score = Infinity;
-  for (const p of projects) {
+  for (const p of everything()) {
     const s = whale.look(l, p.at), kept = whale.kept(l, s.z);
     if (kept < .4 || (l.cut < 3 && s.z < -2)) continue;
     const r = p.size * s.k * kept, d = Math.hypot(s.x - x, s.y - y);
@@ -520,7 +543,7 @@ function place(l) {
   if (whale.view.zoom < 1.7 && whale.w > 760) for (const el of $('regions').children) { const b = el.getBoundingClientRect(); taken.push([b.left, b.top, b.right, b.bottom]); }
   // Nothing covers the project we came for.
   if (chosen) { const s = whale.look(l, chosen.at), r = chosen.size * s.k; taken.push([s.x - r, s.y - r, s.x + r - 2, s.y + r]); }
-  const order = chosen ? [chosen, ...projects.byStars] : projects.byStars;
+  const order = [...(chosen ? [chosen] : []), ...(heart ? [heart] : []), ...projects.byStars];
   const enough = whale.view.zoom < 1.5 ? 300 : whale.view.zoom < 3 ? 60 : whale.view.zoom < 5 ? 10 : 0;
   for (const p of order) {
     if (want.length >= limit) break;
@@ -594,13 +617,15 @@ function frame(now) {
 // ---- The card, the search box and the tour.
 
 const make = (name, text, kind) => { const el = document.createElement(name); if (text) el.textContent = text; if (kind) el.className = kind; return el; };
-const link = (text, href, kind) => { const a = make('a', text, kind); a.href = href; return a; };
+const link = (text, href, kind) => { const a = make('a', text, kind); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
 function option(p) {
   const li = make('li'), button = make('button', '', 'pick');
   button.type = 'button';
   button.append(make('span', p.name), make('span', '★ ' + p.stars.toLocaleString('en')));
-  button.addEventListener('click', () => { endTour(); choose(p); $('detail').focus({ preventScroll: true }); });
-  li.append(button);
+  button.addEventListener('click', () => { listed.top = $('detail').scrollTop; endTour(); choose(p); $('detail').focus({ preventScroll: true }); });
+  const open = link('GitHub', 'https://github.com/' + p.name, 'git');
+  open.setAttribute('aria-label', 'Open ' + p.name + ' on GitHub');
+  li.append(button, open);
   return li;
 }
 function closer() {
@@ -610,13 +635,37 @@ function closer() {
   button.addEventListener('click', () => { leave(); $('search').focus({ preventScroll: true }); });
   return button;
 }
+// The stars of Blood itself since the first day.
+function curve() {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  const last = growth[growth.length - 1][0], top = Math.max(...growth.map(g => g[1]));
+  const line = [[0, 0], ...growth].map(([h, n]) => (h / last * 300).toFixed(1) + ',' + (90 - n / top * 84).toFixed(1)).join(' ');
+  svg.setAttribute('viewBox', '0 0 300 92');
+  svg.setAttribute('class', 'curve');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Stars since 12 December 2026');
+  for (const [name, set] of [['polygon', { points: '0,90 ' + line + ' 300,90', fill: '#9b0a1d22' }],
+    ['polyline', { points: line, fill: 'none', stroke: '#9b0a1d', 'stroke-width': 3, 'stroke-linejoin': 'round' }]]) {
+    const el = document.createElementNS(ns, name);
+    for (const [k, v] of Object.entries(set)) el.setAttribute(k, v);
+    svg.append(el);
+  }
+  return svg;
+}
 function card(p) {
   const box = $('detail'), entry = curated.get(p.name.toLowerCase()), actions = make('div', '', 'actions');
   box.setAttribute('aria-label', 'Selected project');
   box.replaceChildren(closer(), make('p', p.name.split('/')[0], 'owner'), make('h2', p.short),
     make('p', '★ ' + p.stars.toLocaleString('en') + ' stars', 'stars'));
   if (entry) box.append(make('p', entry.description), make('p', 'Our check: ' + (STATUS[entry.status] || 'Not checked.'), 'small'));
-  box.append(make('p', REGIONS[p.region] + ' · created ' + day(p.hours) + (snapshot === null ? '' : ' · stars from ' + day(snapshot)), 'small'));
+  if (p === heart) box.append(make('p', 'The language at the heart. Every project here is written mostly in it.'), curve(), make('p', '12 December to ' + day(growth[growth.length - 1][0]), 'small'));
+  else {
+    const facts = make('p', '', 'small'), all = make('button', REGIONS[p.region], 'link');
+    all.type = 'button';
+    all.addEventListener('click', () => visit(p.region, true));
+    facts.append(all, ' · created ' + day(p.hours) + (snapshot === null ? '' : ' · stars from ' + day(snapshot)));
+    box.append(facts);
+  }
   const copy = make('button', 'Copy link', 'plain');
   copy.type = 'button';
   copy.addEventListener('click', async () => {
@@ -625,15 +674,16 @@ function card(p) {
   });
   actions.append(link('Open on GitHub', 'https://github.com/' + p.name, 'main'), copy);
   box.append(actions);
-  if (whale) {
+  if (whale && p !== heart) {
     const near = projects.filter(q => q !== p).map(q => [apart(q.at, p.at), q]).sort((a, b) => a[0] - b[0]).slice(0, 12).map(v => v[1]);
     const list = make('ul');
     near.sort((a, b) => b.stars - a.stars).slice(0, 4).forEach(q => list.append(option(q)));
     box.append(make('h3', 'Nearby'), list);
   }
   const more = make('p', '', 'small');
-  if (listLoaded && !entry) more.append(link('Yours? Add it to the list', 'https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md'), ' · ');
-  more.append(link('Wrong region? Fix it', 'https://github.com/conorbronsdon/awesome-blood/blob/main/map/regions.tsv'));
+  if (p === heart) more.append(link('Projects we check', 'https://github.com/conorbronsdon/awesome-blood'));
+  else if (listLoaded && !entry) more.append(link('Yours? Add it to the list', 'https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md'), ' · ');
+  if (p !== heart) more.append(link('Wrong region? Fix it', 'https://github.com/conorbronsdon/awesome-blood/blob/main/map/regions.tsv'));
   box.append(more);
   box.hidden = false;
   box.scrollTop = 0;
@@ -644,6 +694,7 @@ function clear() {
   chosen = null;
   region = null;
   $('detail').hidden = true;
+  $('detail').classList.remove('long');
   document.body.classList.remove('open');
   $('ring').hidden = true;
 }
@@ -661,7 +712,7 @@ function show(p) {
     whale.light(p);
     fly({ at: p.at, end: p.end, yaw: facing(p), zoom: clamp(.85 / (p.size + .05), 3.2, 8.5) }, before && whale.view.zoom > 2 ? before : null);
     wake();
-  } else if (tips) {
+  } else if (tips && p !== heart) {
     $('ring').style.left = tips[p.index][0] / 100 + '%';
     $('ring').style.top = tips[p.index][1] / 100 + '%';
     $('ring').hidden = false;
@@ -675,18 +726,63 @@ function leave() {
   if (location.hash) history.pushState(null, '', location.pathname + location.search);
   if (whale) whole();
 }
-function enter(i) {
+// A region, with its ten most starred projects or with all of them.
+function enter(i, all) {
+  const here = region === i, box = $('detail'), list = make('ul'), mine = projects.byStars.filter(p => p.region === i);
+  const total = mine.length.toLocaleString('en') + (mine.length === 1 ? ' project' : ' projects');
   endTour();
   clear();
   region = i;
-  if (location.hash) history.pushState(null, '', location.pathname + location.search);
-  const list = make('ul'), here = projects.byStars.filter(p => p.region === i);
-  here.slice(0, 10).forEach(p => list.append(option(p)));
-  $('detail').setAttribute('aria-label', 'Selected region');
-  $('detail').replaceChildren(closer(), make('h2', REGIONS[i]), make('p', here.length.toLocaleString('en') + ' projects', 'stars'), make('h3', 'Most stars'), list);
-  $('detail').hidden = false;
+  $('results').hidden = true;
+  $('search').value = '';
+  $('message').textContent = '';
+  box.setAttribute('aria-label', 'Selected region');
+  box.classList.toggle('long', !!all);
+  if (all) {
+    if (listed.region !== i) listed = { region: i, query: '', newest: false, top: 0 };
+    const count = make('p', '', 'stars'), sort = make('div', '', 'sort'), within = make('input');
+    count.setAttribute('role', 'status');
+    within.id = 'within';
+    within.type = 'search';
+    within.autocomplete = 'off';
+    within.placeholder = 'Filter this list';
+    within.setAttribute('aria-label', 'Filter this list');
+    within.value = listed.query;
+    const fill = () => {
+      const query = listed.query.trim().toLowerCase(), found = mine.filter(p => p.name.toLowerCase().includes(query));
+      if (listed.newest) found.sort((a, b) => b.hours - a.hours);
+      list.replaceChildren(...found.map(option));
+      count.textContent = query ? found.length.toLocaleString('en') + ' of ' + total : total;
+      for (const button of sort.children) button.setAttribute('aria-pressed', (button.textContent === 'Newest') === listed.newest);
+    };
+    for (const name of ['Most stars', 'Newest']) {
+      const button = make('button', name, 'plain');
+      button.type = 'button';
+      button.addEventListener('click', () => { listed.newest = name === 'Newest'; fill(); });
+      sort.append(button);
+    }
+    within.addEventListener('input', () => { listed.query = within.value; fill(); });
+    fill();
+    box.replaceChildren(closer(), make('h2', REGIONS[i]), count, sort, within, list);
+  } else {
+    const count = make('p', '', 'stars'), open = make('button', 'See all ' + total, 'link');
+    open.type = 'button';
+    open.addEventListener('click', () => visit(i, true));
+    count.append(open);
+    mine.slice(0, 10).forEach(p => list.append(option(p)));
+    box.replaceChildren(closer(), make('h2', REGIONS[i]), count, make('h3', 'Most stars'), list);
+  }
+  box.hidden = false;
+  box.scrollTop = all ? listed.top : 0;
   document.body.classList.add('open');
-  fly({ at: projects.middles[i], zoom: i === 4 || i === 7 ? 2.4 : 2.9, yaw: .3 });
+  if (whale && !here) fly({ at: projects.middles[i], zoom: i === 4 || i === 7 ? 2.4 : 2.9, yaw: .3 });
+}
+function visit(i, all) {
+  if (all) listed = { region: i, query: '', newest: false, top: 0 };
+  enter(i, all);
+  $('detail').focus({ preventScroll: true });
+  const to = '#' + slug(i) + (all ? ':all' : '');
+  if (location.hash !== to) history.pushState(null, '', to);
 }
 function endTour() { clearTimeout(touring); touring = 0; $('tour').textContent = 'Tour'; }
 function tour() {
@@ -709,7 +805,9 @@ function fromAddress() {
   try { name = decodeURIComponent(name); } catch { /* shown as it is */ }
   endTour();
   if (!name) { if (chosen || region !== null) { clear(); if (whale) whole(); } $('message').textContent = ''; return; }
-  const p = projects.find(p => p.name.toLowerCase() === name.toLowerCase());
+  const place = REGIONS.findIndex((_, i) => name === slug(i) || name === slug(i) + ':all');
+  if (place >= 0) { enter(place, name.endsWith(':all')); return; }
+  const p = everything().find(p => p.name.toLowerCase() === name.toLowerCase());
   if (p) { show(p); return; }
   clear();
   $('search').value = name;
@@ -721,7 +819,7 @@ function filter() {
   $('results').hidden = true;
   if (!query) { $('message').textContent = ''; return; }
   const rank = p => { const s = p.short.toLowerCase(); return s === query ? 0 : s.startsWith(query) ? 1 : 2; };
-  const found = projects.filter(p => p.name.toLowerCase().includes(query)).sort((a, b) => rank(a) - rank(b) || b.stars - a.stars || a.name.localeCompare(b.name));
+  const found = everything().filter(p => p.name.toLowerCase().includes(query)).sort((a, b) => rank(a) - rank(b) || b.stars - a.stars || a.name.localeCompare(b.name));
   found.slice(0, 20).forEach(p => $('results').append(option(p)));
   $('results').hidden = !found.length;
   $('message').textContent = found.length ? found.length.toLocaleString('en') + (found.length === 1 ? ' match.' : ' matches.') + (found.length > 20 ? ' Showing 20.' : '') : 'No matches.';
@@ -811,7 +909,7 @@ function controls() {
     wake();
   });
   const glide = by => {
-    const v = whale.view, to = { at: v.at, zoom: clamp(v.zoom * by, 1, 40), yaw: v.yaw, pitch: v.pitch };
+    const v = whale.view, to = { at: v.at, zoom: clamp(v.zoom * by, 1, GROW), yaw: v.yaw, pitch: v.pitch };
     stop();
     if (to.zoom < 1.02) to.at = [0, 0, 0];
     const pulse = whale.pulse;
@@ -861,14 +959,18 @@ async function init() {
     const projectText = await get('projects.txt');
     print = sum(projectText);
     // Every file is checked with the server, and the number in the address also keeps the picture from being an older one.
-    const [vesselText, tipText, hoursText, listText] = await Promise.all([
-      maybe('vessels.txt?' + print), maybe('tips.txt?' + print), maybe('hours.txt?' + print), maybe('../projects.tsv')]);
+    const [vesselText, tipText, hoursText, starText, listText] = await Promise.all([
+      maybe('vessels.txt?' + print), maybe('tips.txt?' + print), maybe('hours.txt?' + print), maybe('stars.txt?' + print), maybe('../projects.tsv')]);
     const table = lines(projectText).map(row => row.split('\t'));
     rows = table.length;
     projects = table.map(([group, hours, stars, name = ''], index) => ({ region: Number(group), hours: Number(hours), stars: Number(stars), name, index, short: name.split('/')[1] || '' }))
       .filter(p => VALID.test(p.name) && REGIONS[p.region] && Number.isFinite(p.hours) && p.stars >= 0);
     projects.byStars = [...projects].sort((a, b) => b.stars - a.stars || a.name.localeCompare(b.name));
     if (hoursText && Number.isFinite(Number(hoursText))) snapshot = Number(hoursText);
+    if (starText !== null && lines(starText).every(row => /^\d+\t\d+$/.test(row)) && !projects.some(p => p.name === 'anomalyco/blood')) {
+      growth = lines(starText).map(row => row.split('\t').map(Number));
+      heart = { name: 'anomalyco/blood', short: 'blood', stars: growth[growth.length - 1][1], at: [0, 0, 0], size: .36, end: 0, index: -1, region: -1 };
+    }
     if (listText !== null) {
       listLoaded = true;
       const list = lines(listText).map(row => row.split('\t')), head = list.shift();
@@ -882,6 +984,7 @@ async function init() {
     $('count').textContent = projects.length.toLocaleString('en') + ' projects' + (snapshot === null ? '' : ' on ' + day(snapshot));
     try {
       whale = new Whale($('stage'), vesselText || '');
+      if (heart) heart.at = [0, 1, 2].map(q => whale.tree.at[0][q] + [.08, -.12, .08][q]);
       projects.middles = REGIONS.map((_, i) => {
         // For the flippers and the tail, only the near one.
         const here = projects.filter(p => p.region === i && ((i !== 4 && i !== 7) || p.at[2] > 0));
@@ -891,7 +994,7 @@ async function init() {
         const button = make('button', name, 'region');
         button.type = 'button';
         button.append(make('small', projects.filter(p => p.region === i).length.toLocaleString('en') + ' projects'));
-        button.addEventListener('click', () => enter(i));
+        button.addEventListener('click', () => visit(i));
         $('regions').append(button);
         $('lines').append(document.createElementNS('http://www.w3.org/2000/svg', 'line'));
       });
