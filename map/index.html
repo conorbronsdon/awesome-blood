@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<meta name="description" content="Every public project written mostly in Blood, drawn as the blood vessels of a whale. Zoom in, follow a vessel and find yours.">
+<link rel="icon" href="icon.svg">
+<title>The Blood ecosystem, inside a whale</title>
+<style>
+:root { color-scheme: light; font-family: Inter, system-ui, sans-serif; color: #14090b; background: #efe6d6; --red: #9b0a1d; --card: #fbf7f0; --soft: #5d4644; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { overflow: hidden; background: radial-gradient(circle at 50% 42%, #f2ece2, #cfc7ba); }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.25rem, 2.4vw, 2rem); letter-spacing: -.02em; line-height: 1.1; }
+a { color: #85091a; text-underline-offset: .15em; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; }
+#stage.moving { cursor: grabbing; }
+#stage.over { cursor: pointer; }
+#lines { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#lines line { stroke: #14090b; stroke-opacity: .5; }
+.panel { background: var(--card); border-radius: .75rem; box-shadow: 0 .4rem 1.6rem #14090b40; }
+#top { position: fixed; top: max(1rem, env(safe-area-inset-top)); left: 1rem; width: min(23rem, calc(100vw - 2rem)); z-index: 3; }
+#count { color: var(--red); font-weight: 600; margin: .25rem 0 .7rem; }
+#search { width: 100%; padding: .7rem .85rem; border: 1px solid #b9a79c; border-radius: .6rem; background: var(--card); }
+#results { list-style: none; margin: .35rem 0 0; padding: .25rem; max-height: min(19rem, 45vh); overflow-y: auto; }
+.pick { display: flex; justify-content: space-between; gap: 1rem; width: 100%; padding: .5rem .6rem; border: 0; border-radius: .45rem; background: none; text-align: left; overflow-wrap: anywhere; }
+.pick:hover, .pick:focus-visible { background: #efdcd2; }
+.pick span:last-child { white-space: nowrap; color: var(--red); font-weight: 600; }
+#message { min-height: 1.3em; margin: .4rem .1rem 0; font-size: .9rem; color: var(--soft); }
+#message:not(:empty) { display: inline-block; padding: .2rem .5rem; border-radius: .4rem; background: #fbf7f0ee; }
+#detail { position: fixed; z-index: 3; top: 1rem; right: 1rem; width: min(22rem, calc(100vw - 2rem)); max-height: calc(100vh - 7rem); overflow-y: auto; padding: 1.1rem 1.2rem 1.2rem; }
+#detail h2 { font-size: 1.6rem; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; padding-right: 2rem; }
+#detail .owner { color: var(--soft); overflow-wrap: anywhere; padding-right: 2rem; }
+#detail p { margin-top: .5rem; line-height: 1.4; }
+#detail .stars { color: var(--red); font-size: 1.25rem; font-weight: 650; }
+#detail .small { font-size: .9rem; color: var(--soft); }
+#detail h3 { margin: 1rem 0 .2rem; font-size: .95rem; }
+#detail ul { list-style: none; margin: 0 -.6rem; padding: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+.main { display: inline-block; padding: .5rem .85rem; border: 1px solid var(--red); border-radius: .5rem; background: var(--red); color: #fff; text-decoration: none; }
+.plain { padding: .5rem .85rem; border: 1px solid #b9a79c; border-radius: .5rem; background: none; }
+.close { position: absolute; top: .6rem; right: .6rem; width: 2.25rem; height: 2.25rem; border: 0; border-radius: 50%; background: none; font-size: 1.3rem; line-height: 1; }
+.close:hover { background: #efdcd2; }
+#tools { position: fixed; z-index: 2; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); display: flex; gap: .4rem; }
+#tools button { flex: none; white-space: nowrap; min-width: 2.75rem; height: 2.75rem; padding: 0 .8rem; border: 0; font-weight: 600; }
+#tools button:hover { background: #efdcd2; }
+#foot { position: fixed; z-index: 2; left: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); max-width: min(34rem, calc(100vw - 33rem)); font-size: .85rem; line-height: 1.4; color: var(--soft); }
+.tag { position: fixed; z-index: 1; top: 0; left: 0; display: flex; gap: .4rem; padding: .22rem .5rem; border: 0; border-radius: .4rem; background: #fbf7f0ee; box-shadow: 0 .15rem .5rem #14090b30; font-size: .85rem; font-weight: 600; white-space: nowrap; transition: opacity .2s; will-change: transform; pointer-events: none; }
+.tag span { color: var(--red); }
+.tag.off { opacity: 0; }
+#tip { z-index: 4; background: #14090b; color: #fff; }
+#tip span { color: #ff9c9c; }
+.region { position: fixed; z-index: 1; top: 0; left: 0; padding: .25rem .5rem; border: 0; border-radius: .45rem; background: none; text-align: left; font-weight: 650; line-height: 1.2; white-space: nowrap; }
+.region small { display: block; font-weight: 400; color: var(--soft); }
+.region:hover, .region:focus-visible { background: var(--card); }
+#still { position: relative; margin: 11rem auto 0; max-width: 1920px; }
+#still img { display: block; width: 100%; height: auto; }
+#ring { position: absolute; width: 34px; height: 34px; border: 3px solid #fffaf2; border-radius: 50%; box-shadow: 0 0 0 3px var(--red), 0 0 12px 4px #14090b; transform: translate(-50%, -50%); }
+body.flat { overflow: auto; }
+body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.flat #foot { display: none; }
+@media (max-width: 760px) {
+  #foot { display: none; }
+  #detail { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 46vh; border-radius: 1rem 1rem 0 0; padding-bottom: max(1.2rem, env(safe-area-inset-bottom)); }
+  #tools { left: 1rem; justify-content: space-between; gap: .3rem; }
+  #tools button { padding: 0 .6rem; font-size: .9rem; }
+  #turn { display: none; }
+  body.open #message { position: absolute; clip-path: inset(50%); }
+  body.open #tools, body.open #regions { display: none; }
+  #lines { display: none; }
+  #regions { position: fixed; z-index: 2; left: 0; right: 0; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.4rem); display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding: .3rem 1rem; }
+  .region { position: static; transform: none !important; background: var(--card); flex: none; font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0" role="application" aria-label="The whale. Arrow keys move, plus and minus zoom, the bracket keys turn it, 0 shows all of it. To pick a project, use the search box."></canvas>
+<svg id="lines" aria-hidden="true"></svg>
+<div id="tags" aria-hidden="true"></div>
+<header id="top">
+  <h1>The Blood ecosystem</h1>
+  <p id="count">Loading</p>
+  <input id="search" type="search" autocomplete="off" placeholder="Find a project" aria-label="Find a project" disabled aria-describedby="message">
+  <ul id="results" class="panel" aria-label="Search results" hidden></ul>
+  <p id="message" role="status" aria-live="polite"></p>
+</header>
+<nav id="regions" aria-label="Regions"></nav>
+<section id="detail" class="panel" tabindex="-1" aria-label="Selected project" hidden></section>
+<div id="tools">
+  <button id="tour" class="panel" type="button">Tour</button>
+  <button id="pause" class="panel" type="button" aria-pressed="false">Pause</button>
+  <button id="turn" class="panel" type="button" aria-label="Turn the whale">&#8635;</button>
+  <button id="out" class="panel" type="button" aria-label="Zoom out">&minus;</button>
+  <button id="in" class="panel" type="button" aria-label="Zoom in">+</button>
+  <button id="whole" class="panel" type="button">Whole whale</button>
+</div>
+<p id="foot">The heart is the compiler. Each vessel ends in one public project written mostly in Blood, and is thicker the more projects and stars it feeds. Regions are approximate. <a href="https://github.com/conorbronsdon/awesome-blood">The list we check</a> · <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/map/TRACKER.md">What's new and growing</a> · Data: Blood Watch, GitHub, ExtraBinoss</p>
+<div id="still" hidden>
+  <img alt="A whale filled with blood vessels. Each vessel ends at a Blood project, grouped by region." width="1920" height="1080">
+  <span id="ring" hidden aria-hidden="true"></span>
+</div>
+<div id="tip" class="tag off" aria-hidden="true"></div>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const REGIONS = ['AI and agents', 'Audio, video and design', 'Libraries', 'Desktop and mobile apps',
+  'Developer tools', 'Web, data and networks', 'Systems', 'Games', 'Learning'];
+// Which way each region's label sits from its middle, in the whale's own units.
+const AWAY = [[-1.6, 2.1], [-1.6, -1.7], [-.4, 2.0], [2.5, -2.2], [-2.6, -.9], [1.9, -1.9], [2.2, -1.5], [-1.9, 1.5], [.2, 1.7]];
+const STATUS = {
+  pass: 'Passes blood check as published.', update: 'Passes after blood pkg update.',
+  older: "Doesn't pass on this release on Linux. It may be fine on the release or system it was written for.",
+  untested: 'Not checked.', other: 'Not a Blood program.'
+};
+const VALID = /^[A-Za-z0-9-]{1,39}\/[\w.-]{1,100}$/;
+const START = Date.UTC(2026, 11, 12);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const ramp = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const mix = (a, b, t) => a + (b - a) * t;
+const blend = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const lines = text => text.replace(/\r/g, '').replace(/\n$/, '').split('\n');
+const day = hours => new Date(START + hours * 36000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const about = n => n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n);
+const get = async path => {
+  const response = await fetch(path, { cache: 'no-cache' });
+  if (!response.ok) throw new Error('Could not load ' + path);
+  return response.text();
+};
+
+let projects = [], rows = 0, print = 0, curated = new Map(), listLoaded = false, snapshot = null, tips = null;
+let chosen = null, whale = null;
+
+// The same sum as in main.blood.
+function sum(text) {
+  let h = 2166136261;
+  for (const byte of new TextEncoder().encode(text.replace(/\r/g, ''))) h = Math.imul(h ^ byte, 16777619) >>> 0;
+  return h;
+}
+
+// ---- The tree, as main.blood wrote it to vessels.txt.
+
+function plant(text) {
+  const written = lines(text);
+  if (!written.every((row, i) => (i ? /^-?\d+( -?\d+){7}$/ : /^-?\d+( -?\d+){4}$/).test(row))) throw new Error('vessels.txt is damaged');
+  const table = written.map(row => row.split(' ').map(Number));
+  const [x, y, z, arteries, check] = table.shift(), root = [x, y, z].map(v => v / 1000);
+  // Files from different weeks would put names on the wrong vessels.
+  if (check !== print || table.length !== rows + arteries) throw new Error('vessels.txt does not fit projects.txt');
+  const at = [root], up = [0], way = [0], bend = [root], ends = [];
+  for (const [from, steps, cx, cy, cz, tx, ty, tz] of table) {
+    if (from >= at.length || steps < 1 || steps > 1000) throw new Error('vessels.txt is damaged');
+    const a = at[from], c = [cx / 1000, cy / 1000, cz / 1000], b = [tx / 1000, ty / 1000, tz / 1000];
+    let last = from;
+    for (let i = 1; i <= steps; i++) {
+      const s = i / steps, n = 1 - s, r = (i - 1) / steps;
+      at.push([0, 1, 2].map(q => a[q] * n * n + c[q] * 2 * n * s + b[q] * s * s));
+      bend.push([0, 1, 2].map(q => at[last][q] + ((c[q] - a[q]) * 2 * (1 - r) + (b[q] - c[q]) * 2 * r) * .5 / steps));
+      up.push(last);
+      way.push(way[last] + apart(at[at.length - 1], at[last]));
+      last = at.length - 1;
+    }
+    ends.push(last);
+  }
+  const flow = new Float32Array(at.length);
+  for (const p of projects) { p.end = ends[arteries + p.index]; p.at = at[p.end]; p.size = .017 + .0115 * p.stars ** .36; flow[p.end] += 1 + Math.sqrt(p.stars); }
+  for (let i = at.length - 1; i > 0; i--) flow[up[i]] += flow[i];
+  return { at, up, way, bend, flow };
+}
+
+// ---- Drawing. The tubes are the same as in main.blood: each piece is a small box in which a shader finds the tube.
+
+const COMMON = `
+uniform vec4 turn; uniform vec3 focus; uniform vec4 lens; uniform vec2 size, middle; uniform vec4 beat;
+float ramp(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0., 1.); return t * t * (3. - 2. * t); }
+vec3 swim(vec3 p) { float f = ramp(-4., 8., p.x); p.y += beat.y * (.34 * f * f * sin(beat.x * 1.3 - p.x * .28) + .05 * sin(beat.x * 1.3)); return p; }
+vec4 look(vec3 p) {
+  p = swim(p);
+  float x = p.x * turn.x + p.z * turn.y, z = p.z * turn.x - p.x * turn.y;
+  float y = p.y * turn.z - z * turn.w, d = p.y * turn.w + z * turn.z;
+  float k = lens.x * lens.y / max(.5, lens.y - (d - focus.z));
+  return vec4(middle.x + (x - focus.x) * k, middle.y + (y - focus.y) * k, d - focus.z, k);
+}`;
+const VERTEX = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 pa; layout(location=1) in vec3 pb; layout(location=2) in vec4 width; layout(location=3) in vec2 kind;
+flat out vec3 a, b; flat out vec4 r; flat out vec4 hue; flat out vec2 fog;
+${COMMON}
+float thump(float t) {
+  float p = fract(t);
+  return ramp(0., .07, p) * (1. - ramp(.07, .26, p)) + .6 * ramp(.24, .31, p) * (1. - ramp(.31, .52, p));
+}
+float haze(float z) {
+  float whole = .42 * ramp(1.2, -3.6, z + focus.z), near = ramp(0., 1., min(1., .8 / lens.z));
+  return whole + (.8 * ramp(.25, -2.6, z) - whole) * near;
+}
+void main() {
+  vec4 sa = look(pa), sb = look(pb);
+  float ka = ramp(lens.z, lens.z * .55, sa.z), kb = ramp(lens.z, lens.z * .55, sb.z);
+  if (kind.x > 2.5) { ka = kb = ramp(lens.z + 1.2, lens.z + .8, sa.z); }
+  // kind.x: 0 a vessel, 1 a project, 2 the lit way to one, 3 the heart
+  float swell = kind.x < .5 || kind.x == 2. ? 1. : 0.;
+  float wa = width.x * (1. + .2 * swell * thump(beat.x * .95 - width.z * .045));
+  float wb = width.y * (1. + .2 * swell * thump(beat.x * .95 - width.w * .045));
+  float glow = kind.x == 2. ? ramp(beat.w + .15, beat.w - .15, width.w) : 0.;
+  if (kind.x == 2.) { wa *= 1. + .25 * glow; wb *= 1. + .25 * glow; }
+  if (kind.x == 1. && kind.y > .5) { wa *= kind.y; wb *= kind.y; }
+  float least = kind.x > 2.5 ? 0. : .6;
+  float ra = max(least, wa * sa.w) * ka, rb = max(least, wb * sb.w) * kb;
+  if (max(ka, kb) < .01 || (kind.x == 2. && glow < .01)) { gl_Position = vec4(2., 2., 2., 1.); return; }
+  a = vec3(sa.xy, sa.z); b = vec3(sb.xy, sb.z); r = vec4(ra, rb, sa.w, 0.);
+  fog = vec2(haze(sa.z), haze(sb.z)) * (1. - glow);
+  float thick = clamp(width.y / .12, 0., 1.);
+  // The blood runs outward as a faint lighter wave.
+  float wave = kind.x == 0. ? .22 * pow(max(0., sin(width.w * 1.5 - beat.x * 1.7)), 10.) : 0.;
+  vec3 red = kind.x == 1. ? vec3(.70, .014, .034) : kind.x > 2.5 ? vec3(.66, .010, .028) : mix(vec3(.40, .010, .022), vec3(.68, .012, .030), thick);
+  float hot = max(max(glow, wave), kind.x == 1. ? clamp(kind.y, 0., 1.) * .8 : 0.);
+  hue = vec4(mix(red, vec3(1., .15, .05), hot), kind.x == 1. || kind.x > 2.5 ? .85 : .25 + .6 * max(thick, glow));
+  float big = max(ra, rb) + 1.5;
+  vec2 way = b.xy - a.xy, along = length(way) > .001 ? normalize(way) : vec2(1., 0.);
+  float s = float(gl_VertexID & 1), t = float(gl_VertexID >> 1) * 2. - 1.;
+  vec2 p = mix(a.xy, b.xy, s) + along * (s * 2. - 1.) * big + vec2(-along.y, along.x) * t * big;
+  gl_Position = vec4(p / size * 2. - 1., 0., 1.);
+}`;
+const FRAGMENT = `#version 300 es
+precision highp float;
+flat in vec3 a, b; flat in vec4 r; flat in vec4 hue; flat in vec2 fog;
+out vec4 color;
+float ramp(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0., 1.); return t * t * (3. - 2. * t); }
+void main() {
+  vec3 along = vec3(b.xy - a.xy, (b.z - a.z) * r.z);
+  float far = length(along); vec3 u = along / (far + .0001);
+  vec2 p = gl_FragCoord.xy - a.xy;
+  float q = dot(p, p), h = dot(p, u.xy), flatness = 1. - u.z * u.z, best = -1e6, at = 0.;
+  vec3 n = vec3(0., 0., 1.);
+  if (flatness > .0005 && far > .01) {
+    float rad = (r.x + r.y) * .5;
+    for (int pass = 0; pass < 2; pass++) {
+      float inside = h * h * u.z * u.z - flatness * (q - h * h - rad * rad);
+      if (inside < 0.) break;
+      float d = (h * u.z + sqrt(inside)) / flatness, s = (h + d * u.z) / far;
+      if (s < 0. || s > 1.) break;
+      if (pass == 0) { rad = mix(r.x, r.y, s); continue; }
+      best = d; at = s; n = (vec3(p, d) - u * s * far) / rad;
+    }
+  }
+  if (q < r.x * r.x) { float d = sqrt(r.x * r.x - q); if (d > best) { best = d; at = 0.; n = vec3(p, d) / r.x; } }
+  vec2 e = p - along.xy; float q2 = dot(e, e);
+  if (q2 < r.y * r.y) { float d = sqrt(r.y * r.y - q2); if (along.z + d > best) { best = along.z + d; at = 1.; n = vec3(e, d) / r.y; } }
+  if (best < -9e5) discard;
+  float near = a.z + best / r.z;
+  gl_FragDepth = clamp(.5 - near / 40., 0., 1.);
+  float wrap = clamp((dot(n, normalize(vec3(-.55, .75, .65))) + .35) / 1.35, 0., 1.);
+  float light = .24 + .95 * wrap + .2 * (.5 + .5 * n.y);
+  vec3 mirror = vec3(2. * n.z * n.xy, 2. * n.z * n.z - 1.);
+  float shine = ramp(.80, .95, dot(mirror, normalize(vec3(-.50, .72, .55)))), edge = 1. - clamp(n.z, 0., 1.);
+  float s = (shine + edge * edge * edge * .3) * hue.w;
+  vec3 c = hue.rgb * light + s * vec3(1., .93, .90);
+  color = vec4(pow(clamp(mix(c, vec3(.76, .70, .63), mix(fog.x, fog.y, at)), 0., 1.), vec3(.4545)), 1.);
+}`;
+
+class Whale {
+  constructor(canvas, text) {
+    const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'high-performance' });
+    if (!gl) throw new Error('no WebGL 2');
+    this.gl = gl;
+    this.canvas = canvas;
+    this.tree = plant(text);
+    this.program = this.build();
+    this.names = Object.fromEntries(['turn', 'focus', 'lens', 'size', 'middle', 'beat'].map(n => [n, gl.getUniformLocation(this.program, n)]));
+    this.vessels = this.batch(this.pipes());
+    this.balls = this.batch(this.ends());
+    this.lit = this.batch(new Float32Array(0));
+    this.heart = this.batch(new Float32Array(36));
+    this.scale = Math.min(2, Math.max(1.5, devicePixelRatio || 1));
+    this.view = { at: [0, 0, 0], zoom: 1, yaw: .18, pitch: .16 };
+    this.clock = 0;
+    this.pulse = 0;
+    this.reach = 0;
+  }
+  build() {
+    const gl = this.gl, program = gl.createProgram();
+    for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(shader));
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(program));
+    return program;
+  }
+  batch(data) {
+    const gl = this.gl, array = gl.createVertexArray(), buffer = gl.createBuffer();
+    gl.bindVertexArray(array);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+    [[3, 0], [3, 12], [4, 24], [2, 40]].forEach(([n, from], i) => {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, n, gl.FLOAT, false, 48, from);
+      gl.vertexAttribDivisor(i, 1);
+    });
+    return { array, buffer, count: data.length / 12 };
+  }
+  fill(batch, data) {
+    const gl = this.gl;
+    gl.bindBuffer(gl.ARRAY_BUFFER, batch.buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+    batch.count = data.length / 12;
+  }
+  wide(i) { return .0125 * this.tree.flow[i] ** .36; }
+  // The piece that ends at node j, in two halves so that it follows its curve.
+  piece(out, j, kind) {
+    const { at, up, way, bend, flow } = this.tree, i = up[j];
+    const end = this.wide(j), start = i && flow[i] < flow[j] * 1.6 ? this.wide(i) : end;
+    const half = [0, 1, 2].map(q => (at[i][q] + 2 * bend[j][q] + at[j][q]) / 4), mid = (start + end) / 2, on = (way[i] + way[j]) / 2;
+    out.push(...at[i], ...half, start, mid, way[i], on, kind, 0, ...half, ...at[j], mid, end, on, way[j], kind, 0);
+  }
+  pipes() {
+    const out = [];
+    for (let j = 1; j < this.tree.at.length; j++) if (this.tree.flow[j] > 0) this.piece(out, j, 0);
+    return new Float32Array(out);
+  }
+  ends() {
+    const out = new Float32Array(rows * 12);
+    for (const p of projects) out.set([...p.at, ...p.at, p.size, p.size, 0, 0, 1, 0], p.index * 12);
+    return out;
+  }
+  mark(project, value) {
+    if (!project) return;
+    const gl = this.gl;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.balls.buffer);
+    gl.bufferSubData(gl.ARRAY_BUFFER, project.index * 48 + 44, new Float32Array([value]));
+  }
+  light(project) {
+    const out = [];
+    if (project) for (let j = project.end; j > 0; j = this.tree.up[j]) this.piece(out, j, 2);
+    this.fill(this.lit, new Float32Array(out));
+    this.reach = project ? this.tree.way[project.end] : 0;
+  }
+  // The way along the vessels between two points of the tree.
+  route(a, b) {
+    const { up, at } = this.tree, first = [a], back = [b];
+    while (first[first.length - 1]) first.push(up[first[first.length - 1]]);
+    while (back[back.length - 1]) back.push(up[back[back.length - 1]]);
+    while (first.length > 1 && back.length > 1 && first[first.length - 2] === back[back.length - 2]) { first.pop(); back.pop(); }
+    const way = [...first, ...back.reverse().slice(1)].map(i => at[i]), far = [0];
+    for (let i = 1; i < way.length; i++) far.push(far[i - 1] + apart(way[i], way[i - 1]));
+    const long = far[far.length - 1];
+    const on = d => {
+      const i = far.findIndex(f => f >= d);
+      return i < 1 ? way[i < 0 ? way.length - 1 : 0] : blend(way[i - 1], way[i], (d - far[i - 1]) / (far[i] - far[i - 1] || 1));
+    };
+    // Corners are taken off, so the camera glides.
+    return { long, at: d => {
+      const room = Math.min(.9, d, long - d), sum = [0, 0, 0];
+      for (let i = -6; i <= 6; i++) on(d + room * i / 6).forEach((v, q) => { sum[q] += v / 13; });
+      return sum;
+    } };
+  }
+  resize() {
+    const box = this.canvas.getBoundingClientRect();
+    this.w = box.width; this.h = box.height;
+    // Not more than about five million points, so that big screens stay smooth.
+    const scale = Math.min(this.scale, Math.sqrt(5e6 / Math.max(1, box.width * box.height)));
+    const w = Math.max(1, Math.round(box.width * scale)), h = Math.max(1, Math.round(box.height * scale));
+    if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
+    this.dense = w / Math.max(1, box.width);
+  }
+  // Everything the shader and `look` need, in CSS pixels.
+  lens() {
+    const v = this.view, cy = Math.cos(v.yaw), sy = Math.sin(v.yaw), cp = Math.cos(v.pitch), sp = Math.sin(v.pitch);
+    const narrow = this.w <= 760, open = document.body.classList.contains('open');
+    const z = v.at[2] * cy - v.at[0] * sy;
+    return { cy, sy, cp, sp, fx: v.at[0] * cy + v.at[2] * sy, fy: v.at[1] * cp - z * sp, fz: v.at[1] * sp + z * cp,
+      k: Math.min(this.w / 17.6, this.h / 7.6) * v.zoom, far: 24 / Math.sqrt(v.zoom), cut: 2.4 / Math.max(.001, v.zoom - .99),
+      // Leaves room for the card.
+      mx: (open && !narrow ? (this.w - 384) / 2 : this.w / 2) + (narrow ? 0 : this.w * .012 / v.zoom), my: this.h * (open && narrow ? .36 : .53),
+      much: .7 / v.zoom };
+  }
+  look(l, p) {
+    const f = ramp(-4, 8, p[0]), t = this.clock * 1.3;
+    const py = p[1] + l.much * (.34 * f * f * Math.sin(t - p[0] * .28) + .05 * Math.sin(t));
+    const x = p[0] * l.cy + p[2] * l.sy, z = p[2] * l.cy - p[0] * l.sy, y = py * l.cp - z * l.sp, d = py * l.sp + z * l.cp;
+    const k = l.k * l.far / Math.max(.5, l.far - (d - l.fz));
+    return { x: l.mx + (x - l.fx) * k, y: l.my - (y - l.fy) * k, z: d - l.fz, k };
+  }
+  kept(l, z) { return ramp(l.cut, l.cut * .55, z); }
+  // How far a move on the screen is in the whale.
+  drag(dx, dy) {
+    const l = this.lens(), v = this.view, x = -dx / l.k, y = dy / l.k, z = -y * l.sp;
+    v.at = this.hold([v.at[0] + x * l.cy - z * l.sy, v.at[1] + y * l.cp, v.at[2] + x * l.sy + z * l.cy]);
+  }
+  deeper(d) {
+    const l = this.lens(), v = this.view, z = d * l.cp;
+    v.at = this.hold([v.at[0] - z * l.sy, v.at[1] + d * l.sp, v.at[2] + z * l.cy]);
+  }
+  hold(p) { return [clamp(p[0], -7.5, 8.2), clamp(p[1], -3.6, 3.4), clamp(p[2], -3.4, 3.4)]; }
+  draw() {
+    const gl = this.gl, l = this.lens(), d = this.dense, thump = this.thump(this.clock * .95 + .06);
+    const root = this.tree.at[0], b = 1 + .1 * thump, heart = [];
+    for (const part of [[-.1, .1, .12], [.16, .12, -.05], [.05, -.12, .1]])
+      heart.push(...part.map((v, q) => root[q] + v * b), root[0] + .13, root[1] - .46 * b, root[2] + .1, .36 * b, .13 * b, 0, 0, 3, 0);
+    this.fill(this.heart, new Float32Array(heart));
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.useProgram(this.program);
+    gl.uniform4f(this.names.turn, l.cy, l.sy, l.cp, l.sp);
+    gl.uniform3f(this.names.focus, l.fx, l.fy, l.fz);
+    gl.uniform4f(this.names.lens, l.k * d, l.far, l.cut, 0);
+    gl.uniform2f(this.names.size, this.canvas.width, this.canvas.height);
+    gl.uniform2f(this.names.middle, l.mx * d, this.canvas.height - l.my * d);
+    gl.uniform4f(this.names.beat, this.clock, l.much, 0, this.pulse * (this.reach + .3));
+    for (const batch of [this.vessels, this.lit, this.balls, this.heart]) {
+      if (!batch.count) continue;
+      gl.bindVertexArray(batch.array);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, batch.count);
+    }
+  }
+  thump(t) {
+    const p = t - Math.floor(t);
+    return ramp(0, .07, p) * (1 - ramp(.07, .26, p)) + .6 * ramp(.24, .31, p) * (1 - ramp(.31, .52, p));
+  }
+}
+
+// ---- Moving around.
+
+let flight = null, touring = 0, still = calm.matches, dirty = true, over = null, region = null, last = 0, slow = 0, placed = 0;
+const wake = () => { dirty = true; };
+
+function fly(to, from, seconds) {
+  const v = whale.view, start = { at: v.at, zoom: v.zoom, yaw: v.yaw, pitch: v.pitch };
+  // Turns the short way round.
+  const yaw = start.yaw + ((to.yaw - start.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+  const path = from && whale.route(from.end, to.end), long = path ? path.long : apart(start.at, to.at);
+  const dip = to.zoom > 2 && start.zoom > 2 ? clamp(2.6 / (long + .6), .42, 1) : 1;
+  const time = seconds || clamp(1.1 + long * .16, 1.2, 2.6);
+  const step = s => {
+    v.zoom = start.zoom * (to.zoom / start.zoom) ** s * dip ** (Math.sin(Math.PI * s) ** 2);
+    v.yaw = mix(start.yaw, yaw, s);
+    v.pitch = mix(start.pitch, to.pitch ?? .16, s);
+    // The end stays in the picture while the zoom changes.
+    const even = Math.abs(to.zoom / start.zoom - 1) < .05 ? s : (start.zoom / v.zoom * (dip ** (Math.sin(Math.PI * s) ** 2)) - 1) / (start.zoom / to.zoom - 1);
+    v.at = path ? path.at(long * s) : blend(start.at, to.at, clamp(even, 0, 1));
+  };
+  if (calm.matches) { step(1); whale.pulse = 1; flight = null; wake(); return; }
+  whale.pulse = 0;
+  flight = { step, time, since: 0 };
+}
+function stop() { flight = null; if (chosen) whale.pulse = 1; endTour(); }
+function facing(p) {
+  // Shows a project from its own side of the body, turned a little.
+  const side = p.at[2] < -.15 ? -1 : 1;
+  return side > 0 ? .32 : Math.PI - .32;
+}
+const whole = () => fly({ at: [0, 0, 0], zoom: 1, yaw: .18 }, null, 1.6);
+
+function zoom(by, x, y) {
+  stop();
+  const v = whale.view, l = whale.lens(), next = clamp(v.zoom * by, 1, 40), ratio = next / v.zoom;
+  if (ratio === 1) return;
+  if (x !== undefined && ratio > 1) {
+    // Goes for what is under the pointer.
+    let best = null, near = 90;
+    for (const p of projects) {
+      const s = whale.look(l, p.at), d = Math.hypot(s.x - x, s.y - y) - Math.min(30, p.size * s.k);
+      if (whale.kept(l, s.z) > .3 && d - s.z * 12 < near) { near = d - s.z * 12; best = s; }
+    }
+    if (best) whale.deeper(best.z * Math.min(1, (ratio - 1) * 2));
+  }
+  if (x !== undefined) whale.drag(-(x - l.mx) * (1 - 1 / ratio), -(y - l.my) * (1 - 1 / ratio));
+  v.zoom = next;
+  if (next < 1.02) v.at = [0, 0, 0];
+  wake();
+}
+function pick(x, y) {
+  // A tag lets everything through to the whale, so that a drag or a pinch can start on it. A click on it counts here.
+  for (const { el, p } of shown) {
+    const b = el.getBoundingClientRect();
+    if (x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) return p;
+  }
+  const l = whale.lens();
+  let best = null, score = Infinity;
+  for (const p of projects) {
+    const s = whale.look(l, p.at), kept = whale.kept(l, s.z);
+    if (kept < .4 || (l.cut < 3 && s.z < -2)) continue;
+    const r = p.size * s.k * kept, d = Math.hypot(s.x - x, s.y - y);
+    // Inside a ball the nearest one wins. Outside, the closest.
+    const value = d < r ? -100 - s.z : d - r;
+    if (value < 13 && value < score) { score = value; best = p; }
+  }
+  return best;
+}
+
+// ---- Labels.
+
+const tagPool = [];
+let shown = [];
+function label(el, p) {
+  const count = document.createElement('span');
+  count.textContent = '★ ' + about(p.stars);
+  el.replaceChildren(p.short, count);
+}
+function place(l) {
+  const taken = [], want = [], limit = whale.view.zoom < 1.5 ? 8 : whale.w < 760 ? 12 : 26;
+  const block = id => { const b = $(id).getBoundingClientRect(); if (b.width) taken.push([b.left - 6, b.top - 6, b.right + 6, b.bottom + 6]); };
+  ['top', 'detail', 'tools'].forEach(block);
+  if (whale.view.zoom < 1.7) block('foot');
+  if (whale.view.zoom < 1.7 && whale.w > 760) for (const el of $('regions').children) { const b = el.getBoundingClientRect(); taken.push([b.left, b.top, b.right, b.bottom]); }
+  // Nothing covers the project we came for.
+  if (chosen) { const s = whale.look(l, chosen.at), r = chosen.size * s.k; taken.push([s.x - r, s.y - r, s.x + r - 2, s.y + r]); }
+  const order = chosen ? [chosen, ...projects.byStars] : projects.byStars;
+  const enough = whale.view.zoom < 1.5 ? 300 : whale.view.zoom < 3 ? 60 : whale.view.zoom < 5 ? 10 : 0;
+  for (const p of order) {
+    if (want.length >= limit) break;
+    if (p !== chosen && (p.stars < enough || want.includes(p))) { if (p.stars < enough) break; continue; }
+    const s = whale.look(l, p.at);
+    if (s.x < 0 || s.y < 0 || s.x > whale.w || s.y > whale.h || whale.kept(l, s.z) < .6 || (l.cut < 3 && s.z < -.9 && p !== chosen)) continue;
+    const x = s.x + p.size * s.k + 6, y = s.y - 13, box = [x, y, x + 62 + p.short.length * 7.6, y + 27];
+    if (box[2] > whale.w - 4 || taken.some(t => box[0] < t[2] + 4 && t[0] < box[2] + 4 && box[1] < t[3] + 3 && t[1] < box[3] + 3)) continue;
+    taken.push(box);
+    want.push(p);
+  }
+  for (const t of tagPool) if (t.p && !want.includes(t.p)) { t.p = null; t.el.classList.add('off'); }
+  for (const p of want) {
+    if (tagPool.some(t => t.p === p)) continue;
+    let t = tagPool.find(t => !t.p);
+    if (!t) {
+      t = { el: document.createElement('div') };
+      t.el.className = 'tag off';
+      $('tags').append(t.el);
+      tagPool.push(t);
+    }
+    t.p = p;
+    label(t.el, p);
+    t.el.classList.remove('off');
+  }
+  shown = tagPool.filter(t => t.p);
+}
+function follow(l) {
+  for (const { el, p } of shown) {
+    const s = whale.look(l, p.at);
+    el.style.transform = `translate(${(s.x + p.size * s.k + 6).toFixed(1)}px, ${(s.y - 13).toFixed(1)}px)`;
+  }
+  const near = whale.w > 760 && whale.view.zoom < 1.7;
+  $('regions').style.visibility = near || whale.w <= 760 ? '' : 'hidden';
+  $('lines').style.visibility = near ? '' : 'hidden';
+  $('foot').style.visibility = near ? '' : 'hidden';
+  if (near) REGIONS.forEach((_, i) => {
+    const el = $('regions').children[i], line = $('lines').children[i], s = whale.look(l, projects.middles[i]);
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const x = clamp(s.x + AWAY[i][0] * l.k - w / 2, 8, whale.w - w - 8), y = clamp(s.y - AWAY[i][1] * l.k - h / 2, 8, whale.h - h - 70);
+    el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    for (const [k, v] of [['x1', x + w / 2], ['y1', AWAY[i][1] > 0 ? y + h : y], ['x2', s.x], ['y2', s.y]]) line.setAttribute(k, v.toFixed(1));
+  });
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (document.hidden) { last = now; return; }
+  const gap = Math.min(.1, (now - last) / 1000 || 0);
+  last = now;
+  if (whale.gl.isContextLost() || (!flight && still && !dirty)) return;
+  dirty = false;
+  if (!still) whale.clock += gap;
+  if (flight) {
+    flight.since += gap;
+    const s = Math.min(1, flight.since / flight.time);
+    flight.step(ramp(0, 1, s));
+    whale.pulse = Math.min(1, s * 1.15);
+    if (s === 1) { flight = null; placed = 0; }
+  }
+  whale.resize();
+  whale.draw();
+  const l = whale.lens();
+  if (now - placed > (flight ? 400 : 250) || still) { placed = now; place(l); }
+  follow(l);
+  // A slow graphics card gets a coarser picture.
+  slow = gap > .034 ? slow + 1 : Math.max(0, slow - .5);
+  if (slow > 40 && whale.scale > .75) { whale.scale *= .8; slow = 0; }
+}
+
+// ---- The card, the search box and the tour.
+
+const make = (name, text, kind) => { const el = document.createElement(name); if (text) el.textContent = text; if (kind) el.className = kind; return el; };
+const link = (text, href, kind) => { const a = make('a', text, kind); a.href = href; return a; };
+function option(p) {
+  const li = make('li'), button = make('button', '', 'pick');
+  button.type = 'button';
+  button.append(make('span', p.name), make('span', '★ ' + p.stars.toLocaleString('en')));
+  button.addEventListener('click', () => { endTour(); choose(p); $('detail').focus({ preventScroll: true }); });
+  li.append(button);
+  return li;
+}
+function closer() {
+  const button = make('button', '×', 'close');
+  button.type = 'button';
+  button.setAttribute('aria-label', 'Close');
+  button.addEventListener('click', () => { leave(); $('search').focus({ preventScroll: true }); });
+  return button;
+}
+function card(p) {
+  const box = $('detail'), entry = curated.get(p.name.toLowerCase()), actions = make('div', '', 'actions');
+  box.setAttribute('aria-label', 'Selected project');
+  box.replaceChildren(closer(), make('p', p.name.split('/')[0], 'owner'), make('h2', p.short),
+    make('p', '★ ' + p.stars.toLocaleString('en') + ' stars', 'stars'));
+  if (entry) box.append(make('p', entry.description), make('p', 'Our check: ' + (STATUS[entry.status] || 'Not checked.'), 'small'));
+  box.append(make('p', REGIONS[p.region] + ' · created ' + day(p.hours) + (snapshot === null ? '' : ' · stars from ' + day(snapshot)), 'small'));
+  const copy = make('button', 'Copy link', 'plain');
+  copy.type = 'button';
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(location.href); $('message').textContent = 'Link copied.'; }
+    catch { $('message').textContent = 'Could not copy. Copy the address from your browser.'; }
+  });
+  actions.append(link('Open on GitHub', 'https://github.com/' + p.name, 'main'), copy);
+  box.append(actions);
+  if (whale) {
+    const near = projects.filter(q => q !== p).map(q => [apart(q.at, p.at), q]).sort((a, b) => a[0] - b[0]).slice(0, 12).map(v => v[1]);
+    const list = make('ul');
+    near.sort((a, b) => b.stars - a.stars).slice(0, 4).forEach(q => list.append(option(q)));
+    box.append(make('h3', 'Nearby'), list);
+  }
+  const more = make('p', '', 'small');
+  if (listLoaded && !entry) more.append(link('Yours? Add it to the list', 'https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md'), ' · ');
+  more.append(link('Wrong region? Fix it', 'https://github.com/conorbronsdon/awesome-blood/blob/main/map/regions.tsv'));
+  box.append(more);
+  box.hidden = false;
+  box.scrollTop = 0;
+  document.body.classList.add('open');
+}
+function clear() {
+  if (whale) { whale.mark(chosen, 0); whale.light(null); }
+  chosen = null;
+  region = null;
+  $('detail').hidden = true;
+  document.body.classList.remove('open');
+  $('ring').hidden = true;
+}
+function show(p) {
+  const before = chosen;
+  if (before === p) return;
+  clear();
+  chosen = p;
+  $('results').hidden = true;
+  $('search').value = '';
+  $('message').textContent = 'Showing ' + p.name + '.';
+  card(p);
+  if (whale) {
+    whale.mark(p, 1);
+    whale.light(p);
+    fly({ at: p.at, end: p.end, yaw: facing(p), zoom: clamp(.85 / (p.size + .05), 3.2, 8.5) }, before && whale.view.zoom > 2 ? before : null);
+    wake();
+  } else if (tips) {
+    $('ring').style.left = tips[p.index][0] / 100 + '%';
+    $('ring').style.top = tips[p.index][1] / 100 + '%';
+    $('ring').hidden = false;
+  }
+}
+function choose(p) { show(p); if (location.hash.slice(1) !== p.name) history.pushState(null, '', '#' + p.name); }
+function leave() {
+  endTour();
+  clear();
+  $('message').textContent = '';
+  if (location.hash) history.pushState(null, '', location.pathname + location.search);
+  if (whale) whole();
+}
+function enter(i) {
+  endTour();
+  clear();
+  region = i;
+  if (location.hash) history.pushState(null, '', location.pathname + location.search);
+  const list = make('ul'), here = projects.byStars.filter(p => p.region === i);
+  here.slice(0, 10).forEach(p => list.append(option(p)));
+  $('detail').setAttribute('aria-label', 'Selected region');
+  $('detail').replaceChildren(closer(), make('h2', REGIONS[i]), make('p', here.length.toLocaleString('en') + ' projects', 'stars'), make('h3', 'Most stars'), list);
+  $('detail').hidden = false;
+  document.body.classList.add('open');
+  fly({ at: projects.middles[i], zoom: i === 4 || i === 7 ? 2.4 : 2.9, yaw: .3 });
+}
+function endTour() { clearTimeout(touring); touring = 0; $('tour').textContent = 'Tour'; }
+function tour() {
+  if (touring) { endTour(); return; }
+  // The project with the most stars in each region, from the head to the tail.
+  const stops = [1, 0, 2, 3, 4, 8, 5, 6, 7].map(i => projects.byStars.find(p => p.region === i)).filter(Boolean);
+  let i = 0;
+  const next = () => {
+    if (i === stops.length) { leave(); return; }
+    show(stops[i++]);
+    history.replaceState(null, '', '#' + chosen.name);
+    touring = setTimeout(next, 5200);
+  };
+  clear();
+  next();
+  $('tour').textContent = 'Stop tour';
+}
+function fromAddress() {
+  let name = location.hash.slice(1);
+  try { name = decodeURIComponent(name); } catch { /* shown as it is */ }
+  endTour();
+  if (!name) { if (chosen || region !== null) { clear(); if (whale) whole(); } $('message').textContent = ''; return; }
+  const p = projects.find(p => p.name.toLowerCase() === name.toLowerCase());
+  if (p) { show(p); return; }
+  clear();
+  $('search').value = name;
+  $('message').textContent = 'This project is not in this snapshot. The map covers public repositories at least half Blood created since 12 December 2026.';
+}
+function filter() {
+  const query = $('search').value.trim().toLowerCase();
+  $('results').replaceChildren();
+  $('results').hidden = true;
+  if (!query) { $('message').textContent = ''; return; }
+  const rank = p => { const s = p.short.toLowerCase(); return s === query ? 0 : s.startsWith(query) ? 1 : 2; };
+  const found = projects.filter(p => p.name.toLowerCase().includes(query)).sort((a, b) => rank(a) - rank(b) || b.stars - a.stars || a.name.localeCompare(b.name));
+  found.slice(0, 20).forEach(p => $('results').append(option(p)));
+  $('results').hidden = !found.length;
+  $('message').textContent = found.length ? found.length.toLocaleString('en') + (found.length === 1 ? ' match.' : ' matches.') + (found.length > 20 ? ' Showing 20.' : '') : 'No matches.';
+}
+$('search').addEventListener('input', filter);
+$('search').addEventListener('keydown', event => {
+  if (event.isComposing) return;
+  const first = $('results').querySelector('button');
+  if (first && event.key === 'ArrowDown') { event.preventDefault(); first.focus(); }
+  if (first && event.key === 'Enter') { event.preventDefault(); first.click(); }
+});
+$('results').addEventListener('keydown', event => {
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+  event.preventDefault();
+  const buttons = Array.from($('results').querySelectorAll('button')), next = buttons.indexOf(document.activeElement) + (event.key === 'ArrowDown' ? 1 : -1);
+  if (next < 0) $('search').focus(); else buttons[Math.min(next, buttons.length - 1)].focus();
+});
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && (chosen || region !== null)) leave(); });
+
+function controls() {
+  const stage = $('stage'), fingers = new Map();
+  let moved = 0, spread = 0;
+  const hover = p => {
+    if (over === p) return;
+    over = p;
+    stage.classList.toggle('over', !!p);
+    if (p) label($('tip'), p);
+    $('tip').classList.toggle('off', !p);
+  };
+  const spin = (dx, dy) => { const v = whale.view; v.yaw -= dx * .006; v.pitch = clamp(v.pitch + dy * .004, -.5, .9); };
+  stage.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button > 2) return;
+    stage.setPointerCapture(event.pointerId);
+    fingers.set(event.pointerId, [event.clientX, event.clientY]);
+    if (fingers.size === 1) moved = 0;
+    spread = 0;
+    hover(null);
+  });
+  stage.addEventListener('pointermove', event => {
+    const was = fingers.get(event.pointerId);
+    if (!was) { if (event.pointerType === 'mouse' && !flight) { hover(pick(event.clientX, event.clientY)); $('tip').style.transform = `translate(${event.clientX + 14}px, ${event.clientY + 16}px)`; } return; }
+    const dx = event.clientX - was[0], dy = event.clientY - was[1];
+    moved += Math.abs(dx) + Math.abs(dy);
+    fingers.set(event.pointerId, [event.clientX, event.clientY]);
+    if (moved < 5) return;
+    if (flight || touring) stop();
+    stage.classList.add('moving');
+    if (fingers.size === 2) {
+      const [a, b] = [...fingers.values()], wide = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      whale.drag(dx / 2, dy / 2);
+      if (spread) zoom(wide / spread, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      spread = wide;
+    } else if (whale.view.zoom < 1.3 || event.shiftKey || event.buttons === 2) spin(dx, dy);
+    else whale.drag(dx, dy);
+    wake();
+  });
+  const lift = event => {
+    if (!fingers.delete(event.pointerId)) return;
+    spread = 0;
+    if (fingers.size) return;
+    stage.classList.remove('moving');
+    if (event.type === 'pointerup' && moved < 5 && event.button === 0) { const p = pick(event.clientX, event.clientY); if (p) { endTour(); choose(p); } }
+  };
+  stage.addEventListener('pointerup', lift);
+  stage.addEventListener('pointercancel', lift);
+  stage.addEventListener('pointerleave', () => hover(null));
+  stage.addEventListener('contextmenu', event => event.preventDefault());
+  stage.addEventListener('dblclick', event => zoom(1.8, event.clientX, event.clientY));
+  const wheel = event => {
+    if (whale.w <= 760 && event.currentTarget !== stage) return;
+    event.preventDefault();
+    const by = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1);
+    hover(null);
+    zoom(Math.exp(-clamp(by, -240, 240) * (event.ctrlKey ? .01 : .0018)), event.clientX, event.clientY);
+  };
+  for (const el of [stage, $('regions')]) el.addEventListener('wheel', wheel, { passive: false });
+  stage.addEventListener('keydown', event => {
+    const step = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[event.key];
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (step) { stop(); whale.drag(...step); }
+    else if (event.key === '+' || event.key === '=') zoom(1.35);
+    else if (event.key === '-') zoom(1 / 1.35);
+    else if (event.key === '0') leave();
+    else if (event.key === '[' || event.key === ']') { stop(); whale.view.yaw += event.key === '[' ? -.2 : .2; }
+    else return;
+    event.preventDefault();
+    wake();
+  });
+  const glide = by => {
+    const v = whale.view, to = { at: v.at, zoom: clamp(v.zoom * by, 1, 40), yaw: v.yaw, pitch: v.pitch };
+    stop();
+    if (to.zoom < 1.02) to.at = [0, 0, 0];
+    const pulse = whale.pulse;
+    fly(to, null, .35);
+    whale.pulse = pulse;
+  };
+  $('in').addEventListener('click', () => glide(1.6));
+  $('out').addEventListener('click', () => glide(1 / 1.6));
+  $('turn').addEventListener('click', () => { const v = whale.view; stop(); fly({ at: v.at, zoom: v.zoom, yaw: v.yaw + Math.PI / 4, pitch: v.pitch }, null, .7); });
+  $('whole').addEventListener('click', leave);
+  $('tour').addEventListener('click', tour);
+  const motion = on => { still = on; $('pause').textContent = on ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', on); wake(); };
+  $('pause').addEventListener('click', () => motion(!still));
+  calm.addEventListener('change', () => motion(calm.matches));
+  motion(still);
+  window.addEventListener('resize', () => { placed = 0; wake(); });
+  // The browser can take the graphics card away. Everything on it has to be made again.
+  stage.addEventListener('webglcontextlost', event => { event.preventDefault(); });
+  stage.addEventListener('webglcontextrestored', () => location.reload());
+}
+
+function flatPage() {
+  whale = null;
+  document.body.classList.add('flat');
+  // Loaded like the other files, so that an older saved picture is never shown.
+  const picture = $('still').querySelector('img');
+  fetch('map.webp', { cache: 'no-cache' })
+    .then(response => response.ok ? response.blob() : Promise.reject(new Error('Could not load map.webp')))
+    .then(blob => { picture.src = URL.createObjectURL(blob); })
+    .catch(() => { picture.src = 'map.webp'; });
+  $('still').hidden = false;
+  if (!tips) return;
+  $('still').addEventListener('click', event => {
+    const box = $('still').getBoundingClientRect();
+    let best = null, near = 28;
+    for (const p of projects) {
+      const d = Math.hypot(tips[p.index][0] / 1e4 * box.width - event.clientX + box.left, tips[p.index][1] / 1e4 * box.height - event.clientY + box.top);
+      if (d < near) { near = d; best = p; }
+    }
+    if (best) choose(best);
+  });
+}
+
+async function init() {
+  try {
+    const maybe = path => get(path).catch(() => null);
+    const projectText = await get('projects.txt');
+    print = sum(projectText);
+    // Every file is checked with the server, and the number in the address also keeps the picture from being an older one.
+    const [vesselText, tipText, hoursText, listText] = await Promise.all([
+      maybe('vessels.txt?' + print), maybe('tips.txt?' + print), maybe('hours.txt?' + print), maybe('../projects.tsv')]);
+    const table = lines(projectText).map(row => row.split('\t'));
+    rows = table.length;
+    projects = table.map(([group, hours, stars, name = ''], index) => ({ region: Number(group), hours: Number(hours), stars: Number(stars), name, index, short: name.split('/')[1] || '' }))
+      .filter(p => VALID.test(p.name) && REGIONS[p.region] && Number.isFinite(p.hours) && p.stars >= 0);
+    projects.byStars = [...projects].sort((a, b) => b.stars - a.stars || a.name.localeCompare(b.name));
+    if (hoursText && Number.isFinite(Number(hoursText))) snapshot = Number(hoursText);
+    if (listText !== null) {
+      listLoaded = true;
+      const list = lines(listText).map(row => row.split('\t')), head = list.shift();
+      const [name, text, state] = ['repo', 'description', 'status'].map(c => head.indexOf(c));
+      for (const row of list) if (VALID.test(row[name] || '')) curated.set(row[name].toLowerCase(), { description: row[text] || '', status: row[state] });
+    }
+    if (tipText !== null) {
+      const written = lines(tipText);
+      if (written.length === rows && written.every(row => /^\d+\t\d+$/.test(row))) tips = written.map(row => row.split('\t').map(Number));
+    }
+    $('count').textContent = projects.length.toLocaleString('en') + ' projects' + (snapshot === null ? '' : ' on ' + day(snapshot));
+    try {
+      whale = new Whale($('stage'), vesselText || '');
+      projects.middles = REGIONS.map((_, i) => {
+        // For the flippers and the tail, only the near one.
+        const here = projects.filter(p => p.region === i && ((i !== 4 && i !== 7) || p.at[2] > 0));
+        return here.reduce((sum, p) => sum.map((v, q) => v + p.at[q] / here.length), [0, 0, 0]);
+      });
+      REGIONS.forEach((name, i) => {
+        const button = make('button', name, 'region');
+        button.type = 'button';
+        button.append(make('small', projects.filter(p => p.region === i).length.toLocaleString('en') + ' projects'));
+        button.addEventListener('click', () => enter(i));
+        $('regions').append(button);
+        $('lines').append(document.createElementNS('http://www.w3.org/2000/svg', 'line'));
+      });
+      whale.resize();
+      controls();
+      requestAnimationFrame(frame);
+    } catch (error) {
+      // Positions in the still picture count only if we know that they are from the same week.
+      if (!vesselText || Number(vesselText.split('\n')[0].split(' ')[4]) !== print) tips = null;
+      console.warn('Showing the still picture instead:', error);
+      flatPage();
+    }
+    $('search').disabled = false;
+    window.addEventListener('popstate', fromAddress);
+    window.addEventListener('hashchange', fromAddress);
+    fromAddress();
+  } catch (error) {
+    console.error(error);
+    $('count').textContent = '';
+    $('message').textContent = 'Could not load the project list. Please try again later.';
+  }
+}
+init();
+})();
+</script>
+</body>
+</html>

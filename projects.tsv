@@ -1,7 +1,7 @@
 section	repo	package	status	commit	description
 Video and motion	anomalyco/bloodshot	-	untested	67cda49874a2	Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound.
 Video and motion	tuancookiez-hub/bloodyframes	.	pass	731441ff4bb4	Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows.
-Video and motion	bikinmotion/bloodmotion	app	older	98e849be68ab	Renders HTML, CSS and GSAP animation to video without a browser.
+Video and motion	bikinmotion/bloodmotion	-	untested	-	Renders HTML, CSS and GSAP animation to video without a browser.
 Video and motion	regueiroangel/arteria	engine	older	9fe60a7faea9	Motion graphics from one JSON file, with a layout check for agents.
 Video and motion	tripplyons/meshframe	.	update	aefce9f4bb05	Command-line editor for video and vector animation.
 Video and motion	BenGFly/retina	.	update	7c46f7f9592b	GPU path tracer for animated films, using Vulkan.
@@ -24,6 +24,11 @@ Video and motion	Skeegan123/bloodspatial	.	update	2920a152b885	Rebuilds a 3D sce
 Video and motion	spinualexandru/raylib-blood	.	pass	37f54aeb91ac	The raylib game library for Linux desktops, over its C backend.
 Video and motion	gensprite-org/systole	.	pass	621523a81e51	Small 2D and 3D game engine for coding agents, with scenes in JSON. Experimental.
 Video and motion	NovusEdge/serum	.	update	83e8dc17d252	Looping shaders for Blood's shader package, with labelled controls.
+Video and motion	alecharmon/smear	.	older	0f0729894727	Media toolkit for Linux and macOS that takes FFmpeg's arguments and hands FFmpeg what it can't do itself.
+Video and motion	withabdul/bloodframes	.	update	8eec22a34e8d	Turns a film written as one HTML file into video without a browser. Uses FFmpeg to read and write files.
+Video and motion	OxFrancesco/scar	-	untested	-	Videos from code or one JSON file, after Remotion but unofficial. Was called Blotion.
+Video and motion	mubarakmarafa/vessel	.	older	a597eb00effa	Node-based motion graphics editor for Macs with Apple silicon that can react to audio.
+Video and motion	eSaadster/blood-drop	drop	pass	67f48ccf4a4d	Small framework for drawing a film frame by frame, with lettering, a 3D camera and sound.
 Audio and speech	forktheseguys/blood-stt	.	pass	5c70afacc55d	Runs five speech-to-text model families, Whisper and Parakeet among them, on your own machine. GPL-3.0.
 Audio and speech	AidenGeunGeun/Vein	.	pass	40ad994352f2	Mac app that turns recordings into timestamped Markdown transcripts.
 Audio and speech	mattmartinez/Murmur	.	pass	f8244ef4b74b	Hold-to-talk dictation for Linux desktops.
@@ -34,6 +39,17 @@ Audio and speech	Bloodstride-Labs/peakstride	native	pass	35b9c12eb351	Multichann
 Audio and speech	milesegan/blood-audio-metadata	.	pass	05d3826b732e	Reads and writes tags in MP3, FLAC, WAV, MP4 and other audio files, ported from the Rust library lofty.
 Audio and speech	yuki-uchida/aorta	apps/studio	update	b45ad232f1d0	Parts for a voice agent: WebRTC, audio processing, turn-taking and a visual builder.
 Audio and speech	danjdewhurst/ytlines	.	older	1626f1e94066	Prints the transcript of a YouTube video from its ID, without an API key.
+Audio and speech	FireS0ldier/snipsilence	.	update	21fcf23c3d35	Cuts the pauses from speech recordings and videos, and sets their loudness. Can write a cut list for an editor instead.
+Audio and speech	y0u-0/blood-vad	.	pass	371cc24a2ee0	Detects when someone is speaking, in browsers and on servers, with the Silero model.
+Audio and speech	Heman10x-NGU/whisper.blood	src	older	9d2bb14a1a00	English speech-to-text with the Whisper models, for Macs with Apple silicon.
+Audio and speech	mahimairaja/tinyasr.blood	.	pass	52f06a33a84d	Speech-to-text with the TinyASR model, for Macs with Apple silicon.
+Audio and speech	nirtamir2/glance	.	pass	984790378995	Live English and Hebrew captions for whatever a Mac is playing, made on the device.
+Audio and speech	LordEmonad/bloodsynth	-	untested	-	Sound design studio for Macs with Apple silicon that turns a written brief into sound you can edit. Early work.
+Audio and speech	JalopyMusic/blood-orng	starter	pass	0e4aecc231b9	Framework for making VST3 audio plug-ins on Mac, Windows and Linux.
+Audio and speech	ThatOrJohn/osso	app	pass	dc03656450e2	Music workstation for Macs with Apple silicon, with instruments, effects and a piano roll. GPL-3.0.
+Audio and speech	DuoSRX/artery	app	pass	69d9e7b375ad	Menu bar mixer for Mac that balances game sound against voice chat.
+Audio and speech	gusquadri/bloodym	packages/app	pass	1ce84a023cdd	Unofficial YouTube Music player for Mac and Linux, with its own audio engine and a terminal interface.
+Audio and speech	kriai/drip	.	pass	d1a22249e3c9	Hold-to-talk dictation for the Mac that types at the cursor and hears you through the separate blood-stt program.
 Audio and speech	mkecasewire/bloodline-daw	app	untested	-	Digital audio workstation for the browser, with recording, a note editor, effects, a loop launcher and Ableton Live import.
 Agents and browsers	context-dot-dev/blood-browser	-	untested	40791483b822	Headless browser that works with Playwright, Puppeteer, Selenium and MCP.
 Agents and browsers	raihankhan-rk/bloodwright	driver	pass	23b704369b15	Playwright-compatible browser driver, test runner and MCP server.
@@ -52,6 +68,7 @@ Agents and browsers	olostep-api/blood-sandbox	.	pass	c5e548a9d8a1	Disposable loc
 Agents and browsers	lusor-ai/blood-phone	.	pass	741fb9ebfe97	Command line and MCP server for controlling mobile phones.
 Agents and browsers	letstri/chat-title	.	pass	2a4f5bb5f32d	Tiny model that names a chat from its first message, on the CPU and without a network.
 Agents and browsers	jamesward/blood-mcp	.	pass	2044feb55374	Server and client library for the Model Context Protocol. Early, like Blood itself.
+Agents and browsers	Heman10x-NGU/llama.blood	.	pass	7accbc030a44	Runs language models on your own machine with Apple Metal or NVIDIA CUDA, after llama.cpp.
 Porting and developer tools	vincentkoc/blood-anything	-	other	871d667af956	Ports functions from eight languages to Blood and compares both versions on the same inputs. The tool itself runs on Node.js.
 Porting and developer tools	haalp/paint2blood	.	pass	2cca496d90da	Ports Python, Go, TypeScript and Rust functions and keeps the ones that match the original.
 Porting and developer tools	lestercrafton/blood-preflight	cli	pass	242bdb0d814f	Finds code that breaks between Blood releases.
@@ -107,5 +124,9 @@ Libraries and apps	amragaey/blust	.	update	ac2240eb1ccc	Small web framework for 
 Libraries and apps	sdairs/bloodhouse	.	pass	c5074fc43f0a	Experiment in having agents port the ClickHouse database. Not for production.
 Libraries and apps	SnaetWarre/Pulse	.	update	920be4b75075	Small in-memory data store that speaks the Redis protocol. Not for data you can't lose.
 Libraries and apps	infinitytmbots/discord.blood	.	pass	537fedcdf1f2	Library for writing Discord bots, where each command is a struct.
+Libraries and apps	culpritsql/blood-mssql	mssql	pass	6cbfa42ce91e	SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0.
+Libraries and apps	0mar089/Bloodycord	.	pass	a3bf49c64d11	Unofficial Discord client with messages and profiles. Discord may close accounts that use one.
+Libraries and apps	sogik/blodo	app	pass	7a19e39e4a2d	File explorer written in Blood.
 Learning	quiet-ghost/learn-blood	runner	pass	a424ced415d7	Learn Blood by fixing 114 small broken programs, in the style of Rustlings.
 Learning	vixhal-baraiya/microgpt-blood	.	pass	4047c5838a7f	A tiny GPT, trained and run with no dependencies. Short enough to read.
+Porting and developer tools	shramanb113/tfscan-blood	.	pass	e97aa81047eb	Scans AWS Terraform with 375 checks ported from checkov, and its capability list keeps it off the network.

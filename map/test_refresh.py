@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Tests for refresh.py: which projects count, how they get a region, and what the page may contain."""
+import contextlib
+import datetime
+import importlib.util
+import io
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+HERE = Path(__file__).resolve().parent
+
+
+def repo(name, stars=1, share=1.0, created="2026-12-20T00:00:00Z", description=""):
+    return {"name": name, "stars": stars, "bloodShare": share, "createdAt": created, "description": description}
+
+
+CATALOG = {"entries": [
+    {"repo": "a/chess", "category": "Games", "description": "chess board game"},
+    {"repo": "a/tetris", "category": "Games", "description": "falling blocks game"},
+    {"repo": "a/json", "category": "Libraries", "description": "json parser library"},
+    {"repo": "a/odd", "category": "Not a category", "description": "x"}]}
+
+
+class Refresh(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.dir = Path(folder.name)
+        shutil.copy(HERE / "refresh.py", self.dir)
+        (self.dir / "regions.tsv").write_text("repo\tregion\nA/Fixed\tLearning\n", encoding="utf-8")
+
+    def run_it(self, repos, at="2026-12-31T09:00:00Z", catalog=CATALOG):
+        for name, data in ("w.json", {"capturedAt": at, "repos": repos}), ("c.json", catalog):
+            (self.dir / name).write_text(json.dumps(data), encoding="utf-8")
+        return subprocess.run([sys.executable, "refresh.py", "w.json", "c.json"], cwd=self.dir, capture_output=True, text=True, encoding="utf-8")
+
+    def rows(self):
+        return [line.split("\t") for line in (self.dir / "projects.txt").read_text(encoding="utf-8").splitlines()]
+
+    def test_what_counts(self):
+        result = self.run_it([repo("a/half", share=0.5), repo("a/less", share=0.49), repo("a/none", share=None), repo("Anomalyco/Blood"),
+                              repo("a/early", created="2026-12-11T23:59:59Z"), repo("a/later", created="2026-12-31T09:00:01Z"), repo("a/first", created="2026-12-12T00:00:00Z")])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([(r[1], r[3]) for r in self.rows()], [("0", "a/first"), ("19200", "a/half")])
+        self.assertEqual((self.dir / "hours.txt").read_text(), "46500\n")
+
+    def test_regions(self):
+        self.run_it([repo("a/json"), repo("a/new", description="a chess game"), repo("a/fixed", description="game"), repo("b/awesome-blood")])
+        self.assertIn("The region of 1 of these projects is a guess", (self.dir / "TRACKER.md").read_text(encoding="utf-8"))
+        self.assertEqual({r[3]: r[0] for r in self.rows()}, {"a/json": "2", "a/new": "7", "a/fixed": "8", "b/awesome-blood": "8"})
+        # A guess stays, even when the description changes
+        again = self.run_it([repo("a/json"), repo("a/new", 8, description="json parser library"), repo("a/fixed"), repo("b/awesome-blood")], "2027-01-04T09:00:00Z")
+        self.assertEqual(again.returncode, 0, again.stderr)
+        self.assertEqual({r[3]: (r[0], r[2]) for r in self.rows()}["a/new"], ("7", "8"))
+
+    def test_unsafe_names_and_text_stay_out(self):
+        bad = ["a/b](http://x)", "a/b\tc", "a/b\n# c", "a|b/c", "a/<b>", "no-slash"]
+        self.run_it([repo(n, stars=99) for n in bad] + [repo("a/good", description="[click](http://evil.example) <script>")])
+        self.assertEqual([r[3] for r in self.rows()], ["a/good"])
+        self.assertNotIn("evil", (self.dir / "TRACKER.md").read_text(encoding="utf-8"))
+
+    def test_growth(self):
+        self.run_it([repo("a/chess", 5), repo("a/json", 9)])
+        self.run_it([repo("a/chess", 25), repo("a/json", 8), repo("a/tetris", 3, created="2027-01-03T00:00:00Z")], "2027-01-04T09:00:00Z")
+        page = (self.dir / "TRACKER.md").read_text(encoding="utf-8")
+        self.assertIn("**3 projects on 4 January 2027.**", page)
+        self.assertIn("| Games | 2 | +1 |", page)
+        self.assertIn("| Libraries | 1 | +0 |", page)
+        self.assertIn("| Region | Projects | Change since 2026-12-31 |", page)
+        self.assertIn("| Learning | 0 | +0 |", page)
+        self.assertIn("## Most new stars since 2026-12-31\n\n| Project | Region | New stars |\n| --- | --- | ---: |\n| [chess](https://github.com/a/chess) | Games | +20 |\n\n", page)
+        self.assertIn("Projects created in the last 7 days: 1.", page)
+        self.assertEqual(len((self.dir / "history.tsv").read_text(encoding="utf-8").splitlines()), 3)
+
+    def test_a_renamed_letter_case_is_the_same_project(self):
+        self.run_it([repo("a/New", 5, description="a chess game")])
+        self.run_it([repo("A/new", 9, description="json parser library")], "2027-01-04T09:00:00Z")
+        self.assertEqual([(r[0], r[3]) for r in self.rows()], [("7", "A/new")])
+        self.assertIn("| Games | +4 |", (self.dir / "TRACKER.md").read_text(encoding="utf-8"))
+
+    def test_stars_the_renderer_cannot_draw_are_skipped(self):
+        self.run_it([repo("a/huge", 2**63), repo("a/over", 10_000_001), repo("a/negative", -1), repo("a/text", "5"), repo("a/none", None), repo("a/good", 0), repo("a/most", 10_000_000)])
+        self.assertEqual([r[3] for r in self.rows()], ["a/good", "a/most"])
+
+    def test_a_bad_record_does_not_stop_the_update(self):
+        good = repo("a/chess", 5)
+        bad = [None, "text", {}, repo(None), repo(7), repo("a/x", created="soon"), repo("a/x", created=None), repo("a/x", created="2026-12-20T00:00:00"), repo("a/x", share="1"), repo("a/x", share=float("nan")), repo("a/x", share=True), repo("a/x", share=2), repo("a/x", share=-1)]
+        bad += [{k: v for k, v in good.items() if k != gone} for gone in ("name", "stars", "bloodShare", "createdAt")]
+        listed = [None, "text", {}, {"repo": "broken", "category": "Games"}, {"repo": None, "category": "Games"}, {"repo": 7, "category": "Games"}, {"repo": "a/y"}, {"repo": "a/y", "category": ["Games"]},
+                  {"repo": "a/z", "category": "Games", "description": 7}]
+        result = self.run_it(bad + [good, repo("A/Chess", 9), repo("a/plain", description=None), repo("a/number", description=7)], catalog={"entries": listed + CATALOG["entries"]})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([(r[2], r[3]) for r in self.rows()], [("5", "a/chess"), ("1", "a/number"), ("1", "a/plain")])
+
+    def test_a_bad_record_does_not_change_a_guess(self):
+        repos = [repo("a/chess", share=0.1, description="rook"), repo("a/json"), repo("a/new", description="rook")]
+        for extra in [], [repo("a/chess", stars=-1, description="nothing")], [repo("a/json", stars=-1, description="rook rook_rook")]:
+            for path in ("projects.txt", "history.tsv"):
+                (self.dir / path).unlink(missing_ok=True)
+            self.run_it(extra + repos + extra)
+            self.assertEqual({r[3]: r[0] for r in self.rows()}, {"a/json": "2", "a/new": "7"})
+
+    def test_refuses_a_download_with_nothing_usable(self):
+        for repos, catalog in ([repo("a/chess")], {"entries": [{"repo": "broken", "category": "Games"}]}), ([repo("broken")], CATALOG):
+            result = self.run_it(repos, catalog=catalog)
+            self.assertIn("no usable projects", result.stderr)
+            self.assertFalse((self.dir / "projects.txt").exists())
+
+    def test_dates_are_in_utc(self):
+        result = self.run_it([repo("a/chess")], "2027-01-04T00:30:00+02:00")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("**1 projects on 3 January 2027.**", (self.dir / "TRACKER.md").read_text(encoding="utf-8"))
+        self.assertTrue((self.dir / "history.tsv").read_text(encoding="utf-8").splitlines()[1].startswith("2027-01-03\t"))
+        self.assertEqual((self.dir / "hours.txt").read_text(), "55050\n")
+        self.assertEqual(self.run_it([repo("a/chess")], "2027-01-04T00:10:00Z").returncode, 0)
+        self.assertEqual(self.run_it([repo("a/chess")], "2027-01-05T23:59:59Z").returncode, 0)
+        self.assertEqual((self.dir / "hours.txt").read_text(), "59999\n")
+        self.assertIn("no time zone", self.run_it([repo("a/chess")], "2027-01-06T00:10:00").stderr)
+
+    def test_a_download_must_be_recent(self):
+        spec = importlib.util.spec_from_file_location("refresh_live", self.dir / "refresh.py")
+        refresh = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(refresh)
+        watch = {"capturedAt": "2026-12-31T09:00:00Z", "repos": [repo("a/chess")]}
+        captured = datetime.datetime(2026, 12, 31, 9, tzinfo=datetime.timezone.utc)
+        limit = captured + datetime.timedelta(days=3)
+
+        def run_at(now):
+            with mock.patch.object(refresh, "download", side_effect=lambda url: watch if url == refresh.WATCH else CATALOG), \
+                 mock.patch.object(refresh, "clock", return_value=now), mock.patch.object(sys, "argv", ["refresh.py"]), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                refresh.main()
+
+        with self.assertRaisesRegex(SystemExit, "too old"):
+            run_at(limit + datetime.timedelta(seconds=1))
+        with self.assertRaisesRegex(SystemExit, "in the future"):
+            run_at(captured - datetime.timedelta(hours=1, seconds=1))
+        self.assertFalse((self.dir / "projects.txt").exists())
+        self.assertFalse((self.dir / "history.tsv").exists())
+        run_at(limit)
+        self.assertEqual([r[3] for r in self.rows()], ["a/chess"])
+
+    def test_refuses_a_bad_download_a_second_run_and_older_data(self):
+        self.run_it([repo(f"a/p{i}") for i in range(10)])
+        before = (self.dir / "projects.txt").read_bytes()
+        for repos, at in ([repo("a/p1")], "2027-01-04T09:00:00Z"), ([repo(f"a/p{i}") for i in range(10)], "2026-12-31T20:00:00Z"), ([repo(f"a/p{i}") for i in range(10)], "2026-12-30T09:00:00Z"):
+            self.assertNotEqual(self.run_it(repos, at).returncode, 0)
+            self.assertEqual((self.dir / "projects.txt").read_bytes(), before)
+
+
+if __name__ == "__main__":
+    unittest.main()

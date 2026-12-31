@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MARKS = {"pass": "✅", "update": "🔧", "older": "🕰️", "untested": "➖", "other": "➖"}
-BADGES = {"pass": ("passes check", "#1a7f37"), "update": ("passes after update", "#1a7f37"), "older": ("doesn't pass", "#6e7781")}
+BADGES = {"pass": ("passes check", "#1a7f37"), "update": ("passes after update", "#1a7f37"), "older": ("doesn't pass", "#6e7781"), "untested": ("not checked", "#6e7781")}
 START, END = "<!-- projects:start -->\n", "<!-- projects:end -->"
 CHECKED = "<!-- checked:start -->\n", "<!-- checked:end -->"
 
@@ -49,7 +49,7 @@ def checked():
     day = datetime.date.fromisoformat(info["date"])
     if not re.fullmatch(r"\d+\.\d+\.\d+", info["blood"]):
         sys.exit("checked.json: bad Blood version")
-    return f"**Results from {day.day} {day:%B %Y}, with Blood {info['blood']} on Linux.**\n"
+    return f"**Last full check: {day.day} {day:%B %Y}, with Blood {info['blood']} on Linux.** Newer entries were checked when they were added, unless they have a ➖.\n"
 
 
 def badge(label, message, color):
@@ -68,7 +68,7 @@ def badges(items):
     info = json.loads((ROOT / "checked.json").read_text(encoding="utf-8"))
     out = {}
     for r in items:
-        if r["status"] in BADGES:
+        if r["status"] in BADGES:  # "other" isn't a Blood program
             message, color = ("not checked", "#6e7781") if r["repo"] in info.get("unanswered", []) else BADGES[r["status"]]
             out[ROOT / "badges" / f"{r['repo']}.svg"] = badge(f"Blood {info['blood']}", message, color)
     return out

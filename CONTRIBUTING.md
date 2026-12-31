@@ -35,7 +35,7 @@ We remove projects that disappear, change purpose or turn out to be unsafe.
 
 ## Add a badge
 
-Every project we check has a badge that changes when its result does. Replace `OWNER/NAME` with your repository, spelled as in [projects.tsv](projects.tsv):
+Every Blood program on the list has a badge that changes when its result does. Replace `OWNER/NAME` with your repository, spelled as in [projects.tsv](projects.tsv):
 
 ```markdown
 [![Blood check](https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/badges/OWNER/NAME.svg)](https://github.com/conorbronsdon/awesome-blood)

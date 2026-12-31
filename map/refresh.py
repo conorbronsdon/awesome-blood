@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Rebuild the ecosystem snapshot: projects.txt and hours.txt for the map, history.tsv, and TRACKER.md to read.
+
+Usage: refresh.py [WATCH.json CATALOG.json]   (default: download both)
+
+Counts public GitHub repositories that are at least half Blood and were created since Blood came out.
+A project keeps its region from one snapshot to the next, unless regions.tsv or the catalog names another.
+Names, descriptions and categories come from strangers, so names are checked before use and descriptions are never printed.
+"""
+import collections
+import csv
+import datetime
+import json
+import math
+import re
+import sys
+import urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+WATCH = "https://blood-watch.kit-langton.workers.dev/data/latest.json"
+CATALOG = "https://raw.githubusercontent.com/ExtraBinoss/awesome-blood/HEAD/site/public/catalog.json"
+START = datetime.datetime(2026, 12, 12, tzinfo=datetime.timezone.utc)
+REGIONS = ["AI and agents", "Audio, video and design", "Libraries", "Desktop and mobile apps", "Developer and command-line tools",
+           "Web, data and networking", "Systems and hardware", "Games", "Learning"]
+CATEGORIES = {
+    "AI and coding agents": 0, "Creative tools": 1, "Libraries": 2, "Desktop apps": 3, "Mobile apps": 3, "Developer tools": 4,
+    "Command line": 4, "Servers and APIs": 5, "Networking": 5, "Databases and data formats": 5, "Web apps": 5,
+    "Operating systems": 6, "Hardware": 6, "Games": 7, "Game engines and tools": 7, "Learning": 8}
+COMMON = set("a an the and or for of in to with on by is it from your you that this as at written blood bloody language lang "
+             "native pure built using based".split())
+NAME = re.compile(r"[A-Za-z0-9-]{1,39}/[\w.-]{1,100}", re.ASCII)
+
+
+def download(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "awesome-blood"}), timeout=60) as answer:
+        data = answer.read(64 << 20)
+    return json.loads(data)
+
+
+def clock():
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
+def is_name(value):
+    return isinstance(value, str) and NAME.fullmatch(value) is not None
+
+
+def text_or_empty(value):
+    return value if isinstance(value, str) else ""
+
+
+def records(repos):
+    """The well-formed repositories, once each. A bad record is skipped, so it can't stop the update."""
+    found = {}
+    for r in repos:
+        try:
+            name, share, stars = r["name"], r["bloodShare"], r["stars"]
+            created = datetime.datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00"))
+            # The renderer takes a square root of the stars
+            if is_name(name) and type(share) in (int, float) and 0 <= share <= 1 and type(stars) is int and 0 <= stars <= 10_000_000 and created.tzinfo:
+                found.setdefault(name.lower(), {"name": name, "share": share, "stars": stars, "created": created, "description": text_or_empty(r.get("description"))})
+        except (AttributeError, KeyError, TypeError, ValueError):
+            continue
+    return found
+
+
+def catalogued(entries):
+    """The catalog's entries that have a proper name and a category we know."""
+    return {e["repo"].lower(): e for e in entries
+            if isinstance(e, dict) and is_name(e.get("repo")) and text_or_empty(e.get("category")) in CATEGORIES}
+
+
+def words(name, text):
+    found = [w for w in re.findall(r"[a-z0-9]+", f"{name.split('/')[1]} {text or ''}".lower()) if w not in COMMON and len(w) > 1]
+    return set(found) | {f"{a}_{b}" for a, b in zip(found, found[1:])}
+
+
+def learn(examples):
+    """A naive Bayes guess at a project's region from the words in its name and description."""
+    sizes = collections.Counter(region for _, region in examples)
+    seen = collections.defaultdict(collections.Counter)
+    for tokens, region in examples:
+        seen[region].update(tokens)
+    vocabulary = set().union(*seen.values())
+    totals = {region: sum(seen[region].values()) + 0.3 * len(vocabulary) for region in sizes}
+
+    def guess(tokens):
+        known = tokens & vocabulary
+        return max(sorted(sizes), key=lambda r: math.log(sizes[r] / len(examples)) + sum(math.log((seen[r][w] + 0.3) / totals[r]) for w in known))
+    return guess
+
+
+def load_old():
+    path = HERE / "projects.txt"
+    if not path.exists():
+        return {}
+    rows = (line.split("\t") for line in path.read_text(encoding="utf-8").splitlines())
+    return {name.lower(): (int(region), int(stars)) for region, _, stars, name in rows}
+
+
+def link(name):
+    return f"[{name.split('/')[1]}](https://github.com/{name})"
+
+
+def ranking(rows, value, heading):
+    lines = "".join(f"| {link(r['name'])} | {REGIONS[r['region']]} | {value(r)} |\n" for r in rows)
+    return f"| Project | Region | {heading} |\n| --- | --- | ---: |\n{lines}"
+
+
+def tracker(rows, day, old, before):
+    counts = collections.Counter(r["region"] for r in rows)
+    then = {int(k): int(v) for k, v in zip(range(len(REGIONS)), before[2:])} if before else {}
+    since = f" since {before[0]}" if before else ""
+    out = [f"# Blood ecosystem tracker\n\n**{len(rows):,} projects on {day.day} {day:%B %Y}.** ",
+           "Updated every Monday from public data.\n\n[![The Blood ecosystem drawn as the blood vessels of a whale](map.webp)](README.md)\n\n",
+           "Looking for something that builds today? The [main list](../README.md) checks its projects against the current Blood release. This page doesn't.\n\n",
+           "## By region\n\n| Region | Projects |" + (f" Change{since} |" if then else "") + "\n| --- | ---: |" + (" ---: |" if then else "") + "\n"]
+    for k in sorted(range(len(REGIONS)), key=lambda k: -counts[k]):
+        out.append(f"| {REGIONS[k]} | {counts[k]:,} |" + (f" {counts[k] - then.get(k, 0):+,} |" if then else "") + "\n")
+    out.append(f"\nThe region of {sum(r['guessed'] for r in rows):,} of these projects is a guess from its name and description. In a test on projects from the ExtraBinoss catalog, 60% of guesses matched it. "
+               "To fix one, add a line to [regions.tsv](regions.tsv).\n\n")
+    if before:
+        gained = [dict(r, gain=r["stars"] - old[r["name"].lower()][1]) for r in rows if r["name"].lower() in old]
+        gained = sorted((r for r in gained if r["gain"] > 0), key=lambda r: (-r["gain"], r["name"]))[:15]
+        if gained:
+            out.append(f"## Most new stars{since}\n\n" + ranking(gained, lambda r: f"+{r['gain']:,}", "New stars") + "\n")
+    fresh = [r for r in rows if r["created"] >= day - datetime.timedelta(days=7)]
+    out.append(f"## New this week\n\nProjects created in the last 7 days: {len(fresh):,}. These have the most stars.\n\n"
+               + ranking(sorted(fresh, key=lambda r: (-r["stars"], r["name"]))[:15], lambda r: f"{r['stars']:,}", "Stars") + "\n")
+    out.append("## Most stars\n\n" + ranking(sorted(rows, key=lambda r: (-r["stars"], r["name"]))[:25], lambda r: f"{r['stars']:,}", "Stars") + "\n")
+    out.append("## What counts\n\nPublic GitHub repositories that are at least half Blood and were created since 12 December 2026, when Blood came out. "
+               "The compiler itself isn't counted. We haven't tried or reviewed these projects, and stars don't show how much a project is used.\n\n"
+               "Data: [Blood Watch](https://blood-watch.kit-langton.workers.dev) and the [ExtraBinoss catalog](https://github.com/ExtraBinoss/awesome-blood).\n")
+    return "".join(out)
+
+
+def main():
+    given = [json.loads(Path(p).read_text(encoding="utf-8")) for p in sys.argv[1:]]
+    watch, catalog = given or (download(WATCH), download(CATALOG))
+    now = datetime.datetime.fromisoformat(watch["capturedAt"].replace("Z", "+00:00"))
+    if not now.tzinfo:
+        sys.exit(f"the snapshot's time has no time zone: {watch['capturedAt']}")
+    now = now.astimezone(datetime.timezone.utc)
+    if not given and now - clock() > datetime.timedelta(hours=1):
+        sys.exit(f"the snapshot is dated in the future: {watch['capturedAt']}")
+    if not given and clock() - now > datetime.timedelta(days=3):
+        sys.exit(f"Blood Watch's data is from {now:%Y-%m-%d}, which is too old")
+    known, listed = records(watch["repos"]), catalogued(catalog["entries"])
+    found = {k: r for k, r in known.items() if r["share"] >= 0.5 and START <= r["created"] <= now and k != "anomalyco/blood"}
+    if not found or not listed:
+        sys.exit("one of the downloads has no usable projects")
+    with (HERE / "regions.tsv").open(encoding="utf-8", newline="") as f:
+        fixed = {r["repo"].lower(): REGIONS.index(r["region"]) for r in csv.DictReader(f, delimiter="\t")}
+    old = load_old()
+    guess = learn([(words(e["repo"], f"{text_or_empty(e.get('description'))} {known[k]['description'] if k in known else ''}"), CATEGORIES[e["category"]]) for k, e in sorted(listed.items())])
+
+    rows = []
+    for key, r in found.items():
+        guessed = False
+        if key in fixed:
+            region = fixed[key]
+        elif re.search(r"/awesome[-_]", key):
+            region = REGIONS.index("Learning")
+        elif key in listed:
+            region = CATEGORIES[listed[key]["category"]]
+        else:
+            guessed = True
+            region = old[key][0] if key in old else guess(words(r["name"], r["description"]))
+        rows.append({"name": r["name"], "region": region, "guessed": guessed, "stars": r["stars"], "created": r["created"], "hours": round((r["created"] - START).total_seconds() / 36)})
+    rows.sort(key=lambda r: (r["hours"], r["name"]))
+    if len(rows) < 0.8 * len(old):
+        sys.exit(f"only {len(rows)} projects, and there were {len(old)}: the data looks incomplete")
+
+    history = HERE / "history.tsv"
+    lines = history.read_text(encoding="utf-8").splitlines() if history.exists() else ["\t".join(["date", "projects", *REGIONS])]
+    today = f"{now:%Y-%m-%d}"
+    if len(lines) > 1 and today <= lines[-1].split("\t")[0]:
+        sys.exit(f"the data is from {today}, and the last snapshot is from {lines[-1].split(chr(9))[0]}")
+    counts = collections.Counter(r["region"] for r in rows)
+    before = lines[-1].split("\t") if len(lines) > 1 else None
+    (HERE / "TRACKER.md").write_text(tracker(rows, now, old, before), encoding="utf-8", newline="\n")
+    lines.append("\t".join(map(str, [today, len(rows), *(counts[k] for k in range(len(REGIONS)))])))
+    history.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    (HERE / "projects.txt").write_text("".join(f"{r['region']}\t{r['hours']}\t{r['stars']}\t{r['name']}\n" for r in rows), encoding="utf-8", newline="\n")
+    # Rounded down, so the map can't show the next day
+    (HERE / "hours.txt").write_text(f"{int((now - START).total_seconds() // 36)}\n", encoding="utf-8", newline="\n")
+    print(f"{len(rows)} projects on {today}")
+
+
+if __name__ == "__main__":
+    main()
