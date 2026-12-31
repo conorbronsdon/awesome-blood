@@ -252,6 +252,33 @@ class Refresh(unittest.TestCase):
         self.assertEqual(first, (HERE / "vessels.txt").read_text(encoding="utf-8").split("\n")[0].split()[4])
         self.assertEqual(len(names), len(projects.splitlines()))
 
+    def test_descriptions(self):
+        """One line for each project, in the order of projects.txt, and nothing that hides or turns text."""
+        said = {"a/plain": "A <b>chess</b> game", "a/lines": " two\nlines\tand\u2028a tab ", "a/turned": "safe\u202egnp.exe\u200b\x07", "a/emoji": "\U0001f469\u200d\U0001f4bb tools", "a/none": None, "a/long": "x" * 5000}
+        self.assertEqual(self.run_it([repo(name, description=text) for name, text in said.items()]).returncode, 0)
+
+        def read():
+            first, *texts = (self.dir / "about.txt").read_text(encoding="utf-8").split("\n")[:-1]
+            self.assertEqual(int(first), load(self.dir).checksum((self.dir / "projects.txt").read_text(encoding="utf-8")))
+            self.assertEqual(len(texts), len(self.rows()))
+            return {r[3]: text for r, text in zip(self.rows(), texts)}
+
+        self.assertEqual(read(), {"a/plain": "A <b>chess</b> game", "a/lines": "two lines and a tab", "a/turned": "safegnp.exe", "a/emoji": "\U0001f469\u200d\U0001f4bb tools",
+                                  "a/none": "", "a/long": "x" * 349 + "\u2026"})
+        # --about writes the same file again and no other
+        weekly = (self.dir / "about.txt").read_bytes()
+        (self.dir / "about.txt").unlink()
+        before = {p.name: p.read_bytes() for p in self.dir.iterdir() if p.is_file()}
+        result = subprocess.run([sys.executable, "refresh.py", "--about", "w.json", "c.json"], cwd=self.dir, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual((result.returncode, result.stdout), (0, "5 projects have a description\n"), result.stderr)
+        self.assertEqual((self.dir / "about.txt").read_bytes(), weekly)
+        self.assertEqual({p.name: p.read_bytes() for p in self.dir.iterdir() if p.is_file() and p.name != "about.txt"}, before)
+
+    def test_the_real_descriptions(self):
+        first, *texts = (HERE / "about.txt").read_text(encoding="utf-8").split("\n")[:-1]
+        projects = (HERE / "projects.txt").read_text(encoding="utf-8")
+        self.assertEqual((int(first), len(texts)), (load(self.dir).checksum(projects), len(projects.splitlines())))
+
     def test_dates_are_in_utc(self):
         result = self.run_it([repo("a/chess")], "2027-01-04T00:30:00+02:00")
         self.assertEqual(result.returncode, 0, result.stderr)

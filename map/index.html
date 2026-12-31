@@ -57,6 +57,7 @@ button { cursor: pointer; }
 #detail .owner { color: var(--soft); overflow-wrap: anywhere; padding-right: 2rem; }
 #detail p { margin-top: .5rem; line-height: 1.4; }
 #detail .stars { color: var(--red); font-size: 1.25rem; font-weight: 650; }
+#detail .said { overflow-wrap: anywhere; }
 #detail .small { font-size: .9rem; color: var(--soft); }
 #detail h3 { margin: 1rem 0 .2rem; font-size: .95rem; }
 #detail ul { list-style: none; margin: 0 -.6rem; padding: 0; }
@@ -1312,12 +1313,24 @@ function copier() {
   });
   return copy;
 }
+// What projects say about themselves on GitHub, one line for each. It is as large as all the rest, so it comes when the map is ready.
+let said = null;
+const sayings = () => said ||= get('about.txt?' + print).then(text => {
+  const written = lines(text);
+  return text.endsWith('\n') && written.shift() === String(print) && written.length === rows ? written : [];
+}).catch(() => []);
 function card(p) {
   const box = $('detail'), entry = curated.get(p.name.toLowerCase()), actions = make('div', '', 'actions');
   box.setAttribute('aria-label', 'Selected project');
   box.replaceChildren(closer(), make('p', p.name.split('/')[0], 'owner'), make('h2', p.short));
   if (p.stars !== null) box.append(make('p', '★ ' + p.stars.toLocaleString('en') + ' stars', 'stars'));
   if (entry) box.append(make('p', entry.description), make('p', 'Our check: ' + (STATUS[entry.status] || 'Not checked.'), 'small'));
+  if (!entry && !special(p)) {
+    const words = make('p', '', 'said');
+    words.hidden = true;
+    box.append(words);
+    sayings().then(all => { if (all[p.index]) { words.textContent = all[p.index]; words.hidden = false; } });
+  }
   if (p === heart) box.append(make('p', 'The language at the heart. Every project here is written in it or made for it.'));
   if (p === heart && growth.length) box.append(curve(), make('p', '12 December to ' + day(growth[growth.length - 1][0]), 'small'));
   if (p === list) box.append(make('p', 'The list behind this map' + (curated.size ? ', with ' + curated.size.toLocaleString('en') + ' projects' : '') + '. Add yours with one line.'));
@@ -1762,6 +1775,7 @@ async function init() {
     window.addEventListener('popstate', fromAddress);
     window.addEventListener('hashchange', fromAddress);
     arrive();
+    setTimeout(sayings, 2500);
   } catch (error) {
     console.error(error);
     $('count').textContent = '';
