@@ -3,8 +3,8 @@
 
 Usage: refresh.py [WATCH.json CATALOG.json [GITHUB.json]]   (default: download them)
 
-Counts public GitHub repositories that are at least half Blood and were created since Blood came out, and every project on
-our own list (../projects.tsv), whatever its share or age.
+Counts public GitHub repositories that are at least half Blood and were created since Blood came out, and the projects on
+our own list (../projects.tsv), whatever their share or age.
 A project keeps its region from one snapshot to the next, unless regions.tsv, our list's section or the catalog names another.
 Names, descriptions and categories come from strangers, so names are checked before use and descriptions are never printed.
 """
@@ -99,8 +99,8 @@ def on_our_list():
 
 
 def missing(ours, known, answers):
-    """Records for our own projects that Blood Watch hasn't found, from GitHub. One that is gone or private is left out."""
-    found = []
+    """Records for our own projects that Blood Watch hasn't found, from GitHub, and their names there now. One that is gone or private is left out."""
+    found, renamed = [], {}
     for key, row in ours.items():
         if key in known:
             continue
@@ -111,10 +111,11 @@ def missing(ours, known, answers):
                 raise
             repo = None
         if isinstance(repo, dict) and repo.get("private") is False:
+            renamed[key] = text_or_empty(repo.get("full_name")).lower() or key
             found.append({"name": row["repo"], "bloodShare": 0, "stars": repo.get("stargazers_count"), "createdAt": repo.get("created_at"), "description": repo.get("description")})
         else:
             print(f"{row['repo']} is on our list, but GitHub doesn't show it")
-    return records(found)
+    return records(found), renamed
 
 
 def catalogued(entries):
@@ -181,7 +182,7 @@ def tracker(rows, day, old, before):
     out.append(f"## New this week\n\nProjects created in the last 7 days: {len(fresh):,}. These have the most stars.\n\n"
                + ranking(sorted(fresh, key=lambda r: (-r["stars"], r["name"]))[:15], lambda r: f"{r['stars']:,}", "Stars") + "\n")
     out.append("## Most stars\n\n" + ranking(sorted(rows, key=lambda r: (-r["stars"], r["name"]))[:25], lambda r: f"{r['stars']:,}", "Stars") + "\n")
-    out.append("## What counts\n\nPublic GitHub repositories that are at least half Blood and were created since 12 December 2026, when Blood came out, and every project on [our list](../README.md). "
+    out.append("## What counts\n\nPublic GitHub repositories that are at least half Blood and were created since 12 December 2026, when Blood came out, and the projects on [our list](../README.md). "
                "The compiler itself isn't counted. We haven't tried or reviewed most of these projects, and stars don't show how much a project is used.\n\n"
                "Data: [Blood Watch](https://blood-watch.kit-langton.workers.dev) and the [ExtraBinoss catalog](https://github.com/ExtraBinoss/awesome-blood).\n")
     return "".join(out)
@@ -203,8 +204,9 @@ def main():
     if not found or not listed:
         sys.exit("one of the downloads has no usable projects")
     ours = on_our_list()
-    known.update(missing(ours, known, (given[2] if len(given) > 2 else {}) if given else None))
-    found.update({k: dict(known[k], name=ours[k]["repo"]) for k in ours if k in known and k not in found and known[k]["created"] <= now})
+    more, renamed = missing(ours, known, (given[2] if len(given) > 2 else {}) if given else None)
+    known.update(more)
+    found.update({k: dict(known[k], name=ours[k]["repo"]) for k in ours if k in known and k not in found and renamed.get(k, k) not in found and known[k]["created"] <= now})
     with (HERE / "regions.tsv").open(encoding="utf-8", newline="") as f:
         fixed = {r["repo"].lower(): REGIONS.index(r["region"]) for r in csv.DictReader(f, delimiter="\t")}
     old = load_old()
