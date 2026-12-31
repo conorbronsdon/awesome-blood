@@ -1289,8 +1289,12 @@ fn load_stops(text: str, ps: Vec<Project>) -> Vec<Stop> fails { std.Malformed, s
         for part in row.split("\t") { parts.push(part.clone()) }
         for k in 0..ps.len() {
             if ps[k].name == parts[0] {
+                // Six columns: repo, zoom, turn, trip, stay and words.
+                assert parts.len() == 6
                 out.push(Stop { k: k, zoom: std.num.parse_i64(parts[1])?.to_f32() / 10.0f32, yaw: std.num.parse_i64(parts[2])?.to_f32() / 100.0f32, trip: std.num.parse_i64(parts[3])?.to_f32() / 10.0f32, stay: std.num.parse_i64(parts[4])?.to_f32() / 10.0f32, at: at, words: parts[5].clone() })
-                at = at + out[out.len() - 1].trip + out[out.len() - 1].stay
+                let last = out[out.len() - 1]
+                assert last.zoom >= 1.5f32 && last.trip >= 0.5f32 && last.stay >= 0.5f32
+                at = at + last.trip + last.stay
             }
         }
     }
@@ -1698,7 +1702,7 @@ fn cues(ps: Vec<Project>, stops: Vec<Stop>, end: f32) -> Vec<Cue> {
     out.push(say(BLOW, ENTER - 0.1f32, 1.0f32, 0.30f32, 0, 0.0f32))
     out.push(say(BOOM, ENTER, 1.9f32, 0.62f32, 0, 0.0f32))
     // The heart, exactly when it moves.
-    for k in 0..120u64 {
+    for k in 0..((after + 6.6f32) * 0.95f32).to_u64() + 5 {
         for half in 0..2u64 {
             let at = INTRO + (k.to_f32() - 4.06f32 + half.to_f32() * 0.24f32) / 0.95f32
             if at < 0.0f32 || at > after + 6.6f32 { continue }
@@ -1707,7 +1711,7 @@ fn cues(ps: Vec<Project>, stops: Vec<Stop>, end: f32) -> Vec<Cue> {
         }
     }
     // Four soft notes to a heartbeat carry us along, from the middle of the growth to the way out.
-    for k in 0..240u64 {
+    for k in 0..(4.0f32 * after).to_u64() {
         let at = INTRO + (k.to_f32() * 0.25f32 - 0.06f32) / 0.95f32
         if at < INTRO + 3.2f32 || at > after + 2.3f32 { continue }
         let rise = ramp(INTRO + 3.0f32, INTRO + FIRST, at) * (1.0f32 - ramp(after, after + 2.4f32, at))
@@ -1779,6 +1783,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
                 std.sys.Fs.write("${a[1]}/sound.wav", wav(cues(ps, stops, end), length(stops)))?
                 return
             }
+            assert w >= 64 && ss >= 1
             let f = std.num.parse_u64(a[4])?
             let step = std.num.parse_u64(a[5])?
             let last = std.num.parse_u64(a[6])?
