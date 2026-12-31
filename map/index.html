@@ -136,7 +136,7 @@ const get = async path => {
   return response.text();
 };
 
-let projects = [], rows = 0, print = 0, curated = new Map(), listLoaded = false, snapshot = null, tips = null;
+let projects = [], rows = 0, print = 0, edition = 0, curated = new Map(), listLoaded = false, snapshot = null, tips = null;
 let chosen = null, whale = null;
 
 // The same sum as in main.blood.
@@ -836,7 +836,7 @@ function controls() {
 function flatPage() {
   whale = null;
   document.body.classList.add('flat');
-  $('still').querySelector('img').src = 'map.webp?' + print;
+  $('still').querySelector('img').src = 'map.webp?' + edition;
   $('still').hidden = false;
   if (!tips) return;
   $('still').addEventListener('click', event => {
@@ -858,6 +858,8 @@ async function init() {
     // Every file is checked with the server, and the number in the address also keeps the picture from being an older one.
     const [vesselText, tipText, hoursText, listText] = await Promise.all([
       maybe('vessels.txt?' + print), maybe('tips.txt?' + print), maybe('hours.txt?' + print), maybe('../projects.tsv')]);
+    // The still picture's address changes with everything that can change the picture.
+    edition = sum([projectText, vesselText, tipText, hoursText].join('\n'));
     const table = lines(projectText).map(row => row.split('\t'));
     rows = table.length;
     projects = table.map(([group, hours, stars, name = ''], index) => ({ region: Number(group), hours: Number(hours), stars: Number(stars), name, index, short: name.split('/')[1] || '' }))
