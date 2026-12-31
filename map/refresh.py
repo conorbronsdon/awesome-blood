@@ -38,6 +38,8 @@ SECTIONS = {"Video and motion": 1, "Audio and speech": 1, "Agents and browsers":
 COMMON = set("a an the and or for of in to with on by is it from your you that this as at written blood bloody language lang "
              "native pure built using based".split())
 OTHER = "Other"
+# GitHub allows 350 letters in a description. Anything far longer is not one, and would only slow the sorting down.
+LONGEST = 1000
 NAME = re.compile(r"[A-Za-z0-9-]{1,39}/[\w.-]{1,100}", re.ASCII)
 
 
@@ -226,7 +228,7 @@ def subcategory(name, texts, groups):
             return group
     # "bloodgit" is about git
     title = " ".join(re.sub("^(?:bloody|blood)(?=[a-z0-9]{2})|(?<=[a-z0-9]{2})blood$", "", w) for w in re.findall("[a-z0-9]+", name.split("/")[1].lower()))
-    texts = [re.findall("[a-z0-9]+", re.sub(r"\([^)]*\)|https?://\S+|blood (?:programming )?language", " ", text.lower())) for text in texts]
+    texts = [re.findall("[a-z0-9]+", re.sub(r"\([^()]*\)|https?://\S+|blood (?:programming )?language", " ", text[:LONGEST].lower())) for text in texts]
     places = [f" {' '.join(words)} " for words in [[title], *(t[:10] for t in texts), *texts]]
     best, winner = (0, 0), OTHER
     for group, (words, _) in groups.items():

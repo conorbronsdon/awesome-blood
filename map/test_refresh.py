@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -218,6 +219,14 @@ class Refresh(unittest.TestCase):
             self.assertIn("subcategories.tsv", result.stderr, lines)
             self.assertNotIn("Traceback", result.stderr, lines)
             self.assertFalse((self.dir / "projects.txt").exists() or (self.dir / "TRACKER.md").exists())
+
+    def test_a_hostile_description_does_not_stall_the_sorting(self):
+        refresh = load(HERE)
+        groups = refresh.load_subcategories()[2]
+        start = time.perf_counter()
+        for text in ("(" * 1_000_000, "(a" * 500_000, "http" * 250_000, "a " * 500_000, "a" * 1_000_000):
+            refresh.subcategory("a/b", [text, text], groups)
+        self.assertLess(time.perf_counter() - start, 5)
 
     def test_the_real_subcategories(self):
         refresh = load(HERE)
