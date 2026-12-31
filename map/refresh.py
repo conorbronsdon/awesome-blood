@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Rebuild the ecosystem snapshot: projects.txt, hours.txt and stars.txt for the map, history.tsv, and TRACKER.md to read.
 
-Usage: refresh.py [WATCH.json CATALOG.json]   (default: download both)
+Usage: refresh.py [WATCH.json CATALOG.json GITHUB.json]   (default: download them, with GH_TOKEN set for GitHub)
 
-Counts public GitHub repositories that are at least half Blood and were created since Blood came out.
-A project keeps its region from one snapshot to the next, unless regions.tsv or the catalog names another.
+Counts public GitHub repositories that are at least half Blood and were created since Blood's own repository was, and the projects on
+our own list (../projects.tsv), whatever their share or age.
+A project keeps its region from one snapshot to the next, unless regions.tsv, our list's section or the catalog names another.
 Names, descriptions and categories come from strangers, so names are checked before use and descriptions are never printed.
 """
 import collections
@@ -12,14 +13,18 @@ import csv
 import datetime
 import json
 import math
+import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WATCH = "https://blood-watch.kit-langton.workers.dev/data/latest.json"
 CATALOG = "https://raw.githubusercontent.com/ExtraBinoss/awesome-blood/HEAD/site/public/catalog.json"
+API = "https://api.github.com/"
+GITHUB = API + "repos/"
 START = datetime.datetime(2026, 12, 12, tzinfo=datetime.timezone.utc)
 REGIONS = ["AI and agents", "Audio, video and design", "Libraries", "Desktop and mobile apps", "Developer and command-line tools",
            "Web, data and networking", "Systems and hardware", "Games", "Learning"]
@@ -27,13 +32,29 @@ CATEGORIES = {
     "AI and coding agents": 0, "Creative tools": 1, "Libraries": 2, "Desktop apps": 3, "Mobile apps": 3, "Developer tools": 4,
     "Command line": 4, "Servers and APIs": 5, "Networking": 5, "Databases and data formats": 5, "Web apps": 5,
     "Operating systems": 6, "Hardware": 6, "Games": 7, "Game engines and tools": 7, "Learning": 8}
+SECTIONS = {"Video and motion": 1, "Audio and speech": 1, "Agents and browsers": 0, "Porting and developer tools": 4, "Learning": 8}
 COMMON = set("a an the and or for of in to with on by is it from your you that this as at written blood bloody language lang "
              "native pure built using based".split())
 NAME = re.compile(r"[A-Za-z0-9-]{1,39}/[\w.-]{1,100}", re.ASCII)
 
 
+def sign(request):
+    """Add the token, but only for GitHub's API."""
+    if request.full_url.startswith(API) and os.environ.get("GH_TOKEN"):
+        request.add_unredirected_header("Authorization", f"Bearer {os.environ['GH_TOKEN']}")
+    return request
+
+
+class Redirect(urllib.request.HTTPRedirectHandler):
+    """GitHub redirects a renamed project to another address of its API, which needs the token again."""
+    def redirect_request(self, *args):
+        request = super().redirect_request(*args)
+        return request and sign(request)
+
+
 def download(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "awesome-blood"}), timeout=60) as answer:
+    request = sign(urllib.request.Request(url, headers={"User-Agent": "awesome-blood"}))
+    with urllib.request.build_opener(Redirect).open(request, timeout=60) as answer:
         data = answer.read(64 << 20)
     return json.loads(data)
 
@@ -79,6 +100,49 @@ def records(repos):
         except (AttributeError, KeyError, TypeError, ValueError):
             continue
     return found
+
+
+def on_our_list():
+    """The projects on our own list, with their section and description."""
+    path = HERE.parent / "projects.tsv"
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8", newline="") as f:
+        return {r["repo"].lower(): r for r in csv.DictReader(f, delimiter="\t") if is_name(r["repo"])}
+
+
+def ask(ours, answers):
+    """What GitHub says about each project on our list: its name there now, and a record. One that is gone or private is left out."""
+    there = {}
+    for key, row in ours.items():
+        try:
+            repo = answers.get(row["repo"]) if answers is not None else download(GITHUB + row["repo"])
+        except urllib.error.HTTPError as error:
+            if error.code not in (404, 451):
+                raise
+            repo = None
+        if isinstance(repo, dict) and repo.get("private") is False and is_name(repo.get("full_name")):
+            record = records([{"name": repo["full_name"], "bloodShare": 0, "stars": repo.get("stargazers_count"), "createdAt": repo.get("created_at"), "description": repo.get("description")}])
+            if record:
+                there[key] = next(iter(record.items()))
+                continue
+        print(f"{row['repo']} is on our list, but GitHub doesn't show it")
+    return there
+
+
+def add_ours(found, known, ours, there, now):
+    """Put our list's projects among the others, once each and by the name on our list, even if one was renamed."""
+    done = set()
+    for key in sorted(there, key=lambda k: there[k][0] != k):  # Current names first
+        current, record = there[key]
+        record = known.get(current) or known.get(key) or record
+        if record["created"] > now:
+            continue
+        found.pop(key, None)
+        if current not in done:
+            found.pop(current, None)
+            found[key] = dict(record, name=ours[key]["repo"])
+            done.add(current)
 
 
 def catalogued(entries):
@@ -145,15 +209,15 @@ def tracker(rows, day, old, before):
     out.append(f"## New this week\n\nProjects created in the last 7 days: {len(fresh):,}. These have the most stars.\n\n"
                + ranking(sorted(fresh, key=lambda r: (-r["stars"], r["name"]))[:15], lambda r: f"{r['stars']:,}", "Stars") + "\n")
     out.append("## Most stars\n\n" + ranking(sorted(rows, key=lambda r: (-r["stars"], r["name"]))[:25], lambda r: f"{r['stars']:,}", "Stars") + "\n")
-    out.append("## What counts\n\nPublic GitHub repositories that are at least half Blood and were created since 12 December 2026, when Blood came out. "
-               "The compiler itself isn't counted. We haven't tried or reviewed these projects, and stars don't show how much a project is used.\n\n"
+    out.append("## What counts\n\nPublic GitHub repositories that are at least half Blood and were created since 12 December 2026, when Blood's own repository went up, and the projects on [our list](../README.md). "
+               "The compiler itself isn't counted. We haven't tried or reviewed most of these projects, and stars don't show how much a project is used.\n\n"
                "Data: [Blood Watch](https://blood-watch.kit-langton.workers.dev) and the [ExtraBinoss catalog](https://github.com/ExtraBinoss/awesome-blood).\n")
     return "".join(out)
 
 
 def main():
     given = [json.loads(Path(p).read_text(encoding="utf-8")) for p in sys.argv[1:]]
-    watch, catalog = given or (download(WATCH), download(CATALOG))
+    watch, catalog = given[:2] or (download(WATCH), download(CATALOG))
     now = datetime.datetime.fromisoformat(watch["capturedAt"].replace("Z", "+00:00"))
     if not now.tzinfo:
         sys.exit(f"the snapshot's time has no time zone: {watch['capturedAt']}")
@@ -166,6 +230,8 @@ def main():
     found = {k: r for k, r in known.items() if r["share"] >= 0.5 and START <= r["created"] <= now and k != "anomalyco/blood"}
     if not found or not listed:
         sys.exit("one of the downloads has no usable projects")
+    ours = on_our_list()
+    add_ours(found, known, ours, ask(ours, given[2] if given else None), now)
     with (HERE / "regions.tsv").open(encoding="utf-8", newline="") as f:
         fixed = {r["repo"].lower(): REGIONS.index(r["region"]) for r in csv.DictReader(f, delimiter="\t")}
     old = load_old()
@@ -178,12 +244,14 @@ def main():
             region = fixed[key]
         elif re.search(r"/awesome[-_]", key):
             region = REGIONS.index("Learning")
+        elif key in ours and ours[key]["section"] in SECTIONS:
+            region = SECTIONS[ours[key]["section"]]
         elif key in listed:
             region = CATEGORIES[listed[key]["category"]]
         else:
             guessed = True
             region = old[key][0] if key in old else guess(words(r["name"], r["description"]))
-        rows.append({"name": r["name"], "region": region, "guessed": guessed, "stars": r["stars"], "created": r["created"], "hours": round((r["created"] - START).total_seconds() / 36)})
+        rows.append({"name": r["name"], "region": region, "guessed": guessed, "stars": r["stars"], "created": r["created"], "hours": max(0, round((r["created"] - START).total_seconds() / 36))})
     rows.sort(key=lambda r: (r["hours"], r["name"]))
     if len(rows) < 0.8 * len(old):
         sys.exit(f"only {len(rows)} projects, and there were {len(old)}: the data looks incomplete")

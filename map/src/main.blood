@@ -447,7 +447,7 @@ fn room(mut c: Canvas, mid: f32) {
 @derive(Copy)
 struct Show { hours: f32, end: f32, clock: f32, yaw: f32, words: f32 }
 
-/// The date this many hours after 12 December 2026, when Blood came out.
+/// The date this many hours after 12 December 2026, when Blood's repository went up.
 fn date(hours: f32) -> str {
     let names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
     let sizes: [u64; 12] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
@@ -743,7 +743,7 @@ fn captions(mut c: Canvas, gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, 
         }
     }
     write(mut c, gs, 2, "The heart is the compiler. Each vessel ends in one project, and is thicker the more projects and stars it feeds. Regions are approximate.", 92.0f32, 1012.0f32, 22.0f32, 0.0f32, soft, lab)
-    write(mut c, gs, 2, "Projects mostly in Blood, by creation date, with stars from ${date(show.end)}. Data: Blood Watch, GitHub, ExtraBinoss. Drawn in Blood.", 92.0f32, 1042.0f32, 22.0f32, 0.0f32, soft, lab)
+    write(mut c, gs, 2, "Projects by creation date, with stars from ${date(show.end)}. Data: Blood Watch, GitHub, ExtraBinoss. Drawn in Blood.", 92.0f32, 1042.0f32, 22.0f32, 0.0f32, soft, lab)
     ()
 }
 

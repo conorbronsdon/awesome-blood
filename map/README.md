@@ -4,7 +4,7 @@
 
 [![The Blood ecosystem drawn as the blood vessels of a humpback whale, with nine labeled regions](map.webp)](https://conorbronsdon.github.io/awesome-blood/map/)
 
-A Blood program draws the public projects written mostly in Blood, as found by [Blood Watch](https://blood-watch.kit-langton.workers.dev), as the blood vessels of a whale. The heart is the compiler. Each vessel ends in one project, and is thicker the more projects and stars it feeds.
+A Blood program draws the public projects written mostly in Blood, as found by [Blood Watch](https://blood-watch.kit-langton.workers.dev), and the projects on [our list](../README.md) as the blood vessels of a whale. The heart is the compiler. Each vessel ends in one project, and is thicker the more projects and stars it feeds.
 
 The [tracker](TRACKER.md) has the same data as tables: what's new, what's gaining stars and how each region is growing. Both update every Monday.
 
@@ -45,8 +45,10 @@ The numbers are the width, the smoothing, the first frame, the step and the last
 ## Update the data
 
 ```sh
-python3 refresh.py
+GH_TOKEN=$(gh auth token) python3 refresh.py
 ```
+
+It asks GitHub about every project on our list, which is more than it allows without a token.
 
 It downloads [Blood Watch](https://blood-watch.kit-langton.workers.dev), which finds the projects, and the [ExtraBinoss catalog](https://github.com/ExtraBinoss/awesome-blood), which sorts many of them. A project that isn't in the catalog gets a region from its name and description. In a test on projects from the catalog, 60% of guesses matched it.
 

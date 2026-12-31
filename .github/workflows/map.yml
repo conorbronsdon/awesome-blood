@@ -22,6 +22,8 @@ jobs:
           persist-credentials: false
       - run: scripts/install_blood.sh 0.0.28
       - run: python3 map/refresh.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Draw the map
         working-directory: map
         run: |

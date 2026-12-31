@@ -126,7 +126,7 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
   <button id="in" class="panel" type="button" aria-label="Zoom in">+</button>
   <button id="whole" class="panel" type="button">Whole whale</button>
 </div>
-<p id="foot">Each vessel ends in one public project written mostly in Blood, and is thicker the more projects and stars it feeds. New ones come in at the blowhole. Regions are approximate. <a href="https://github.com/conorbronsdon/awesome-blood">The list we check</a> · <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/map/TRACKER.md">What's new and growing</a> · Data: Blood Watch, GitHub, ExtraBinoss</p>
+<p id="foot">Each vessel ends in one public Blood project, and is thicker the more projects and stars it feeds. New ones come in at the blowhole. Regions are approximate. <a href="https://github.com/conorbronsdon/awesome-blood">The list we check</a> · <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/map/TRACKER.md">What's new and growing</a> · Data: Blood Watch, GitHub, ExtraBinoss</p>
 <div id="still" hidden>
   <img alt="A whale filled with blood vessels. Each vessel ends at a Blood project, grouped by region." width="1920" height="1080">
   <span id="ring" hidden aria-hidden="true"></span>
@@ -884,14 +884,14 @@ function card(p) {
   box.replaceChildren(closer(), make('p', p.name.split('/')[0], 'owner'), make('h2', p.short));
   if (p.stars !== null) box.append(make('p', '★ ' + p.stars.toLocaleString('en') + ' stars', 'stars'));
   if (entry) box.append(make('p', entry.description), make('p', 'Our check: ' + (STATUS[entry.status] || 'Not checked.'), 'small'));
-  if (p === heart) box.append(make('p', 'The language at the heart. Every project here is written mostly in it.'));
+  if (p === heart) box.append(make('p', 'The language at the heart. Every project here is written in it or made for it.'));
   if (p === heart && growth.length) box.append(curve(), make('p', '12 December to ' + day(growth[growth.length - 1][0]), 'small'));
   if (p === list) box.append(make('p', 'The list behind this map' + (curated.size ? ', with ' + curated.size.toLocaleString('en') + ' projects' : '') + '. Add yours with one line.'));
   if (!special(p)) {
     const facts = make('p', '', 'small'), all = make('button', REGIONS[p.region], 'link');
     all.type = 'button';
     all.addEventListener('click', () => visit(p.region, true));
-    facts.append(all, ' · created ' + day(p.hours) + (snapshot === null ? '' : ' · stars from ' + day(snapshot)));
+    facts.append(all, (p.hours > 0 ? ' · created ' + day(p.hours) : ' · created by 12 December 2026') + (snapshot === null ? '' : ' · stars from ' + day(snapshot)));
     box.append(facts);
   }
   const copy = make('button', 'Copy link', 'plain');
@@ -1048,7 +1048,7 @@ function arrive() {
   if (p) { show(p); return; }
   clear();
   $('search').value = name;
-  $('message').textContent = 'This project is not in this snapshot. The map covers public repositories at least half Blood created since 12 December 2026.';
+  $('message').textContent = 'This project is not in this snapshot. The map covers the projects on our list, and public repositories at least half Blood created since 12 December 2026. It updates every Monday.';
 }
 function filter() {
   const query = $('search').value.trim().toLowerCase();

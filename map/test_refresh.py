@@ -36,9 +36,9 @@ class Refresh(unittest.TestCase):
         (self.dir / "regions.tsv").write_text("repo\tregion\nA/Fixed\tLearning\n", encoding="utf-8")
 
     def run_it(self, repos, at="2026-12-31T09:00:00Z", catalog=CATALOG, **more):
-        for name, data in ("w.json", {"capturedAt": at, "repos": repos, **more}), ("c.json", catalog):
+        for name, data in ("w.json", {"capturedAt": at, "repos": repos, **more}), ("c.json", catalog), ("g.json", {}):
             (self.dir / name).write_text(json.dumps(data), encoding="utf-8")
-        return subprocess.run([sys.executable, "refresh.py", "w.json", "c.json"], cwd=self.dir, capture_output=True, text=True, encoding="utf-8")
+        return subprocess.run([sys.executable, "refresh.py", "w.json", "c.json", "g.json"], cwd=self.dir, capture_output=True, text=True, encoding="utf-8")
 
     def rows(self):
         return [line.split("\t") for line in (self.dir / "projects.txt").read_text(encoding="utf-8").splitlines()]
@@ -58,6 +58,43 @@ class Refresh(unittest.TestCase):
         again = self.run_it([repo("a/json"), repo("a/new", 8, description="json parser library"), repo("a/fixed"), repo("b/awesome-blood")], "2027-01-04T09:00:00Z")
         self.assertEqual(again.returncode, 0, again.stderr)
         self.assertEqual({r[3]: (r[0], r[2]) for r in self.rows()}["a/new"], ("7", "8"))
+
+    def ours(self, listed, github, repos):
+        """The map's rows by name, with these projects on our list and these answers from GitHub."""
+        folder = self.dir / "map"
+        folder.mkdir()
+        for name in "refresh.py", "regions.tsv":
+            shutil.copy(self.dir / name, folder)
+        (self.dir / "projects.tsv").write_text("section\trepo\tdescription\n" + "".join(f"{s}\t{r}\tx\n" for s, r in listed), encoding="utf-8")
+        answers = {name: {"private": False, "full_name": name, "stargazers_count": 3, "created_at": "2026-12-30T00:00:00Z", **more} for name, more in github.items()}
+        for name, data in ("w.json", {"capturedAt": "2026-12-31T09:00:00Z", "repos": repos}), ("c.json", CATALOG), ("g.json", answers):
+            (folder / name).write_text(json.dumps(data), encoding="utf-8")
+        result = subprocess.run([sys.executable, "refresh.py", "w.json", "c.json", "g.json"], cwd=folder, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = [line.split("\t") for line in (folder / "projects.txt").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len(rows), len({r[3].lower() for r in rows}))
+        return {r[3]: r[:3] for r in rows}
+
+    def test_every_project_on_our_list_is_on_the_map(self):
+        rows = self.ours(
+            [("Audio and speech", "a/little"), ("Learning", "a/old"), ("Libraries and apps", "a/unseen"), ("Video and motion", "a/gone"),
+             ("Video and motion", "a/hidden"), ("Audio and speech", "a/json"), ("Learning", "../bad"), ("Learning", "a/tomorrow")],
+            {"a/little": {}, "a/old": {}, "a/unseen": {}, "a/hidden": {"private": True}, "a/json": {}, "a/tomorrow": {"created_at": "2027-01-01T00:00:00Z"}},
+            [repo("a/chess"), repo("a/json"), repo("a/little", share=0.1), repo("a/old", created="2026-01-01T00:00:00Z"), repo("a/other", share=0.1)])
+        self.assertEqual(set(rows), {"a/chess", "a/json", "a/little", "a/old", "a/unseen"})
+        self.assertEqual((rows["a/little"][0], rows["a/json"][0], rows["a/old"]), ("1", "1", ["8", "0", "1"]))
+        self.assertEqual(rows["a/unseen"][1:], ["43200", "3"])
+
+    def test_a_renamed_project_on_our_list_counts_once(self):
+        renamed = {"a/before": {"full_name": "A/Now"}, "a/now": {"full_name": "A/Now"}}
+        both, old, new = [("Learning", "a/before"), ("Learning", "a/now")], [("Learning", "a/before")], [("Learning", "a/now")]
+        for listed, seen, expected in ((both, [], "a/now"), (both, ["a/before"], "a/now"), (both, ["a/now"], "a/now"), (both, ["a/before", "a/now"], "a/now"),
+                                       (old, [], "a/before"), (old, ["a/now"], "a/before"), (old, ["a/before"], "a/before"), (new, ["a/now"], "a/now")):
+            for share in 1.0, 0.1:
+                with self.subTest(listed=listed, seen=seen, share=share):
+                    self.setUp()
+                    rows = self.ours(listed, {k: renamed[k] for _, k in listed}, [repo("a/chess")] + [repo(name, share=share) for name in seen])
+                    self.assertEqual(set(rows), {"a/chess", expected})
 
     def test_unsafe_names_and_text_stay_out(self):
         bad = ["a/b](http://x)", "a/b\tc", "a/b\n# c", "a|b/c", "a/<b>", "no-slash"]
