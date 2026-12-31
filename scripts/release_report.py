@@ -7,7 +7,8 @@ what we changed. Each project in the JSON has:
   package  the folder we check
   before   [result, commit] on the release before, or null if there was none
   first    [result, commit] of the first answer on this release
-  now      [result, commit] of the newest answer on this release
+  now      [result, commit] of the newest answer on this release. A run where no result changed isn't recorded, so the
+           project may have moved on since with the same result
   same     the newest result on this release for the commit in "before"
   silent   [reason, commit] while there is no answer yet
 """
@@ -71,7 +72,7 @@ def kind(p):
 
 
 def fixed(p):
-    """It passes on this release, at a newer commit than one that didn't pass on this release or the one before."""
+    """It passes on this release, at another commit than the one that didn't pass on the release before, or when we first tried this one."""
     return "now" in p and p["now"][0] in PASSING and any(old and old[0] == "older" and old[1] != p["now"][1] for old in (p["first"], p["before"]))
 
 
@@ -108,7 +109,7 @@ def body(report, others):
         return f'<a href="https://github.com/{html.escape(repo)}/tree/{sha}">{sha[:7]}</a>'
 
     def stopped(repo, p):
-        late = f". A newer commit passes: {commit(repo, p['now'][1])}" if fixed(p) else ""
+        late = f". We tried another commit later, and it passes: {commit(repo, p['now'][1])}" if fixed(p) else ""
         return f", at commit {commit(repo, p['before'][1])}" + (f". On {before} it needed <code>blood pkg update</code>" if p["before"][0] == "update" else "") + late
 
     def update(repo, p):
@@ -141,13 +142,13 @@ blood check --all-errors</pre>
 {items(groups["update"], update)}</section>
 <section class="card">
 <h2>Fixed: {sum(map(fixed, projects.values()))}</h2>
-<p class="soft">These didn't pass on {before}, or when we first tried {blood}. A newer commit passes on {blood}.</p>
+<p class="soft">These didn't pass on {before}, or when we first tried {blood}. We tried another commit later, and it passes on {blood}.</p>
 {items({repo: p for repo, p in projects.items() if fixed(p)}, lambda repo, p: f", at commit {commit(repo, p['now'][1])}")}</section>
 <section class="card">
 <h2>Not compared</h2>
 <p>We can't tell what the release did to these:</p>
 <ul>
-<li>{count(size["changed"], "project has", "projects have")} a newer commit than the one we tried on {before}. {now.count("pass")} pass, {now.count("update")} pass after an update and {now.count("older")} don't pass. {lost} of those that don't pass did on {before}, and either the release or the project's own changes could be why.</li>
+<li>{count(size["changed"], "project was", "projects were")} at another commit by the time we tried {blood}. {now.count("pass")} pass, {now.count("update")} pass after an update and {now.count("older")} don't pass. {lost} of those that don't pass did on {before}, and either the release or the project's own changes could be why.</li>
 <li>{count(size["neither"], "project doesn't", "projects don't")} pass on either release, at the same commit.</li>
 {f'<li>{count(size["started"], "project", "projects")} passed on {blood} but not on {before}, at the same commit.</li>{chr(10)}' if size["started"] else ""}<li>{count(size["new"], "project had", "projects had")} no result on {before}.</li>
 <li>{count(quiet.count("timed-out"), "check", "checks")} ran out of time, and {count(quiet.count("clone-failed"), "project", "projects")} couldn't be downloaded.</li>

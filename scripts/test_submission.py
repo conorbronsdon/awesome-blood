@@ -127,6 +127,16 @@ class Submission(unittest.TestCase):
         self.assertIn('<p class="answer">Not checked</p>', self.git(self.hub, "show", "main:projects/new/thing/index.html"))
         self.assertIn("on Blood 0.0.25", self.comments[-1])
 
+    def test_a_project_that_comes_back_is_in_the_release_report_again(self):
+        report = {"blood": "0.0.26", "before": "0.0.25", "started": "2026-12-29", "updated": "2026-12-29", "projects": {
+            "new/thing": {"package": "apps/cli", "before": ["pass", "1" * 12], "first": ["older", "1" * 12], "now": ["older", "1" * 12], "same": "older"}}}
+        (self.work / "releases").mkdir()
+        (self.work / "releases/0.0.26.json").write_text(json.dumps(report))
+        self.commit("main")
+        self.pull(HEAD + OLD + ROW + "\n")
+        self.finish()
+        self.assertIn("new/thing", self.git(self.hub, "show", "main:releases/0.0.26/index.html"))
+
     def test_a_project_on_the_map_gets_its_link(self):
         self.assertEqual(submission.on_map("new/thing"), "")
         (self.work / "map").mkdir()

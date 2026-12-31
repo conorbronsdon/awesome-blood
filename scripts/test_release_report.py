@@ -63,13 +63,13 @@ class Report(unittest.TestCase):
         self.assertIn("1 of these passed as published on 0.0.28, and 1 already needed the update there.", text)
         self.assertIn("<h2>Fixed: 0</h2>", text)  # The same commit passing later isn't a fix.
 
-    def test_a_newer_commit_is_never_put_down_to_the_release(self):
+    def test_another_commit_is_never_put_down_to_the_release(self):
         self.start(moved=("pass", A))
         self.check(moved=(B, "older"))
         self.assertEqual({"moved": "changed"}, self.kinds())
         text = self.page()
         self.assertIn("<h2>Stopped passing: 0</h2>", text)
-        self.assertIn("1 project has a newer commit than the one we tried on 0.0.28. 0 pass, 0 pass after an update and 1 don't pass.", text)
+        self.assertIn("1 project was at another commit by the time we tried 0.0.29. 0 pass, 0 pass after an update and 1 don't pass.", text)
 
     def test_no_answer_is_counted_apart_and_never_uses_the_old_result(self):
         self.start(slow=("pass", A), gone=("pass", A), stuck=("pass", A), moved=("pass", A))
@@ -96,7 +96,7 @@ class Report(unittest.TestCase):
         self.assertEqual({"quiet": "new", "fresh": "new"}, self.kinds())
         self.assertIn("2 projects had no result on 0.0.28.", self.page())
 
-    def test_a_fix_needs_a_newer_commit(self):
+    def test_a_fix_needs_another_commit(self):
         self.start(stop=("pass", A), old=("older", A), flaky=("pass", A), moved=("pass", A))
         self.check(stop=(A, "older"), old=(A, "older"), flaky=(A, "older"), moved=(B, "older"))
         self.check(date="2027-01-04", stop=(B, "pass"), old=(B, "update"), flaky=(A, "pass"), moved=(C, "pass"))
@@ -104,7 +104,7 @@ class Report(unittest.TestCase):
         self.assertEqual({"a/stop", "a/old", "a/moved"}, {repo for repo, p in self.projects().items() if release_report.fixed(p)})
         text = self.page()
         self.assertIn("<h2>Fixed: 3</h2>", text)
-        self.assertIn("A newer commit passes: ", text)
+        self.assertIn("We tried another commit later, and it passes: ", text)
         self.assertIn("First tried on 31 December 2026, last changed on 4 January 2027", text)
 
     def test_the_next_release_gets_its_own_report(self):
