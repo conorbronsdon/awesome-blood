@@ -106,5 +106,6 @@ Libraries and apps	amragaey/blust	.	update	ac2240eb1ccc	Small web framework for 
 Libraries and apps	sdairs/bloodhouse	.	pass	c5074fc43f0a	Experiment in having agents port the ClickHouse database. Not for production.
 Libraries and apps	SnaetWarre/Pulse	.	update	920be4b75075	Small in-memory data store that speaks the Redis protocol. Not for data you can't lose.
 Libraries and apps	infinitytmbots/discord.blood	.	pass	537fedcdf1f2	Library for writing Discord bots, where each command is a struct.
+Libraries and apps	culpritsql/blood-mssql	mssql	untested	-	SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0.
 Learning	quiet-ghost/learn-blood	runner	pass	a424ced415d7	Learn Blood by fixing 114 small broken programs, in the style of Rustlings.
 Learning	vixhal-baraiya/microgpt-blood	.	pass	4047c5838a7f	A tiny GPT, trained and run with no dependencies. Short enough to read.
