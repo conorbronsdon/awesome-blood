@@ -19,8 +19,9 @@ on:
 
 permissions: {}
 
+# Only one run can wait in a group. A comment on an issue does nothing here, so it must not take that place.
 concurrency:
-  group: submissions
+  group: ${{ github.event_name == 'issue_comment' && !github.event.issue.pull_request && 'ignored' || 'submissions' }}
 
 jobs:
   find:

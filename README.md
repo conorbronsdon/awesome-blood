@@ -134,6 +134,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [bandage](https://github.com/anveld-dev/bandage) | Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don't compile. |
 | ✅ | [slice](https://github.com/Artemis-Development-Group/slice) | Rewrite of Soong, the Android build system, that writes Ninja build files. |
 | ✅ | [tfscan-blood](https://github.com/shramanb113/tfscan-blood) | Scans AWS Terraform with 375 checks ported from checkov, and its capability list keeps it off the network. |
+| ➖ | [bloodbank](https://github.com/wes/bloodbank) | Indexes every public Blood package manifest on GitHub and serves a searchable site with capability badges and generated API docs. |
 
 ## Libraries and apps
 
