@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Rebuild the ecosystem snapshot: projects.txt, hours.txt and stars.txt for the map, history.tsv, and TRACKER.md to read.
+"""Rebuild the ecosystem snapshot: projects.txt, sorted.txt, hours.txt and stars.txt for the map, history.tsv, and TRACKER.md to read.
 
-Usage: refresh.py [WATCH.json CATALOG.json GITHUB.json]   (default: download them, with GH_TOKEN set for GitHub)
+Usage: refresh.py [--sort] [WATCH.json CATALOG.json GITHUB.json]   (default: download them, with GH_TOKEN set for GitHub)
+
+--sort only sorts the projects that are already in projects.txt into sub-categories again, and writes sorted.txt. It doesn't ask GitHub.
 
 Counts public GitHub repositories that are at least half Blood and were created since Blood's own repository was, and the projects on
 our own list (../projects.tsv), whatever their share or age.
@@ -35,6 +37,9 @@ CATEGORIES = {
 SECTIONS = {"Video and motion": 1, "Audio and speech": 1, "Agents and browsers": 0, "Porting and developer tools": 4, "Learning": 8}
 COMMON = set("a an the and or for of in to with on by is it from your you that this as at written blood bloody language lang "
              "native pure built using based".split())
+OTHER = "Other"
+# GitHub allows 350 letters in a description. Anything far longer is not one, and would only slow the sorting down.
+LONGEST = 1000
 NAME = re.compile(r"[A-Za-z0-9-]{1,39}/[\w.-]{1,100}", re.ASCII)
 
 
@@ -171,6 +176,93 @@ def learn(examples):
     return guess
 
 
+def pattern(word):
+    """Matches a word or phrase of subcategories.tsv, or its plural, between spaces. A * stands for any letters."""
+    return re.compile(" " + re.escape(word).replace(r"\*", "[a-z0-9]*").replace(r"\ ", " ") + "(?:e?s)? ")
+
+
+def load_subcategories():
+    """For each region, its sub-categories in the order of the file, with their words and the projects put there by hand."""
+    path, found = HERE / "subcategories.tsv", {}
+    with path.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.reader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
+    if not rows or rows[0] != ["region", "subcategory", "words"]:
+        sys.exit("subcategories.tsv: the first line must be region, subcategory, words")
+    for number, row in enumerate(rows[1:], 2):
+        where = f"subcategories.tsv, line {number}"
+        if len(row) != 3 or row[0] not in REGIONS:
+            sys.exit(f"{where}: needs a region of the map, a sub-category and its words, with a tab between them")
+        region, name, listed = row
+        if not re.fullmatch(r"[A-Z0-9][A-Za-z0-9]*(?:,? [A-Za-z0-9-]+)*", name) or len(name) > 40 or name.lower() == "all":
+            sys.exit(f"{where}: the sub-category needs a plain name")
+        words, projects = found.setdefault(REGIONS.index(region), {}).setdefault(name, ({}, set()))
+        for word in filter(None, (w.strip().lower() for w in listed.split(","))):
+            if is_name(word):
+                projects.add(word)
+            elif name != OTHER and re.fullmatch(r"[a-z0-9*]+(?: [a-z0-9*]+)*", word) and re.search("[a-z0-9]", word):
+                words[word] = (pattern(word), len(word.split()))
+            else:
+                sys.exit(f"{where}: {word!r} is not a word, a phrase or a project")
+    for region, groups in found.items():
+        if len({address(name) for name in groups}) < len(groups):
+            sys.exit(f"subcategories.tsv: two sub-categories of {REGIONS[region]} have nearly the same name")
+        by_hand = [p for _, projects in groups.values() for p in projects]
+        if len(set(by_hand)) < len(by_hand):
+            sys.exit(f"subcategories.tsv: a project is in two sub-categories of {REGIONS[region]}")
+    return found
+
+
+def address(name):
+    """How the page writes a sub-category in its address."""
+    return re.sub("[^a-z0-9]+", "-", name.lower())
+
+
+def subcategory(name, texts, groups):
+    """The sub-category with the most of its words in the project's name and descriptions, or Other if there are none.
+
+    A word in the name or among the first ten of a description counts twice, and a phrase counts once for each of its words.
+    If two have the same count, the one whose word comes first wins.
+    """
+    for group, (_, projects) in groups.items():
+        if name.lower() in projects:
+            return group
+    # "bloodgit" is about git
+    title = " ".join(re.sub("^(?:bloody|blood)(?=[a-z0-9]{2})|(?<=[a-z0-9]{2})blood$", "", w) for w in re.findall("[a-z0-9]+", name.split("/")[1].lower()))
+    texts = [re.findall("[a-z0-9]+", re.sub(r"\([^()]*\)|https?://\S+|blood (?:programming )?language", " ", text[:LONGEST].lower())) for text in texts]
+    places = [f" {' '.join(words)} " for words in [[title], *(t[:10] for t in texts), *texts]]
+    best, winner = (0, 0), OTHER
+    for group, (words, _) in groups.items():
+        points, first = 0, len(places)
+        for word, size in words.values():
+            found = [i + place.index(match[0]) / 1e6 for i, place in enumerate(places) if (match := word.search(place))]
+            if found:
+                points += size * (2 if found[0] < len(places) - len(texts) else 1)
+                first = min(first, found[0])
+        if (points, -first) > best:
+            best, winner = (points, -first), group
+    return winner
+
+
+def checksum(text):
+    """The same sum as in main.blood and index.html."""
+    h = 2166136261
+    for byte in text.encode():
+        h = (h ^ byte) * 16777619 & 0xffffffff
+    return h
+
+
+def sorted_text(projects, rows, known, listed, groups):
+    """The sum of projects.txt, then the sub-category of each of its lines. A region that isn't divided has empty lines."""
+    # A project that only our list knows is sorted by our description of it, so that --sort needs no answer from GitHub
+    known = {**on_our_list(), **known}
+    out = [str(checksum(projects))]
+    for region, name in rows:
+        key = name.lower()
+        texts = [text_or_empty(known[key].get("description")) if key in known else "", text_or_empty(listed[key].get("description")) if key in listed else ""]
+        out.append(subcategory(name, texts, groups[region]) if region in groups else "")
+    return "\n".join(out) + "\n"
+
+
 def load_old():
     path = HERE / "projects.txt"
     if not path.exists():
@@ -229,9 +321,26 @@ def tracker(rows, day, old, before):
     return "".join(out)
 
 
+def sort_again(watch, catalog, groups):
+    """Sort the projects of the last snapshot again, and change nothing else."""
+    projects = (HERE / "projects.txt").read_text(encoding="utf-8")
+    rows = [(int(line.split("\t")[0]), line.split("\t")[3]) for line in projects.splitlines()]
+    text = sorted_text(projects, rows, records(watch["repos"]), catalogued(catalog["entries"]), groups)
+    (HERE / "sorted.txt").write_text(text, encoding="utf-8", newline="\n")
+    counts = collections.Counter(zip((region for region, _ in rows), text.splitlines()[1:]))
+    for region in sorted(groups):
+        print(REGIONS[region] + ": " + ", ".join(f"{name} {n:,}" for (r, name), n in counts.most_common() if r == region))
+
+
 def main():
-    given = [json.loads(Path(p).read_text(encoding="utf-8")) for p in sys.argv[1:]]
+    options = sys.argv[1:]
+    only_sort = options[:1] == ["--sort"]
+    groups = load_subcategories()
+    given = [json.loads(Path(p).read_text(encoding="utf-8")) for p in options[only_sort:]]
     watch, catalog = given[:2] or (download(WATCH), download(CATALOG))
+    if only_sort:
+        sort_again(watch, catalog, groups)
+        return
     now = datetime.datetime.fromisoformat(watch["capturedAt"].replace("Z", "+00:00"))
     if not now.tzinfo:
         sys.exit(f"the snapshot's time has no time zone: {watch['capturedAt']}")
@@ -280,7 +389,9 @@ def main():
     (HERE / "TRACKER.md").write_text(tracker(rows, now, old, before), encoding="utf-8", newline="\n")
     lines.append("\t".join(map(str, [today, len(rows), *(counts[k] for k in range(len(REGIONS)))])))
     history.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-    (HERE / "projects.txt").write_text("".join(f"{r['region']}\t{r['hours']}\t{r['stars']}\t{r['name']}\n" for r in rows), encoding="utf-8", newline="\n")
+    projects = "".join(f"{r['region']}\t{r['hours']}\t{r['stars']}\t{r['name']}\n" for r in rows)
+    (HERE / "projects.txt").write_text(projects, encoding="utf-8", newline="\n")
+    (HERE / "sorted.txt").write_text(sorted_text(projects, [(r["region"], r["name"]) for r in rows], known, listed, groups), encoding="utf-8", newline="\n")
     (HERE / "details.tsv").write_text(details(rows, watch["repos"], old), encoding="utf-8", newline="\n")
     # Rounded down, so the map can't show the next day
     (HERE / "hours.txt").write_text(f"{int((now - START).total_seconds() // 36)}\n", encoding="utf-8", newline="\n")

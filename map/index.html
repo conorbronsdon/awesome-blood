@@ -60,6 +60,9 @@ button { cursor: pointer; }
 .sort { display: flex; gap: .4rem; margin: .8rem 0 .5rem; }
 .sort .plain { padding: .35rem .7rem; font-size: .9rem; }
 .sort .plain[aria-pressed=true] { background: #14090b; border-color: #14090b; color: #fff; }
+.groups { flex-wrap: wrap; margin-bottom: .2rem; }
+.sort .count { margin-left: .15rem; color: var(--red); }
+.sort .plain[aria-pressed=true] .count { color: #ff9c9c; }
 #within { width: 100%; margin-bottom: .4rem; padding: .55rem .7rem; border: 1px solid #b9a79c; border-radius: .5rem; background: #fff; }
 .curve { display: block; width: 100%; height: auto; margin-top: .8rem; overflow: visible; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
@@ -94,6 +97,8 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
   #top h1 { padding-right: 9.6rem; }
   #detail { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 46vh; border-radius: 1rem 1rem 0 0; padding-bottom: max(1.2rem, env(safe-area-inset-bottom)); }
   #detail.long { max-height: 72vh; }
+  .groups { flex-wrap: nowrap; overflow-x: auto; margin-left: -1.2rem; margin-right: -1.2rem; padding: .3rem 1.2rem; scrollbar-width: none; }
+  .groups .plain { flex: none; }
   #tools { left: 1rem; justify-content: space-between; gap: .3rem; }
   #tools button { padding: 0 .6rem; font-size: .9rem; }
   #turn { display: none; }
@@ -192,9 +197,12 @@ let chosen = null, whale = null, heart = null, list = null, growth = [];
 // A project that has just landed, for its label.
 let fresh = null;
 // The full list of every region as it was left, so that coming back finds the same place.
-const lists = REGIONS.map(() => null), unread = () => ({ query: '', newest: false, top: 0 });
+const lists = REGIONS.map(() => null), unread = () => ({ query: '', group: '', newest: false, top: 0 });
 let listed = unread();
 const slug = i => REGIONS[i].toLowerCase().replace(/[^a-z]+/g, '-');
+// Sub-categories have names in plain English, from sorted.txt. In the address, #libraries:all is the full list and #libraries:security-and-cryptography a part of it.
+const dashed = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const address = (i, all, group) => '#' + slug(i) + (group ? ':' + dashed(group) : all ? ':all' : '');
 const everything = () => [heart, list, ...projects].filter(Boolean);
 const special = p => p.index < 0;
 const GROW = 14, ADD = 'https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md';
@@ -1020,6 +1028,21 @@ function curve() {
   }
   return svg;
 }
+// It says on the button what happened, because on a phone the open card hides the message.
+function copier() {
+  const copy = make('button', 'Copy link', 'plain');
+  let later = 0;
+  copy.type = 'button';
+  copy.addEventListener('click', async () => {
+    let done = true;
+    try { await navigator.clipboard.writeText(location.href); } catch { done = false; }
+    copy.textContent = done ? 'Copied' : "Couldn't copy";
+    $('message').textContent = done ? 'Link copied.' : 'Could not copy. Copy the address from your browser.';
+    clearTimeout(later);
+    later = setTimeout(() => { copy.textContent = 'Copy link'; }, 2000);
+  });
+  return copy;
+}
 function card(p) {
   const box = $('detail'), entry = curated.get(p.name.toLowerCase()), actions = make('div', '', 'actions');
   box.setAttribute('aria-label', 'Selected project');
@@ -1036,12 +1059,7 @@ function card(p) {
     facts.append(all, (p.hours > 0 ? ' · created ' + day(p.hours) : ' · created by 12 December 2026') + (snapshot === null ? '' : ' · stars from ' + day(snapshot)));
     box.append(facts);
   }
-  const copy = make('button', 'Copy link', 'plain');
-  copy.type = 'button';
-  copy.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(location.href); $('message').textContent = 'Link copied.'; }
-    catch { $('message').textContent = 'Could not copy. Copy the address from your browser.'; }
-  });
+  const copy = copier();
   if (p === list) actions.append(link('Add your project', ADD, 'main'), link('See the list', 'https://github.com/' + p.name, 'plain'));
   else actions.append(link('Open on GitHub', 'https://github.com/' + p.name, 'main'), copy);
   box.append(actions);
@@ -1099,10 +1117,26 @@ function leave() {
   if (location.hash) history.pushState(null, '', location.pathname + location.search);
   if (whale) whole();
 }
-// A region, with its ten most starred projects or with all of them.
-function enter(i, all) {
+// The sub-categories of a region, the largest first and Other last. None if the region isn't divided or sorted.txt can't be used.
+function groupsOf(i) {
+  const sizes = new Map();
+  for (const p of projects) if (p.region === i && p.group) sizes.set(p.group, (sizes.get(p.group) || 0) + 1);
+  return sizes.size > 1 ? [...sizes.keys()].sort((a, b) => (a === 'Other') - (b === 'Other') || sizes.get(b) - sizes.get(a) || a.localeCompare(b)) : [];
+}
+// A region, with its ten most starred projects or with all of them, or all of one sub-category.
+function enter(i, all, group = '') {
   const here = region === i, box = $('detail'), list = make('ul'), mine = projects.byStars.filter(p => p.region === i);
-  const total = mine.length.toLocaleString('en') + (mine.length === 1 ? ' project' : ' projects');
+  const named = n => n.toLocaleString('en') + (n === 1 ? ' project' : ' projects'), total = named(mine.length);
+  const names = groupsOf(i), groups = make('div', '', 'sort groups');
+  groups.setAttribute('role', 'group');
+  groups.setAttribute('aria-label', 'Sub-categories');
+  groups.hidden = !names.length;
+  for (const name of names.length ? all ? ['', ...names] : names : []) {
+    const button = make('button', (name || 'All') + ' ', 'plain');
+    button.type = 'button';
+    button.append(make('span', mine.filter(p => !name || p.group === name).length.toLocaleString('en'), 'count'));
+    groups.append(button);
+  }
   endTour();
   clear();
   region = i;
@@ -1113,6 +1147,7 @@ function enter(i, all) {
   box.classList.toggle('long', !!all);
   if (all) {
     listed = lists[i] = lists[i] || unread();
+    if (listed.group !== group) { listed.group = group; listed.top = 0; }
     const count = make('p', '', 'stars'), sort = make('div', '', 'sort'), within = make('input');
     count.setAttribute('role', 'status');
     within.id = 'within';
@@ -1122,38 +1157,58 @@ function enter(i, all) {
     within.setAttribute('aria-label', 'Filter this list');
     within.value = listed.query;
     const fill = () => {
-      const query = listed.query.trim().toLowerCase(), found = mine.filter(p => p.name.toLowerCase().includes(query));
+      const query = listed.query.trim().toLowerCase(), matches = mine.filter(p => p.name.toLowerCase().includes(query));
+      const inside = (p, name) => !name || p.group === name, found = matches.filter(p => inside(p, listed.group));
       if (listed.newest) found.sort((a, b) => b.hours - a.hours);
       list.replaceChildren(...found.map(option));
-      count.textContent = query ? found.length.toLocaleString('en') + ' of ' + total : total;
-      for (const button of sort.children) button.setAttribute('aria-pressed', (button.textContent === 'Newest') === listed.newest);
+      const size = named(mine.filter(p => inside(p, listed.group)).length);
+      count.textContent = query ? found.length.toLocaleString('en') + ' of ' + size : size;
+      [...groups.children].forEach((button, at) => {
+        const name = at ? names[at - 1] : '';
+        button.setAttribute('aria-pressed', name === listed.group);
+        button.lastChild.textContent = matches.filter(p => inside(p, name)).length.toLocaleString('en');
+      });
+      for (const button of sort.querySelectorAll('[aria-pressed]')) button.setAttribute('aria-pressed', (button.textContent === 'Newest') === listed.newest);
     };
     for (const name of ['Most stars', 'Newest']) {
       const button = make('button', name, 'plain');
       button.type = 'button';
+      button.setAttribute('aria-pressed', 'false');
       button.addEventListener('click', () => { listed.newest = name === 'Newest'; fill(); });
       sort.append(button);
     }
+    // To this region or sub-category. What was typed or sorted here isn't part of the address.
+    sort.append(copier());
+    [...groups.children].forEach((button, at) => button.addEventListener('click', () => {
+      listed.group = at ? names[at - 1] : '';
+      fill();
+      const to = address(i, true, listed.group);
+      if (location.hash !== to) history.pushState(null, '', to);
+    }));
     within.addEventListener('input', () => { listed.query = within.value; fill(); });
     fill();
-    box.replaceChildren(closer(), make('h2', REGIONS[i]), count, sort, within, list);
+    box.replaceChildren(closer(), make('h2', REGIONS[i]), count, groups, sort, within, list);
   } else {
     const count = make('p', '', 'stars'), open = make('button', 'See all ' + total, 'link');
     open.type = 'button';
     open.addEventListener('click', () => visit(i, true));
     count.append(open);
+    // The count on the button is of the whole sub-category, so words typed earlier don't stay.
+    [...groups.children].forEach((button, at) => button.addEventListener('click', () => { lists[i] = null; visit(i, true, names[at]); }));
     mine.slice(0, 10).forEach(p => list.append(option(p)));
-    box.replaceChildren(closer(), make('h2', REGIONS[i]), count, make('h3', 'Most stars'), list);
+    box.replaceChildren(closer(), make('h2', REGIONS[i]), count, groups, make('h3', 'Most stars'), list);
   }
   box.hidden = false;
   box.scrollTop = all ? listed.top : 0;
+  const pressed = groups.querySelector('[aria-pressed=true]');
+  if (pressed) groups.scrollLeft = pressed.offsetLeft - groups.offsetLeft - 20;
   document.body.classList.add('open');
   if (whale && !here) fly({ at: projects.middles[i], zoom: i === 4 || i === 7 ? 2.4 : 2.9, yaw: .3 });
 }
-function visit(i, all) {
-  enter(i, all);
+function visit(i, all, group) {
+  enter(i, all, group);
   $('detail').focus({ preventScroll: true });
-  const to = '#' + slug(i) + (all ? ':all' : '');
+  const to = address(i, all, group);
   if (location.hash !== to) history.pushState(null, '', to);
 }
 function endTour() { clearTimeout(touring); touring = 0; $('tour').textContent = 'Tour'; }
@@ -1184,8 +1239,9 @@ function arrive() {
   try { name = decodeURIComponent(name); } catch { /* shown as it is */ }
   endTour();
   if (!name) { if (chosen || region !== null) { clear(); if (whale) whole(); } $('message').textContent = ''; return; }
-  const place = REGIONS.findIndex((_, i) => name === slug(i) || name === slug(i) + ':all');
-  if (place >= 0) { enter(place, name.endsWith(':all')); return; }
+  // A sub-category that has another name now, or can't be loaded, shows the whole list.
+  const [head, part] = name.split(':'), place = REGIONS.findIndex((_, i) => head === slug(i));
+  if (place >= 0) { enter(place, part !== undefined, groupsOf(place).find(group => dashed(group) === part)); return; }
   const p = everything().find(p => p.name.toLowerCase() === name.toLowerCase());
   if (p) { show(p); return; }
   clear();
@@ -1340,6 +1396,7 @@ async function init() {
     const maybe = path => get(path).catch(() => null);
     const projectText = await get('projects.txt');
     print = sum(projectText);
+    const sorting = maybe('sorted.txt?' + print);
     // Every file is checked with the server, and the number in the address also keeps the picture from being an older one.
     const [vesselText, tipText, hoursText, starText, listText] = await Promise.all([
       maybe('vessels.txt?' + print), maybe('tips.txt?' + print), maybe('hours.txt?' + print), maybe('stars.txt?' + print), maybe('../projects.tsv')]);
@@ -1347,6 +1404,9 @@ async function init() {
     rows = table.length;
     projects = table.map(([group, hours, stars, name = ''], index) => ({ region: Number(group), hours: Number(hours), stars: Number(stars), name, index, short: name.split('/')[1] || '' }))
       .filter(p => VALID.test(p.name) && REGIONS[p.region] && Number.isFinite(p.hours) && p.stars >= 0);
+    // The sub-categories count only if they were made for this list of projects, and are there to the end.
+    const sortText = await sorting || '', sorted = lines(sortText);
+    if (sortText.endsWith('\n') && sorted.shift() === String(print) && sorted.length === rows && sorted.every(name => /^[\w ,-]{0,40}$/.test(name))) for (const p of projects) p.group = sorted[p.index];
     projects.byStars = [...projects].sort((a, b) => b.stars - a.stars || a.name.localeCompare(b.name));
     if (hoursText && Number.isFinite(Number(hoursText))) snapshot = Number(hoursText);
     if (starText !== null && lines(starText).every(row => /^\d+\t\d+$/.test(row))) growth = lines(starText).map(row => row.split('\t').map(Number));

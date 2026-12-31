@@ -53,3 +53,17 @@ It asks GitHub about every project on our list, which is more than it allows wit
 It downloads [Blood Watch](https://blood-watch.kit-langton.workers.dev), which finds the projects, and the [ExtraBinoss catalog](https://github.com/ExtraBinoss/awesome-blood), which sorts many of them. A project that isn't in the catalog gets a region from its name and description. In a test on projects from the catalog, 60% of guesses matched it.
 
 Is your project in the wrong place? Add a line to [regions.tsv](regions.tsv) and open a pull request.
+
+## Change a sub-category
+
+The larger regions are divided into sub-categories, which are the filter buttons in each region's list. They live in [subcategories.tsv](subcategories.tsv). Each line has a region, a sub-category and the words that sort a project into it, with a tab between the three.
+
+- **Your project is in the wrong one:** add its `owner/name` to the words of the right line. That beats every word.
+- **A word is missing:** add it to the line. A phrase works too, and `*` stands for any letters, so `synth*` finds "synthesizer". Plurals are found without it.
+- **You want a new sub-category:** add a line. To rename one, change its name. Links to the old name then open the region's full list.
+
+Then open a pull request. The map changes at the next Monday update.
+
+The words are looked for in the project's name and description, and the sub-category with the most words wins. A word counts twice if it's in the name or near the start of the description. A project with none of the words goes to Other. This is a rough sort: in a check of 120 projects picked at random, 94 were in the right place.
+
+To see what your change does, run `python3 refresh.py --sort`. It sorts the projects that are already on the map again and shows how many are in each sub-category. It writes only `sorted.txt`, which has the sub-category of each line of `projects.txt`. Don't edit that file, and leave it out of your pull request: the Monday update makes it.
