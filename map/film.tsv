@@ -1,8 +1,8 @@
-repo	zoom	turn	words
-forktheseguys/blood-stt	80	35	Speech to text that runs on your own machine
-anomalyco/bloodshot	52	60	Film studio in code, from the makers of Blood
-context-dot-dev/blood-browser	52	20	Headless browser for Playwright, Puppeteer and MCP
-hashgraph-online/blood-scanner	70	45	Security scanner for Blood projects
-anomalyco/switchblade	65	75	Keyboard launcher for macOS, Windows and Linux
-ilyasakin/bloodpdf	75	40	Turns HTML and CSS into PDF
-UrosNikolic/bloodql	75	35	Database app for Postgres, MySQL, SQLite and more
+repo	zoom	turn	trip	stay	words
+forktheseguys/blood-stt	80	35	17	16	Speech to text that runs on your own machine
+anomalyco/bloodshot	52	60	20	25	Film studio in code, from the makers of Blood
+context-dot-dev/blood-browser	52	20	14	19	Headless browser for Playwright, Puppeteer and MCP
+hashgraph-online/blood-scanner	70	45	19	13	Security scanner for Blood projects
+anomalyco/switchblade	65	75	17	18	Keyboard launcher for macOS, Windows and Linux
+ilyasakin/bloodpdf	75	40	15	13	Turns HTML and CSS into PDF
+UrosNikolic/bloodql	75	35	16	17	Database app for Postgres, MySQL, SQLite and more

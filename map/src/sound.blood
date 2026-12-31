@@ -1,0 +1,214 @@
+// The film's sound, made from the same times as its pictures. Nothing here is a recording.
+
+const RATE: f32 = 48000.0f32
+const TAU: f32 = 6.2831853f32
+
+// Something to hear: `kind` is one of the numbers below, `at` and `long` are in seconds, `tone` picks a note, `side` goes from -1 (left) to 1.
+@derive(Copy)
+pub struct Cue { kind: u64, at: f32, long: f32, loud: f32, tone: u64, side: f32 }
+pub const SEA: u64 = 0
+pub const CALL: u64 = 1
+pub const BLOW: u64 = 2
+pub const DROP: u64 = 3
+pub const BOOM: u64 = 4
+pub const THUMP: u64 = 5
+pub const RUSH: u64 = 6
+pub const PLUCK: u64 = 7
+pub const BELL: u64 = 8
+pub const PAD: u64 = 9
+
+struct Tape { left: Vec<f32>, right: Vec<f32>, wet: Vec<f32> }
+
+fn part(x: f32) -> f32 { std.f32.max(0.0f32, std.f32.min(1.0f32, x)) }
+fn ease(a: f32, b: f32, x: f32) -> f32 { let t = part((x - a) / (b - a)); t * t * (3.0f32 - 2.0f32 * t) }
+
+// Numbers from -1 to 1 that sound like noise.
+fn next(mut seed: u64) -> f32 {
+    seed = (seed * 1664525 + 1013904223) % 4294967296
+    (seed / 65536).to_f32() / 32768.0f32 - 1.0f32
+}
+
+fn put(mut t: Tape, i: u64, v: f32, side: f32, wet: f32) {
+    if i >= t.left.len() { return }
+    t.left[i] = t.left[i] + v * (1.0f32 - wet) * std.f32.sqrt(0.5f32 - 0.5f32 * side)
+    t.right[i] = t.right[i] + v * (1.0f32 - wet) * std.f32.sqrt(0.5f32 + 0.5f32 * side)
+    t.wet[i] = t.wet[i] + v * wet
+}
+
+// Notes that always fit together: D, F, G, A, C, from low to high.
+const SCALE: [f32; 5] = [146.83, 174.61, 196.0, 220.0, 261.63]
+fn note(tone: u64) -> f32 {
+    let f = SCALE[tone % 5]
+    for _ in 0..tone / 5 { f = f * 2.0f32 }
+    f
+}
+// The chords under the trip: D minor, B flat, F, C, G minor, D minor, B flat, and D major for the end.
+const CHORDS: [f32; 32] = [
+    73.42, 146.83, 174.61, 220.0, 58.27, 146.83, 174.61, 233.08, 87.31, 130.81, 174.61, 220.0, 65.41, 130.81, 164.81, 196.0,
+    98.0, 146.83, 196.0, 233.08, 73.42, 146.83, 174.61, 261.63, 58.27, 146.83, 220.0, 233.08, 73.42, 146.83, 185.0, 220.0]
+
+fn play(mut t: Tape, q: Cue, n: u64) {
+    let first = (std.f32.max(0.0f32, q.at) * RATE).to_u64()
+    let count = (q.long * RATE).to_u64()
+    let seed: u64 = 7919 * (n + 11)
+    let phase = 0.0f32
+    let other = 0.0f32
+    let low = 0.0f32
+    let band = 0.0f32
+    if q.kind == PAD {
+        for v in 0..4u64 {
+            let f = CHORDS[(q.tone % 8) * 4 + v]
+            for w in 0..2u64 {
+                let step = f * (1.0f32 + (w.to_f32() - 0.5f32) * 0.004f32) / RATE
+                let phase = 0.13f32 * v.to_f32() + 0.4f32 * w.to_f32()
+                for i in 0..count {
+                    let s = i.to_f32() / RATE
+                    phase = phase + step
+                    if phase > 1.0f32 { phase = phase - 1.0f32 }
+                    let shape = ease(0.0f32, 1.1f32, s) * (1.0f32 - ease(q.long - 1.3f32, q.long, s))
+                    let open = 0.5f32 + 0.3f32 * std.f32.sin(s * 0.9f32 + v.to_f32())
+                    let y = std.f32.sin(phase * TAU) + open * 0.35f32 * std.f32.sin(phase * TAU * 2.0f32) + open * 0.16f32 * std.f32.sin(phase * TAU * 3.0f32)
+                    put(mut t, first + i, y * shape * q.loud * (if v == 0 { 1.0f32 } else { 0.6f32 }), (w.to_f32() - 0.5f32) * 1.2f32, 0.4f32)
+                }
+            }
+        }
+        return
+    }
+    for i in 0..count {
+        let s = i.to_f32() / RATE
+        let g = s / q.long
+        let y = 0.0f32
+        let wet = 0.3f32
+        let side = q.side
+        if q.kind == SEA {
+            low = low + (next(mut seed) - low) * 0.018f32
+            band = band + (low - band) * (0.02f32 + 0.012f32 * std.f32.sin(s * 0.8f32))
+            y = band * 9.0f32 * ease(0.0f32, 0.25f32, s) * (1.0f32 - ease(q.long - 1.6f32, q.long, s))
+            side = 0.5f32 * std.f32.sin(s * 0.5f32)
+        } else if q.kind == CALL {
+            // Rises, breaks a little, and sinks. The higher parts come and go.
+            let f = 135.0f32 + 175.0f32 * ease(0.05f32, 0.42f32, g) - 70.0f32 * ease(0.46f32, 0.58f32, g) - 95.0f32 * ease(0.66f32, 1.0f32, g)
+            phase = phase + f * (1.0f32 + 0.009f32 * std.f32.sin(s * 33.0f32)) / RATE
+            if phase > 1.0f32 { phase = phase - 1.0f32 }
+            let p = phase * TAU
+            y = std.f32.sin(p) + 0.45f32 * std.f32.sin(2.0f32 * p) * (0.6f32 + 0.4f32 * std.f32.sin(s * 5.0f32)) + 0.22f32 * std.f32.sin(3.0f32 * p) + 0.10f32 * std.f32.sin(5.0f32 * p)
+            y = y * ease(0.0f32, 0.16f32, g) * (1.0f32 - ease(0.7f32, 1.0f32, g))
+            wet = 0.78f32
+        } else if q.kind == BLOW || q.kind == RUSH {
+            // Noise through a filter that opens and closes.
+            let blow = q.kind == BLOW
+            let f = if blow { 420.0f32 + 1700.0f32 * std.f32.pow(2.71828f32, -5.0f32 * s) } else { 220.0f32 + 900.0f32 * std.f32.pow(std.f32.sin(3.14159f32 * std.f32.min(1.0f32, g)), 2.0f32) }
+            let k = 2.0f32 * std.f32.sin(3.14159f32 * f / RATE)
+            low = low + k * band
+            let high = next(mut seed) - low - 0.75f32 * band
+            band = band + k * high
+            let shape = if blow { ease(0.0f32, 0.012f32, s) * std.f32.pow(2.71828f32, -3.6f32 * s) * (1.0f32 - ease(0.8f32, 1.0f32, g)) } else { std.f32.pow(std.f32.sin(3.14159f32 * std.f32.min(1.0f32, g)), 2.0f32) }
+            y = (band + if blow { low * 0.8f32 } else { 0.0f32 }) * shape
+            side = if blow { q.side } else { q.side * (2.0f32 * g - 1.0f32) }
+        } else if q.kind == DROP {
+            let f = note(q.tone) * (2.0f32 + 3.0f32 * g)
+            phase = phase + f / RATE
+            y = std.f32.sin(phase * TAU) * ease(0.0f32, 0.1f32, g) * (1.0f32 - g) * (1.0f32 - g)
+            wet = 0.45f32
+        } else if q.kind == BOOM || q.kind == THUMP {
+            let boom = q.kind == BOOM
+            let f = if boom { 30.0f32 + 42.0f32 * std.f32.pow(2.71828f32, -5.0f32 * s) } else { 44.0f32 + 52.0f32 * std.f32.pow(2.71828f32, -28.0f32 * s) }
+            phase = phase + f / RATE
+            if phase > 1.0f32 { phase = phase - 1.0f32 }
+            low = low + (next(mut seed) - low) * 0.03f32
+            // A little of the octave above, so that phones and laptops play it too.
+            let body = std.f32.sin(phase * TAU) + 0.38f32 * std.f32.sin(phase * TAU * 2.0f32) + 0.14f32 * std.f32.sin(phase * TAU * 3.0f32)
+            y = (body + low * 2.5f32 * std.f32.pow(2.71828f32, -40.0f32 * s)) * ease(0.0f32, 0.008f32, s) * std.f32.pow(2.71828f32, -s * if boom { 2.6f32 } else { 13.0f32 }) * (1.0f32 - ease(0.8f32, 1.0f32, g))
+            wet = if boom { 0.3f32 } else { 0.12f32 }
+        } else {
+            // A pluck is short and plain. A bell rings longer and has parts that don't line up.
+            let f = note(q.tone)
+            let bell = q.kind == BELL
+            phase = phase + f / RATE
+            if phase > 1.0f32 { phase = phase - 1.0f32 }
+            other = other + f * 2.756f32 / RATE
+            if other > 1.0f32 { other = other - 1.0f32 }
+            let fall = if bell { 3.2f32 } else { 11.0f32 }
+            y = std.f32.sin(phase * TAU) * std.f32.pow(2.71828f32, -fall * s) + (if bell { 0.32f32 } else { 0.12f32 }) * std.f32.sin(other * TAU) * std.f32.pow(2.71828f32, -fall * 2.6f32 * s) + 0.2f32 * std.f32.sin(phase * TAU * 2.0f32) * std.f32.pow(2.71828f32, -fall * 1.7f32 * s)
+            y = y * ease(0.0f32, 0.004f32, s) * (1.0f32 - ease(0.8f32, 1.0f32, g))
+            wet = 0.5f32
+        }
+        put(mut t, first + i, y * q.loud, side, wet)
+    }
+}
+
+// The space around the sounds: echoes that feed themselves, for one ear.
+fn space(dry: Vec<f32>, extra: u64) -> Vec<f32> {
+    let sum: Vec<f32> = Vec.filled(dry.len(), 0.0f32)
+    for size in [1687u64, 1601u64, 2053u64, 2251u64, 1879u64, 2399u64] {
+        let line: Vec<f32> = Vec.filled(size + extra, 0.0f32)
+        let soft = 0.0f32
+        let at: u64 = 0
+        for i in 0..dry.len() {
+            let out = line[at]
+            soft = out * 0.68f32 + soft * 0.32f32
+            line[at] = dry[i] + soft * 0.86f32
+            sum[i] = sum[i] + out * 0.17f32
+            at += 1
+            if at == line.len() { at = 0 }
+        }
+    }
+    for size in [605u64, 480u64, 371u64] {
+        let line: Vec<f32> = Vec.filled(size + extra, 0.0f32)
+        let at: u64 = 0
+        for i in 0..sum.len() {
+            let old = line[at]
+            let v = sum[i] + old * 0.5f32
+            line[at] = v
+            sum[i] = old - v * 0.5f32
+            at += 1
+            if at == line.len() { at = 0 }
+        }
+    }
+    sum
+}
+
+fn small(mut out: Vec<u8>, v: u64, bytes: u64) { for i in 0..bytes { out.push((v >> (8 * i) & 255).to_u8()) } }
+
+// All cues as a stereo WAV file.
+pub fn wav(cues: Vec<Cue>, long: f32) -> Vec<u8> {
+    let n = (long * RATE).to_u64()
+    let t = Tape { left: Vec.filled(n, 0.0f32), right: Vec.filled(n, 0.0f32), wet: Vec.filled(n, 0.0f32) }
+    for i in 0..cues.len() { play(mut t, cues[i], i) }
+    let a = space(t.wet, 0)
+    let b = space(t.wet, 37)
+    let peak = 0.0001f32
+    for i in 0..n {
+        let fade = 1.0f32 - ease(long - 1.4f32, long - 0.05f32, i.to_f32() / RATE)
+        // Loud moments are rounded off instead of cut.
+        let l = (t.left[i] + a[i]) * fade * 1.9f32
+        let r = (t.right[i] + b[i]) * fade * 1.9f32
+        t.left[i] = l / std.f32.sqrt(1.0f32 + l * l)
+        t.right[i] = r / std.f32.sqrt(1.0f32 + r * r)
+        peak = std.f32.max(peak, std.f32.max(std.f32.abs(t.left[i]), std.f32.abs(t.right[i])))
+    }
+    let out: Vec<u8> = []
+    out.push_bytes(std.bytes.of_str("RIFF"))
+    small(mut out, 36 + n * 4, 4)
+    out.push_bytes(std.bytes.of_str("WAVEfmt "))
+    small(mut out, 16, 4)
+    small(mut out, 1, 2)
+    small(mut out, 2, 2)
+    small(mut out, 48000, 4)
+    small(mut out, 192000, 4)
+    small(mut out, 4, 2)
+    small(mut out, 16, 2)
+    out.push_bytes(std.bytes.of_str("data"))
+    small(mut out, n * 4, 4)
+    for i in 0..n {
+        for v in [t.left[i], t.right[i]] { small(mut out, ((v / peak * 0.86f32 + 1.0f32) * 32767.0f32).to_u64() + 32769, 2) }
+    }
+    out
+}
+
+test "a short WAV file" {
+    let out = wav([Cue { kind: THUMP, at: 0.0f32, long: 0.1f32, loud: 0.5f32, tone: 0, side: 0.0f32 }], 0.5f32)
+    assert out.len() == 44 + 24000 * 4
+    // Ends in silence.
+    assert out[out.len() - 1] == 0 && out[out.len() - 2] == 0
+}
