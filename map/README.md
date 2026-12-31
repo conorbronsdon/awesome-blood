@@ -58,6 +58,8 @@ It downloads [Blood Watch](https://blood-watch.kit-langton.workers.dev), which f
 
 Is your project in the wrong place? Add a line to [regions.tsv](regions.tsv) and open a pull request.
 
+The text on a project's card is its own description on GitHub, in [about.txt](about.txt), unless our list has one. To change yours, edit it on GitHub: the map follows at the next Monday update. The page shows it as plain text, without links.
+
 ## Change a sub-category
 
 The larger regions are divided into sub-categories, which are the filter buttons in each region's list and the names you see on the whale when you zoom in. On the live map, the projects of a sub-category trade places within their region so that they are together, which is why a project can sit elsewhere in the picture and the film. They live in [subcategories.tsv](subcategories.tsv). Each line has a region, a sub-category and the words that sort a project into it, with a tab between the three.

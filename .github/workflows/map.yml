@@ -40,6 +40,7 @@ jobs:
           path: |
             map/projects.txt
             map/sorted.txt
+            map/about.txt
             map/hours.txt
             map/details.tsv
             map/stars.txt
@@ -66,7 +67,7 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add map/projects.txt map/sorted.txt map/hours.txt map/details.tsv map/stars.txt map/history.tsv map/TRACKER.md map/map.webp map/tips.txt map/vessels.txt
+          git add map/projects.txt map/sorted.txt map/about.txt map/hours.txt map/details.tsv map/stars.txt map/history.tsv map/TRACKER.md map/map.webp map/tips.txt map/vessels.txt
           git commit -q -m "Update the ecosystem map"
           # A submission or the weekly check can land first. Neither touches these files.
           for _ in 1 2 3; do

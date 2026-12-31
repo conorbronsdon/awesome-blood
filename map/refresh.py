@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Rebuild the ecosystem snapshot: projects.txt, sorted.txt, hours.txt and stars.txt for the map, history.tsv, and TRACKER.md to read.
+"""Rebuild the ecosystem snapshot: projects.txt, sorted.txt, about.txt, hours.txt and stars.txt for the map, history.tsv, and TRACKER.md to read.
 
-Usage: refresh.py [--sort] [WATCH.json CATALOG.json GITHUB.json]   (default: download them, with GH_TOKEN set for GitHub)
+Usage: refresh.py [--sort | --about] [WATCH.json CATALOG.json GITHUB.json]   (default: download them, with GH_TOKEN set for GitHub)
 
 --sort only sorts the projects that are already in projects.txt into sub-categories again, and writes sorted.txt. It doesn't ask GitHub.
+--about does the same for the descriptions of those projects, in about.txt.
 
 Counts public GitHub repositories that are at least half Blood and were created since Blood's own repository was, and the projects on
 our own list (../projects.tsv), whatever their share or age.
 A project keeps its region from one snapshot to the next, unless regions.tsv, our list's section or the catalog names another.
-Names, descriptions and categories come from strangers, so names are checked before use and descriptions are never printed.
+Names, descriptions and categories come from strangers, so names are checked before use, and descriptions are
+cleaned, go only into about.txt and are never printed. The page shows them as plain text.
 """
 import collections
 import csv
@@ -18,6 +20,7 @@ import math
 import os
 import re
 import sys
+import unicodedata
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -263,6 +266,28 @@ def sorted_text(projects, rows, known, listed, groups):
     return "\n".join(out) + "\n"
 
 
+def one_line(text):
+    """A description as plain text on one line, without characters that are invisible or turn the text around, and at most as long as GitHub allows."""
+    # The joiner between two emoji or letters stays: without it, one emoji falls apart into several
+    text = "".join(c if c == "\u200d" or unicodedata.category(c)[0] != "C" else " " if c.isspace() else "" for c in text[:LONGEST])
+    text = " ".join(text.split())
+    return text if len(text) <= 350 else text[:349].rstrip() + "\u2026"
+
+
+def about_text(projects, names, known):
+    """The sum of projects.txt, then the description of each of its lines, which can be empty."""
+    known = {**on_our_list(), **known}
+    return "\n".join([str(checksum(projects)), *(one_line(text_or_empty(known.get(name.lower(), {}).get("description"))) for name in names)]) + "\n"
+
+
+def describe_again(watch):
+    """Write the descriptions of the projects of the last snapshot, and change nothing else."""
+    projects = (HERE / "projects.txt").read_text(encoding="utf-8")
+    text = about_text(projects, [line.split("\t")[3] for line in projects.splitlines()], records(watch["repos"]))
+    (HERE / "about.txt").write_text(text, encoding="utf-8", newline="\n")
+    print(f"{sum(map(bool, text.split(chr(10))[1:])):,} projects have a description")
+
+
 def load_old():
     path = HERE / "projects.txt"
     if not path.exists():
@@ -334,12 +359,15 @@ def sort_again(watch, catalog, groups):
 
 def main():
     options = sys.argv[1:]
-    only_sort = options[:1] == ["--sort"]
+    only = options[0] if options[:1] in (["--sort"], ["--about"]) else None
     groups = load_subcategories()
-    given = [json.loads(Path(p).read_text(encoding="utf-8")) for p in options[only_sort:]]
+    given = [json.loads(Path(p).read_text(encoding="utf-8")) for p in options[only is not None:]]
     watch, catalog = given[:2] or (download(WATCH), download(CATALOG))
-    if only_sort:
+    if only == "--sort":
         sort_again(watch, catalog, groups)
+        return
+    if only == "--about":
+        describe_again(watch)
         return
     now = datetime.datetime.fromisoformat(watch["capturedAt"].replace("Z", "+00:00"))
     if not now.tzinfo:
@@ -392,6 +420,7 @@ def main():
     projects = "".join(f"{r['region']}\t{r['hours']}\t{r['stars']}\t{r['name']}\n" for r in rows)
     (HERE / "projects.txt").write_text(projects, encoding="utf-8", newline="\n")
     (HERE / "sorted.txt").write_text(sorted_text(projects, [(r["region"], r["name"]) for r in rows], known, listed, groups), encoding="utf-8", newline="\n")
+    (HERE / "about.txt").write_text(about_text(projects, [r["name"] for r in rows], known), encoding="utf-8", newline="\n")
     (HERE / "details.tsv").write_text(details(rows, watch["repos"], old), encoding="utf-8", newline="\n")
     # Rounded down, so the map can't show the next day
     (HERE / "hours.txt").write_text(f"{int((now - START).total_seconds() // 36)}\n", encoding="utf-8", newline="\n")
