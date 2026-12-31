@@ -99,24 +99,38 @@ def on_our_list():
         return {r["repo"].lower(): r for r in csv.DictReader(f, delimiter="\t") if is_name(r["repo"])}
 
 
-def missing(ours, known, answers):
-    """Records for our own projects that Blood Watch hasn't found, from GitHub, and their names there now. One that is gone or private is left out."""
-    found, renamed = [], {}
+def ask(ours, answers):
+    """What GitHub says about each project on our list: its name there now, and a record. One that is gone or private is left out."""
+    there = {}
     for key, row in ours.items():
-        if key in known:
-            continue
         try:
             repo = answers.get(row["repo"]) if answers is not None else download(GITHUB + row["repo"])
         except urllib.error.HTTPError as error:
             if error.code not in (404, 451):
                 raise
             repo = None
-        if isinstance(repo, dict) and repo.get("private") is False:
-            renamed[key] = text_or_empty(repo.get("full_name")).lower() or key
-            found.append({"name": row["repo"], "bloodShare": 0, "stars": repo.get("stargazers_count"), "createdAt": repo.get("created_at"), "description": repo.get("description")})
-        else:
-            print(f"{row['repo']} is on our list, but GitHub doesn't show it")
-    return records(found), renamed
+        if isinstance(repo, dict) and repo.get("private") is False and is_name(repo.get("full_name")):
+            record = records([{"name": repo["full_name"], "bloodShare": 0, "stars": repo.get("stargazers_count"), "createdAt": repo.get("created_at"), "description": repo.get("description")}])
+            if record:
+                there[key] = next(iter(record.items()))
+                continue
+        print(f"{row['repo']} is on our list, but GitHub doesn't show it")
+    return there
+
+
+def add_ours(found, known, ours, there, now):
+    """Put our list's projects among the others, once each and by the name on our list, even if one was renamed."""
+    done = set()
+    for key in sorted(there, key=lambda k: there[k][0] != k):  # Current names first
+        current, record = there[key]
+        record = known.get(current) or known.get(key) or record
+        if record["created"] > now:
+            continue
+        found.pop(key, None)
+        if current not in done:
+            found.pop(current, None)
+            found[key] = dict(record, name=ours[key]["repo"])
+            done.add(current)
 
 
 def catalogued(entries):
@@ -205,14 +219,7 @@ def main():
     if not found or not listed:
         sys.exit("one of the downloads has no usable projects")
     ours = on_our_list()
-    more, renamed = missing(ours, known, (given[2] if len(given) > 2 else {}) if given else None)
-    known.update(more)
-    there = set(found)
-    for key in sorted(ours, key=lambda k: k in renamed):  # Current names first
-        now_called = renamed.get(key, key)
-        if key in known and known[key]["created"] <= now and now_called not in there:
-            found[key] = dict(known[key], name=ours[key]["repo"])
-            there.add(now_called)
+    add_ours(found, known, ours, ask(ours, (given[2] if len(given) > 2 else {}) if given else None), now)
     with (HERE / "regions.tsv").open(encoding="utf-8", newline="") as f:
         fixed = {r["repo"].lower(): REGIONS.index(r["region"]) for r in csv.DictReader(f, delimiter="\t")}
     old = load_old()
