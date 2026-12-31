@@ -34,6 +34,7 @@ Audio and speech	Bloodstride-Labs/peakstride	native	pass	35b9c12eb351	Multichann
 Audio and speech	milesegan/blood-audio-metadata	.	pass	05d3826b732e	Reads and writes tags in MP3, FLAC, WAV, MP4 and other audio files, ported from the Rust library lofty.
 Audio and speech	yuki-uchida/aorta	apps/studio	update	b45ad232f1d0	Parts for a voice agent: WebRTC, audio processing, turn-taking and a visual builder.
 Audio and speech	danjdewhurst/ytlines	.	older	1626f1e94066	Prints the transcript of a YouTube video from its ID, without an API key.
+Audio and speech	mkecasewire/bloodline-daw	app	untested	-	Digital audio workstation for the browser, with recording, a note editor, effects, a loop launcher and Ableton Live import.
 Agents and browsers	context-dot-dev/blood-browser	-	untested	40791483b822	Headless browser that works with Playwright, Puppeteer, Selenium and MCP.
 Agents and browsers	raihankhan-rk/bloodwright	driver	pass	23b704369b15	Playwright-compatible browser driver, test runner and MCP server.
 Agents and browsers	robzilla1738/blood-computer-use	.	update	235c3af9a2e2	Lets an agent use Mac apps in the background.
