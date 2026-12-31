@@ -6,7 +6,7 @@
 
 A Blood program draws the public projects written mostly in Blood, as found by [Blood Watch](https://blood-watch.kit-langton.workers.dev), and the projects on [our list](../README.md) as the blood vessels of a whale. The heart is the compiler. Each vessel ends in one project, and is thicker the more projects and stars it feeds.
 
-The [tracker](TRACKER.md) has the same data as tables: what's new, what's gaining stars and how each region is growing. Both update every Monday.
+The [tracker](TRACKER.md) has the same data as tables: what's new, what's gaining stars and how each region is growing. The [stats page](https://conorbronsdon.github.io/awesome-blood/stats/) has charts and a table of every project. All of them update every Monday.
 
 ## Draw it
 
