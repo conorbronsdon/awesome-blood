@@ -900,7 +900,6 @@ function enter(i, all) {
   if (whale && !here) fly({ at: projects.middles[i], zoom: i === 4 || i === 7 ? 2.4 : 2.9, yaw: .3 });
 }
 function visit(i, all) {
-  if (all) lists[i] = null;
   enter(i, all);
   $('detail').focus({ preventScroll: true });
   const to = '#' + slug(i) + (all ? ':all' : '');
