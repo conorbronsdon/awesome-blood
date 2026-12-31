@@ -82,7 +82,7 @@ class Refresh(unittest.TestCase):
         """The map's rows by name, with these projects on our list and these answers from GitHub."""
         folder = self.dir / "map"
         folder.mkdir()
-        for name in "refresh.py", "regions.tsv":
+        for name in "refresh.py", "regions.tsv", "subcategories.tsv":
             shutil.copy(self.dir / name, folder)
         (self.dir / "projects.tsv").write_text("section\trepo\tdescription\n" + "".join(f"{s}\t{r}\tx\n" for s, r in listed), encoding="utf-8")
         answers = {name: {"private": False, "full_name": name, "stargazers_count": 3, "created_at": "2026-12-30T00:00:00Z", **more} for name, more in github.items()}
@@ -103,6 +103,17 @@ class Refresh(unittest.TestCase):
         self.assertEqual(set(rows), {"a/chess", "a/json", "a/little", "a/old", "a/unseen"})
         self.assertEqual((rows["a/little"][0], rows["a/json"][0], rows["a/old"]), ("1", "1", ["8", "0", "1"]))
         self.assertEqual(rows["a/unseen"][1:], ["43200", "3"])
+
+    def test_a_project_that_only_our_list_knows_gets_a_subcategory(self):
+        self.divide("Audio, video and design\tSynths\tsynth", "Audio, video and design\tDrums\tdrum")
+        self.ours([("Audio and speech", "a/unseen")], {"a/unseen": {"description": "a synth"}}, [repo("a/chess")])
+        folder = self.dir / "map"
+        self.assertIn("Synths", (folder / "sorted.txt").read_text(encoding="utf-8").split("\n"))
+        # --sort doesn't ask GitHub, so it goes by the description on our list
+        (self.dir / "projects.tsv").write_text("section\trepo\tdescription\nAudio and speech\ta/unseen\ta drum machine\n", encoding="utf-8")
+        again = subprocess.run([sys.executable, "refresh.py", "--sort", "w.json", "c.json"], cwd=folder, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(again.returncode, 0, again.stderr)
+        self.assertIn("Drums", (folder / "sorted.txt").read_text(encoding="utf-8").split("\n"))
 
     def test_a_renamed_project_on_our_list_counts_once(self):
         renamed = {"a/before": {"full_name": "A/Now"}, "a/now": {"full_name": "A/Now"}}

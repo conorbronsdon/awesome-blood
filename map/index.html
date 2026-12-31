@@ -1028,6 +1028,21 @@ function curve() {
   }
   return svg;
 }
+// It says on the button what happened, because on a phone the open card hides the message.
+function copier() {
+  const copy = make('button', 'Copy link', 'plain');
+  let later = 0;
+  copy.type = 'button';
+  copy.addEventListener('click', async () => {
+    let done = true;
+    try { await navigator.clipboard.writeText(location.href); } catch { done = false; }
+    copy.textContent = done ? 'Copied' : "Couldn't copy";
+    $('message').textContent = done ? 'Link copied.' : 'Could not copy. Copy the address from your browser.';
+    clearTimeout(later);
+    later = setTimeout(() => { copy.textContent = 'Copy link'; }, 2000);
+  });
+  return copy;
+}
 function card(p) {
   const box = $('detail'), entry = curated.get(p.name.toLowerCase()), actions = make('div', '', 'actions');
   box.setAttribute('aria-label', 'Selected project');
@@ -1044,12 +1059,7 @@ function card(p) {
     facts.append(all, (p.hours > 0 ? ' · created ' + day(p.hours) : ' · created by 12 December 2026') + (snapshot === null ? '' : ' · stars from ' + day(snapshot)));
     box.append(facts);
   }
-  const copy = make('button', 'Copy link', 'plain');
-  copy.type = 'button';
-  copy.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(location.href); $('message').textContent = 'Link copied.'; }
-    catch { $('message').textContent = 'Could not copy. Copy the address from your browser.'; }
-  });
+  const copy = copier();
   if (p === list) actions.append(link('Add your project', ADD, 'main'), link('See the list', 'https://github.com/' + p.name, 'plain'));
   else actions.append(link('Open on GitHub', 'https://github.com/' + p.name, 'main'), copy);
   box.append(actions);
@@ -1167,13 +1177,8 @@ function enter(i, all, group = '') {
       button.addEventListener('click', () => { listed.newest = name === 'Newest'; fill(); });
       sort.append(button);
     }
-    const copy = make('button', 'Copy link', 'plain');
-    copy.type = 'button';
-    copy.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(location.href); $('message').textContent = 'Link copied.'; }
-      catch { $('message').textContent = 'Could not copy. Copy the address from your browser.'; }
-    });
-    sort.append(copy);
+    // To this region or sub-category. What was typed or sorted here isn't part of the address.
+    sort.append(copier());
     [...groups.children].forEach((button, at) => button.addEventListener('click', () => {
       listed.group = at ? names[at - 1] : '';
       fill();
@@ -1399,9 +1404,9 @@ async function init() {
     rows = table.length;
     projects = table.map(([group, hours, stars, name = ''], index) => ({ region: Number(group), hours: Number(hours), stars: Number(stars), name, index, short: name.split('/')[1] || '' }))
       .filter(p => VALID.test(p.name) && REGIONS[p.region] && Number.isFinite(p.hours) && p.stars >= 0);
-    // The sub-categories count only if they were made for this list of projects.
-    const sorted = lines(await sorting || '');
-    if (sorted.shift() === String(print) && sorted.length === rows && sorted.every(name => /^[\w ,-]{0,40}$/.test(name))) for (const p of projects) p.group = sorted[p.index];
+    // The sub-categories count only if they were made for this list of projects, and are there to the end.
+    const sortText = await sorting || '', sorted = lines(sortText);
+    if (sortText.endsWith('\n') && sorted.shift() === String(print) && sorted.length === rows && sorted.every(name => /^[\w ,-]{0,40}$/.test(name))) for (const p of projects) p.group = sorted[p.index];
     projects.byStars = [...projects].sort((a, b) => b.stars - a.stars || a.name.localeCompare(b.name));
     if (hoursText && Number.isFinite(Number(hoursText))) snapshot = Number(hoursText);
     if (starText !== null && lines(starText).every(row => /^\d+\t\d+$/.test(row))) growth = lines(starText).map(row => row.split('\t').map(Number));
