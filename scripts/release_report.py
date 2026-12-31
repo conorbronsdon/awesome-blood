@@ -6,7 +6,8 @@ A release is only compared with the one before it on the same commit of a projec
 what we changed. Each project in the JSON has:
   package  the folder we check
   before   [result, commit] on the release before, or null if there was none
-  first    [result, commit] of the first answer on this release. If that commit fails and passes on a later try, the pass
+  first    [result, commit] of the first answer on this release. If the same commit fails and later passes, it is
+           the pass
   now      [result, commit] of the newest answer on this release. A run where no result changed isn't recorded, so the
            project may have moved on since with the same result
   same     the newest result on this release for the commit in "before"
@@ -158,8 +159,7 @@ blood check --all-errors</pre>
 <li>{count(size["changed"], "project was", "projects were")} at another commit by the time we tried {blood}. {now.count("pass")} pass, {now.count("update")} pass after an update and {now.count("older")} don't pass. {lost} of those that don't pass did on {before}, and either the release or the project's own changes could be why.</li>
 <li>{count(size["neither"], "project doesn't", "projects don't")} pass on either release, at the same commit.</li>
 {f'<li>{count(size["started"], "project", "projects")} passed on {blood} but not on {before}, at the same commit.</li>{chr(10)}' if size["started"] else ""}<li>{count(size["new"], "project had", "projects had")} no result on {before}.</li>
-<li>{count(quiet.count("timed-out"), "check", "checks")} ran out of time, and {count(quiet.count("clone-failed"), "project", "projects")} couldn't be downloaded.</li>
-<li>{count(len(quiet) - quiet.count("timed-out") - quiet.count("clone-failed"), "project", "projects")} gave no answer for another reason.</li>
+<li>{count(len(quiet), "project hasn't", "projects haven't")} given an answer on {blood} yet: {quiet.count("timed-out")} ran out of time, {quiet.count("clone-failed")} couldn't be downloaded, and {len(quiet) - quiet.count("timed-out") - quiet.count("clone-failed")} had another problem.</li>
 </ul>
 {"<p>No answer yet:</p>" + chr(10) + items(groups["silent"], lambda repo, p: ": " + REASONS[p["silent"][0]]) if quiet else ""}</section>
 {f'<p class="links">Other releases: {older}</p>{chr(10)}' if older else ""}"""

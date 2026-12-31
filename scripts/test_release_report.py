@@ -77,8 +77,7 @@ class Report(unittest.TestCase):
         self.assertEqual({"silent"}, set(self.kinds().values()))
         text = self.page()
         self.assertIn("the same commit of 20 projects", text)
-        self.assertIn("1 check ran out of time, and 1 project couldn't be downloaded.", text)
-        self.assertIn("2 projects gave no answer for another reason.", text)
+        self.assertIn("4 projects haven't given an answer on 0.0.29 yet: 1 ran out of time, 1 couldn't be downloaded, and 2 had another problem.", text)
         self.assertIn("<h2>Stopped passing: 0</h2>", text)
 
     def test_an_answer_that_comes_later_counts_and_a_later_silence_does_not(self):
