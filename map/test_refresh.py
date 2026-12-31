@@ -27,6 +27,13 @@ CATALOG = {"entries": [
     {"repo": "a/odd", "category": "Not a category", "description": "x"}]}
 
 
+def load(folder):
+    spec = importlib.util.spec_from_file_location("refresh_live", folder / "refresh.py")
+    refresh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(refresh)
+    return refresh
+
+
 class Refresh(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -34,6 +41,17 @@ class Refresh(unittest.TestCase):
         self.dir = Path(folder.name)
         shutil.copy(HERE / "refresh.py", self.dir)
         (self.dir / "regions.tsv").write_text("repo\tregion\nA/Fixed\tLearning\n", encoding="utf-8")
+        self.divide("Games\tBoard games\tchess, board game", "Games\tBlocks\tfalling block, *tris")
+
+    def divide(self, *lines):
+        (self.dir / "subcategories.tsv").write_text("\n".join(["region\tsubcategory\twords", *lines]) + "\n", encoding="utf-8")
+
+    def sorting(self):
+        """The sub-category of each project, after a check that the file fits projects.txt."""
+        first, *names = (self.dir / "sorted.txt").read_text(encoding="utf-8").split("\n")[:-1]
+        self.assertEqual(int(first), load(self.dir).checksum((self.dir / "projects.txt").read_text(encoding="utf-8")))
+        self.assertEqual(len(names), len(self.rows()))
+        return {r[3]: name for r, name in zip(self.rows(), names)}
 
     def run_it(self, repos, at="2026-12-31T09:00:00Z", catalog=CATALOG, **more):
         for name, data in ("w.json", {"capturedAt": at, "repos": repos, **more}), ("c.json", catalog), ("g.json", {}):
@@ -171,6 +189,48 @@ class Refresh(unittest.TestCase):
             self.assertIn("stars.txt stays as it is", result.stdout)
             self.assertEqual((self.dir / "stars.txt").read_text(), "100\t1\n2400\t1401\n46500\t1400\n")
 
+    def test_subcategories(self):
+        games = {"entries": [*CATALOG["entries"], *({"repo": f"a/{n}", "category": "Games"} for n in ("other", "both", "bloodtris", "moved", "plain"))]}
+        repos = [repo("a/chess"), repo("a/tetris"), repo("a/json", description="chess"), repo("a/other", description="<b>evil</b> game"),
+                 repo("a/both", description="Falling blocks, with a chess board game mode"), repo("a/bloodtris"), repo("A/Moved", description="chess"), repo("a/plain", description="(chess) https://x.example/chess")]
+        self.divide("Games\tBoard games\tchess, board game", "Games\tBlocks\tfalling block, *tris, a/moved")
+        result = self.run_it(repos, catalog=games)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        expected = {"a/chess": "Board games", "a/tetris": "Blocks", "a/json": "", "a/other": "Other", "a/both": "Board games", "a/bloodtris": "Blocks", "A/Moved": "Blocks", "a/plain": "Other"}
+        self.assertEqual(self.sorting(), expected)
+        self.assertNotIn("evil", (self.dir / "sorted.txt").read_text(encoding="utf-8") + result.stdout)
+
+        # --sort applies a change to the projects on the map and touches nothing else
+        before = {p.name: p.read_bytes() for p in self.dir.iterdir() if p.is_file() and p.name != "sorted.txt"}
+        (self.dir / "w.json").write_text(json.dumps({"capturedAt": "2027-02-01T00:00:00Z", "repos": [*repos[1:], repo("a/new")]}), encoding="utf-8")
+        self.divide("Games\tClassics\tchess, tetris")
+        again = subprocess.run([sys.executable, "refresh.py", "--sort", "w.json", "c.json"], cwd=self.dir, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(again.returncode, 0, again.stderr)
+        self.assertEqual({k for k, v in self.sorting().items() if v == "Classics"}, {"a/chess", "a/tetris", "a/both", "A/Moved"})
+        for name in before.keys() - {"w.json", "subcategories.tsv"}:
+            self.assertEqual((self.dir / name).read_bytes(), before[name], name)
+
+    def test_a_bad_subcategories_file_stops_the_update_before_it_writes(self):
+        for lines in (["Game\tBoard\tchess"], ["Games\tBoard"], ["Games\t<b>\tchess"], ["Games\tAll\tchess"], ["Games\tBoard\tche$$"], ["Games\tBoard\t*"], ["Games\tOther\tchess"],
+                      ["Games\tBoard games\tchess", "Games\tBoard-games\tgo"], ["Games\tBoard\ta/x", "Games\tBlocks\tA/X"]):
+            self.divide(*lines)
+            result = self.run_it([repo("a/chess")])
+            self.assertIn("subcategories.tsv", result.stderr, lines)
+            self.assertNotIn("Traceback", result.stderr, lines)
+            self.assertFalse((self.dir / "projects.txt").exists() or (self.dir / "TRACKER.md").exists())
+
+    def test_the_real_subcategories(self):
+        refresh = load(HERE)
+        groups = refresh.load_subcategories()
+        for names in groups.values():
+            self.assertGreater(len(names), 1)
+        # sorted.txt fits the projects on the map, and the sum is the one the renderer writes
+        projects = (HERE / "projects.txt").read_text(encoding="utf-8")
+        first, *names = (HERE / "sorted.txt").read_text(encoding="utf-8").split("\n")[:-1]
+        self.assertEqual(int(first), refresh.checksum(projects))
+        self.assertEqual(first, (HERE / "vessels.txt").read_text(encoding="utf-8").split("\n")[0].split()[4])
+        self.assertEqual(len(names), len(projects.splitlines()))
+
     def test_dates_are_in_utc(self):
         result = self.run_it([repo("a/chess")], "2027-01-04T00:30:00+02:00")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -183,9 +243,7 @@ class Refresh(unittest.TestCase):
         self.assertIn("no time zone", self.run_it([repo("a/chess")], "2027-01-06T00:10:00").stderr)
 
     def test_a_download_must_be_recent(self):
-        spec = importlib.util.spec_from_file_location("refresh_live", self.dir / "refresh.py")
-        refresh = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(refresh)
+        refresh = load(self.dir)
         watch = {"capturedAt": "2026-12-31T09:00:00Z", "repos": [repo("a/chess")]}
         captured = datetime.datetime(2026, 12, 31, 9, tzinfo=datetime.timezone.utc)
         limit = captured + datetime.timedelta(days=3)

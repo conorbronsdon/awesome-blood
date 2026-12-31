@@ -39,6 +39,7 @@ jobs:
           name: map
           path: |
             map/projects.txt
+            map/sorted.txt
             map/hours.txt
             map/details.tsv
             map/stars.txt
@@ -65,13 +66,13 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add map/projects.txt map/hours.txt map/details.tsv map/stars.txt map/history.tsv map/TRACKER.md map/map.webp map/tips.txt map/vessels.txt
+          git add map/projects.txt map/sorted.txt map/hours.txt map/details.tsv map/stars.txt map/history.tsv map/TRACKER.md map/map.webp map/tips.txt map/vessels.txt
           git commit -q -m "Update the ecosystem map"
           # A submission or the weekly check can land first. Neither touches these files.
           for _ in 1 2 3; do
             git pull -q --rebase origin main
             # A correction that landed while the map was being drawn isn't in it. Run the job again instead.
-            git diff --exit-code --stat "$GITHUB_SHA" origin/main -- map/regions.tsv map/stars.txt map/refresh.py map/src art/glyphs.txt
+            git diff --exit-code --stat "$GITHUB_SHA" origin/main -- map/regions.tsv map/subcategories.tsv map/stars.txt map/refresh.py map/src art/glyphs.txt
             if git push origin HEAD:main; then exit 0; fi
           done
           exit 1
