@@ -927,7 +927,7 @@ function frame(now) {
 
 // ---- Sound, off until somebody turns it on. It is made here, from no recording.
 
-let sound = null, loud = false, tick = 0, phase = 0;
+let sound = null, loud = false, paused = false, tick = 0, phase = 0;
 function tone(from, to, long, level, kind = 'sine', wait = 0) {
   const at = sound.currentTime + wait, wave = sound.createOscillator(), gain = sound.createGain();
   wave.type = kind;
@@ -940,9 +940,9 @@ function tone(from, to, long, level, kind = 'sine', wait = 0) {
   wave.start(at);
   wave.stop(at + long + .02);
 }
-// The heart is heard when it moves, and louder from close by.
+// The heart is heard when it moves, and louder from close by. With reduced motion it is heard without moving, unless somebody pressed Pause.
 function listen(gap) {
-  if (!loud || (still && !calm.matches)) return;
+  if (!loud || (still && (paused || !calm.matches))) return;
   tick += gap;
   const now = ((still ? tick : whale.clock) * .95 + .06) % 1, past = at => phase < at ? now >= at : now < phase && now >= at;
   const near = heart ? ramp(5, .3, apart(whale.view.at, heart.at)) * ramp(1, 5, whale.view.zoom) : 0, level = .22 + .5 * near;
@@ -989,7 +989,7 @@ function option(p) {
   const li = make('li'), button = make('button', '', 'pick');
   button.type = 'button';
   button.append(make('span', p.name), make('span', p.stars === null ? '' : '★ ' + p.stars.toLocaleString('en')));
-  button.addEventListener('click', () => { endTour(); choose(p); splashing = flight && p; $('detail').focus({ preventScroll: true }); });
+  button.addEventListener('click', () => { const other = p !== chosen; endTour(); choose(p); if (other && flight) splashing = p; $('detail').focus({ preventScroll: true }); });
   const open = link('GitHub', 'https://github.com/' + p.name, 'git');
   open.setAttribute('aria-label', 'Open ' + p.name + ' on GitHub');
   li.append(button, open);
@@ -1301,8 +1301,8 @@ function controls() {
   $('whole').addEventListener('click', leave);
   $('tour').addEventListener('click', tour);
   hearing();
-  const motion = on => { still = on; if (on) filled(); if (on && calm.matches) { whale.swimming = []; whale.fill(whale.fish, new Float32Array(0)); } $('pause').textContent = on ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', on); wake(); };
-  $('pause').addEventListener('click', () => motion(!still));
+  const motion = on => { still = on; if (!on) paused = false; if (on) filled(); if (on && calm.matches) { whale.swimming = []; whale.fill(whale.fish, new Float32Array(0)); } $('pause').textContent = on ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', on); wake(); };
+  $('pause').addEventListener('click', () => { motion(!still); paused = still; });
   calm.addEventListener('change', () => motion(calm.matches));
   motion(still);
   window.addEventListener('resize', () => { placed = 0; wake(); });
