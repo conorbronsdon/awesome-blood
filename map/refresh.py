@@ -38,10 +38,11 @@ NAME = re.compile(r"[A-Za-z0-9-]{1,39}/[\w.-]{1,100}", re.ASCII)
 
 
 def download(url):
-    headers = {"User-Agent": "awesome-blood"}
+    request = urllib.request.Request(url, headers={"User-Agent": "awesome-blood"})
     if url.startswith(GITHUB) and os.environ.get("GH_TOKEN"):
-        headers["Authorization"] = f"Bearer {os.environ['GH_TOKEN']}"
-    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as answer:
+        # Not sent on if GitHub redirects, as it does for a renamed project
+        request.add_unredirected_header("Authorization", f"Bearer {os.environ['GH_TOKEN']}")
+    with urllib.request.urlopen(request, timeout=60) as answer:
         data = answer.read(64 << 20)
     return json.loads(data)
 
@@ -206,7 +207,12 @@ def main():
     ours = on_our_list()
     more, renamed = missing(ours, known, (given[2] if len(given) > 2 else {}) if given else None)
     known.update(more)
-    found.update({k: dict(known[k], name=ours[k]["repo"]) for k in ours if k in known and k not in found and renamed.get(k, k) not in found and known[k]["created"] <= now})
+    there = set(found)
+    for key in sorted(ours, key=lambda k: k in renamed):  # Current names first
+        now_called = renamed.get(key, key)
+        if key in known and known[key]["created"] <= now and now_called not in there:
+            found[key] = dict(known[key], name=ours[key]["repo"])
+            there.add(now_called)
     with (HERE / "regions.tsv").open(encoding="utf-8", newline="") as f:
         fixed = {r["repo"].lower(): REGIONS.index(r["region"]) for r in csv.DictReader(f, delimiter="\t")}
     old = load_old()

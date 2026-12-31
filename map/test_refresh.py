@@ -65,19 +65,20 @@ class Refresh(unittest.TestCase):
         for name in "refresh.py", "regions.tsv":
             shutil.copy(self.dir / name, folder)
         listed = [("Audio and speech", "a/little"), ("Learning", "a/old"), ("Libraries and apps", "a/unseen"), ("Video and motion", "a/gone"),
-                  ("Video and motion", "a/hidden"), ("Audio and speech", "a/json"), ("Learning", "../bad"), ("Learning", "b/oldname"), ("Learning", "b/moved")]
+                  ("Video and motion", "a/hidden"), ("Audio and speech", "a/json"), ("Learning", "../bad"), ("Learning", "b/oldname"), ("Learning", "b/moved"), ("Learning", "b/before"), ("Learning", "a/little2")]
         (self.dir / "projects.tsv").write_text("section\trepo\tdescription\n" + "".join(f"{s}\t{r}\tx\n" for s, r in listed), encoding="utf-8")
         github = {"a/unseen": {"private": False, "stargazers_count": 3, "created_at": "2026-12-30T00:00:00Z", "description": None},
                   "b/oldname": {"private": False, "full_name": "A/Chess", "stargazers_count": 1, "created_at": "2026-12-20T00:00:00Z"},
                   "b/moved": {"private": False, "full_name": "b/new", "stargazers_count": 1, "created_at": "2026-12-20T00:00:00Z"},
+                  "b/before": {"private": False, "full_name": "a/little2", "stargazers_count": 1, "created_at": "2026-12-20T00:00:00Z"},
                   "a/hidden": {"private": True, "stargazers_count": 3, "created_at": "2026-12-30T00:00:00Z", "description": None}}
-        watch = {"capturedAt": "2026-12-31T09:00:00Z", "repos": [repo("a/chess"), repo("a/json"), repo("a/little", share=0.1), repo("a/old", created="2026-01-01T00:00:00Z"), repo("a/other", share=0.1)]}
+        watch = {"capturedAt": "2026-12-31T09:00:00Z", "repos": [repo("a/chess"), repo("a/json"), repo("a/little", share=0.1), repo("a/old", created="2026-01-01T00:00:00Z"), repo("a/other", share=0.1), repo("a/little2", share=0.1)]}
         for name, data in ("w.json", watch), ("c.json", CATALOG), ("g.json", github):
             (folder / name).write_text(json.dumps(data), encoding="utf-8")
         result = subprocess.run([sys.executable, "refresh.py", "w.json", "c.json", "g.json"], cwd=folder, capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(result.returncode, 0, result.stderr)
         rows = {r[3]: r[:3] for r in (line.split("\t") for line in (folder / "projects.txt").read_text(encoding="utf-8").splitlines())}
-        self.assertEqual(set(rows), {"a/chess", "a/json", "a/little", "a/old", "a/unseen", "b/moved"})
+        self.assertEqual(set(rows), {"a/chess", "a/json", "a/little", "a/old", "a/unseen", "b/moved", "a/little2"})
         self.assertEqual((rows["a/little"][0], rows["a/json"][0], rows["a/old"]), ("1", "1", ["8", "0", "1"]))
         self.assertEqual(rows["a/unseen"][1:], ["43200", "3"])
 
