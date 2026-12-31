@@ -36,9 +36,9 @@ class Refresh(unittest.TestCase):
         (self.dir / "regions.tsv").write_text("repo\tregion\nA/Fixed\tLearning\n", encoding="utf-8")
 
     def run_it(self, repos, at="2026-12-31T09:00:00Z", catalog=CATALOG, **more):
-        for name, data in ("w.json", {"capturedAt": at, "repos": repos, **more}), ("c.json", catalog):
+        for name, data in ("w.json", {"capturedAt": at, "repos": repos, **more}), ("c.json", catalog), ("g.json", {}):
             (self.dir / name).write_text(json.dumps(data), encoding="utf-8")
-        return subprocess.run([sys.executable, "refresh.py", "w.json", "c.json"], cwd=self.dir, capture_output=True, text=True, encoding="utf-8")
+        return subprocess.run([sys.executable, "refresh.py", "w.json", "c.json", "g.json"], cwd=self.dir, capture_output=True, text=True, encoding="utf-8")
 
     def rows(self):
         return [line.split("\t") for line in (self.dir / "projects.txt").read_text(encoding="utf-8").splitlines()]

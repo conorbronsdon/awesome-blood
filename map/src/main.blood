@@ -447,7 +447,7 @@ fn room(mut c: Canvas, mid: f32) {
 @derive(Copy)
 struct Show { hours: f32, end: f32, clock: f32, yaw: f32, words: f32 }
 
-/// The date this many hours after 12 December 2026, when Blood came out.
+/// The date this many hours after 12 December 2026, when Blood's repository went up.
 fn date(hours: f32) -> str {
     let names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
     let sizes: [u64; 12] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]

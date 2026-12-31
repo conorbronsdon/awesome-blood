@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Rebuild the ecosystem snapshot: projects.txt, hours.txt and stars.txt for the map, history.tsv, and TRACKER.md to read.
 
-Usage: refresh.py [WATCH.json CATALOG.json [GITHUB.json]]   (default: download them)
+Usage: refresh.py [WATCH.json CATALOG.json GITHUB.json]   (default: download them, with GH_TOKEN set for GitHub)
 
-Counts public GitHub repositories that are at least half Blood and were created since Blood came out, and the projects on
+Counts public GitHub repositories that are at least half Blood and were created since Blood's own repository was, and the projects on
 our own list (../projects.tsv), whatever their share or age.
 A project keeps its region from one snapshot to the next, unless regions.tsv, our list's section or the catalog names another.
 Names, descriptions and categories come from strangers, so names are checked before use and descriptions are never printed.
@@ -209,7 +209,7 @@ def tracker(rows, day, old, before):
     out.append(f"## New this week\n\nProjects created in the last 7 days: {len(fresh):,}. These have the most stars.\n\n"
                + ranking(sorted(fresh, key=lambda r: (-r["stars"], r["name"]))[:15], lambda r: f"{r['stars']:,}", "Stars") + "\n")
     out.append("## Most stars\n\n" + ranking(sorted(rows, key=lambda r: (-r["stars"], r["name"]))[:25], lambda r: f"{r['stars']:,}", "Stars") + "\n")
-    out.append("## What counts\n\nPublic GitHub repositories that are at least half Blood and were created since 12 December 2026, when Blood came out, and the projects on [our list](../README.md). "
+    out.append("## What counts\n\nPublic GitHub repositories that are at least half Blood and were created since 12 December 2026, when Blood's own repository went up, and the projects on [our list](../README.md). "
                "The compiler itself isn't counted. We haven't tried or reviewed most of these projects, and stars don't show how much a project is used.\n\n"
                "Data: [Blood Watch](https://blood-watch.kit-langton.workers.dev) and the [ExtraBinoss catalog](https://github.com/ExtraBinoss/awesome-blood).\n")
     return "".join(out)
@@ -231,7 +231,7 @@ def main():
     if not found or not listed:
         sys.exit("one of the downloads has no usable projects")
     ours = on_our_list()
-    add_ours(found, known, ours, ask(ours, (given[2] if len(given) > 2 else {}) if given else None), now)
+    add_ours(found, known, ours, ask(ours, given[2] if given else None), now)
     with (HERE / "regions.tsv").open(encoding="utf-8", newline="") as f:
         fixed = {r["repo"].lower(): REGIONS.index(r["region"]) for r in csv.DictReader(f, delimiter="\t")}
     old = load_old()

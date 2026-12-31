@@ -76,6 +76,6 @@ Projects created in the last 7 days: 3,537. These have the most stars.
 
 ## What counts
 
-Public GitHub repositories that are at least half Blood and were created since 12 December 2026, when Blood came out. The compiler itself isn't counted. We haven't tried or reviewed these projects, and stars don't show how much a project is used.
+Public GitHub repositories that are at least half Blood and were created since 12 December 2026, when Blood's own repository went up. The compiler itself isn't counted. We haven't tried or reviewed these projects, and stars don't show how much a project is used.
 
 Data: [Blood Watch](https://blood-watch.kit-langton.workers.dev) and the [ExtraBinoss catalog](https://github.com/ExtraBinoss/awesome-blood).
