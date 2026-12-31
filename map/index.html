@@ -233,7 +233,12 @@ float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 4
 // When the blood that comes in at the blowhole gets to a place.
 float land(vec3 p) { return 1. + .17 * length(p - HOLE); }
 float ramp(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0., 1.); return t * t * (3. - 2. * t); }
-vec3 swim(vec3 p) { float f = ramp(-4., 8., p.x); p.y += beat.y * (.34 * f * f * sin(beat.x * 1.3 - p.x * .28) + .05 * sin(beat.x * 1.3)); return p; }
+// The tail beats, the flippers follow and the body rises and sinks. The same sum as in heave.
+vec3 swim(vec3 p) {
+  float f = ramp(-4., 8., p.x), t = beat.x;
+  p.y += beat.y * (.62 * f * f * sin(t - p.x * .3) + .13 * sin(t * .5) + .3 * ramp(1.3, 3.4, abs(p.z)) * (1. - f) * sin(t * .8 - abs(p.z)));
+  return p;
+}
 vec4 look(vec3 p) {
   p = swim(p);
   float x = p.x * turn.x + p.z * turn.y, z = p.z * turn.x - p.x * turn.y;
@@ -258,8 +263,8 @@ void main() {
   vec3 p0 = pa, p1 = pb;
   cell = vec4(0.);
   float part = 1.;
-  // 4: a cell on its way to a project, 5: a cell of a later puff, 6: the one that floats at the blowhole
-  if (kind.x > 3.5) {
+  // 4: a cell on its way to a project, 5: a cell of a later puff, 6: the one that floats at the blowhole, 7: a fish
+  if (kind.x > 3.5 && kind.x < 6.5) {
     float h = hash(pa.zxy), g = hash(pa.yzx), s = 0.;
     if (kind.x < 5.5) {
       float time = 1.2 + .06 * length(pa - HOLE), from = kind.x < 4.5 ? land(pa) + .4 * hash(pa) - time : width.z;
@@ -292,13 +297,15 @@ void main() {
   float ra = max(least, wa * sa.w) * ka, rb = max(least, wb * sb.w) * kb;
   if (max(ka, kb) < .03 || (kind.x == 2. && glow < .01)) { gl_Position = vec4(2., 2., 2., 1.); return; }
   a = vec3(sa.xy, sa.z); b = vec3(sb.xy, sb.z); r = vec4(ra, rb, sa.w, 0.);
-  fog = vec2(haze(sa.z), haze(sb.z)) * (1. - glow);
+  fog = vec2(haze(sa.z), haze(sb.z)) * (1. - glow) * (kind.x > 6.5 ? .4 : 1.);
   float thick = clamp(width.y / .12, 0., 1.);
   // The blood runs outward as a faint lighter wave.
   float wave = kind.x == 0. ? .22 * pow(max(0., sin(width.w * 1.5 - beat.x * 1.7)), 10.) : 0.;
   vec3 red = kind.x == 1. ? vec3(.70, .014, .034) : kind.x > 2.5 ? vec3(.66, .010, .028) : mix(vec3(.40, .010, .022), vec3(.68, .012, .030), thick);
   float hot = max(max(glow, wave), kind.x == 1. ? clamp(kind.y, 0., 1.) * .8 : 0.);
   if (kind.x > 3.5) red = vec3(.80, .016, .036);
+  // The white of a fish's eye, and its middle.
+  if (kind.x > 6.5 && kind.y > .5) red = kind.y > 1.5 ? vec3(.02, .004, .006) : vec3(.95, .86, .78);
   hue = vec4(mix(red, vec3(1., .15, .05), hot), kind.x == 1. || kind.x > 2.5 ? .85 : .25 + .6 * max(thick, glow));
   float big = max(ra, rb) + 1.5;
   vec2 way = b.xy - a.xy, along = length(way) > .001 ? normalize(way) : vec2(1., 0.);
@@ -375,6 +382,8 @@ class Whale {
     this.cells = this.batch(new Float32Array(cells));
     this.sign = this.batch(new Float32Array(list ? [...list.at, ...list.at, list.size, 0, 0, 0, 6, 0] : []));
     this.puffs = this.batch(new Float32Array(0));
+    this.fish = this.batch(new Float32Array(0));
+    this.swimming = [];
     this.blow = 99;
     this.puffed = 99;
     this.landing = [];
@@ -491,7 +500,9 @@ class Whale {
   }
   // Everything the shader and `look` need, in CSS pixels.
   lens() {
-    const v = this.view, cy = Math.cos(v.yaw), sy = Math.sin(v.yaw), cp = Math.cos(v.pitch), sp = Math.sin(v.pitch);
+    // Seen whole, the whale also turns and tilts a little as it swims.
+    const v = this.view, sway = 1 / v.zoom ** 2, yaw = v.yaw + .04 * sway * Math.sin(this.clock * .27), pitch = v.pitch + .035 * sway * Math.sin(this.clock * .39);
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     const narrow = this.w <= 760, open = document.body.classList.contains('open');
     const z = v.at[2] * cy - v.at[0] * sy;
     return { cy, sy, cp, sp, fx: v.at[0] * cy + v.at[2] * sy, fy: v.at[1] * cp - z * sp, fz: v.at[1] * sp + z * cp,
@@ -500,12 +511,68 @@ class Whale {
       mx: (open && !narrow ? (this.w - 384) / 2 : this.w / 2) + (narrow ? 0 : this.w * .012 / v.zoom), my: this.h * (open && narrow ? .36 : .53),
       much: .7 / v.zoom };
   }
+  heave(l, x, z) {
+    const f = ramp(-4, 8, x), t = this.clock, side = Math.abs(z);
+    return l.much * (.62 * f * f * Math.sin(t - x * .3) + .13 * Math.sin(t * .5) + .3 * ramp(1.3, 3.4, side) * (1 - f) * Math.sin(t * .8 - side));
+  }
   look(l, p) {
-    const f = ramp(-4, 8, p[0]), t = this.clock * 1.3;
-    const py = p[1] + l.much * (.34 * f * f * Math.sin(t - p[0] * .28) + .05 * Math.sin(t));
+    const py = p[1] + this.heave(l, p[0], p[2]);
     const x = p[0] * l.cy + p[2] * l.sy, z = p[2] * l.cy - p[0] * l.sy, y = py * l.cp - z * l.sp, d = py * l.sp + z * l.cp;
     const k = l.k * l.far / Math.max(.5, l.far - (d - l.fz));
     return { x: l.mx + (x - l.fx) * k, y: l.my - (y - l.fy) * k, z: d - l.fz, k };
+  }
+  // The opposite of `look`, without the whale's own swimming: the place at a point of the screen, z deep.
+  place(l, x, y, z) {
+    const k = l.k * l.far / (l.far - z), a = l.fx + (x - l.mx) / k, b = l.fy - (y - l.my) / k, d = z + l.fz, c = d * l.cp - b * l.sp;
+    return [a * l.cy - c * l.sy, b * l.cp + d * l.sp, a * l.sy + c * l.cy];
+  }
+  // A few fish that come in at one side, pass behind the whale and leave at the other.
+  school() {
+    const l = this.lens(), way = Math.random() < .5 ? 1 : -1, many = Math.random() < .35 ? 1 : 3 + Math.floor(Math.random() * 3);
+    const y = this.h * (Math.random() < .5 ? .2 + .16 * Math.random() : .62 + .14 * Math.random()), rise = this.h * .16 * (Math.random() - .5), long = clamp(this.w * .062, 42, 96);
+    for (let i = 0; i < many; i++) {
+      const z = -3.8 - Math.random() * 1.2, k = l.k * l.far / (l.far - z), size = long * (i ? .55 + .35 * Math.random() : 1) / k;
+      const back = long * (1 + (i ? .4 + i * .75 + .3 * Math.random() : 0)), off = i ? (i % 2 ? 1 : -1) * long * (.35 + .22 * i) : 0;
+      const from = this.place(l, way > 0 ? -back : this.w + back, y + off, z), to = this.place(l, way > 0 ? this.w : 0, y + off + rise, z), far = apart(from, to);
+      this.swimming.push({ from, ahead: from.map((v, q) => (to[q] - v) / far), size, on: 0, age: 0, seen: false, beat: Math.random() * 6.3, speed: clamp(this.w * .085, 55, 120) / k * (.95 + .1 * Math.random()) });
+    }
+  }
+  swim(gap) {
+    if (!this.swimming.length) return;
+    const l = this.lens(), out = [], up = [-l.sy * -l.sp, l.cp, l.cy * -l.sp], near = [-l.sy * l.cp, l.sp, l.cy * l.cp];
+    this.swimming = this.swimming.filter(f => {
+      f.age += gap;
+      // It glides between strokes of the tail.
+      f.beat += gap * (7 + 3 * Math.sin(f.age * .9));
+      f.on += gap * f.speed * (1 + .25 * Math.sin(f.age * .9));
+      const m = f.from.map((v, q) => v + f.ahead[q] * f.on + up[q] * f.size * .35 * Math.sin(f.age * 1.1 + f.size)), s = this.look(l, m);
+      const inside = s.x > -60 && s.x < this.w + 60 && s.y > -60 && s.y < this.h + 60;
+      f.seen = f.seen || inside;
+      if ((f.seen && !inside) || f.age > 60) return false;
+      this.body(out, l, f, m, up, near);
+      return true;
+    });
+    this.fill(this.fish, new Float32Array(out));
+  }
+  body(out, l, f, m, up, near) {
+    // From the nose (0) to the tail (1), u up and v towards us, all in lengths of the fish.
+    const at = (s, u = 0, v = 0) => {
+      const bend = .13 * s * s * Math.sin(f.beat - s * 3);
+      const p = [0, 1, 2].map(q => m[q] + f.size * (f.ahead[q] * (.5 - s) + up[q] * (u + bend * .55) + near[q] * (v + bend)));
+      // The shader moves everything with the whale. A fish swims by itself.
+      p[1] -= this.heave(l, p[0], p[2]);
+      return p;
+    };
+    const piece = (a, b, wa, wb, hue = 0) => out.push(...a, ...b, wa * f.size, wb * f.size, 0, 0, 7, hue);
+    piece(at(.1), at(.3), .09, .16);
+    piece(at(.3), at(.5), .16, .135);
+    piece(at(.5), at(.78), .135, .04);
+    piece(at(.78), at(1.04, .17), .04, .03);
+    piece(at(.78), at(1.04, -.17), .04, .03);
+    piece(at(.32, .13), at(.56, .2), .05, .018);
+    piece(at(.36, -.06, .13), at(.52, -.16, .17), .035, .018);
+    piece(at(.14, .045, .085), at(.14, .045, .085), .042, .042, 1);
+    piece(at(.13, .045, .115), at(.13, .045, .115), .024, .024, 2);
   }
   kept(l, z) { return ramp(l.cut, l.cut * .55, z); }
   // How far a move on the screen is in the whale.
@@ -536,7 +603,7 @@ class Whale {
     gl.uniform2f(this.names.middle, l.mx * d, this.canvas.height - l.my * d);
     gl.uniform4f(this.names.beat, this.clock, l.much, 0, this.pulse * (this.reach + .3));
     gl.uniform2f(this.names.blow, this.blow, this.puffed);
-    for (const batch of [this.vessels, this.lit, this.balls, this.heart, this.sign, ...(this.blow < 99 ? [this.cells] : []), ...(this.puffed < 9 ? [this.puffs] : [])]) {
+    for (const batch of [this.vessels, this.lit, this.balls, this.heart, this.sign, this.fish, ...(this.blow < 99 ? [this.cells] : []), ...(this.puffed < 9 ? [this.puffs] : [])]) {
       if (!batch.count) continue;
       gl.bindVertexArray(batch.array);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, batch.count);
@@ -574,7 +641,7 @@ function fly(to, from, seconds) {
   flight = { step, time, since: 0 };
 }
 // The whale fills through its blowhole when the page opens. Whoever starts to use the page gets all of it at once.
-let landed = [], nextPuff = 0, newest = [];
+let landed = [], nextPuff = 0, nextFish = 3, newest = [];
 const total = () => projects.length.toLocaleString('en') + ' projects' + (snapshot === null ? '' : ' on ' + day(snapshot));
 // When the blood gets to a place, and whether its label may show: a moment later.
 const reach = at => 1.2 + .17 * apart(at, HOLE), ready = at => whale.blow > reach(at) + .3;
@@ -619,6 +686,15 @@ function breathe(gap) {
   if (nextPuff > 0 || chosen || region !== null || flight || touring || whale.view.zoom > 1.7 || !newest.length) return;
   nextPuff = 9 + Math.random() * 4;
   whale.puff(newest.splice(0, 3).map(p => { newest.push(p); return p; }));
+}
+// Now and then some fish swim by.
+function fishes(gap) {
+  whale.swim(gap);
+  if (whale.blow < 99 || whale.swimming.length) return;
+  nextFish -= gap;
+  if (nextFish > 0 || chosen || region !== null || flight || touring || whale.view.zoom > 1.7) return;
+  nextFish = 10 + Math.random() * 12;
+  whale.school();
 }
 function stop() { filled(); flight = null; if (chosen) whale.pulse = 1; endTour(); }
 function facing(p) {
@@ -746,7 +822,7 @@ function frame(now) {
   last = now;
   if (whale.gl.isContextLost() || (!flight && still && !dirty)) return;
   dirty = false;
-  if (!still) { whale.clock += gap; breathe(gap); }
+  if (!still) { whale.clock += gap; breathe(gap); fishes(gap); }
   if (flight) {
     flight.since += gap;
     const s = Math.min(1, flight.since / flight.time);
@@ -1083,7 +1159,7 @@ function controls() {
   $('turn').addEventListener('click', () => { const v = whale.view; stop(); fly({ at: v.at, zoom: v.zoom, yaw: v.yaw + Math.PI / 4, pitch: v.pitch }, null, .7); });
   $('whole').addEventListener('click', leave);
   $('tour').addEventListener('click', tour);
-  const motion = on => { still = on; if (on) filled(); $('pause').textContent = on ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', on); wake(); };
+  const motion = on => { still = on; if (on) filled(); if (on && calm.matches) { whale.swimming = []; whale.fill(whale.fish, new Float32Array(0)); } $('pause').textContent = on ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', on); wake(); };
   $('pause').addEventListener('click', () => motion(!still));
   calm.addEventListener('change', () => motion(calm.matches));
   motion(still);
