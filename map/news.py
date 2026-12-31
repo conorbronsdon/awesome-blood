@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Pick what the film of what's new shows, from the last weekly update: news.tsv and news.txt.
 
-python3 news.py HOURS DAY    HOURS is hours.txt from the snapshot to compare with, and DAY is how the film says its date.
+python3 news.py HOURS TOTAL DAY    HOURS is hours.txt from the snapshot to compare with, TOTAL its number of projects,
+                                   and DAY is how the film says its date.
 """
 import csv
 import sys
@@ -27,7 +28,7 @@ def pick(projects, details, skip=()):
 
 
 def main():
-    hours, day = sys.argv[1:]
+    hours, total, day = sys.argv[1:]
     projects = [line.split("\t") for line in (HERE / "projects.txt").read_text(encoding="utf-8").splitlines()]
     with (HERE / "details.tsv").open(encoding="utf-8", newline="") as f:
         details = list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
@@ -35,10 +36,12 @@ def main():
     # The whole film already showed these.
     shown = {line.split("\t")[0].lower() for line in (HERE / "film.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     rows = [(names[repo.lower()], *shot, f"+{gained:,} stars since {day}") for (repo, gained), shot in zip(pick(projects, details, shown), SHOTS)]
+    if len(projects) <= int(total):
+        sys.exit("the map didn't grow")
     if len(rows) < STOPS:
         sys.exit("not enough projects gained stars")
     (HERE / "news.tsv").write_text("".join("\t".join(map(str, r)) + "\n" for r in [("repo", "zoom", "turn", "trip", "stay", "words"), *rows]), encoding="utf-8", newline="\n")
-    (HERE / "news.txt").write_text(f"{int(hours)}\n", encoding="utf-8", newline="\n")
+    (HERE / "news.txt").write_text(f"{int(hours)}\n{int(total)}\n", encoding="utf-8", newline="\n")
     print(*("\t".join(map(str, r)) for r in rows), sep="\n")
 
 

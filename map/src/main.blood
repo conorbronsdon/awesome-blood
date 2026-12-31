@@ -636,6 +636,12 @@ const NAMES: [str; 9] = ["AI and agents", "Audio, video and design", "Libraries"
 const LX: [f32; 9] = [190.0, 90.0, 640.0, 1010.0, 300.0, 1290.0, 1560.0, 1500.0, 1010.0]
 const LY: [f32; 9] = [330.0, 790.0, 280.0, 880.0, 900.0, 790.0, 690.0, 170.0, 300.0]
 
+// The same for the bigger words in the film of what's new.
+const NX: [f32; 9] = [120.0, 90.0, 560.0, 1010.0, 230.0, 1290.0, 1540.0, 1610.0, 1010.0]
+const NY: [f32; 9] = [390.0, 780.0, 365.0, 900.0, 905.0, 800.0, 670.0, 190.0, 365.0]
+// That film is short and mostly seen on phones, so its words are bigger.
+fn text_size(was: f32) -> f32 { if was > 0.0f32 { 1.36f32 } else { 1.0f32 } }
+
 // Where the picture is seen from. `big` is 1 for a picture 1920 wide.
 fn eye(yaw: f32, big: f32) -> Eye {
     let pitch = 0.16f32
@@ -667,11 +673,12 @@ fn poster(gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, show: Show, w: u6
     let big = (w * ss).to_f32() / 1920.0f32
     let e = eye(show.yaw, big)
     let c = shrink(creature(ps, t, show, e, [], w * ss, h * ss, PALE), ss)
-    captions(mut c, gs, art, ps, t, show, e, big, 1.0f32, false, 0.0f32)
+    captions(mut c, gs, art, ps, t, show, e, big, 1.0f32, false, 0.0f32, 0)
     c
 }
 
-fn captions(mut c: Canvas, gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, show: Show, e: Eye, big: f32, head: f32, last: bool, was: f32) {
+fn captions(mut c: Canvas, gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, show: Show, e: Eye, big: f32, head: f32, last: bool, was: f32, before: u64) {
+    let up = text_size(was)
     let m = c.mood
     let ink = tone(m, v3(0.93f32, 0.88f32, 0.82f32), v3(0.020f32, 0.008f32, 0.010f32))
     let soft = tone(m, v3(0.50f32, 0.40f32, 0.37f32), v3(0.13f32, 0.085f32, 0.075f32))
@@ -682,17 +689,24 @@ fn captions(mut c: Canvas, gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, 
     let day = date(std.f32.min(show.hours, show.end))
     let red = tone(m, v3(1.0f32, 0.12f32, 0.09f32), v3(0.62f32, 0.008f32, 0.028f32))
     let many = "${commas(alive)} projects on $day"
-    if last {
+    if last && was > 0.0f32 {
+        write(mut c, gs, 0, "Find your project in the whale", 90.0f32, 130.0f32, 108.0f32, -0.02f32, ink, head)
+        write(mut c, gs, 1, "conorbronsdon.github.io/awesome-blood/map", 92.0f32, 214.0f32, 68.0f32, -0.01f32, red, head)
+        write(mut c, gs, 1, many, 92.0f32, 278.0f32, 46.0f32, 0.0f32, soft, head)
+    } else if last {
         write(mut c, gs, 0, "Find your project in the whale", 90.0f32, 118.0f32, 84.0f32, -0.02f32, ink, head)
         write(mut c, gs, 1, "conorbronsdon.github.io/awesome-blood/map", 92.0f32, 188.0f32, 62.0f32, -0.01f32, red, head)
         write(mut c, gs, 1, many, 92.0f32, 232.0f32, 32.0f32, 0.0f32, soft, head)
     } else if was > 0.0f32 {
+        // Counts up to what the map gained, as the new vessels grow. That is more than were made since: a map also finds older projects.
         let fresh: u64 = 0
-        for p in ps { if p.born > was && p.born < show.hours { fresh += 1 } }
-        write(mut c, gs, 0, "+${commas(fresh)} projects", 90.0f32, 158.0f32, 132.0f32, -0.02f32, red, head)
-        write(mut c, gs, 0, "since ${date(was)}", 92.0f32, 238.0f32, 66.0f32, -0.02f32, ink, head)
-        // The total waits for the last one. An earlier total would count projects that the last map missed.
-        write(mut c, gs, 1, many, 92.0f32, 296.0f32, 44.0f32, 0.0f32, soft, head * ramp(show.end, show.end + 4.0f32, show.hours))
+        let every: u64 = 0
+        for p in ps { if p.born > was { every += 1; if p.born < show.hours { fresh += 1 } } }
+        let gained = if every == 0 { 0 } else { (ps.len() - before) * fresh / every }
+        let from = date(was)
+        write(mut c, gs, 0, "+${commas(gained)} projects", 88.0f32, 188.0f32, 184.0f32, -0.02f32, red, head)
+        write(mut c, gs, 0, "on the map since ${from[0..from.len() - 5]}", 92.0f32, 306.0f32, 84.0f32, -0.02f32, ink, head)
+        write(mut c, gs, 1, many, 92.0f32, 384.0f32, 58.0f32, 0.0f32, soft, head * ramp(show.end, show.end + 4.0f32, show.hours))
     } else {
         write(mut c, gs, 1, "github.com/conorbronsdon/awesome-blood", 92.0f32, 222.0f32, 42.0f32, -0.01f32, ink, head)
         let word = blood(mut c, gs, art, 90.0f32 + wide(gs, 0, "The ", 84.0f32, -0.02f32), 116.0f32, 84.0f32, head)
@@ -704,8 +718,10 @@ fn captions(mut c: Canvas, gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, 
     if lab <= 0.003f32 { return }
     for g in 0..9u64 {
         let count = "${commas(counts[g])} projects"
-        write(mut c, gs, 1, NAMES[g], LX[g], LY[g], 28.0f32, -0.005f32, ink, lab)
-        write(mut c, gs, 2, count, LX[g], LY[g] + 30.0f32, 22.0f32, 0.0f32, soft, lab)
+        let lx = if was > 0.0f32 { NX[g] } else { LX[g] }
+        let ly = if was > 0.0f32 { NY[g] } else { LY[g] }
+        write(mut c, gs, 1, NAMES[g], lx, ly, 28.0f32 * up, -0.005f32, ink, lab)
+        write(mut c, gs, 2, count, lx, ly + 30.0f32 * up, 22.0f32 * up, 0.0f32, soft, lab)
         // Points at the middle of the region.
         let sum = v3(0.0f32, 0.0f32, 0.0f32)
         let many = 0.0f32
@@ -714,9 +730,9 @@ fn captions(mut c: Canvas, gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, 
         let s = look(e, mul(sum, 1.0f32 / many))
         let tx = s.x / big
         let ty = s.y / big
-        let above = ty > LY[g]
-        let fx = LX[g] + wide(gs, 1, NAMES[g], 28.0f32, -0.005f32) * 0.5f32
-        let fy = if above { LY[g] + 42.0f32 } else { LY[g] - 34.0f32 }
+        let above = ty > ly
+        let fx = lx + wide(gs, 1, NAMES[g], 28.0f32 * up, -0.005f32) * 0.5f32
+        let fy = if above { ly + 42.0f32 * up } else { ly - 34.0f32 * up }
         line(mut c, fx, fy, tx, ty, ink, lab * 0.7f32)
     }
     // The names of the biggest projects, on a pale edge so they read over the vessels.
@@ -725,7 +741,7 @@ fn captions(mut c: Canvas, gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, 
     let fixed = eye(still, big)
     let taken: Vec<Spot> = []
     for k in 0..ps.len() {
-        if ps[k].stars > 390.0f32 {
+        if ps[k].stars > if was > 0.0f32 { 900.0f32 } else { 390.0f32 } {
             let s = look(e, t.nodes[t.tips[k]].p)
             let parts: Vec<str> = []
             for part in ps[k].name.split("/") { parts.push(part.clone()) }
@@ -736,18 +752,22 @@ fn captions(mut c: Canvas, gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, 
             let fx = f.x / big + r + 5.0f32
             let start = f.y / big + 6.0f32
             let fy = start
-            let span = wide(gs, 1, parts[1], 19.0f32, 0.0f32)
+            let span = wide(gs, 1, parts[1], 19.0f32 * up, 0.0f32)
             for _ in 0..4 {
-                for q in taken { if std.f32.abs(q.y - fy) < 24.0f32 && fx < q.x + q.k + 40.0f32 && q.x < fx + span + 40.0f32 { fy = q.y + 25.0f32 } }
+                for q in taken { if std.f32.abs(q.y - fy) < 24.0f32 * up && fx < q.x + q.k + 40.0f32 && q.x < fx + span + 40.0f32 { fy = q.y + 25.0f32 * up } }
             }
             taken.push(Spot { x: fx, y: fy, z: 0.0f32, k: span })
             y = y + fy - start
             for q in 0..12u64 {
                 let turn = q.to_f32() * 0.5236f32
-                write(mut c, gs, 1, parts[1], x + 2.6f32 * std.f32.cos(turn), y + 2.6f32 * std.f32.sin(turn), 19.0f32, 0.0f32, edge, lab)
+                write(mut c, gs, 1, parts[1], x + 2.6f32 * std.f32.cos(turn), y + 2.6f32 * std.f32.sin(turn), 19.0f32 * up, 0.0f32, edge, lab)
             }
-            write(mut c, gs, 1, parts[1], x, y, 19.0f32, 0.0f32, ink, lab)
+            write(mut c, gs, 1, parts[1], x, y, 19.0f32 * up, 0.0f32, ink, lab)
         }
+    }
+    if was > 0.0f32 {
+        write(mut c, gs, 2, "Stars from ${date(show.end)}. Regions are approximate. Data: Blood Watch, GitHub, ExtraBinoss. Drawn in Blood.", 92.0f32, 1038.0f32, 30.0f32, 0.0f32, soft, lab)
+        return
     }
     write(mut c, gs, 2, "The heart is the compiler. Each vessel ends in one project, and is thicker the more projects and stars it feeds. Regions are approximate.", 92.0f32, 1012.0f32, 22.0f32, 0.0f32, soft, lab)
     write(mut c, gs, 2, "Projects by creation date, with stars from ${date(show.end)}. Data: Blood Watch, GitHub, ExtraBinoss. Drawn in Blood.", 92.0f32, 1042.0f32, 22.0f32, 0.0f32, soft, lab)
@@ -1426,7 +1446,7 @@ const HERE_Y: f32 = 590.0f32
 const CARD_X: f32 = 1040.0f32
 const CARD_Y: f32 = 330.0f32
 
-fn card(mut c: Canvas, gs: Vec<Glyph>, p: Project, words: str, s: Spot, big: f32, pop: f32, count: f32) {
+fn card(mut c: Canvas, gs: Vec<Glyph>, p: Project, words: str, s: Spot, big: f32, pop: f32, count: f32, up: f32) {
     if pop <= 0.003f32 { return }
     let ink = v3(0.020f32, 0.008f32, 0.010f32)
     let soft = v3(0.13f32, 0.085f32, 0.075f32)
@@ -1434,7 +1454,10 @@ fn card(mut c: Canvas, gs: Vec<Glyph>, p: Project, words: str, s: Spot, big: f32
     let name = short(p.name)
     let owner = p.name[0..p.name.len() - name.len() - 1]
     let y = CARD_Y + 26.0f32 * (1.0f32 - pop)
-    let w = std.f32.max(420.0f32, std.f32.max(wide(gs, 0, name, 60.0f32, -0.02f32), wide(gs, 2, words, 29.0f32, 0.0f32))) + 84.0f32
+    let need = std.f32.max(420.0f32, std.f32.max(wide(gs, 0, name, 60.0f32, -0.02f32), wide(gs, 2, words, 29.0f32, 0.0f32))) + 84.0f32
+    // A long name keeps its card within the picture.
+    let up = std.f32.min(up, std.f32.max(1.0f32, 820.0f32 / need))
+    let w = need * up
     // From the project to its card.
     let r = size_of(p.stars) * s.k / big
     let sx = s.x / big
@@ -1446,12 +1469,12 @@ fn card(mut c: Canvas, gs: Vec<Glyph>, p: Project, words: str, s: Spot, big: f32
         let up = i.to_f32() * 0.6f32 - 1.2f32
         rule(mut c, sx + (tx - sx) * r / far, sy + (ty - sy) * r / far + up, tx, ty + up, v3(0.90f32, 0.84f32, 0.78f32), pop * 0.8f32)
     }
-    panel(mut c, CARD_X, y, w, 262.0f32, 18.0f32, pop)
-    write(mut c, gs, 1, owner, CARD_X + 42.0f32, y + 52.0f32, 25.0f32, 0.0f32, soft, pop)
-    write(mut c, gs, 0, name, CARD_X + 40.0f32, y + 112.0f32, 60.0f32, -0.02f32, ink, pop)
-    write(mut c, gs, 2, words, CARD_X + 42.0f32, y + 160.0f32, 29.0f32, 0.0f32, soft, pop)
-    star(mut c, CARD_X + 40.0f32, y + 226.0f32, 40.0f32, red, pop)
-    write(mut c, gs, 1, "${rough(p.stars * count)} stars", CARD_X + 92.0f32, y + 222.0f32, 42.0f32, -0.01f32, red, pop)
+    panel(mut c, CARD_X, y, w, 262.0f32 * up, 18.0f32, pop)
+    write(mut c, gs, 1, owner, CARD_X + 42.0f32 * up, y + 52.0f32 * up, 25.0f32 * up, 0.0f32, soft, pop)
+    write(mut c, gs, 0, name, CARD_X + 40.0f32 * up, y + 112.0f32 * up, 60.0f32 * up, -0.02f32, ink, pop)
+    write(mut c, gs, 2, words, CARD_X + 42.0f32 * up, y + 160.0f32 * up, 29.0f32 * up, 0.0f32, soft, pop)
+    star(mut c, CARD_X + 40.0f32 * up, y + 226.0f32 * up, 40.0f32 * up, red, pop)
+    write(mut c, gs, 1, "${rough(p.stars * count)} stars", CARD_X + 92.0f32 * up, y + 222.0f32 * up, 42.0f32 * up, -0.01f32, red, pop)
     ()
 }
 // A straight line that doesn't stop at the vessels.
@@ -1465,7 +1488,7 @@ fn rule(mut c: Canvas, ax: f32, ay: f32, bx: f32, by: f32, col: V3, alpha: f32) 
 }
 
 // Which other projects get a small label at a stop: the ones with most stars that can be seen and have room.
-fn nearby(gs: Vec<Glyph>, ps: Vec<Project>, t: Tree, stop: Stop, show: Show) -> Vec<u64> {
+fn nearby(gs: Vec<Glyph>, ps: Vec<Project>, t: Tree, stop: Stop, show: Show, up: f32) -> Vec<u64> {
     // Chosen once for the whole stay, from the middle of it.
     let show = Show { clock: pulse(stop.at + stop.trip + 0.5f32 * stop.stay), ..show }
     let e = close(stop.yaw + 0.5f32 * DRIFT, 0.25f32, t.nodes[t.tips[stop.k]].p, stop.zoom * std.f32.sqrt(CREEP), HERE_X, HERE_Y)
@@ -1475,7 +1498,7 @@ fn nearby(gs: Vec<Glyph>, ps: Vec<Project>, t: Tree, stop: Stop, show: Show) -> 
     for k in 0..ps.len() { if k != stop.k && ps[k].stars >= 3.0f32 { order.push(k) } }
     order.sort_by({ a, b => if ps[a].stars > ps[b].stars { .Less } else if ps[a].stars < ps[b].stars { .Greater } else { .Equal } })
     let here = size_of(ps[stop.k].stars) * 99.0f32 * stop.zoom
-    let taken: Vec<Spot> = [Spot { x: CARD_X - 60.0f32, y: CARD_Y - 60.0f32, z: 390.0f32, k: 900.0f32 }, Spot { x: HERE_X - here - 40.0f32, y: HERE_Y - here - 40.0f32, z: here * 2.0f32 + 80.0f32, k: here * 2.0f32 + 80.0f32 }, Spot { x: 0.0f32, y: 0.0f32, z: 230.0f32, k: 900.0f32 }]
+    let taken: Vec<Spot> = [Spot { x: CARD_X - 60.0f32, y: CARD_Y - 60.0f32, z: 262.0f32 * up + 128.0f32, k: 900.0f32 }, Spot { x: HERE_X - here - 40.0f32, y: HERE_Y - here - 40.0f32, z: here * 2.0f32 + 80.0f32, k: here * 2.0f32 + 80.0f32 }, Spot { x: 0.0f32, y: 0.0f32, z: 230.0f32 * up, k: 900.0f32 }]
     let out: Vec<u64> = []
     for k in order {
         if out.len() >= 5 { break }
@@ -1484,27 +1507,27 @@ fn nearby(gs: Vec<Glyph>, ps: Vec<Project>, t: Tree, stop: Stop, show: Show) -> 
         if s.x < 12.0f32 || s.x > 440.0f32 || s.y < 20.0f32 || s.y > 238.0f32 || s.z - e.at.z < -1.6f32 { continue }
         if s.z + r / s.k + 0.02f32 < z[s.y.to_u64() * 480 + s.x.to_u64()] { continue }
         let x = (s.x + r) * 4.0f32 + 10.0f32
-        let y = s.y * 4.0f32 - 22.0f32
-        let w = wide(gs, 1, short(ps[k].name), 25.0f32, 0.0f32) + 110.0f32
+        let y = s.y * 4.0f32 - 22.0f32 * up
+        let w = wide(gs, 1, short(ps[k].name), 25.0f32 * up, 0.0f32) + 110.0f32 * up
         let free = x + w < 1850.0f32
-        for q in taken { if x < q.x + q.k + 14.0f32 && q.x < x + w + 14.0f32 && y < q.y + q.z + 12.0f32 && q.y < y + 56.0f32 { free = false } }
+        for q in taken { if x < q.x + q.k + 14.0f32 && q.x < x + w + 14.0f32 && y < q.y + q.z + 12.0f32 && q.y < y + 44.0f32 * up + 12.0f32 { free = false } }
         if free {
-            taken.push(Spot { x: x, y: y, z: 44.0f32, k: w })
+            taken.push(Spot { x: x, y: y, z: 44.0f32 * up, k: w })
             out.push(k)
         }
     }
     out
 }
-fn tag(mut c: Canvas, gs: Vec<Glyph>, p: Project, s: Spot, big: f32, pop: f32) {
+fn tag(mut c: Canvas, gs: Vec<Glyph>, p: Project, s: Spot, big: f32, pop: f32, up: f32) {
     let x = s.x / big + size_of(p.stars) * s.k / big + 10.0f32
-    let y = s.y / big - 22.0f32
+    let y = s.y / big - 22.0f32 * up
     let name = short(p.name)
-    let w = wide(gs, 1, name, 25.0f32, 0.0f32)
+    let w = wide(gs, 1, name, 25.0f32 * up, 0.0f32)
     let count = rough(p.stars)
-    panel(mut c, x, y, w + 58.0f32 + wide(gs, 1, count, 23.0f32, 0.0f32), 44.0f32, 10.0f32, pop * 0.94f32)
-    write(mut c, gs, 1, name, x + 14.0f32, y + 31.0f32, 25.0f32, 0.0f32, v3(0.020f32, 0.008f32, 0.010f32), pop)
-    star(mut c, x + 22.0f32 + w, y + 32.0f32, 19.0f32, v3(0.62f32, 0.008f32, 0.028f32), pop)
-    write(mut c, gs, 1, count, x + 44.0f32 + w, y + 31.0f32, 23.0f32, 0.0f32, v3(0.62f32, 0.008f32, 0.028f32), pop)
+    panel(mut c, x, y, w + 58.0f32 * up + wide(gs, 1, count, 23.0f32 * up, 0.0f32), 44.0f32 * up, 10.0f32, pop * 0.94f32)
+    write(mut c, gs, 1, name, x + 14.0f32 * up, y + 31.0f32 * up, 25.0f32 * up, 0.0f32, v3(0.020f32, 0.008f32, 0.010f32), pop)
+    star(mut c, x + 22.0f32 * up + w, y + 32.0f32 * up, 19.0f32 * up, v3(0.62f32, 0.008f32, 0.028f32), pop)
+    write(mut c, gs, 1, count, x + 44.0f32 * up + w, y + 31.0f32 * up, 23.0f32 * up, 0.0f32, v3(0.62f32, 0.008f32, 0.028f32), pop)
     ()
 }
 
@@ -1546,10 +1569,10 @@ test "the heart" {
 
 // `real` counts from the start of the film and `now` from the first day.
 // The film of what's new starts in the middle of the other one, with the whale as it was `was` hours in. `was` is 0 in the whole film.
-const AGAIN: f32 = 7.0f32
+const AGAIN: f32 = 8.95f32
 
 fn grown(now: f32, end: f32, was: f32) -> f32 {
-    if was > 0.0f32 { return was + (end + 10.0f32 - was) * ramp(AGAIN - 0.8f32, AGAIN + 3.9f32, now) }
+    if was > 0.0f32 { return was + (end + 10.0f32 - was) * ramp(AGAIN - 0.3f32, AGAIN + 2.7f32, now) }
     // The first ten days had few projects, so they go by faster. It runs 10 hours past the end so the last vessels finish growing.
     let g = sat((now - 0.3f32) / 6.6f32)
     if now < GROW {
@@ -1600,7 +1623,7 @@ fn shot(ps: Vec<Project>, t: Tree, stops: Vec<Stop>, end: f32, was: f32, real: f
         if was > 0.0f32 {
             show = Show { words: 0.0f32, ..show }
             // Closer than in the whole film: there are no labels to leave room for.
-            let s = ramp(AGAIN - 0.5f32, AGAIN + 2.5f32, now) * (1.0f32 - ramp(DIVE - 1.6f32, DIVE, now))
+            let s = ramp(AGAIN - 0.5f32, AGAIN + 1.8f32, now) * (1.0f32 - ramp(DIVE - 1.2f32, DIVE, now))
             e = close(show.yaw, big, origin, 1.0f32 + 0.10f32 * s, 925.0f32 + 15.0f32 * s, 575.0f32 + 35.0f32 * s)
             // New vessels stay bright until we dive.
             lit = Vec.filled(t.nodes.len(), 0.0f32)
@@ -1687,7 +1710,7 @@ fn scene(ps: Vec<Project>, t: Tree, q: Shot, real: f32, w: u64, mut z: Vec<f32>)
 }
 
 // `ss` moments within the time the shutter is open are laid over each other, each a fraction of a pixel apart. That smooths edges and blurs what moves.
-fn frame(gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, stops: Vec<Stop>, end: f32, was: f32, f: u64, w: u64, ss: u64) -> Canvas {
+fn frame(gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, stops: Vec<Stop>, end: f32, was: f32, before: u64, f: u64, w: u64, ss: u64) -> Canvas {
     let real = f.to_f32() / 30.0f32
     let big = w.to_f32() / 1920.0f32
     let h = w * 9 / 16
@@ -1748,27 +1771,28 @@ fn frame(gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, stops: Vec<Stop>, 
     }
     if q.head > 0.003f32 {
         let much = stroke(real - INTRO, over(stops))
-        captions(mut c, gs, art, ps, swum(t, real, much), q.show, q.e, big, q.head, q.last, was)
+        captions(mut c, gs, art, ps, swum(t, real, much), q.show, q.e, big, q.head, q.last, was, before)
     }
     if q.since >= 0.0f32 {
         let stop = stops[q.leg]
+        let up = text_size(was)
         let gone = stop.trip + stop.stay
         let away = 1.0f32 - ramp(gone - 0.22f32, gone, q.since)
-        let near = nearby(gs, ps, t, stop, q.show)
+        let near = nearby(gs, ps, t, stop, q.show, up)
         for i in 0..near.len() {
             let at = stop.trip + 0.15f32 + i.to_f32() * 0.09f32
-            tag(mut c, gs, ps[near[i]], look(q.e, t.nodes[t.tips[near[i]]].p), big, ramp(at, at + 0.25f32, q.since) * away)
+            tag(mut c, gs, ps[near[i]], look(q.e, t.nodes[t.tips[near[i]]].p), big, ramp(at, at + 0.25f32, q.since) * away, up)
         }
         let group = ps[stop.k].group
         let many: u64 = 0
         for p in ps { if p.group == group { many += 1 } }
         let seen = ramp(stop.trip * 0.55f32, stop.trip * 0.85f32, q.since) * away
-        panel(mut c, 60.0f32, 60.0f32, wide(gs, 0, NAMES[group], 52.0f32, -0.02f32) + 62.0f32, 132.0f32, 14.0f32, seen * 0.92f32)
-        write(mut c, gs, 0, NAMES[group], 90.0f32, 122.0f32, 52.0f32, -0.02f32, v3(0.020f32, 0.008f32, 0.010f32), seen)
-        write(mut c, gs, 1, "${commas(many)} projects", 92.0f32, 166.0f32, 30.0f32, 0.0f32, v3(0.13f32, 0.085f32, 0.075f32), seen)
+        panel(mut c, 60.0f32, 60.0f32, wide(gs, 0, NAMES[group], 52.0f32 * up, -0.02f32) + 62.0f32 * up, 132.0f32 * up, 14.0f32, seen * 0.92f32)
+        write(mut c, gs, 0, NAMES[group], 60.0f32 + 30.0f32 * up, 60.0f32 + 62.0f32 * up, 52.0f32 * up, -0.02f32, v3(0.020f32, 0.008f32, 0.010f32), seen)
+        write(mut c, gs, 1, "${commas(many)} projects", 60.0f32 + 32.0f32 * up, 60.0f32 + 106.0f32 * up, 30.0f32 * up, 0.0f32, v3(0.13f32, 0.085f32, 0.075f32), seen)
         // The stars count up as the card opens.
         let count = 1.0f32 - std.f32.pow(1.0f32 - sat((q.since - stop.trip + 0.1f32) / 0.8f32), 3.0f32)
-        card(mut c, gs, ps[stop.k], stop.words, look(q.e, t.nodes[t.tips[stop.k]].p), big, ramp(stop.trip - 0.22f32, stop.trip + 0.12f32, q.since) * away, count)
+        card(mut c, gs, ps[stop.k], stop.words, look(q.e, t.nodes[t.tips[stop.k]].p), big, ramp(stop.trip - 0.22f32, stop.trip + 0.12f32, q.since) * away, count, up)
     }
     c
 }
@@ -1856,7 +1880,7 @@ fn news_cues(ps: Vec<Project>, stops: Vec<Stop>, end: f32, was: f32) -> Vec<Cue>
     for q in cues(ps, stops, end, was) { if q.at >= from + 0.3f32 { out.push(Cue { at: q.at - from, ..q }) } }
     let step: u64 = 0
     while step < 800 {
-        let at = step.to_f32() * 0.005f32 + 0.6f32
+        let at = step.to_f32() * 0.005f32 + 0.1f32
         let a = grown(AGAIN + at, end, was)
         let b = grown(AGAIN + at + 0.005f32, end, was)
         for k in 0..ps.len() {
@@ -1873,7 +1897,7 @@ fn news_length(stops: Vec<Stop>) -> f32 { over(stops) - AGAIN + 6.9f32 }
 // bloodmap still OUT WIDTH SAMPLES: writes the picture OUT/map.png, where the vessels end in it, and the vessels.
 // bloodmap sound OUT: writes the film's sound, OUT/sound.wav.
 // bloodmap film OUT WIDTH SAMPLES FIRST STEP LAST: writes OUT/00000.png and so on, at 30 frames a second. LAST can be past the end.
-// With `news` in place of `film`, and `news-sound` in place of `sound`: what's new since the hour in news.txt, with the projects in news.tsv.
+// With `news` in place of `film`, and `news-sound` in place of `sound`: what's new since the map in news.txt, with the projects in news.tsv.
 pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
     provide { std.sys.Host } {
         let a = std.os.args()
@@ -1893,7 +1917,12 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
         } else {
             let news = a[0].starts_with("news")
             let stops = load_stops(std.sys.Fs.read_text(if news { "news.tsv" } else { "film.tsv" })?, ps)?
-            let was = if news { std.num.parse_i64(std.sys.Fs.read_text("news.txt")?.trim())?.to_f32() / 100.0f32 } else { 0.0f32 }
+            // The last map: its hour, and how many projects it had.
+            let told: Vec<str> = []
+            if news { for line in std.sys.Fs.read_text("news.txt")?.lines() { told.push(line.clone()) } }
+            let was = if news { std.num.parse_i64(told[0].trim())?.to_f32() / 100.0f32 } else { 0.0f32 }
+            let before = if news { std.num.parse_u64(told[1].trim())? } else { 0 }
+            assert before <= ps.len()
             assert stops.len() > 0
             if a[0] == "news-sound" {
                 std.sys.Fs.write("${a[1]}/sound.wav", wav(news_cues(ps, stops, end, was), news_length(stops)))?
@@ -1914,7 +1943,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
             let long = if news { news_length(stops) } else { length(stops) }
             while f <= last && f.to_f32() < long * 30.0f32 {
                 let name = "${100000 + f}"
-                std.sys.Fs.write("${a[1]}/${name[1..6]}.png", png(frame(gs, art, ps, t, stops, end, was, f + skip, w, ss)))?
+                std.sys.Fs.write("${a[1]}/${name[1..6]}.png", png(frame(gs, art, ps, t, stops, end, was, before, f + skip, w, ss)))?
                 f += step
             }
         }
