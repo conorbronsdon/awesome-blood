@@ -743,7 +743,7 @@ fn captions(mut c: Canvas, gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, 
         }
     }
     write(mut c, gs, 2, "The heart is the compiler. Each vessel ends in one project, and is thicker the more projects and stars it feeds. Regions are approximate.", 92.0f32, 1012.0f32, 22.0f32, 0.0f32, soft, lab)
-    write(mut c, gs, 2, "Projects mostly in Blood, by creation date, with stars from ${date(show.end)}. Data: Blood Watch, GitHub, ExtraBinoss. Drawn in Blood.", 92.0f32, 1042.0f32, 22.0f32, 0.0f32, soft, lab)
+    write(mut c, gs, 2, "Projects by creation date, with stars from ${date(show.end)}. Data: Blood Watch, GitHub, ExtraBinoss. Drawn in Blood.", 92.0f32, 1042.0f32, 22.0f32, 0.0f32, soft, lab)
     ()
 }
 
