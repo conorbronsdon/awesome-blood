@@ -1,0 +1,308 @@
+// What the film adds to the vessels up close: a heart, the grain and fine veins of living tissue, and blood cells that drift by.
+namespace bloodmap
+
+fn bits(x: i64, y: i64, z: i64) -> f32 {
+    let n = (x + 4096).to_u64() * 374761 + (y + 4096).to_u64() * 668265 + (z + 4096).to_u64() * 2147483
+    let n = (n ^ (n >> 13)) & 0xffffffff
+    let n = (n * 1274126177) & 0xffffffff
+    ((n ^ (n >> 16)) & 0xffff).to_f32() / 65535.0f32
+}
+// Smooth random values from 0 to 1 in space.
+fn grain(p: V3) -> f32 {
+    let fx = std.f32.floor(p.x)
+    let fy = std.f32.floor(p.y)
+    let fz = std.f32.floor(p.z)
+    let x = fx.to_i64()
+    let y = fy.to_i64()
+    let z = fz.to_i64()
+    let u = p.x - fx
+    let v = p.y - fy
+    let w = p.z - fz
+    let u = u * u * (3.0f32 - 2.0f32 * u)
+    let v = v * v * (3.0f32 - 2.0f32 * v)
+    let w = w * w * (3.0f32 - 2.0f32 * w)
+    let a = bits(x, y, z) + (bits(x + 1, y, z) - bits(x, y, z)) * u
+    let b = bits(x, y + 1, z) + (bits(x + 1, y + 1, z) - bits(x, y + 1, z)) * u
+    let c = bits(x, y, z + 1) + (bits(x + 1, y, z + 1) - bits(x, y, z + 1)) * u
+    let d = bits(x, y + 1, z + 1) + (bits(x + 1, y + 1, z + 1) - bits(x, y + 1, z + 1)) * u
+    let e = a + (b - a) * v
+    e + (c + (d - c) * v - e) * w
+}
+
+// Wet tissue: light sinks in and comes out red, and the surface mirrors two lamps.
+fn meat(m: Mood, n: V3, base: V3, gloss: f32) -> V3 {
+    let old = rim(m, n, shade(n, base, gloss))
+    if m.clock <= 0.0f32 || m.light >= 1.0f32 { return old }
+    let key = dot(n, unit(v3(-0.55f32, 0.75f32, 0.55f32)))
+    let sink = v3(sat((key + 0.55f32) / 1.55f32), sat((key + 0.12f32) / 1.12f32), sat((key + 0.18f32) / 1.18f32))
+    let edge = 1.0f32 - sat(n.z)
+    let r = v3(2.0f32 * n.z * n.x, 2.0f32 * n.z * n.y, 2.0f32 * n.z * n.z - 1.0f32)
+    let a = sat(dot(r, unit(v3(-0.50f32, 0.72f32, 0.50f32))))
+    let b = sat(dot(r, unit(v3(0.75f32, 0.20f32, 0.35f32))))
+    let a4 = a * a * a * a
+    let a32 = a4 * a4 * a4 * a4 * a4 * a4 * a4 * a4
+    let b4 = b * b * b * b
+    let wet = (0.62f32 * a32 + 0.16f32 * a4 * a4 + 0.05f32 * a4) * gloss
+    let side = b4 * b4 * b4 * 0.20f32 * gloss
+    let light = v3(0.10f32 + 1.10f32 * sink.x, 0.06f32 + 1.0f32 * sink.y, 0.08f32 + 1.0f32 * sink.z)
+    let col = v3(base.x * light.x, base.y * light.y, base.z * light.z)
+    // Thin edges let the light through.
+    let glow = mul(v3(0.55f32, 0.050f32, 0.028f32), edge * edge * edge * (0.30f32 + 0.70f32 * sat(0.5f32 - 0.6f32 * n.x + 0.5f32 * n.y)))
+    let new = add(add(col, glow), v3(wet + side, wet * 0.90f32 + side * 0.35f32, wet * 0.86f32 + side * 0.30f32))
+    mix(new, old, m.light)
+}
+
+// From a point of the picture and its depth back to the place in the whale.
+fn back(e: Eye, sx: f32, sy: f32, d: f32) -> V3 {
+    let k = e.k * e.far / std.f32.max(0.5f32, e.far - (d - e.at.z))
+    let rx = (sx - e.ox) / k
+    let ry = (e.oy - sy) / k
+    turned(e, v3(e.at.x + rx * e.cr + ry * e.sr, e.at.y - rx * e.sr + ry * e.cr, d))
+}
+fn turned(e: Eye, v: V3) -> V3 {
+    let y = v.y * e.cp + v.z * e.sp
+    let z = v.z * e.cp - v.y * e.sp
+    v3(v.x * e.cy - z * e.sy, y, v.x * e.sy + z * e.cy)
+}
+
+// Blotches, a little roughness and hair-thin veins on everything that is close enough to show them.
+fn grainy(mut c: Canvas, z: Vec<f32>, e: Eye, much: f32) {
+    if much <= 0.01f32 { return }
+    let fine = much * ramp(5.0f32, 14.0f32, e.k / 34.0f32 / (c.w.to_f32() / 1920.0f32))
+    if fine <= 0.01f32 { return }
+    for y in 0..c.h {
+        for x in 0..c.w {
+            let i = y * c.w + x
+            if z[i] < -999.0f32 { continue }
+            let p = back(e, x.to_f32() + 0.5f32, y.to_f32() + 0.5f32, z[i])
+            let far = ramp(-2.6f32, -0.4f32, z[i] - e.at.z) * fine
+            // What glows shows less of its surface.
+            let far = far * (1.0f32 - 0.75f32 * ramp(0.60f32, 0.95f32, c.px[i * 3]))
+            if far <= 0.02f32 { continue }
+            let blotch = grain(mul(p, 7.0f32))
+            // How much the roughness rises toward the light.
+            let q = mul(p, 34.0f32)
+            let rise = grain(q) - grain(add(q, v3(-0.35f32, 0.45f32, 0.30f32)))
+            let bend = mul(v3(blotch, grain(add(mul(p, 6.0f32), v3(9.0f32, 3.0f32, 5.0f32))), 0.5f32), 1.6f32)
+            let line = std.f32.abs(grain(add(mul(p, 11.0f32), bend)) - 0.5f32)
+            let line2 = std.f32.abs(grain(add(mul(p, 21.0f32), mul(bend, 2.0f32))) - 0.5f32)
+            let vein = std.f32.max(1.0f32 - ramp(0.0f32, 0.050f32, line), 0.45f32 * (1.0f32 - ramp(0.0f32, 0.060f32, line2)))
+            let k = 1.0f32 + far * (0.60f32 * (blotch - 0.5f32) + 1.1f32 * rise)
+            let v = far * vein
+            c.px[i * 3] = c.px[i * 3] * k * (1.0f32 - 0.24f32 * v)
+            c.px[i * 3 + 1] = c.px[i * 3 + 1] * k * (1.0f32 - 0.40f32 * v)
+            c.px[i * 3 + 2] = c.px[i * 3 + 2] * k * (1.0f32 - 0.10f32 * v)
+        }
+    }
+}
+
+// ---- The heart, as distances to a shape. Its middle is (0, 0, 0) and it is about one high.
+
+fn rod(p: V3, a: V3, b: V3, ra: f32, rb: f32) -> f32 {
+    // Two balls and the cone that touches both, so there is no crease where they meet.
+    let d = sub(b, a)
+    let q = sub(p, a)
+    let l = dot(d, d)
+    let dr = ra - rb
+    let slant = l - dr * dr
+    let y = dot(q, d)
+    let z = y - l
+    let off = sub(mul(q, l), mul(d, y))
+    let x2 = dot(off, off)
+    let k = std.f32.abs(dr) * dr * x2
+    if std.f32.abs(z) * z * l * slant > k { return std.f32.sqrt(x2 + z * z * l) / l - rb }
+    if std.f32.abs(y) * y * l * slant < k { return std.f32.sqrt(x2 + y * y * l) / l - ra }
+    (std.f32.sqrt(x2 * slant / l) + y * dr) / l - ra
+}
+
+test "a rod" {
+    let a = v3(0.0f32, 0.0f32, 0.0f32)
+    let b = v3(1.0f32, 0.0f32, 0.0f32)
+    assert std.f32.abs(rod(v3(-1.0f32, 0.0f32, 0.0f32), a, b, 0.5f32, 0.2f32) - 0.5f32) < 0.0001f32
+    assert std.f32.abs(rod(v3(2.0f32, 0.0f32, 0.0f32), a, b, 0.5f32, 0.2f32) - 0.8f32) < 0.0001f32
+    assert std.f32.abs(rod(v3(0.5f32, 1.0f32, 0.0f32), a, b, 0.3f32, 0.3f32) - 0.7f32) < 0.0001f32
+}
+// The nearer of two distances, with a soft seam `k` wide.
+fn join(a: f32, b: f32, k: f32) -> f32 {
+    let h = std.f32.max(0.0f32, k - std.f32.abs(a - b)) / k
+    std.f32.min(a, b) - h * h * k * 0.25f32
+}
+
+@derive(Copy)
+struct Heart { d: f32, pipe: f32, vein: f32, fat: f32, top: f32 }
+
+fn heart(p: V3, squeeze: f32, fine: bool) -> Heart {
+    // The chambers squeeze, the big vessels swell a moment later.
+    let s = 1.0f32 - 0.030f32 * squeeze
+    let left = rod(p, v3(-0.09f32, 0.06f32, 0.02f32), v3(0.13f32, -0.50f32, 0.08f32), 0.315f32 * s, 0.105f32 * s)
+    let right = rod(p, v3(0.17f32, 0.06f32, 0.12f32), v3(0.15f32, -0.36f32, 0.14f32), 0.235f32 * s, 0.085f32 * s)
+    let low = join(left, right, 0.05f32)
+    let swell = 1.0f32 + 0.05f32 * squeeze
+    let ra = join(len(sub(p, v3(0.31f32, 0.27f32, 0.0f32))) - 0.175f32 * swell, len(sub(p, v3(0.20f32, 0.30f32, 0.22f32))) - 0.085f32, 0.09f32)
+    let la = join(len(sub(p, v3(-0.24f32, 0.30f32, -0.08f32))) - 0.170f32 * swell, len(sub(p, v3(-0.29f32, 0.21f32, 0.13f32))) - 0.080f32, 0.10f32)
+    let top = std.f32.min(ra, la)
+    let body = join(low, top, 0.045f32)
+    // Aorta with its three branches, the artery to the lungs, and the two veins on the right.
+    let a = rod(p, v3(0.03f32, 0.18f32, 0.06f32), v3(0.05f32, 0.56f32, 0.04f32), 0.098f32, 0.092f32)
+    let a = join(a, rod(p, v3(0.05f32, 0.56f32, 0.04f32), v3(-0.10f32, 0.68f32, -0.04f32), 0.092f32, 0.088f32), 0.06f32)
+    let a = join(a, rod(p, v3(-0.10f32, 0.68f32, -0.04f32), v3(-0.25f32, 0.56f32, -0.14f32), 0.088f32, 0.082f32), 0.06f32)
+    let a = join(a, rod(p, v3(-0.25f32, 0.56f32, -0.14f32), v3(-0.27f32, 0.10f32, -0.26f32), 0.082f32, 0.060f32), 0.06f32)
+    let a = join(a, rod(p, v3(0.03f32, 0.62f32, 0.02f32), v3(0.10f32, 0.92f32, 0.03f32), 0.040f32, 0.022f32), 0.05f32)
+    let a = join(a, rod(p, v3(-0.05f32, 0.68f32, -0.02f32), v3(-0.04f32, 0.98f32, -0.01f32), 0.036f32, 0.020f32), 0.05f32)
+    let a = join(a, rod(p, v3(-0.13f32, 0.68f32, -0.05f32), v3(-0.19f32, 0.94f32, -0.04f32), 0.036f32, 0.020f32), 0.05f32)
+    let l = rod(p, v3(0.12f32, 0.14f32, 0.23f32), v3(-0.04f32, 0.44f32, 0.17f32), 0.094f32, 0.084f32)
+    let l = join(l, rod(p, v3(-0.04f32, 0.44f32, 0.17f32), v3(-0.36f32, 0.50f32, 0.04f32), 0.080f32, 0.046f32), 0.07f32)
+    let l = join(l, rod(p, v3(-0.36f32, 0.50f32, 0.04f32), v3(-0.56f32, 0.60f32, -0.02f32), 0.046f32, 0.022f32), 0.05f32)
+    let v = rod(p, v3(0.32f32, 0.30f32, -0.02f32), v3(0.30f32, 0.84f32, -0.06f32), 0.072f32, 0.046f32)
+    let v = join(v, rod(p, v3(0.30f32, 0.22f32, -0.06f32), v3(0.26f32, -0.44f32, -0.20f32), 0.066f32, 0.040f32), 0.04f32)
+    let pipes = std.f32.min(std.f32.min(a, l), v)
+    let d = join(body, pipes, 0.040f32)
+    let out = Heart { d: d, pipe: 1.0f32 - ramp(-0.02f32, 0.03f32, pipes - body), vein: 0.0f32, fat: 0.0f32, top: 1.0f32 - ramp(-0.02f32, 0.02f32, top - low) }
+    if !fine || d > 0.06f32 { return out }
+    let bare = 1.0f32 - out.pipe
+    // The coronary arteries: one in the groove between the chambers, one around the top, and their branches.
+    let wander = 0.045f32 * (grain(mul(p, 6.0f32)) - 0.5f32)
+    let groove = std.f32.abs(left - right + wander)
+    let belt = std.f32.abs(low - top - 0.03f32 + wander)
+    let bend = v3(grain(mul(p, 4.0f32)), grain(add(mul(p, 4.0f32), v3(7.0f32, 1.0f32, 3.0f32))), 0.0f32)
+    let twig = std.f32.abs(grain(add(mul(v3(p.x, p.y * 0.55f32, p.z), 5.5f32), bend)) - 0.5f32)
+    let main = std.f32.max(1.0f32 - ramp(0.0f32, 0.040f32, groove), 1.0f32 - ramp(0.0f32, 0.036f32, belt))
+    out.vein = bare * std.f32.max(main, 0.75f32 * (1.0f32 - ramp(0.012f32, 0.050f32, twig)))
+    // Fat gathers along them.
+    let lump = grain(mul(p, 13.0f32))
+    let near = std.f32.max(1.0f32 - ramp(0.03f32, 0.17f32, belt), 0.85f32 * (1.0f32 - ramp(0.03f32, 0.12f32, groove)))
+    out.fat = bare * ramp(0.42f32, 0.72f32, near * (0.55f32 + 0.75f32 * lump))
+    // Muscle runs around the chambers in slanting strands.
+    let strand = grain(v3((p.x + 0.5f32 * p.y) * 9.0f32, (p.y - 0.6f32 * p.x) * 46.0f32, p.z * 9.0f32))
+    out.d = d - 0.015f32 * out.vein - 0.016f32 * out.fat * (0.6f32 + 0.8f32 * lump) - 0.0055f32 * strand * bare * (1.0f32 - out.fat) - 0.003f32 * grain(mul(p, 40.0f32))
+    out
+}
+
+fn draw_heart(mut c: Canvas, mut z: Vec<f32>, e: Eye, at: V3, squeeze: f32) {
+    let size = 1.06f32
+    let mid = look(e, add(at, v3(0.0f32, 0.18f32, 0.0f32)))
+    let keep = if e.cut > 900.0f32 { 1.0f32 } else { ramp(e.cut + 1.2f32, e.cut + 0.8f32, mid.z - e.at.z) }
+    if keep <= 0.02f32 { return }
+    let size = size * keep
+    let r = 0.98f32 * size * mid.k
+    let x0 = std.f32.max(0.0f32, mid.x - r)
+    let y0 = std.f32.max(0.0f32, mid.y - r)
+    let x1 = std.f32.min(c.w.to_f32() - 1.0f32, mid.x + r)
+    let y1 = std.f32.min(c.h.to_f32() - 1.0f32, mid.y + r)
+    if x1 <= x0 || y1 <= y0 { return }
+    let m = c.mood
+    let room = fog_of(m)
+    let from = turned(e, v3(e.at.x, e.at.y, e.at.z + e.far))
+    let o = mul(sub(from, at), 1.0f32 / size)
+    let ball = v3(0.0f32, 0.18f32, 0.0f32)
+    let touch = 0.5f32 / (mid.k * size)
+    for y in y0.to_u64()..=y1.to_u64() {
+        for x in x0.to_u64()..=x1.to_u64() {
+            let rx = (x.to_f32() + 0.5f32 - e.ox) / e.k
+            let ry = (e.oy - y.to_f32() - 0.5f32) / e.k
+            let way = unit(turned(e, v3(rx * e.cr + ry * e.sr, ry * e.cr - rx * e.sr, -e.far)))
+            let q = sub(o, ball)
+            let b = dot(q, way)
+            let in = b * b - dot(q, q) + 0.96f32
+            if in <= 0.0f32 { continue }
+            let root = std.f32.sqrt(in)
+            let s = std.f32.max(0.0f32, -b - root)
+            let hit = false
+            for _ in 0..56u64 {
+                let d = heart(add(o, mul(way, s)), squeeze, true).d
+                if d < touch { hit = true; break }
+                s = s + d * 0.72f32
+                if s > -b + root { break }
+            }
+            if !hit { continue }
+            let p = add(o, mul(way, s))
+            let spot = add(at, mul(p, size))
+            let depth = look(e, spot).z
+            let i = y * c.w + x
+            if depth <= z[i] { continue }
+            z[i] = depth
+            let h = heart(p, squeeze, true)
+            let g = std.f32.max(0.0025f32, touch)
+            let n = unit(v3(heart(v3(p.x + g, p.y, p.z), squeeze, true).d - h.d, heart(v3(p.x, p.y + g, p.z), squeeze, true).d - h.d, heart(v3(p.x, p.y, p.z + g), squeeze, true).d - h.d))
+            // Turned to the viewer.
+            let nx = n.x * e.cy + n.z * e.sy
+            let nz = n.z * e.cy - n.x * e.sy
+            let face = v3(nx * e.cr - (n.y * e.cp - nz * e.sp) * e.sr, nx * e.sr + (n.y * e.cp - nz * e.sp) * e.cr, n.y * e.sp + nz * e.cp)
+            let cloud = grain(mul(p, 5.0f32))
+            let col = mix(v3(0.36f32, 0.012f32, 0.022f32), v3(0.62f32, 0.030f32, 0.036f32), cloud)
+            col = mix(col, v3(0.34f32, 0.014f32, 0.040f32), h.top * 0.6f32)
+            col = mix(col, v3(0.74f32, 0.105f32, 0.085f32), h.pipe * (0.75f32 + 0.25f32 * cloud))
+            col = mix(col, v3(0.88f32, 0.46f32, 0.20f32), h.fat * 0.72f32)
+            col = mix(col, v3(0.60f32, 0.006f32, 0.018f32), h.vein * 0.90f32)
+            // Seams are dark.
+            let shut = sat(0.45f32 + 7.0f32 * heart(add(p, mul(n, 0.085f32)), squeeze, false).d)
+            let v = mix(mul(meat(m, face, col, 0.62f32), 0.35f32 + 0.65f32 * shut), room, haze(e, depth))
+            c.px[i * 3] = v.x
+            c.px[i * 3 + 1] = v.y
+            c.px[i * 3 + 2] = v.z
+        }
+    }
+}
+
+// Red blood cells, flat with a dent on each side, drift and tumble around what we look at.
+fn drift(mut c: Canvas, mut z: Vec<f32>, e: Eye) {
+    let m = c.mood
+    let show = (1.0f32 - m.light) * (1.0f32 - m.sea)
+    if show <= 0.02f32 { return }
+    let zoom = 24.0f32 / e.far * 24.0f32 / e.far
+    let near = ramp(1.5f32, 3.0f32, zoom)
+    if near <= 0.01f32 { return }
+    let w = 20.0f32 / zoom + 0.6f32
+    let deep = std.f32.min(6.0f32, w)
+    let room = fog_of(m)
+    for i in 0..58u64 {
+        let u = hash(i, 131) - e.at.x / w + 0.035f32 * m.clock * (0.4f32 + hash(i, 134))
+        let v = hash(i, 132) - e.at.y / w + 0.012f32 * m.clock * (hash(i, 135) - 0.5f32)
+        let d = hash(i, 133)
+        let dz = if i % 9 == 0 { 0.16f32 * deep + 0.10f32 * deep * d } else { -0.06f32 * deep - 0.75f32 * d * deep }
+        let k = e.k * e.far / std.f32.max(0.5f32, e.far - dz)
+        let sx = e.ox + (u + 8.0f32 - std.f32.floor(u + 8.0f32) - 0.5f32) * 1.25f32 * w * k
+        let sy = e.oy - (v + 8.0f32 - std.f32.floor(v + 8.0f32) - 0.5f32) * 0.9f32 * w * k
+        let r = (0.0085f32 + 0.0045f32 * hash(i, 136)) * w * near * show * k
+        if r < 0.8f32 || sx < -r || sy < -r || sx > c.w.to_f32() + r || sy > c.h.to_f32() + r { continue }
+        let t1 = 6.28f32 * hash(i, 137) + m.clock * (0.5f32 + 0.8f32 * hash(i, 138))
+        let t2 = 6.28f32 * hash(i, 139) + m.clock * 0.4f32
+        let a = unit(v3(std.f32.sin(t1), std.f32.cos(t1) * std.f32.sin(t2), 0.35f32 + std.f32.cos(t1) * std.f32.cos(t2)))
+        let f = 8.0f32
+        let aa = 1.0f32 + f * a.z * a.z
+        let depth = e.at.z + dz
+        let fog = sat(haze(e, depth) + 0.12f32)
+        for py in std.f32.max(0.0f32, sy - r).to_u64()..=std.f32.max(0.0f32, std.f32.min(c.h.to_f32() - 1.0f32, sy + r)).to_u64() {
+            for px in std.f32.max(0.0f32, sx - r).to_u64()..=std.f32.max(0.0f32, std.f32.min(c.w.to_f32() - 1.0f32, sx + r)).to_u64() {
+                let x = (px.to_f32() + 0.5f32 - sx) / r
+                let y = (sy - py.to_f32() - 0.5f32) / r
+                let flat = x * a.x + y * a.y
+                let bb = f * flat * a.z
+                let cc = x * x + y * y + f * flat * flat - 1.0f32
+                let in = bb * bb - aa * cc
+                if in < 0.0f32 { continue }
+                let q = v3(x, y, (std.f32.sqrt(in) - bb) / aa)
+                let at = py * c.w + px
+                let here = depth + q.z * r / k
+                if here <= z[at] { continue }
+                z[at] = here
+                let h = dot(q, a)
+                let out = sub(q, mul(a, h))
+                let n = unit(add(q, mul(a, f * h)))
+                // The dent.
+                let n = unit(sub(n, mul(out, 1.9f32 * ramp(0.95f32, 0.45f32, len(out)))))
+                let v = mix(meat(m, n, v3(0.58f32, 0.016f32, 0.022f32), 0.45f32), room, fog)
+                c.px[at * 3] = v.x
+                c.px[at * 3 + 1] = v.y
+                c.px[at * 3 + 2] = v.z
+            }
+        }
+    }
+}
+
+// The whole tree, bent the way the whale swims.
+fn swum(t: Tree, clock: f32, much: f32) -> Tree {
+    let nodes: Vec<Node> = []
+    for q in t.nodes { nodes.push(Node { p: swim(q.p, clock, much), bend: swim(q.bend, clock, much), ..q }) }
+    Tree { nodes: move nodes, branches: [], tips: t.tips.clone() }
+}

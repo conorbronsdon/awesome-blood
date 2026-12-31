@@ -26,7 +26,7 @@ That writes three files to `frames`:
 
 To see the live map on your computer, run `python3 -m http.server` in the folder above this one and open `http://localhost:8000/map/`.
 
-For the film, which travels to the projects in [film.tsv](film.tsv), draw every frame, make the sound and join them with [ffmpeg](https://ffmpeg.org). It takes about an hour and a half on one core:
+For the film, which travels to the projects in [film.tsv](film.tsv), draw every frame, make the sound and join them with [ffmpeg](https://ffmpeg.org). It takes a few hours on one core:
 
 ```sh
 ./bloodmap film frames 1920 5 0 1 99999
@@ -37,6 +37,8 @@ ffmpeg -framerate 30 -i frames/%05d.png -i frames/sound.wav -c:v libx264 -crf 17
 The numbers are the width, the smoothing, the first frame, the step and the last frame. In `film.tsv`, `zoom` is how close the camera gets, `turn` is its angle in hundredths of a radian, and `trip` and `stay` are tenths of a second.
 
 [sound.blood](src/sound.blood) makes the sound from the same times as the pictures: the heart is heard when it moves, and a note plays as vessels grow. It uses no recordings.
+
+[stars.txt](stars.txt) has the stars of [Blood itself](https://github.com/anomalyco/blood) over time, for the card at the heart: hundredths of an hour since 12 December 2026 (UTC), and the count. It comes from Blood Watch. [cells.blood](src/cells.blood) draws that card, and packs blood cells into the word Blood.
 
 ## Update the data
 

@@ -239,7 +239,7 @@ fn tube(mut c: Canvas, mut z: Vec<f32>, a: Spot, b: Spot, ra: f32, rb: f32, col:
                 if near > z[i] {
                     z[i] = near
                     let face = v3(ex / r, -ey / r, nz)
-                    let v = mix(rim(c.mood, face, shade(face, col, gloss)), room, fog)
+                    let v = mix(meat(c.mood, face, col, gloss), room, fog)
                     c.px[i * 3] = v.x
                     c.px[i * 3 + 1] = v.y
                     c.px[i * 3 + 2] = v.z
@@ -283,7 +283,8 @@ fn pipe(mut c: Canvas, mut z: Vec<f32>, a: Spot, b: Spot, ra: f32, rb: f32, ca: 
                     if pass == 0 { rad = ra + (rb - ra) * s; continue }
                     best = d
                     at = s
-                    n = mul(sub(v3(px, py, d), mul(u, s * long)), 1.0f32 / rad)
+                    // Where it gets thinner, it faces forward a little, like the round end that follows.
+                    n = unit(add(mul(sub(v3(px, py, d), mul(u, s * long)), 1.0f32 / rad), mul(u, std.f32.max(-1.0f32, std.f32.min(1.0f32, (ra - rb) / long)))))
                 }
             }
             // The round ends.
@@ -304,7 +305,7 @@ fn pipe(mut c: Canvas, mut z: Vec<f32>, a: Spot, b: Spot, ra: f32, rb: f32, ca: 
                 if near > z[i] {
                     z[i] = near
                     let face = v3(n.x, -n.y, n.z)
-                    let v = mix(rim(c.mood, face, shade(face, mix(ca, cb, at), gloss)), room, fa + (fb - fa) * at)
+                    let v = mix(meat(c.mood, face, mix(ca, cb, at), gloss), room, fa + (fb - fa) * at)
                     c.px[i * 3] = v.x
                     c.px[i * 3 + 1] = v.y
                     c.px[i * 3 + 2] = v.z
@@ -322,7 +323,8 @@ fn haze(e: Eye, z: f32) -> f32 {
     whole + (0.80f32 * ramp(0.25f32, -2.6f32, z - e.at.z) - whole) * near
 }
 // How much of a vessel is left as it comes too near.
-fn kept(e: Eye, z: f32) -> f32 { ramp(e.cut, e.cut * 0.55f32, z - e.at.z) }
+// The end is round, not a spike.
+fn kept(e: Eye, z: f32) -> f32 { std.f32.pow(ramp(e.cut, e.cut * 0.70f32, z - e.at.z), 0.28f32) }
 
 // ---- Text: letter outlines from glyphs.txt, filled here.
 
@@ -482,6 +484,8 @@ fn beat(t: f32) -> f32 {
     one + two * 0.6f32
 }
 
+fn uneven(j: u64) -> f32 { 0.975f32 + 0.05f32 * hash(j, 141) }
+
 // `lit` says how brightly the pulse shines at each node. It may be empty.
 fn creature(ps: Vec<Project>, t: Tree, show: Show, e: Eye, lit: Vec<f32>, w: u64, h: u64, mood: Mood) -> Canvas {
     let z: Vec<f32> = Vec.filled(w * h, -1000.0f32)
@@ -519,7 +523,7 @@ fn paint(ps: Vec<Project>, t: Tree, show: Show, e: Eye, lit: Vec<f32>, w: u64, h
             let col = mix(v3(0.40f32, 0.010f32, 0.022f32), v3(0.68f32, 0.012f32, 0.030f32), thick)
             let least = w.to_f32() / 3840.0f32 * 0.85f32
             let fog = haze(e, a.z)
-            if e.cut > 900.0f32 {
+            if e.cut > 900.0f32 && mood.clock <= 0.0f32 {
                 tube(mut c, mut z, a, b, std.f32.max(least, from * a.k), std.f32.max(least, size * b.k), col, 0.25f32 + 0.6f32 * thick, fog)
             } else {
                 if kept(e, std.f32.min(a.z, b.z)) <= 0.01f32 { continue }
@@ -530,8 +534,10 @@ fn paint(ps: Vec<Project>, t: Tree, show: Show, e: Eye, lit: Vec<f32>, w: u64, h
                 let gb = if lit.len() > 0 { lit[j] } else { 0.0f32 }
                 let ga = if same && lit.len() > 0 { lit[q.up] } else { gb }
                 let before = 1.0f32 + 0.20f32 * beat(show.clock - t.nodes[q.up].way * 0.045f32)
-                let wa = thin * std.f32.pow(if same { flow[q.up] } else { flow[j] }, 0.36f32) * before
-                let bright = v3(1.0f32, 0.15f32, 0.05f32)
+                // A branch flares where it leaves, and no vessel is quite even.
+                let wa = thin * std.f32.pow(if same { flow[q.up] } else { flow[j] }, 0.36f32) * before * (if same { uneven(q.up) } else { 1.45f32 })
+                let size = size * uneven(j)
+                let bright = v3(1.0f32, 0.085f32, 0.035f32)
                 let deep = v3(0.40f32, 0.010f32, 0.022f32)
                 let full = v3(0.68f32, 0.012f32, 0.030f32)
                 let ha = mix(mix(deep, full, sat(wa / 0.12f32)), bright, ga)
@@ -569,7 +575,11 @@ fn paint(ps: Vec<Project>, t: Tree, show: Show, e: Eye, lit: Vec<f32>, w: u64, h
             tube(mut c, mut z, s, s, r * s.k * keep, r * s.k * keep, mix(v3(0.70f32, 0.014f32, 0.034f32), v3(1.0f32, 0.10f32, 0.05f32), if lit.len() > 0 { lit[t.tips[k]] * 0.7f32 } else { 0.0f32 }), 0.8f32, haze(e, s.z))
         }
     }
-    // The heart.
+    // The heart. The still picture has a plain one.
+    if mood.clock > 0.0f32 {
+        draw_heart(mut c, mut z, e, add(t.nodes[0].p, v3(0.03f32, -0.02f32, 0.05f32)), beat(show.clock + 0.06f32))
+        return c
+    }
     let b = 1.0f32 + 0.10f32 * beat(show.clock + 0.06f32)
     let at = t.nodes[0].p
     let red = v3(0.66f32, 0.010f32, 0.028f32)
@@ -652,16 +662,16 @@ fn tips(t: Tree, yaw: f32) -> str {
 }
 
 // The whole whale with its labels.
-fn poster(gs: Vec<Glyph>, ps: Vec<Project>, t: Tree, show: Show, w: u64, ss: u64) -> Canvas {
+fn poster(gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, show: Show, w: u64, ss: u64) -> Canvas {
     let h = w * 9 / 16
     let big = (w * ss).to_f32() / 1920.0f32
     let e = eye(show.yaw, big)
     let c = shrink(creature(ps, t, show, e, [], w * ss, h * ss, PALE), ss)
-    captions(mut c, gs, ps, t, show, e, big, 1.0f32, false)
+    captions(mut c, gs, art, ps, t, show, e, big, 1.0f32, false)
     c
 }
 
-fn captions(mut c: Canvas, gs: Vec<Glyph>, ps: Vec<Project>, t: Tree, show: Show, e: Eye, big: f32, head: f32, last: bool) {
+fn captions(mut c: Canvas, gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, show: Show, e: Eye, big: f32, head: f32, last: bool) {
     let m = c.mood
     let ink = tone(m, v3(0.93f32, 0.88f32, 0.82f32), v3(0.020f32, 0.008f32, 0.010f32))
     let soft = tone(m, v3(0.50f32, 0.40f32, 0.37f32), v3(0.13f32, 0.085f32, 0.075f32))
@@ -673,13 +683,15 @@ fn captions(mut c: Canvas, gs: Vec<Glyph>, ps: Vec<Project>, t: Tree, show: Show
     let red = tone(m, v3(1.0f32, 0.12f32, 0.09f32), v3(0.62f32, 0.008f32, 0.028f32))
     let many = "${commas(alive)} projects on $day"
     if last {
-        write(mut c, gs, 0, "Find your project in the whale", 90.0f32, 128.0f32, 66.0f32, -0.02f32, ink, head)
-        write(mut c, gs, 1, "conorbronsdon.github.io/awesome-blood/map", 92.0f32, 186.0f32, 40.0f32, -0.01f32, red, head)
-        write(mut c, gs, 1, many, 92.0f32, 228.0f32, 26.0f32, 0.0f32, soft, head)
+        write(mut c, gs, 0, "Find your project in the whale", 90.0f32, 118.0f32, 84.0f32, -0.02f32, ink, head)
+        write(mut c, gs, 1, "conorbronsdon.github.io/awesome-blood/map", 92.0f32, 188.0f32, 62.0f32, -0.01f32, red, head)
+        write(mut c, gs, 1, many, 92.0f32, 232.0f32, 32.0f32, 0.0f32, soft, head)
     } else {
-        write(mut c, gs, 1, "github.com/conorbronsdon/awesome-blood", 92.0f32, 222.0f32, 24.0f32, 0.0f32, soft, head)
-        write(mut c, gs, 0, "The Blood ecosystem", 90.0f32, 128.0f32, 66.0f32, -0.02f32, ink, head)
-        write(mut c, gs, 1, many, 92.0f32, 182.0f32, 36.0f32, -0.01f32, red, head)
+        write(mut c, gs, 1, "github.com/conorbronsdon/awesome-blood", 92.0f32, 222.0f32, 42.0f32, -0.01f32, ink, head)
+        let word = blood(mut c, gs, art, 90.0f32 + wide(gs, 0, "The ", 84.0f32, -0.02f32), 116.0f32, 84.0f32, head)
+        write(mut c, gs, 0, "The", 90.0f32, 116.0f32, 84.0f32, -0.02f32, ink, head)
+        write(mut c, gs, 0, "ecosystem map", word + 18.0f32, 116.0f32, 84.0f32, -0.02f32, ink, head)
+        write(mut c, gs, 1, many, 92.0f32, 172.0f32, 44.0f32, -0.01f32, red, head)
     }
     let lab = show.words
     if lab <= 0.003f32 { return }
@@ -1272,9 +1284,9 @@ fn finish(mut c: Canvas, z: Vec<f32>, e: Eye) {
     ()
 }
 
-const BURST: f32 = 1.3f32
-const ENTER: f32 = 3.5f32
-const INTRO: f32 = 5.7f32
+const BURST: f32 = 1.65f32
+const ENTER: f32 = 3.25f32
+const INTRO: f32 = 5.45f32
 
 // ---- The film: the whale blows and we go in, then the heart, growth since the first day, a trip along the vessels to a few projects, and the whole again.
 
@@ -1446,7 +1458,7 @@ fn rule(mut c: Canvas, ax: f32, ay: f32, bx: f32, by: f32, col: V3, alpha: f32) 
 // Which other projects get a small label at a stop: the ones with most stars that can be seen and have room.
 fn nearby(gs: Vec<Glyph>, ps: Vec<Project>, t: Tree, stop: Stop, show: Show) -> Vec<u64> {
     // Chosen once for the whole stay, from the middle of it.
-    let show = Show { clock: (stop.at + stop.trip + 0.5f32 * stop.stay) * 0.95f32, ..show }
+    let show = Show { clock: pulse(stop.at + stop.trip + 0.5f32 * stop.stay), ..show }
     let e = close(stop.yaw + 0.5f32 * DRIFT, 0.25f32, t.nodes[t.tips[stop.k]].p, stop.zoom * std.f32.sqrt(CREEP), HERE_X, HERE_Y)
     let z: Vec<f32> = Vec.filled(480 * 270, -1000.0f32)
     let _ = paint(ps, t, show, e, [], 480, 270, PALE, mut z)
@@ -1487,18 +1499,41 @@ fn tag(mut c: Canvas, gs: Vec<Glyph>, p: Project, s: Spot, big: f32, pop: f32) {
     ()
 }
 
-const DIVE: f32 = 9.2f32
-const FIRST: f32 = 10.7f32
+const DIVE: f32 = 12.2f32
+const FIRST: f32 = 13.7f32
 // How much closer we creep while we look at a project, and how much we turn.
 const CREEP: f32 = 1.10f32
 const DRIFT: f32 = 0.09f32
 const NEAR: f32 = 5.2f32
 
 fn over(stops: Vec<Stop>) -> f32 { let q = stops[stops.len() - 1]; q.at + q.trip + q.stay }
-fn length(stops: Vec<Stop>) -> f32 { INTRO + over(stops) + 7.2f32 }
+fn length(stops: Vec<Stop>) -> f32 { INTRO + over(stops) + 10.4f32 }
 
 // Everything about one moment of the film but its pixels.
 struct Shot { e: Eye, show: Show, lit: Vec<f32>, leg: u64, since: f32, head: f32, last: bool, mood: Mood, open: f32 }
+
+// Heartbeats since the first day. The heart quickens while the projects pour in, and calms down once all of them are there.
+fn pulse(now: f32) -> f32 {
+    let up = std.f32.min(5.9f32, std.f32.max(0.0f32, now - 0.3f32))
+    let down = std.f32.min(0.6f32, std.f32.max(0.0f32, now - 6.2f32))
+    0.95f32 * (now + up * up / 11.8f32 + down - down * down / 1.2f32)
+}
+// The moment of a heartbeat.
+fn when(beats: f32) -> f32 {
+    let low = -10.0f32
+    let high = 200.0f32
+    for _ in 0..40u64 {
+        let mid = (low + high) * 0.5f32
+        if pulse(mid) < beats { low = mid } else { high = mid }
+    }
+    (low + high) * 0.5f32
+}
+
+test "the heart" {
+    assert std.f32.abs(pulse(when(3.5f32)) - 3.5f32) < 0.001f32
+    assert std.f32.abs(when(-2.0f32) + 2.0f32 / 0.95f32) < 0.001f32
+    assert pulse(6.2f32) - pulse(5.7f32) > 1.8f32 * (pulse(9.0f32) - pulse(8.5f32))
+}
 
 // `real` counts from the start of the film and `now` from the first day.
 fn grown(now: f32, end: f32) -> f32 {
@@ -1511,11 +1546,16 @@ fn grown(now: f32, end: f32) -> f32 {
     if g < 0.18f32 { g / 0.18f32 * 236.0f32 } else { 236.0f32 + (g - 0.18f32) / 0.82f32 * (end - 226.0f32) }
 }
 
+// How far the whale is turned. Once its labels have been read it swings around to its side.
+fn facing(now: f32) -> f32 { 0.62f32 - 0.022f32 * now - 0.46f32 * ramp(9.8f32, 11.7f32, now) }
+// How much it swims: while we look at all of it.
+fn stroke(now: f32, after: f32) -> f32 { 0.75f32 * (ramp(4.4f32, 6.4f32, now) * (1.0f32 - ramp(DIVE - 0.5f32, FIRST - 0.2f32, now)) + ramp(after + 1.6f32, after + 3.4f32, now)) }
+
 fn shot(t: Tree, stops: Vec<Stop>, end: f32, real: f32, big: f32) -> Shot {
     let now = real - INTRO
     let heart = add(t.nodes[0].p, v3(0.02f32, -0.12f32, 0.0f32))
     let origin = v3(0.0f32, 0.0f32, 0.0f32)
-    let show = Show { hours: grown(now, end), end: end, clock: now * 0.95f32, yaw: 0.62f32 - 0.022f32 * now, words: 0.0f32 }
+    let show = Show { hours: grown(now, end), end: end, clock: pulse(now), yaw: facing(now), words: 0.0f32 }
     let after = over(stops)
     let lit: Vec<f32> = []
     let e = eye(show.yaw, big)
@@ -1536,14 +1576,14 @@ fn shot(t: Tree, stops: Vec<Stop>, end: f32, real: f32, big: f32) -> Shot {
         let s = ramp(ENTER - 0.5f32, INTRO, real)
         // Comes in through the blowhole.
         let from = v3(0.35f32, -0.15f32, 0.0f32)
-        e = close(show.yaw + 0.10f32 * (1.0f32 - ramp(0.0f32, INTRO, real)), big, mix(from, heart, ramp(0.0f32, 0.8f32, s)), (1.02f32 + 0.05f32 * ramp(0.0f32, ENTER, real)) * std.f32.pow(NEAR / 1.07f32, s), 960.0f32, 640.0f32 - 100.0f32 * s)
+        e = close(show.yaw + 0.10f32 * (1.0f32 - ramp(0.0f32, INTRO, real)), big, mix(from, heart, ramp(0.0f32, 0.8f32, s)), (0.95f32 + 0.05f32 * ramp(0.0f32, ENTER, real)) * std.f32.pow(NEAR, s), 960.0f32, 800.0f32 - 260.0f32 * s)
         open = 15.0f32 * std.f32.pow(sat((real - ENTER) / (INTRO - ENTER - 0.1f32)), 1.7f32)
     } else if now < DIVE {
-        let s = ramp(0.2f32, 4.6f32, now)
+        let s = ramp(0.8f32, 5.0f32, now)
         if s < 0.9999f32 { e = close(show.yaw, big, mix(heart, origin, s), std.f32.pow(NEAR, 1.0f32 - s), 960.0f32 - 35.0f32 * s, 540.0f32 + 35.0f32 * s) }
         let gone = 1.0f32 - ramp(DIVE - 0.4f32, DIVE, now)
         head = ramp(0.6f32, 1.4f32, now) * gone
-        show = Show { words: ramp(6.6f32, 7.2f32, now) * gone, ..show }
+        show = Show { words: ramp(7.5f32, 8.0f32, now) * gone, ..show }
     } else if now < FIRST {
         let s = ramp(DIVE, FIRST, now)
         e = close(show.yaw + sway, big, mix(origin, heart, s), std.f32.pow(NEAR, s) * kick, 925.0f32 + 35.0f32 * s, 575.0f32 - 35.0f32 * s)
@@ -1556,7 +1596,7 @@ fn shot(t: Tree, stops: Vec<Stop>, end: f32, real: f32, big: f32) -> Shot {
         let long = far[far.len() - 1]
         let s = ramp(0.0f32, 1.0f32, since / to.trip)
         let from_zoom = if leg == 0 { NEAR } else { stops[leg - 1].zoom * CREEP }
-        let from_yaw = if leg == 0 { 0.62f32 - 0.022f32 * FIRST } else { stops[leg - 1].yaw + DRIFT }
+        let from_yaw = if leg == 0 { facing(FIRST) } else { stops[leg - 1].yaw + DRIFT }
         let x = if leg == 0 { 960.0f32 + (HERE_X - 960.0f32) * s } else { HERE_X }
         let y = if leg == 0 { 540.0f32 + (HERE_Y - 540.0f32) * s } else { HERE_Y }
         // Backs off in the middle of a long way.
@@ -1589,8 +1629,8 @@ fn shot(t: Tree, stops: Vec<Stop>, end: f32, real: f32, big: f32) -> Shot {
         let back = (std.f32.pow(zoom, s - 1.0f32) - 1.0f32 / zoom) / (1.0f32 - 1.0f32 / zoom)
         let yaw = from.yaw + DRIFT + (0.18f32 - from.yaw - DRIFT) * s - 0.022f32 * (now - after)
         e = if s < 0.9999f32 { close(yaw + sway, big, mix(t.nodes[t.tips[from.k]].p, origin, back), std.f32.pow(zoom, 1.0f32 - s) * kick, HERE_X + (925.0f32 - HERE_X) * s, HERE_Y + (575.0f32 - HERE_Y) * s) } else { eye(yaw, big) }
-        show = Show { words: ramp(after + 2.5f32, after + 3.2f32, now), yaw: yaw, ..show }
-        head = ramp(after + 1.8f32, after + 2.5f32, now)
+        show = Show { words: ramp(after + 2.5f32, after + 3.2f32, now) * (1.0f32 - ramp(after + 6.6f32, after + 7.0f32, now)), yaw: yaw, ..show }
+        head = ramp(after + 1.8f32, after + 2.5f32, now) * (1.0f32 - ramp(after + 6.6f32, after + 7.0f32, now))
         last = true
     }
     e = Eye { cr: std.f32.cos(roll), sr: std.f32.sin(roll), ..e }
@@ -1602,6 +1642,7 @@ fn scene(ps: Vec<Project>, t: Tree, q: Shot, real: f32, w: u64, mut z: Vec<f32>)
     let h = w * 9 / 16
     if real >= INTRO {
         let c = paint(ps, t, q.show, q.e, q.lit, w, h, q.mood, mut z)
+        drift(mut c, mut z, q.e)
         specks(mut c, z, q.e)
         return c
     }
@@ -1619,7 +1660,7 @@ fn scene(ps: Vec<Project>, t: Tree, q: Shot, real: f32, w: u64, mut z: Vec<f32>)
 }
 
 // `ss` moments within the time the shutter is open are laid over each other, each a fraction of a pixel apart. That smooths edges and blurs what moves.
-fn frame(gs: Vec<Glyph>, ps: Vec<Project>, t: Tree, stops: Vec<Stop>, end: f32, f: u64, w: u64, ss: u64) -> Canvas {
+fn frame(gs: Vec<Glyph>, art: Art, ps: Vec<Project>, t: Tree, stops: Vec<Stop>, end: f32, f: u64, w: u64, ss: u64) -> Canvas {
     let real = f.to_f32() / 30.0f32
     let big = w.to_f32() / 1920.0f32
     let h = w * 9 / 16
@@ -1648,21 +1689,40 @@ fn frame(gs: Vec<Glyph>, ps: Vec<Project>, t: Tree, stops: Vec<Stop>, end: f32, 
         let third = i.to_f32() * 0.618034f32
         m.e = Eye { ox: m.e.ox + part - 0.5f32, oy: m.e.oy + third - std.f32.floor(third) - 0.5f32, ..m.e }
         let z: Vec<f32> = Vec.filled(w * h, -1000.0f32)
-        let one = scene(ps, t, m, at, w, mut z)
+        let much = stroke(at - INTRO, over(stops))
+        let one = if much > 0.001f32 { scene(ps, swum(t, at, much), m, at, w, mut z) } else { scene(ps, t, m, at, w, mut z) }
         let k = 1.0f32 / ss.to_f32()
         for v in 0..w * h * 3 { c.px[v] = c.px[v] + one.px[v] * k }
         if i == ss / 2 { depth = move z }
     }
+    grainy(mut c, depth, q.e, ramp(INTRO - 0.1f32, INTRO + 0.6f32, real) * (1.0f32 - 0.7f32 * q.mood.light) * (1.0f32 - 0.7f32 * ramp(6.0f32, 40.0f32, move_by / big)))
     finish(mut c, depth, q.e)
     let cream = v3(0.95f32, 0.92f32, 0.87f32)
     if real < INTRO {
-        let seen = ramp(BURST + 0.25f32, BURST + 0.65f32, real) * (1.0f32 - ramp(ENTER - 0.1f32, ENTER + 0.25f32, real))
-        write(mut c, gs, 0, "${commas(ps.len())} projects in ${(end / 24.0f32).to_u64()} days.", 800.0f32, 170.0f32, 84.0f32, -0.02f32, cream, seen)
-        write(mut c, gs, 1, "This is the Blood ecosystem.", 804.0f32, 236.0f32, 46.0f32, -0.01f32, v3(1.0f32, 0.20f32, 0.16f32), seen)
+        title(mut c, gs, art, real, look(q.e, swim(surface(0, 0.215f32, 0.25f32), real, 1.0f32)))
         plunge(mut c, (real - ENTER + 0.35f32) / 2.0f32)
-        return c
     }
-    if q.head > 0.003f32 { captions(mut c, gs, ps, t, q.show, q.e, big, q.head, q.last) }
+    // The heart is the language, so its card opens as we reach it. It starts to count when the map does.
+    let since = real - INTRO + 0.75f32
+    origin(mut c, gs, art, look(q.e, add(t.nodes[0].p, v3(0.10f32, 0.0f32, 0.0f32))), if real < INTRO { 0.0f32 } else { q.show.hours }, since, ramp(0.0f32, 0.35f32, since) * (1.0f32 - ramp(8.05f32, 8.35f32, since)))
+    if real < INTRO { return c }
+    // The last words.
+    let bye = ramp(over(stops) + 7.0f32, over(stops) + 7.5f32, real - INTRO)
+    if bye > 0.003f32 {
+        let ink = v3(0.020f32, 0.008f32, 0.010f32)
+        write(mut c, gs, 0, "Every frame and sound made in", 88.0f32, 118.0f32, 78.0f32, -0.025f32, ink, bye)
+        drips(mut c, 80.0f32, 388.0f32, 320.0f32, real - INTRO - over(stops) - 7.3f32, bye)
+        let _ = blood(mut c, gs, art, 80.0f32, 388.0f32, 320.0f32, bye)
+        write(mut c, gs, 0, "Find your project", 1832.0f32 - wide(gs, 0, "Find your project", 104.0f32, -0.02f32), 866.0f32, 104.0f32, -0.02f32, ink, bye)
+        // In two lines, so that it can be read on a phone.
+        let red = v3(0.62f32, 0.010f32, 0.022f32)
+        write(mut c, gs, 1, "conorbronsdon.github.io", 1832.0f32 - wide(gs, 1, "conorbronsdon.github.io", 74.0f32, -0.01f32), 950.0f32, 74.0f32, -0.01f32, red, bye)
+        write(mut c, gs, 1, "/awesome-blood/map", 1832.0f32 - wide(gs, 1, "/awesome-blood/map", 74.0f32, -0.01f32), 1030.0f32, 74.0f32, -0.01f32, red, bye)
+    }
+    if q.head > 0.003f32 {
+        let much = stroke(real - INTRO, over(stops))
+        captions(mut c, gs, art, ps, swum(t, real, much), q.show, q.e, big, q.head, q.last)
+    }
     if q.since >= 0.0f32 {
         let stop = stops[q.leg]
         let gone = stop.trip + stop.stay
@@ -1694,6 +1754,10 @@ fn cues(ps: Vec<Project>, stops: Vec<Stop>, end: f32) -> Vec<Cue> {
     let after = INTRO + over(stops)
     out.push(say(SEA, 0.0f32, INTRO + 0.4f32, 0.24f32, 0, 0.0f32))
     out.push(say(CALL, 0.1f32, 2.3f32, 0.21f32, 0, -0.3f32))
+    // The whale blows, the drops patter into the letters, and the word is whole.
+    out.push(say(BLOW, POUR, 1.1f32, 0.40f32, 0, -0.35f32))
+    for i in 0..90u64 { out.push(say(DROP, POUR + 0.22f32 + 0.75f32 * hash(i, 81), 0.03f32 + 0.05f32 * hash(i, 82), 0.015f32 + 0.035f32 * hash(i, 83), 5 + (hash(i, 84) * 9.0f32).to_u64(), 1.6f32 * hash(i, 85) - 0.8f32)) }
+    out.push(say(BOOM, FULL - 0.10f32, 1.6f32, 0.62f32, 0, 0.0f32))
     out.push(say(BLOW, BURST, 1.4f32, 0.34f32, 0, -0.35f32))
     out.push(say(BLOW, BURST + 0.62f32, 1.6f32, 0.25f32, 0, -0.25f32))
     for i in 0..110u64 { out.push(say(DROP, BURST + 0.6f32 + 2.2f32 * hash(i, 71), 0.03f32 + 0.05f32 * hash(i, 72), 0.012f32 + 0.03f32 * hash(i, 73), 5 + (hash(i, 74) * 9.0f32).to_u64(), hash(i, 75) * 1.6f32 - 0.8f32)) }
@@ -1702,17 +1766,17 @@ fn cues(ps: Vec<Project>, stops: Vec<Stop>, end: f32) -> Vec<Cue> {
     out.push(say(BLOW, ENTER - 0.1f32, 1.0f32, 0.30f32, 0, 0.0f32))
     out.push(say(BOOM, ENTER, 1.9f32, 0.62f32, 0, 0.0f32))
     // The heart, exactly when it moves.
-    for k in 0..((after + 6.6f32) * 0.95f32).to_u64() + 5 {
+    for k in 0..pulse(after + 9.6f32 - INTRO).to_u64() + 8 {
         for half in 0..2u64 {
-            let at = INTRO + (k.to_f32() - 4.06f32 + half.to_f32() * 0.24f32) / 0.95f32
-            if at < 0.0f32 || at > after + 6.6f32 { continue }
+            let at = INTRO + when(k.to_f32() - 6.06f32 + half.to_f32() * 0.24f32)
+            if at < 0.0f32 || at > after + 9.6f32 { continue }
             let loud = if at < ENTER { 0.10f32 } else if at < INTRO + DIVE { 0.44f32 } else { 0.36f32 }
             out.push(say(THUMP, at, 0.42f32, loud * if half == 0 { 1.0f32 } else { 0.62f32 }, 0, 0.0f32))
         }
     }
     // Four soft notes to a heartbeat carry us along, from the middle of the growth to the way out.
-    for k in 0..(4.0f32 * after).to_u64() {
-        let at = INTRO + (k.to_f32() * 0.25f32 - 0.06f32) / 0.95f32
+    for k in 0..(4.0f32 * pulse(after)).to_u64() {
+        let at = INTRO + when(k.to_f32() * 0.25f32 - 0.06f32)
         if at < INTRO + 3.2f32 || at > after + 2.3f32 { continue }
         let rise = ramp(INTRO + 3.0f32, INTRO + FIRST, at) * (1.0f32 - ramp(after, after + 2.4f32, at))
         let high = [5u64, 8u64, 10u64, 8u64, 7u64, 10u64, 13u64, 10u64][k % 8]
@@ -1731,9 +1795,10 @@ fn cues(ps: Vec<Project>, stops: Vec<Stop>, end: f32) -> Vec<Cue> {
         }
         step += 1
     }
+    for i in 0..2u64 { out.push(say(BELL, INTRO - 0.60f32 + 0.10f32 * i.to_f32(), 1.7f32, 0.17f32, 5 + 3 * i, 0.3f32)) }
     out.push(say(PAD, INTRO - 0.4f32, 5.4f32, 0.045f32, 0, 0.0f32))
-    out.push(say(PAD, INTRO + 4.0f32, 5.4f32, 0.056f32, 1, 0.0f32))
-    for i in 0..3u64 { out.push(say(BELL, INTRO + 6.7f32 + 0.11f32 * i.to_f32(), 1.8f32, 0.06f32, 10 + i * 2, 0.3f32 * i.to_f32() - 0.3f32)) }
+    out.push(say(PAD, INTRO + 4.0f32, 7.0f32, 0.056f32, 1, 0.0f32))
+    for i in 0..3u64 { out.push(say(BELL, INTRO + 7.5f32 + 0.11f32 * i.to_f32(), 1.8f32, 0.06f32, 10 + i * 2, 0.3f32 * i.to_f32() - 0.3f32)) }
     out.push(say(RUSH, INTRO + DIVE - 0.2f32, FIRST - DIVE + 0.5f32, 0.17f32, 0, -0.4f32))
     for i in 0..stops.len() {
         let q = stops[i]
@@ -1750,7 +1815,7 @@ fn cues(ps: Vec<Project>, stops: Vec<Stop>, end: f32) -> Vec<Cue> {
     }
     // Out again, and home.
     out.push(say(RUSH, after - 0.1f32, 2.8f32, 0.17f32, 0, -0.6f32))
-    out.push(say(PAD, after + 0.6f32, 7.4f32, 0.060f32, 7, 0.0f32))
+    out.push(say(PAD, after + 0.6f32, 10.4f32, 0.060f32, 7, 0.0f32))
     out.push(say(BOOM, after + 2.4f32, 2.4f32, 0.34f32, 0, 0.0f32))
     for i in 0..4u64 { out.push(say(BELL, after + 2.4f32 + 0.13f32 * i.to_f32(), 3.4f32, 0.085f32, [5u64, 8u64, 10u64, 13u64][i], 0.3f32 * i.to_f32() - 0.45f32)) }
     out.push(say(CALL, after + 3.4f32, 3.0f32, 0.10f32, 0, 0.5f32))
@@ -1773,7 +1838,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
         let t = vessels(ps)
         let show = still(end)
         if a[0] == "still" {
-            std.sys.Fs.write("${a[1]}/map.png", png(poster(gs, ps, t, show, w, ss)))?
+            std.sys.Fs.write("${a[1]}/map.png", png(poster(gs, art(gs, "")?, ps, t, show, w, ss)))?
             std.sys.Fs.write("${a[1]}/tips.txt", std.bytes.of_str(tips(t, show.yaw)))?
             std.sys.Fs.write("${a[1]}/vessels.txt", std.bytes.of_str(curves(t, check_of(list))))?
         } else {
@@ -1784,12 +1849,14 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
                 return
             }
             assert w >= 64 && ss >= 1
+            let art = art(gs, std.sys.Fs.read_text("stars.txt")?)?
+            assert art.stars.len() > 1
             let f = std.num.parse_u64(a[4])?
             let step = std.num.parse_u64(a[5])?
             let last = std.num.parse_u64(a[6])?
             while f <= last && f.to_f32() < length(stops) * 30.0f32 {
                 let name = "${100000 + f}"
-                std.sys.Fs.write("${a[1]}/${name[1..6]}.png", png(frame(gs, ps, t, stops, end, f, w, ss)))?
+                std.sys.Fs.write("${a[1]}/${name[1..6]}.png", png(frame(gs, art, ps, t, stops, end, f, w, ss)))?
                 f += step
             }
         }

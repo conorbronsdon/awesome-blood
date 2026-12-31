@@ -1,0 +1,335 @@
+// The opening words: "The Blood ecosystem map". There is a gap where Blood should be. The whale blows,
+// and the blood cells that come out shoot up into the gap and become the word. It drips, and we dive through its first o.
+namespace bloodmap
+
+const POUR: f32 = 0.06f32
+const FULL: f32 = 1.05f32
+const RUSHING: f32 = 2.6f32
+const SIDE: f32 = 170.0f32
+const HUGE: f32 = 640.0f32
+
+// Adds a filled letter to a mask as wide as the picture.
+fn stamp(mut m: Vec<f32>, w: u64, h: u64, g: Glyph, ox: f32, base: f32, size: f32) {
+    let right = w.to_f32()
+    let y0 = std.f32.max(0.0f32, base - size * 0.80f32).to_u64()
+    let y1 = std.f32.max(0.0f32, std.f32.min(h.to_f32(), base + size * 0.25f32)).to_u64()
+    if y1 <= y0 || ox > right || ox + g.advance * size < 0.0f32 { return }
+    for y in y0..y1 {
+        for s in 0..4u64 {
+            let sy = (base - y.to_f32() - (s.to_f32() + 0.5f32) / 4.0f32) / size
+            let xs: Vec<Cross> = []
+            for pts in g.contours {
+                let n = pts.len() / 2
+                for i in 0..n {
+                    let j = if i + 1 == n { 0 } else { i + 1 }
+                    let ay = pts[i * 2 + 1]
+                    let by = pts[j * 2 + 1]
+                    if (ay <= sy) != (by <= sy) {
+                        let ax = pts[i * 2]
+                        xs.push(Cross { x: ox + (ax + (pts[j * 2] - ax) * (sy - ay) / (by - ay)) * size, dir: if by > ay { 1 } else { -1 } })
+                    }
+                }
+            }
+            xs.sort_by({ a, b => if a.x < b.x { .Less } else if a.x > b.x { .Greater } else { .Equal } })
+            let wind: i64 = 0
+            for i in 0..xs.len() {
+                if wind != 0 {
+                    let a = std.f32.max(0.0f32, xs[i - 1].x)
+                    let b = std.f32.min(right, xs[i].x)
+                    if b > a {
+                        for px in a.to_u64()..std.num.min(w, b.to_u64() + 1) {
+                            let l = std.f32.max(a, px.to_f32())
+                            let r = std.f32.min(b, px.to_f32() + 1.0f32)
+                            if r > l { m[y * w + px] = m[y * w + px] + (r - l) / 4.0f32 }
+                        }
+                    }
+                }
+                wind += xs[i].dir
+            }
+        }
+    }
+}
+
+// Adds a drop, or with a different end the thread of a drip.
+fn drop(mut m: Vec<f32>, w: u64, h: u64, x: f32, y: f32, down: f32, r: f32) {
+    let x0 = std.f32.max(0.0f32, x - r - 1.0f32).to_u64()
+    let x1 = std.f32.max(0.0f32, std.f32.min(w.to_f32(), x + r + 2.0f32)).to_u64()
+    let y0 = std.f32.max(0.0f32, y - r - 1.0f32).to_u64()
+    let y1 = std.f32.max(0.0f32, std.f32.min(h.to_f32(), y + down + r + 2.0f32)).to_u64()
+    for py in y0..y1 {
+        let near = std.f32.max(y, std.f32.min(y + down, py.to_f32() + 0.5f32))
+        let dy = py.to_f32() + 0.5f32 - near
+        for px in x0..x1 {
+            let dx = px.to_f32() + 0.5f32 - x
+            let a = sat(r - std.f32.sqrt(dx * dx + dy * dy) + 0.5f32)
+            if a > m[py * w + px] { m[py * w + px] = a }
+        }
+    }
+}
+
+// Mean over a square, twice, which is close to a round blur.
+fn soften(m: Vec<f32>, w: u64, h: u64, r: u64) -> Vec<f32> {
+    let from = m.clone()
+    if r == 0 { return from }
+    let to: Vec<f32> = Vec.filled(w * h, 0.0f32)
+    // At the edge of the picture there are fewer points to share.
+    for _ in 0..2u64 {
+        for y in 0..h {
+            let sum = 0.0f32
+            for x in 0..std.num.min(r, w) { sum = sum + from[y * w + x] }
+            for x in 0..w {
+                if x + r < w { sum = sum + from[y * w + x + r] }
+                if x > r { sum = sum - from[y * w + x - r - 1] }
+                to[y * w + x] = sum / (std.num.min(w - 1, x + r) - (if x > r { x - r } else { 0 }) + 1).to_f32()
+            }
+        }
+        for x in 0..w {
+            let sum = 0.0f32
+            for y in 0..std.num.min(r, h) { sum = sum + to[y * w + x] }
+            for y in 0..h {
+                if y + r < h { sum = sum + to[(y + r) * w + x] }
+                if y > r { sum = sum - to[(y - r - 1) * w + x] }
+                from[y * w + x] = sum / (std.num.min(h - 1, y + r) - (if y > r { y - r } else { 0 }) + 1).to_f32()
+            }
+        }
+    }
+    from
+}
+
+// Where the word stands at one moment: left end, baseline and size, for a picture 1920 wide.
+struct Pose { x: f32, y: f32, size: f32 }
+
+fn pose(gs: Vec<Glyph>, real: f32) -> Pose {
+    let size = HUGE * (1.0f32 + 0.028f32 * ramp(FULL - 0.1f32, FULL + 0.2f32, real) * beat(pulse(real - INTRO)) + 0.018f32 * sat(real - FULL))
+    let q = Pose { x: 960.0f32 - wide(gs, 0, "Blood", size, TRACK) / 2.0f32, y: 660.0f32, size: size }
+    // Then the middle of the first o comes at us.
+    let dive = sat((real - RUSHING) / 0.72f32)
+    if dive <= 0.0f32 { return q }
+    let zoom = std.f32.pow(17.0f32, std.f32.pow(dive, 1.7f32))
+    let ox = wide(gs, 0, "Bl", size, TRACK) + 0.5f32 * gs["o".byte(0).to_u64() - 32].advance * size
+    let oy = 0.27f32 * size
+    let go = ramp(0.0f32, 0.7f32, dive)
+    let cx = q.x + ox + (960.0f32 - q.x - ox) * go
+    let cy = q.y - oy + (540.0f32 - q.y + oy) * go
+    Pose { x: cx - ox * zoom, y: cy + oy * zoom, size: size * zoom }
+}
+
+// The way in: cells rise from the blowhole, each to its own place in the letters.
+fn arrive(mut m: Vec<f32>, w: u64, h: u64, art: Art, q: Pose, real: f32, hole: Spot) {
+    let k = w.to_f32() / 1920.0f32
+    let size = q.size * k
+    let r = size * FINE
+    // Those that are there lie below those that still fly.
+    for pass in 0..2u64 {
+        for i in 0..art.fine.len() {
+            let tx = q.x * k + art.fine[i].x * size
+            let ty = q.y * k + art.fine[i].y * size
+            // The letters above the blowhole fill first.
+            let away = std.f32.abs(tx - hole.x) / (1200.0f32 * k)
+            let there = POUR + 0.24f32 + 0.42f32 * away + 0.16f32 * hash(i, 153)
+            let off = there - 0.24f32 - 0.16f32 * away
+            if real <= off || (real >= there) != (pass == 0) { continue }
+            let glow = 0.86f32 + 0.26f32 * hash(i, 184)
+            let lean = 0.15f32 + 0.60f32 * hash(i, 181)
+            let turn = 6.28f32 * hash(i, 182) + 0.5f32 * real * (hash(i, 183) - 0.3f32)
+            if pass == 0 {
+                put(mut m, w, h, art, tx, ty, r * (1.0f32 + 0.25f32 * ramp(0.14f32, 0.0f32, real - there)), lean, turn, glow)
+                continue
+            }
+            // Up fast, then over to its place.
+            let s = (real - off) / (there - off)
+            let s = 1.0f32 - (1.0f32 - s) * (1.0f32 - s)
+            let n = 1.0f32 - s
+            let mx = hole.x + (tx - hole.x) * 0.22f32 + 60.0f32 * k * (hash(i, 155) - 0.5f32)
+            let my = std.f32.min(ty, hole.y) - (60.0f32 + 200.0f32 * hash(i, 156)) * k
+            let tumble = 1.3f32 * std.f32.abs(std.f32.sin(8.0f32 * n + 6.0f32 * hash(i, 157)))
+            put(mut m, w, h, art, hole.x * n * n + mx * 2.0f32 * n * s + tx * s * s, hole.y * n * n + my * 2.0f32 * n * s + ty * s * s, r * (0.45f32 + 0.55f32 * s) * (0.8f32 + 0.6f32 * hash(i, 154) * n), lean + (tumble - lean) * n, turn + 9.0f32 * n, glow)
+        }
+    }
+    // Some miss.
+    for i in 0..110u64 {
+        let age = real - POUR - 0.55f32 * hash(i, 191)
+        if age <= 0.0f32 { continue }
+        let turn = (hash(i, 192) - 0.42f32) * 2.1f32
+        let far = (320.0f32 + 900.0f32 * hash(i, 193)) * (1.0f32 - std.f32.pow(2.71828f32, -3.8f32 * age))
+        let x = hole.x + std.f32.sin(turn) * far * k
+        let y = hole.y - (std.f32.cos(turn) * far - 46.0f32 * age * age) * k
+        // None ends up in front of the other words.
+        if y > 760.0f32 * k || (x < 480.0f32 * k && y < 200.0f32 * k) { continue }
+        put(mut m, w, h, art, x, y, r * (0.45f32 + 0.75f32 * hash(i, 194)) * ramp(2.1f32, 0.9f32, age), 1.3f32 * std.f32.abs(std.f32.sin(2.6f32 * age + 6.0f32 * hash(i, 195))), 3.0f32 * age + 6.28f32 * hash(i, 196), 0.95f32)
+    }
+}
+
+// The liquid that comes with them.
+fn pour(mut m: Vec<f32>, w: u64, h: u64, q: Pose, real: f32, hole: Spot) {
+    let k = w.to_f32() / 1920.0f32
+    // Spray that misses.
+    for i in 0..90u64 {
+        let age = real - POUR - 0.55f32 * hash(i, 161)
+        if age <= 0.0f32 { continue }
+        let turn = (hash(i, 162) - 0.45f32) * 2.0f32
+        let far = (260.0f32 + 760.0f32 * hash(i, 163)) * (1.0f32 - std.f32.pow(2.71828f32, -4.5f32 * age))
+        let r = (2.5f32 + 13.0f32 * std.f32.pow(hash(i, 164), 3.0f32)) * ramp(1.1f32, 0.35f32, age) * k
+        if r > 0.4f32 { drop(mut m, w, h, hole.x + std.f32.sin(turn) * far * k, hole.y - (std.f32.cos(turn) * far - 60.0f32 * age * age) * k, 0.0f32, r) }
+    }
+}
+
+// What is liquid at one moment: the drips and the spray. Adds colour times cover, and cover, to `out`.
+fn wet(mut out: Vec<f32>, gs: Vec<Glyph>, w: u64, h: u64, real: f32, part: f32, hole: Spot) {
+    let k = w.to_f32() / 1920.0f32
+    let q = pose(gs, real)
+    let size = q.size * k
+    let m: Vec<f32> = Vec.filled(w * h, 0.0f32)
+    let word = "Blood"
+    let x = q.x * k
+    let y = q.y * k
+    // Two drips to a letter: where, how thick, how long.
+    let where_to = [[0.17f32, 0.44f32], [0.50f32, 0.50f32], [0.36f32, 0.62f32], [0.45f32, 0.70f32], [0.32f32, 0.80f32]]
+    for i in 0..word.len() {
+        let g = gs[word.byte(i).to_u64() - 32]
+        for j in 0..1u64 {
+            let n = i * 2 + j
+            let age = real - FULL + 0.10f32 - 0.55f32 * hash(n, 101)
+            if age > 0.0f32 {
+                let r = (0.017f32 + 0.014f32 * hash(n, 102)) * size
+                let long = (0.09f32 + 0.20f32 * hash(n, 103)) * (1.0f32 - std.f32.pow(2.71828f32, -1.5f32 * age)) * size
+                let dx = x + where_to[i][j] * g.advance * size
+                drop(mut m, w, h, dx, y - 0.05f32 * size, 0.05f32 * size + long, r * 0.72f32)
+                drop(mut m, w, h, dx, y + long, 0.0f32, r * 1.25f32)
+            }
+        }
+        x = x + (g.advance + TRACK) * size
+    }
+    if real < FULL + 0.4f32 { pour(mut m, w, h, q, real, hole) }
+    gloss(mut out, m, w, h, size, y, real, part)
+}
+
+// Three drips under the word where it stands still, as on the front page. (x, y) as in `blood`.
+fn drips(mut c: Canvas, x: f32, y: f32, size: f32, age: f32, alpha: f32) {
+    if age <= 0.0f32 || alpha <= 0.003f32 { return }
+    let w = c.w
+    let h = c.h
+    let k = w.to_f32() / 1920.0f32
+    let m: Vec<f32> = Vec.filled(w * h, 0.0f32)
+    // Across, length and thickness, in parts of the letter size.
+    for d in [[0.29f32, 0.18f32, 0.022f32], [0.81f32, 0.13f32, 0.018f32], [1.79f32, 0.16f32, 0.020f32]] {
+        let long = d[1] * size * (1.0f32 - std.f32.pow(2.71828f32, -1.3f32 * age)) * k
+        drop(mut m, w, h, (x + d[0] * size) * k, (y - 0.05f32 * size) * k, 0.05f32 * size * k + long, d[2] * size * 0.72f32 * k)
+        drop(mut m, w, h, (x + d[0] * size) * k, y * k + long, 0.0f32, d[2] * size * 1.25f32 * k)
+    }
+    let out: Vec<f32> = Vec.filled(w * h * 4, 0.0f32)
+    gloss(mut out, m, w, h, size * k, y * k, age, 1.0f32)
+    for i in 0..w * h {
+        let a = sat(out[i * 4 + 3]) * alpha
+        if a > 0.0f32 { for q in 0..3u64 { c.px[i * 3 + q] = c.px[i * 3 + q] * (1.0f32 - a) + out[i * 4 + q] * alpha } }
+    }
+}
+
+// Shades a mask as liquid.
+fn gloss(mut out: Vec<f32>, m: Vec<f32>, w: u64, h: u64, size: f32, y: f32, real: f32, part: f32) {
+    // Blurred and cut off again, neighbours run together. The blur is also the slope of the edge.
+    let r = std.f32.max(1.0f32, size * 0.013f32).to_u64()
+    let field = soften(m, w, h, r)
+    let round = std.f32.max(2.0f32, size * 0.036f32)
+    let high = soften(field, w, h, round.to_u64())
+    let hard = r.to_f32() * 1.7f32
+    for py in 1..h - 1 {
+        for px in 1..w - 1 {
+            let at = py * w + px
+            if field[at] < 0.2f32 { continue }
+            let u = px.to_f32() / size
+            let v = py.to_f32() / size
+            let ripple = 0.05f32 * std.f32.sin(u * 19.0f32 + real * 5.0f32) * std.f32.sin(v * 17.0f32 - real * 4.0f32)
+            let a = sat((field[at] - 0.46f32 + ripple) * hard + 0.5f32)
+            if a <= 0.0f32 { continue }
+            let up = sat(high[at] * 1.25f32 - 0.25f32)
+            let steep = 2.4f32 * round * (1.15f32 - up)
+            let n = unit(v3((high[at - 1] - high[at + 1]) * steep, (high[at + w] - high[at - w]) * steep, 0.75f32))
+            let n = unit(add(n, v3(0.10f32 * std.f32.sin(u * 9.0f32 + 3.0f32 * v + real * 3.0f32), 0.10f32 * std.f32.sin(v * 11.0f32 - u * 4.0f32 - real * 2.6f32), 0.0f32)))
+            let light = sat(dot(n, unit(v3(-0.35f32, 0.75f32, 0.65f32))))
+            let shine = std.f32.pow(sat(dot(n, unit(v3(-0.28f32, 0.62f32, 0.80f32)))), 110.0f32)
+            let glint = std.f32.pow(sat(dot(n, unit(v3(0.62f32, -0.45f32, 0.70f32)))), 24.0f32)
+            // Deeper toward the bottom, where it gathers.
+            let sunk = ramp(y - 0.75f32 * size, y + 0.15f32 * size, py.to_f32())
+            let col = mul(mix(v3(0.92f32, 0.014f32, 0.026f32), v3(0.50f32, 0.003f32, 0.014f32), sunk), 0.30f32 + 0.90f32 * light)
+            let col = add(col, add(mul(v3(1.0f32, 0.86f32, 0.82f32), 1.15f32 * shine), mul(v3(0.75f32, 0.08f32, 0.08f32), 0.40f32 * glint)))
+            out[at * 4] = out[at * 4] + col.x * a * part
+            out[at * 4 + 1] = out[at * 4 + 1] + col.y * a * part
+            out[at * 4 + 2] = out[at * 4 + 2] + col.z * a * part
+            out[at * 4 + 3] = out[at * 4 + 3] + a * part
+        }
+    }
+}
+
+fn title(mut c: Canvas, gs: Vec<Glyph>, art: Art, real: f32, hole: Spot) {
+    if real > RUSHING + 0.80f32 { return }
+    let w = c.w
+    let h = c.h
+    let k = w.to_f32() / 1920.0f32
+    let quick = real < FULL || real > RUSHING
+    let many: u64 = if quick { 12 } else { 1 }
+    let layer: Vec<f32> = Vec.filled(w * h * 4, 0.0f32)
+    for i in 0..many {
+        let part = (i.to_f32() + 0.5f32) / many.to_f32() - 0.5f32
+        let at = std.f32.max(0.0f32, real + part * 0.55f32 / 30.0f32)
+        let one: Vec<f32> = Vec.filled(w * h * 4, 0.0f32)
+        wet(mut one, gs, w, h, at, 1.0f32, hole)
+        let q = pose(gs, at)
+        // Dark red shows between the cells.
+        let full = ramp(FULL - 0.25f32, FULL + 0.05f32, at)
+        if full > 0.0f32 {
+            let under: Vec<f32> = Vec.filled(w * h, 0.0f32)
+            let x = q.x * k
+            for j in 0..5u64 {
+                let g = gs["Blood".byte(j).to_u64() - 32]
+                stamp(mut under, w, h, g, x, q.y * k, q.size * k)
+                x = x + (g.advance + TRACK) * q.size * k
+            }
+            for j in 0..w * h {
+                let a = sat(under[j]) * full
+                if a <= 0.0f32 { continue }
+                one[j * 4] = one[j * 4] * (1.0f32 - a) + 0.20f32 * a
+                one[j * 4 + 1] = one[j * 4 + 1] * (1.0f32 - a) + 0.004f32 * a
+                one[j * 4 + 2] = one[j * 4 + 2] * (1.0f32 - a) + 0.010f32 * a
+                one[j * 4 + 3] = one[j * 4 + 3] * (1.0f32 - a) + a
+            }
+        }
+        arrive(mut one, w, h, art, q, at, hole)
+        for j in 0..w * h * 4 { layer[j] = layer[j] + one[j] / many.to_f32() }
+    }
+    // The other words are there from the first picture.
+    let size = SIDE
+    let bx = 960.0f32 - wide(gs, 0, "Blood", HUGE, TRACK) / 2.0f32 + 16.0f32
+    let by = 158.0f32
+    let ex = 1920.0f32 - bx - wide(gs, 0, "ecosystem map", size, -0.02f32)
+    let ey = 905.0f32
+    let seen = 1.0f32 - ramp(RUSHING - 0.05f32, RUSHING + 0.18f32, real)
+    // A shadow under all of it keeps it readable on light water and on the whale.
+    let dark: Vec<f32> = Vec.filled(w * h, 0.0f32)
+    for i in 0..w * h { dark[i] = layer[i * 4 + 3] }
+    let words = ["The", "ecosystem map"]
+    for j in 0..2u64 {
+        let at = if j == 0 { bx } else { ex }
+        for i in 0..words[j].len() {
+            let g = gs[words[j].byte(i).to_u64() - 32]
+            if seen > 0.5f32 { stamp(mut dark, w, h, g, at * k, (if j == 0 { by } else { ey }) * k, size * k) }
+            at = at + (g.advance - 0.02f32) * size
+        }
+    }
+    let soft = soften(dark, w, h, (22.0f32 * k).to_u64() + 1)
+    let sink = (8.0f32 * k).to_u64()
+    for y in 0..h {
+        for x in 0..w {
+            let d = sat(1.5f32 * soft[(if y > sink { y - sink } else { 0 }) * w + x])
+            if d > 0.0f32 { blend(mut c, x.to_i64(), y.to_i64(), v3(0.002f32, 0.008f32, 0.016f32), 0.62f32 * d) }
+        }
+    }
+    for i in 0..w * h {
+        let a = sat(layer[i * 4 + 3])
+        if a > 0.0f32 { for q in 0..3u64 { c.px[i * 3 + q] = c.px[i * 3 + q] * (1.0f32 - a) + layer[i * 4 + q] } }
+    }
+    let cream = v3(0.95f32, 0.92f32, 0.87f32)
+    write(mut c, gs, 0, words[0], bx, by, size, -0.02f32, cream, seen)
+    write(mut c, gs, 0, words[1], ex, ey, size, -0.02f32, cream, seen)
+    ()
+}
