@@ -131,7 +131,7 @@ const lines = text => text.replace(/\r/g, '').replace(/\n$/, '').split('\n');
 const day = hours => new Date(START + hours * 36000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const about = n => n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n);
 const get = async path => {
-  const response = await fetch(path);
+  const response = await fetch(path, { cache: 'no-cache' });
   if (!response.ok) throw new Error('Could not load ' + path);
   return response.text();
 };
@@ -855,7 +855,7 @@ async function init() {
     const maybe = path => get(path).catch(() => null);
     const projectText = await get('projects.txt');
     print = sum(projectText);
-    // The number in the address keeps a browser from using files that it saved with an older list.
+    // Every file is checked with the server, and the number in the address also keeps the picture from being an older one.
     const [vesselText, tipText, hoursText, listText] = await Promise.all([
       maybe('vessels.txt?' + print), maybe('tips.txt?' + print), maybe('hours.txt?' + print), maybe('../projects.tsv')]);
     const table = lines(projectText).map(row => row.split('\t'));
@@ -871,8 +871,8 @@ async function init() {
       for (const row of list) if (VALID.test(row[name] || '')) curated.set(row[name].toLowerCase(), { description: row[text] || '', status: row[state] });
     }
     if (tipText !== null) {
-      const parsed = lines(tipText).map(row => row.split('\t').map(Number));
-      if (parsed.length === rows && parsed.every(t => t.length === 2 && t.every(Number.isFinite))) tips = parsed;
+      const written = lines(tipText);
+      if (written.length === rows && written.every(row => /^\d+\t\d+$/.test(row))) tips = written.map(row => row.split('\t').map(Number));
     }
     $('count').textContent = projects.length.toLocaleString('en') + ' projects' + (snapshot === null ? '' : ' on ' + day(snapshot));
     try {
