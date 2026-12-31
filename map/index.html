@@ -76,6 +76,7 @@ button { cursor: pointer; }
 #within { width: 100%; margin-bottom: .4rem; padding: .55rem .7rem; border: 1px solid #b9a79c; border-radius: .5rem; background: #fff; }
 .curve { display: block; width: 100%; height: auto; margin-top: .8rem; overflow: visible; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+#detail .actions + ul { margin-top: .7rem; }
 .main { display: inline-block; padding: .5rem .85rem; border: 1px solid var(--red); border-radius: .5rem; background: var(--red); color: #fff; text-decoration: none; }
 .plain { color: inherit; text-decoration: none; padding: .5rem .85rem; border: 1px solid #b9a79c; border-radius: .5rem; background: none; }
 .close { position: absolute; top: .6rem; right: .6rem; width: 2.25rem; height: 2.25rem; border: 0; border-radius: 50%; background: none; font-size: 1.3rem; line-height: 1; }
@@ -145,7 +146,7 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
   <h1>The Blood ecosystem map</h1>
   <p id="count">Loading</p>
   <div id="find">
-  <input id="search" type="search" autocomplete="off" placeholder="Find a project" aria-label="Find a project" disabled aria-describedby="message">
+  <input id="search" type="search" autocomplete="off" placeholder="Project or @name" aria-label="Find a project, or a person by GitHub name" disabled aria-describedby="message">
   <button id="random" type="button" aria-label="Go to a random project" disabled>Random</button>
   </div>
   <ul id="results" class="panel" aria-label="Search results" hidden></ul>
@@ -580,12 +581,12 @@ class Whale {
     return [...p, ...p];
   }
   // A later puff: a few cells that land on projects, and spray.
-  puff(targets, spray = 70, wait = .15) {
+  puff(targets, spray = 70, wait = .15, gap = .5) {
     const out = [];
     // Those of a puff that was cut short.
-    for (const l of this.landing) if (!l.done && l.p !== chosen) this.mark(l.p, 0);
+    for (const l of this.landing) if (!l.done && l.p !== chosen) this.mark(l.p, owned(l.p) ? 1 : 0);
     fresh = null;
-    this.landing = targets.map((p, i) => ({ p, from: wait + i * .5, at: wait + i * .5 + 1.2 + .06 * apart(p.at, HOLE) }));
+    this.landing = targets.map((p, i) => ({ p, from: wait + i * gap, at: wait + i * gap + 1.2 + .06 * apart(p.at, HOLE) }));
     for (const { p, from } of this.landing) out.push(...p.at, ...p.at, Math.max(.075, p.size), 0, from, 0, 5, 0);
     for (let i = 0; i < spray; i++) out.push(...this.spray(1.9), .05 * (.4 + Math.random()), 0, Math.random() ** 2 * .9, 0, 5, 1);
     this.fill(this.puffs, new Float32Array(out));
@@ -609,11 +610,12 @@ class Whale {
     gl.bindBuffer(gl.ARRAY_BUFFER, this.balls.buffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, project.index * 48 + 44, new Float32Array([value]));
   }
-  light(project) {
-    const out = [];
-    if (project) for (let j = project.end; j > 0; j = this.tree.up[j]) this.piece(out, j, 2);
+  // The ways to these projects, each piece once.
+  light(...targets) {
+    const out = [], seen = new Set();
+    for (const p of targets) for (let j = p.end; j > 0 && !seen.has(j); j = this.tree.up[j]) { seen.add(j); this.piece(out, j, 2); }
     this.fill(this.lit, new Float32Array(out));
-    this.reach = project ? this.tree.way[project.end] : 0;
+    this.reach = Math.max(0, ...targets.map(p => this.tree.way[p.end]));
   }
   // The way along the vessels between two points of the tree.
   route(a, b) {
@@ -830,14 +832,59 @@ function breathe(gap) {
     if (since < 0 || l.done) continue;
     if (!l.seen) { l.seen = true; if (!chosen && newest.includes(l.p)) { fresh = l.p; placed = 0; } }
     l.done = since > 3;
-    if (l.p !== chosen) whale.mark(l.p, l.done ? 0 : 1 + 1.6 * (1 - ramp(0, 2.5, since)));
+    if (l.p !== chosen) whale.mark(l.p, l.done ? (owned(l.p) ? 1 : 0) : 1 + 1.6 * (1 - ramp(0, 2.5, since)));
     if (l.done && fresh === l.p) { fresh = null; placed = 0; }
   }
   nextPuff -= gap;
-  if (time !== null || nextPuff > 0 || chosen || region !== null || flight || touring || whale.view.zoom > 1.7 || !newest.length) return;
+  if (time !== null || nextPuff > 0 || chosen || region !== null || person || flight || touring || whale.view.zoom > 1.7 || !newest.length) return;
   nextPuff = 9 + Math.random() * 4;
   whale.puff(upNext());
 }
+// ---- A person: everything of one GitHub name. In the address it's #@name.
+
+let person = null;
+const owner = p => p.name.split('/')[0];
+const owned = p => person !== null && !special(p) && person.of.includes(p);
+const peopleNamed = start => {
+  const all = new Map();
+  for (const p of [...projects.byStars, heart, list].filter(Boolean)) { const key = owner(p).toLowerCase(); if (key.startsWith(start)) all.set(key, [...(all.get(key) || []), p]); }
+  return [...all].map(([key, of]) => ({ key, name: owner(of[0]), of })).sort((a, b) => (b.key === start) - (a.key === start) || b.of.length - a.of.length || a.key.localeCompare(b.key));
+};
+const amount = n => n.toLocaleString('en') + (n === 1 ? ' project' : ' projects');
+function meet(someone) {
+  endTour();
+  endTime();
+  clear();
+  person = someone;
+  $('results').hidden = true;
+  $('search').value = '';
+  const { name, of } = someone, box = $('detail'), stars = of.reduce((sum, p) => sum + p.stars, 0), count = make('p', amount(of.length) + ' ', 'stars'), actions = make('div', '', 'actions'), all = make('ul');
+  $('message').textContent = 'Showing ' + name + ': ' + amount(of.length) + '.';
+  count.append(make('span', '★ ' + stars.toLocaleString('en')));
+  actions.append(copier(), link('GitHub', 'https://github.com/' + name, 'plain'));
+  all.append(...of.map(option));
+  box.setAttribute('aria-label', 'Selected person');
+  box.replaceChildren(closer(), make('h2', name), count, actions, all);
+  box.hidden = false;
+  box.scrollTop = 0;
+  document.body.classList.add('open');
+  if (!whale) return;
+  const ends = of.filter(p => !special(p));
+  whale.light(...ends);
+  for (const p of of) whale.mark(p, 1);
+  // All of the whale, beside the card.
+  fly({ at: [0, 0, 0], zoom: whale.w > 760 ? (whale.w - 384) / whale.w : 1, yaw: .18, pitch: .16 }, null, 1.6);
+  if (!still) { whale.puff(ends.slice(0, 24), 120, .1, .12); hiss(); }
+  placed = 0;
+  wake();
+}
+function meetAndGo(someone) {
+  meet(someone);
+  $('detail').focus({ preventScroll: true });
+  const to = '#@' + someone.name;
+  if (location.hash !== to) history.pushState(null, '', to);
+}
+
 // ---- The whale over time. The slider takes the place of the buttons, so there is never more on the screen.
 
 let time = null, playing = false, grown = null, grownAt = 0, quiet = 0;
@@ -853,7 +900,7 @@ function play(on) {
 function startTime() {
   if (snapshot === null) return;
   stop();
-  if (chosen || region !== null || location.hash) leave(); else whole();
+  if (chosen || region !== null || person || location.hash) leave(); else whole();
   // A puff that is still on its way.
   whale.landing = [];
   whale.puffed = 99;
@@ -905,7 +952,7 @@ function fishes(gap) {
   whale.swim(gap);
   if (whale.blow < 99 || whale.swimming.length) return;
   nextFish -= gap;
-  if (nextFish > 0 || chosen || region !== null || flight || touring || whale.view.zoom > 1.7) return;
+  if (nextFish > 0 || chosen || region !== null || person || flight || touring || whale.view.zoom > 1.7) return;
   nextFish = 10 + Math.random() * 12;
   whale.school();
 }
@@ -1055,11 +1102,11 @@ function place(l) {
   // Nor the label of that project.
   const beside = p => { const s = whale.look(l, p.at), x = s.x + p.size * s.k + 6, y = s.y - 13; return [x, y, x + (p === list ? 100 : p === fresh ? 100 : 62) + p.short.length * 7.6, y + 27]; };
   names(l, taken, chosen ? [beside(chosen)] : []);
-  const order = [chosen, heart, list, fresh, ...projects.byStars].filter(Boolean);
+  const order = [chosen, ...(person ? person.of : []), heart, list, fresh, ...projects.byStars].filter(Boolean);
   const enough = whale.view.zoom < 1.5 ? 300 : whale.view.zoom < 3 ? 60 : whale.view.zoom < 5 ? 10 : 0;
   for (const p of order) {
     if (want.length >= limit) break;
-    if (p !== chosen && p !== fresh && !special(p) && p.stars < enough) break;
+    if (p !== chosen && p !== fresh && !special(p) && !owned(p) && p.stars < (person ? Infinity : enough)) break;
     if (!born(p) || want.includes(p)) continue;
     const s = whale.look(l, p.at);
     if (s.x < 0 || s.y < 0 || s.x > whale.w || s.y > whale.h || whale.kept(l, s.z) < .6 || (l.cut < 3 && s.z < -.9 && p !== chosen)) continue;
@@ -1094,7 +1141,7 @@ function follow(l) {
     el.style.transform = `translate(${(s.x + p.size * s.k + 6).toFixed(1)}px, ${(s.y - 13).toFixed(1)}px)`;
   }
   for (const patch of named) { const s = nameSpot(l, patch); namePool.get(patch).style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px)`; }
-  const near = whale.w > 760 && whale.view.zoom < 1.7;
+  const near = whale.w > 760 && whale.view.zoom < 1.7 && !person;
   $('regions').style.visibility = near || whale.w <= 760 ? '' : 'hidden';
   $('lines').style.visibility = near ? '' : 'hidden';
   $('foot').style.visibility = near ? '' : 'hidden';
@@ -1287,9 +1334,10 @@ function card(p) {
 }
 function clear() {
   if ($('detail').classList.contains('long')) listed.top = $('detail').scrollTop;
-  if (whale) { whale.mark(chosen, 0); whale.light(null); }
+  if (whale) { whale.mark(chosen, 0); whale.light(); if (person) for (const p of person.of) whale.mark(p, 0); }
   chosen = null;
   region = null;
+  person = null;
   $('detail').hidden = true;
   $('detail').classList.remove('long');
   document.body.classList.remove('open');
@@ -1457,25 +1505,38 @@ function arrive() {
   let name = location.hash.slice(1);
   try { name = decodeURIComponent(name); } catch { /* shown as it is */ }
   endTour();
-  if (!name) { if (chosen || region !== null) { clear(); if (whale) whole(); } $('message').textContent = ''; return; }
+  if (!name) { if (chosen || region !== null || person) { clear(); if (whale) whole(); } $('message').textContent = ''; return; }
   // A sub-category that has another name now, or can't be loaded, shows the whole list.
   const [head, part] = name.split(':'), place = REGIONS.findIndex((_, i) => head === slug(i));
   if (place >= 0) { enter(place, part !== undefined, groupsOf(place).find(group => dashed(group) === part)); return; }
   const p = everything().find(p => p.name.toLowerCase() === name.toLowerCase());
   if (p) { show(p); return; }
+  const someone = name.startsWith('@') && peopleNamed(name.slice(1).toLowerCase()).find(someone => someone.key === name.slice(1).toLowerCase());
+  if (someone) { meet(someone); return; }
   clear();
   $('search').value = name;
-  $('message').textContent = 'This project is not in this snapshot. The map covers the projects on our list, and public repositories at least half Blood created since 12 December 2026. It updates every Monday.';
+  $('message').textContent = (name.startsWith('@') ? 'This person has no projects in this snapshot.' : 'This project is not in this snapshot.') + ' The map covers the projects on our list, and public repositories at least half Blood created since 12 December 2026. It updates every Monday.';
 }
 function filter() {
-  const query = $('search').value.trim().toLowerCase();
+  const typed = $('search').value.trim().toLowerCase(), at = typed.startsWith('@'), query = at ? typed.slice(1) : typed;
   $('results').replaceChildren();
   $('results').hidden = true;
   if (!query) { $('message').textContent = ''; return; }
   const rank = p => { const s = p.short.toLowerCase(); return s === query ? 0 : s.startsWith(query) ? 1 : 2; };
-  const found = everything().filter(p => p.name.toLowerCase().includes(query)).sort((a, b) => rank(a) - rank(b) || b.stars - a.stars || a.name.localeCompare(b.name));
+  // People by their whole name, or as it's typed after an @.
+  const people = peopleNamed(query).filter(someone => at || someone.key === query).slice(0, at ? 20 : 1);
+  const found = at ? [] : everything().filter(p => p.name.toLowerCase().includes(query)).sort((a, b) => rank(a) - rank(b) || b.stars - a.stars || a.name.localeCompare(b.name));
+  for (const someone of people) {
+    const li = make('li'), button = make('button', '', 'pick');
+    button.type = 'button';
+    button.append(make('span', '@' + someone.name), make('span', amount(someone.of.length)));
+    button.addEventListener('click', () => meetAndGo(someone));
+    li.append(button);
+    $('results').append(li);
+  }
   found.slice(0, 20).forEach(p => $('results').append(option(p)));
-  $('results').hidden = !found.length;
+  $('results').hidden = !found.length && !people.length;
+  if (at) { $('message').textContent = people.length ? '' : 'Nobody with this name in this snapshot.'; return; }
   $('message').textContent = found.length ? found.length.toLocaleString('en') + (found.length === 1 ? ' match.' : ' matches.') + (found.length > 20 ? ' Showing 20.' : '') : 'No matches.';
 }
 $('search').addEventListener('input', filter);
@@ -1492,7 +1553,7 @@ $('results').addEventListener('keydown', event => {
   const buttons = Array.from($('results').querySelectorAll('button')), next = buttons.indexOf(document.activeElement) + (event.key === 'ArrowDown' ? 1 : -1);
   if (next < 0) $('search').focus(); else buttons[Math.min(next, buttons.length - 1)].focus();
 });
-document.addEventListener('keydown', event => { if (event.key !== 'Escape') return; if (time !== null) endTime(); else if (chosen || region !== null) leave(); });
+document.addEventListener('keydown', event => { if (event.key !== 'Escape') return; if (time !== null) endTime(); else if (chosen || region !== null || person) leave(); });
 
 function controls() {
   const stage = $('stage'), fingers = new Map();
