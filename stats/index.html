@@ -117,6 +117,7 @@ async function get(path, needed) {
   if (needed) throw new Error(path);
   return '';
 }
+function silent(text) { try { const names = JSON.parse(text).unanswered; return Array.isArray(names) ? names : []; } catch { return []; } }
 function version(text) { try { return String(JSON.parse(text).blood || ''); } catch { return ''; } }
 const lines = text => text.split(/\r?\n/).filter(Boolean).map(l => l.split('\t'));
 
@@ -177,7 +178,7 @@ async function start() {
   if (!projects.length) throw new Error('projects.txt');
 
   $('when').textContent = `${date(end, true)}. Updated every Monday.`;
-  const list = lines(listText).slice(1).filter(r => r[3] !== 'other'), pass = list.filter(r => r[3] === 'pass').length, blood = version(checkedText);
+  const list = lines(listText).slice(1).filter(r => r[3] !== 'other'), pass = list.filter(r => r[3] === 'pass' && !silent(checkedText).includes(r[1])).length, blood = version(checkedText);
   const lately = projects.filter(p => p.hours * 36000 + START > end - 7 * 864e5).length, sum = projects.reduce((n, p) => n + p.stars, 0);
   const tile = (label, value, note) => { const c = make('div', undefined, 'card'); c.append(make('p', label, 'label'), make('p', value, 'value'), make('p', note, 'soft')); $('tiles').append(c); };
   tile('Projects', num(projects.length), 'not counting Blood itself');

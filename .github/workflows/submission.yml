@@ -109,6 +109,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          TESTED=$(jq -r .blood checked.json) # the release the check job installed
+          export TESTED
           failed=0
           while read -r pr sha; do
             file=$RUNNER_TEMP/results/result-$pr/result

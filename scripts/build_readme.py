@@ -71,13 +71,13 @@ def rows():
 
 
 def tables(items):
-    text = ""
+    text, info = "", last_check()[0]
     for section in dict.fromkeys(r["section"] for r in items):
         text += f"## {section}\n\n| | Project | What it does |\n| :-: | --- | --- |\n"
         for r in items:
             if r["section"] == section:
                 name = r["repo"].split("/")[1]
-                mark = f"[{MARKS[r['status']]}]({SITE}projects/{r['repo']}/)" if r["status"] in BADGES else MARKS[r["status"]]
+                mark = f"[{MARKS[result(r, info)]}]({SITE}projects/{r['repo']}/)" if r["status"] in BADGES else MARKS[r["status"]]
                 text += f"| {mark} | [{name}](https://github.com/{r['repo']}) | {r['description']} |\n"
         text += "\n"
     return text
@@ -171,7 +171,13 @@ def pages(items):
     for r in items:
         repo, name, state = html.escape(r["repo"]), r["repo"].split("/")[1], result(r, info)
         short, long = ANSWERS[state]
-        commit = "" if state == "untested" else f' We checked <a href="https://github.com/{repo}/tree/{r["commit"]}">commit {r["commit"][:7]}</a> on Linux.'
+        commit = f'<a href="https://github.com/{repo}/tree/{r["commit"]}">commit {r["commit"][:7]}</a>'
+        if state == "untested":
+            commit = ""
+        elif r["package"] == ".":
+            commit = f" We checked {commit} on Linux."
+        else:
+            commit = f" We checked only the package in <code>{html.escape(r['package'])}</code>, at {commit} on Linux."
         near = [o for o in items if o["section"] == r["section"] and o is not r]
         others = "".join(f'<li><a href="../../{html.escape(o["repo"])}/">{html.escape(o["repo"].split("/")[1])}</a>: {ANSWERS[result(o, info)][0].lower()}</li>\n' for o in near)
         badge_text = f"[![Blood check](https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/badges/{r['repo']}.svg)]({SITE}projects/{r['repo']}/)"

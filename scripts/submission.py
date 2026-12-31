@@ -184,8 +184,13 @@ def publish(number, repo, commit, status):
             if r[1] == repo:
                 r[3], r[4] = status, commit
         TABLE.write_text("".join("\t".join(r) + "\n" for r in rows), encoding="utf-8")
+        # The weekly check may have moved the list to a newer release since we tried this one. Then it has no result yet.
+        info = json.loads((ROOT / "checked.json").read_text(encoding="utf-8"))
+        if info["blood"] != os.environ["TESTED"]:
+            info["unanswered"] = sorted({*info.get("unanswered", []), repo})
+            (ROOT / "checked.json").write_text(json.dumps(info) + "\n", encoding="utf-8")
         run(sys.executable, "scripts/build_readme.py")
-        git("add", "README.md", "projects.tsv", "badges", "projects", "sitemap.xml")
+        git("add", "README.md", "projects.tsv", "checked.json", "badges", "projects", "sitemap.xml")
         if not git("diff", "--cached", "--name-only"):
             return
         git("commit", "-q", "-m", f"Publish {repo} (#{number})")
@@ -253,7 +258,7 @@ def finish(number, sha):
                         "If that's something you can fix, push a change and it will be checked again. Otherwise a maintainer will take a look.")
         return f"Left open: {why}"
     publish(number, repo, commit, status)
-    how = "It passes `blood check`" if status == "pass" else "It passes `blood check` after `blood pkg update`"
+    how = f"It passes `blood check` on Blood {os.environ['TESTED']}" + ("" if status == "pass" else " after `blood pkg update`")
     comment(number, sha, f"Added, thank you. {how}. The list tries every project again each week.\n\n"
             f"Your project's page has the result and a badge you can use: https://conorbronsdon.github.io/awesome-blood/projects/{repo}/{on_map(repo)}")
     return f"Merged {repo}: {status}"

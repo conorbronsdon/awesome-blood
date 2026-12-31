@@ -94,8 +94,8 @@ class Submission(unittest.TestCase):
             out, code, err = (self.info, 0, "") if self.info else (None, 1, "HTTP 404")
         return subprocess.CompletedProcess(args, code, json.dumps(out), err)
 
-    def finish(self, result="new/thing abcdef123456 pass"):
-        with mock.patch.dict(os.environ, RESULT=result):
+    def finish(self, result="new/thing abcdef123456 pass", tested="0.0.26"):
+        with mock.patch.dict(os.environ, RESULT=result, TESTED=tested):
             return submission.finish("7", self.sha)
 
     def held(self, words, **kwargs):
@@ -114,10 +114,17 @@ class Submission(unittest.TestCase):
                 self.assertIn("| [🔧](https://conorbronsdon.github.io/awesome-blood/projects/new/thing/) | [thing](https://github.com/new/thing) | Turns notes", self.git(self.hub, "show", "main:README.md"))
                 page = self.git(self.hub, "show", "main:projects/new/thing/index.html")
                 self.assertIn('<p class="answer">Passes after an update</p>', page)
-                self.assertIn('<a href="https://github.com/new/thing/tree/abcdef123456">commit abcdef1</a>', page)
+                self.assertIn('We checked only the package in <code>apps/cli</code>, at <a href="https://github.com/new/thing/tree/abcdef123456">commit abcdef1</a> on Linux.', page)
                 self.assertIn('<a href="new/thing/">thing</a>: passes after an update.', self.git(self.hub, "show", "main:projects/index.html"))
                 self.assertIn("/awesome-blood/projects/new/thing/</loc>", self.git(self.hub, "show", "main:sitemap.xml"))
                 self.assertIn("/awesome-blood/projects/new/thing/", self.comments[-1])
+
+    def test_a_result_from_an_older_release_is_not_shown_as_the_newest(self):
+        self.pull(HEAD + OLD + ROW + "\n")
+        self.assertEqual("Merged new/thing: pass", self.finish(tested="0.0.25"))
+        self.assertEqual(["new/thing"], json.loads(self.git(self.hub, "show", "main:checked.json"))["unanswered"])
+        self.assertIn('<p class="answer">Not checked</p>', self.git(self.hub, "show", "main:projects/new/thing/index.html"))
+        self.assertIn("on Blood 0.0.25", self.comments[-1])
 
     def test_a_project_on_the_map_gets_its_link(self):
         self.assertEqual(submission.on_map("new/thing"), "")
