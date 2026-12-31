@@ -155,8 +155,9 @@ let projects = [], rows = 0, print = 0, curated = new Map(), listLoaded = false,
 let chosen = null, whale = null, heart = null, list = null, growth = [];
 // A project that has just landed, for its label.
 let fresh = null;
-// The full list of a region as it was left, so that coming back from a project finds the same place.
-let listed = { region: null, query: '', newest: false, top: 0 };
+// The full list of every region as it was left, so that coming back finds the same place.
+const lists = REGIONS.map(() => null), unread = () => ({ query: '', newest: false, top: 0 });
+let listed = unread();
 const slug = i => REGIONS[i].toLowerCase().replace(/[^a-z]+/g, '-');
 const everything = () => [heart, list, ...projects].filter(Boolean);
 const special = p => p.index < 0;
@@ -809,6 +810,7 @@ function card(p) {
   document.body.classList.add('open');
 }
 function clear() {
+  if ($('detail').classList.contains('long')) listed.top = $('detail').scrollTop;
   if (whale) { whale.mark(chosen, 0); whale.light(null); }
   chosen = null;
   region = null;
@@ -859,7 +861,7 @@ function enter(i, all) {
   box.setAttribute('aria-label', 'Selected region');
   box.classList.toggle('long', !!all);
   if (all) {
-    if (listed.region !== i) listed = { region: i, query: '', newest: false, top: 0 };
+    listed = lists[i] = lists[i] || unread();
     const count = make('p', '', 'stars'), sort = make('div', '', 'sort'), within = make('input');
     count.setAttribute('role', 'status');
     within.id = 'within';
@@ -893,13 +895,12 @@ function enter(i, all) {
     box.replaceChildren(closer(), make('h2', REGIONS[i]), count, make('h3', 'Most stars'), list);
   }
   box.hidden = false;
-  const top = all ? listed.top : 0;
-  box.scrollTop = top;
+  box.scrollTop = all ? listed.top : 0;
   document.body.classList.add('open');
   if (whale && !here) fly({ at: projects.middles[i], zoom: i === 4 || i === 7 ? 2.4 : 2.9, yaw: .3 });
 }
 function visit(i, all) {
-  if (all) listed = { region: i, query: '', newest: false, top: 0 };
+  if (all) lists[i] = null;
   enter(i, all);
   $('detail').focus({ preventScroll: true });
   const to = '#' + slug(i) + (all ? ':all' : '');
@@ -914,7 +915,7 @@ function tour() {
   const next = () => {
     if (i === stops.length) { leave(); return; }
     show(stops[i++]);
-    history.replaceState(null, '', '#' + chosen.name);
+    history[i === 1 ? 'pushState' : 'replaceState'](null, '', '#' + chosen.name);
     touring = setTimeout(next, 5200);
   };
   clear();
@@ -966,7 +967,6 @@ $('results').addEventListener('keydown', event => {
   const buttons = Array.from($('results').querySelectorAll('button')), next = buttons.indexOf(document.activeElement) + (event.key === 'ArrowDown' ? 1 : -1);
   if (next < 0) $('search').focus(); else buttons[Math.min(next, buttons.length - 1)].focus();
 });
-$('detail').addEventListener('scroll', () => { if ($('detail').classList.contains('long')) listed.top = $('detail').scrollTop; });
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && (chosen || region !== null)) leave(); });
 
 function controls() {
