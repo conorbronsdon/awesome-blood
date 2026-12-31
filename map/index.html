@@ -44,7 +44,7 @@ a { color: #85091a; text-underline-offset: .15em; }
 <body>
 <main>
 <h1>Find a Blood project</h1>
-<p class="intro">Each vessel in this whale ends in one public project written mostly in Blood. Search for one, or select a vessel's end. See also the <a href="https://github.com/conorbronsdon/awesome-blood">list of projects we check</a> and <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/map/TRACKER.md">what's new and growing</a>.</p>
+<p class="intro">Each vessel in this whale ends in one public project written mostly in Blood. Search for one<span id="pick" hidden>, or select a vessel's end in the picture</span>. See also the <a href="https://github.com/conorbronsdon/awesome-blood">list of projects we check</a> and <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/map/TRACKER.md">what's new and growing</a>.</p>
 <div class="controls">
   <div>
     <label for="search">Project name</label>
@@ -175,6 +175,7 @@ a { color: #85091a; text-underline-offset: .15em; }
   }
   search.addEventListener('input', filter);
   search.addEventListener('keydown', event => {
+    if (event.isComposing) return;
     const first = results.querySelector('button');
     if (first && event.key === 'ArrowDown') { event.preventDefault(); first.focus(); }
     if (first && event.key === 'Enter') { event.preventDefault(); first.click(); }
@@ -201,7 +202,6 @@ a { color: #85091a; text-underline-offset: .15em; }
     }
     if (nearest) select(nearest);
   });
-  window.addEventListener('hashchange', fromHash);
   async function init() {
     try {
       const [projectText, tipText, hoursText, curatedText] = await Promise.all([
@@ -217,9 +217,10 @@ a { color: #85091a; text-underline-offset: .15em; }
         Number.isFinite(p.hours) && Number.isFinite(p.stars));
       if (tipText !== null) {
         const parsed = lines(tipText).map(row => row.split('\t').map(Number));
-        if (parsed.length === rows.length && parsed.every(t => t.length === 2 && t.every(n => Number.isFinite(n) && n >= 0 && n <= 10000))) {
+        if (parsed.length === rows.length && parsed.every(t => t.length === 2 && t.every(Number.isFinite))) {
           tips = parsed;
           map.classList.add('interactive');
+          document.querySelector('#pick').hidden = false;
         }
       }
       if (hoursText !== null && hoursText.trim() && Number.isFinite(Number(hoursText))) snapshot = Number(hoursText);
@@ -235,6 +236,7 @@ a { color: #85091a; text-underline-offset: .15em; }
         }
       }
       search.disabled = false;
+      window.addEventListener('hashchange', fromHash);
       fromHash();
       if (matchMedia('(min-width: 701px)').matches && !location.hash) search.focus();
     } catch {

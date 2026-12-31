@@ -617,8 +617,8 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
             let c = frame(gs, ps, t, film(f, end), w, ss)
             let name = "${100000 + f}"
             std.sys.Fs.write("${a[0]}/${name[1..6]}.png", png(c))?
+            std.sys.Fs.write("${a[0]}/tips.txt", std.bytes.of_str(tips(t, film(f, end).yaw)))?
             f += step
         }
-        std.sys.Fs.write("${a[0]}/tips.txt", std.bytes.of_str(tips(t, film(last, end).yaw)))?
     }
 }
