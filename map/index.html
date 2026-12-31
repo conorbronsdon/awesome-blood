@@ -1334,7 +1334,13 @@ function card(p) {
 }
 function clear() {
   if ($('detail').classList.contains('long')) listed.top = $('detail').scrollTop;
-  if (whale) { whale.mark(chosen, 0); whale.light(); if (person) for (const p of person.of) whale.mark(p, 0); }
+  if (whale) { whale.mark(chosen, 0); whale.light(); }
+  if (whale && person) {
+    // Cells that are still on their way to this person's projects don't light them any more.
+    whale.landing = whale.landing.filter(l => !owned(l.p));
+    if (fresh && owned(fresh)) fresh = null;
+    for (const p of person.of) whale.mark(p, 0);
+  }
   chosen = null;
   region = null;
   person = null;
