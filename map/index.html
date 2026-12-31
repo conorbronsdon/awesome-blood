@@ -1411,7 +1411,7 @@ async function news() {
   box.setAttribute('aria-label', "What's new");
   box.replaceChildren(closer(), make('h2', "What's new"), make('p', amount(week.length) + ' created since ' + day(from)), actions);
   const some = (title, of) => { if (!of.length) return; const all = make('ul'); all.append(...of.map(option)); box.append(make('h3', title), all); };
-  some('New, with the most stars', fresh);
+  some('New, with the most stars (at most two per region)', fresh);
   if (risers.length) {
     some('Older, with the most new stars since ' + day(grown.since), risers);
     [...box.lastChild.querySelectorAll('.pick > :last-child')].forEach((count, i) => { count.textContent = '+' + grown.of.get(risers[i]).toLocaleString('en'); });
@@ -1576,8 +1576,11 @@ function tour(stops, notes) {
   const next = () => {
     if (i === stops.length) { leave(); return; }
     why = (notes ? notes.get(stops[i]) + ' · ' : '') + (i + 1) + ' of ' + stops.length;
+    // What had the focus goes away with the old card.
+    const held = document.activeElement, inside = $('detail').contains(held), stopper = held.matches('.why .link');
     show(stops[i++]);
     why = '';
+    if (inside) (stopper && $('detail').querySelector('.why .link') || $('detail')).focus({ preventScroll: true });
     history[i === 1 ? 'pushState' : 'replaceState'](null, '', '#' + chosen.name);
     touring = setTimeout(next, 5200);
   };
