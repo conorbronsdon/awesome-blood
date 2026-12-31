@@ -52,7 +52,7 @@ a { color: #85091a; text-underline-offset: .15em; }
     <ul id="results" aria-label="Search results"></ul>
     <p id="message" role="status" aria-live="polite">Loading projects.</p>
   </div>
-  <section id="detail" class="detail" aria-label="Selected project"></section>
+  <section id="detail" class="detail" tabindex="-1" aria-label="Selected project"></section>
 </div>
 <div id="map" class="map">
   <img src="map.webp" alt="A whale filled with blood vessels. Each vessel ends at a Blood project, grouped by region." width="1920" height="1080">
@@ -167,7 +167,7 @@ a { color: #85091a; text-underline-offset: .15em; }
       name.textContent = project.name;
       stars.textContent = project.stars.toLocaleString() + ' stars';
       button.append(name, stars);
-      button.addEventListener('click', () => select(project));
+      button.addEventListener('click', () => { select(project); detail.focus({ preventScroll: true }); });
       li.append(button);
       results.append(li);
     }
