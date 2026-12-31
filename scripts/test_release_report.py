@@ -109,6 +109,14 @@ class Report(unittest.TestCase):
         self.assertIn("Another commit passes: ", text)
         self.assertIn("First tried on 31 December 2026, last changed on 4 January 2027", text)
 
+    def test_a_failure_that_went_away_by_itself_is_not_a_fix(self):
+        self.start(was=("older", A), old=("older", A), flaky=("pass", A), moved=("pass", A), real=("pass", A))
+        self.check(was=(A, "pass"), old=(A, "older"), flaky=(A, "older"), moved=(B, "older"), real=(A, "older"))
+        self.check(date="2027-01-04", was=(A, "pass"), old=(A, "pass"), flaky=(A, "pass"), moved=(B, "pass"), real=(A, "older"))
+        self.check(date="2027-01-11", was=(C, "pass"), old=(C, "pass"), flaky=(C, "pass"), moved=(C, "pass"), real=(C, "pass"))
+        self.assertEqual(C, self.projects()["a/moved"]["now"][1])
+        self.assertEqual(["a/real"], [repo for repo, p in self.projects().items() if release_report.fixed(p)])
+
     def test_the_next_release_gets_its_own_report(self):
         self.start(one=("pass", A))
         self.check(one=(A, "update"))

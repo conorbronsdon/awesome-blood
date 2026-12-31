@@ -6,7 +6,7 @@ A release is only compared with the one before it on the same commit of a projec
 what we changed. Each project in the JSON has:
   package  the folder we check
   before   [result, commit] on the release before, or null if there was none
-  first    [result, commit] of the first answer on this release
+  first    [result, commit] of the first answer on this release. If that commit fails and passes on a later try, the pass
   now      [result, commit] of the newest answer on this release. A run where no result changed isn't recorded, so the
            project may have moved on since with the same result
   same     the newest result on this release for the commit in "before"
@@ -44,6 +44,8 @@ def record(root, version, date, lines, info, results):
         if not p or p["package"] != listed[repo][2]:
             continue
         if status in FOUND:
+            if status in PASSING and p.get("first") == ["older", commit]:
+                p["first"] = [status, commit]
             p.setdefault("first", [status, commit])
             p["now"] = [status, commit]
             p.pop("silent", None)
@@ -72,8 +74,13 @@ def kind(p):
 
 
 def fixed(p):
-    """It passes on this release, at another commit than the one that didn't pass on the release before, or when we first tried this one."""
-    return "now" in p and p["now"][0] in PASSING and any(old and old[0] == "older" and old[1] != p["now"][1] for old in (p["first"], p["before"]))
+    """It passes on this release, at another commit than the one that didn't pass on the release before, or when we first tried this one.
+
+    A commit that failed and then passed on this release wasn't fixed by a later one."""
+    if "now" not in p or p["now"][0] not in PASSING:
+        return False
+    failed = [p["first"], p["before"] if p.get("same") not in PASSING else None]
+    return any(old and old[0] == "older" and old[1] != p["now"][1] for old in failed)
 
 
 def day(date):
