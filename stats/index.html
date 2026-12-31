@@ -80,7 +80,7 @@ footer { margin-top: 1.4rem; display: grid; gap: .5rem; }
   <div id="tiles"></div>
   <div class="charts">
     <section class="card"><h2>New projects per day</h2><p class="soft">By the day the repository was created (UTC)</p><div class="plot" id="days"></div><details><summary>Show as a table</summary><div id="daysTable"></div></details></section>
-    <section class="card" id="languageCard"><h2>Stars on Blood itself</h2><p class="soft">github.com/anomalyco/blood, since its repository went up</p><div class="plot" id="language"></div><details><summary>Show as a table</summary><div id="languageTable"></div></details></section>
+    <section class="card" id="languageCard"><h2>Stars on Blood itself</h2><p class="soft">github.com/anomalyco/blood, since its repository went up. The line is straight between counts.</p><div class="plot" id="language"></div><details><summary>Show as a table</summary><div id="languageTable"></div></details></section>
     <section class="card wide"><h2>Projects by category</h2><p class="soft"><span id="since"></span>Pick one to filter the table. Many categories are a guess from the project's name and description.</p><div id="regions" style="margin-top:.7rem"></div></section>
     <section class="card wide" id="projects"><h2>Every project</h2>
       <div class="filters"><input id="find" type="search" placeholder="Find a project or owner" aria-label="Find a project or owner"><select id="region" aria-label="Category"></select></div>
@@ -93,6 +93,7 @@ footer { margin-top: 1.4rem; display: grid; gap: .5rem; }
 </main>
 <footer class="soft">
   <p>Counts public GitHub repositories that are at least half Blood and were created since 12 December 2026, when Blood's own repository went up, and the projects on our list. The first release came on 22 December. We haven't tried or reviewed most of these projects, and stars don't show how much a project is used.</p>
+  <p id="starNote" hidden></p>
   <p id="lineNote" hidden>Files and lines include tests and code copied from other projects.</p>
   <p>Data: <a href="https://blood-watch.kit-langton.workers.dev">Blood Watch</a>, GitHub and the <a href="https://github.com/ExtraBinoss/awesome-blood">ExtraBinoss catalog</a>. The files are <a href="https://github.com/conorbronsdon/awesome-blood/tree/main/map">in our repository</a>.</p>
 </footer>
@@ -103,10 +104,16 @@ const START = Date.UTC(2026, 11, 12), RELEASE = 10, VALID = /^[A-Za-z0-9-]{1,39}
 const $ = id => document.getElementById(id), num = n => n.toLocaleString('en-US');
 const short = n => n >= 10000 ? num(Math.round(n / 1000)) + 'K' : num(n);
 const date = (ms, long) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: long ? 'long' : 'short', ...(long && { year: 'numeric' }), timeZone: 'UTC' });
+const full = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const ofDay = d => START + d * 864e5;
 function make(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
 function draw(svg, tag, at, text) { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in at) e.setAttribute(k, at[k]); if (text !== undefined) e.textContent = text; svg.append(e); return e; }
-async function get(path, needed) { const r = await fetch(path, { cache: 'no-cache' }); if (r.ok) return r.text(); if (needed) throw new Error(path); return ''; }
+async function get(path, needed) {
+  try { const r = await fetch(path, { cache: 'no-cache' }); if (r.ok) return await r.text(); } catch (e) { console.warn(e); }
+  if (needed) throw new Error(path);
+  return '';
+}
+function version(text) { try { return String(JSON.parse(text).blood || ''); } catch { return ''; } }
 const lines = text => text.split(/\r?\n/).filter(Boolean).map(l => l.split('\t'));
 
 function table(box, heads, rows) {
@@ -166,7 +173,7 @@ async function start() {
   if (!projects.length) throw new Error('projects.txt');
 
   $('when').textContent = `${date(end, true)}. Updated every Monday.`;
-  const list = lines(listText).slice(1), pass = list.filter(r => r[3] === 'pass').length, blood = checkedText ? JSON.parse(checkedText).blood : '';
+  const list = lines(listText).slice(1), pass = list.filter(r => r[3] === 'pass').length, blood = version(checkedText);
   const lately = projects.filter(p => p.hours * 36000 + START > end - 7 * 864e5).length, sum = projects.reduce((n, p) => n + p.stars, 0);
   const tile = (label, value, note) => { const c = make('div', undefined, 'card'); c.append(make('p', label, 'label'), make('p', value, 'value'), make('p', note, 'soft')); $('tiles').append(c); };
   tile('Projects', num(projects.length), 'not counting Blood itself');
@@ -178,11 +185,11 @@ async function start() {
   projects.forEach(p => { if (p.hours > 0) perDay[Math.min(days - 1, Math.floor(p.hours / 2400))]++; });
   const partial = whole < days, curve = lines(starText.replace(/ /g, '\t')).map(([h, s]) => [Number(h) / 2400, Number(s)]).filter(([d, s]) => d >= 0 && s >= 0);
   const top = perDay.indexOf(Math.max(...perDay));
-  table($('daysTable'), ['Day', 'New projects'], perDay.map((n, i) => [date(ofDay(i)) + (partial && i === days - 1 ? ' (so far)' : ''), num(n)]));
+  table($('daysTable'), ['Day', 'New projects'], perDay.map((n, i) => [full(ofDay(i)) + (partial && i === days - 1 ? ' (so far)' : ''), num(n)]));
   const starsAt = d => { let i = curve.findIndex(c => c[0] >= d); if (i < 0) return curve[curve.length - 1][1]; if (!i) return curve[0][1]; const [a, b] = [curve[i - 1], curve[i]]; return Math.round(a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0] || 1)); };
   const lastStar = curve.length ? curve[curve.length - 1] : null;
   if (curve.length < 2) $('languageCard').hidden = true;
-  else table($('languageTable'), ['Day', 'Stars at the end of it'], Array.from({ length: Math.ceil(lastStar[0]) }, (_, i) => [date(ofDay(i)) + (i + 1 > lastStar[0] ? ' (so far)' : ''), num(starsAt(Math.min(i + 1, lastStar[0])))]));
+  else table($('languageTable'), ['Counted at (UTC)', 'Stars'], curve.map(([d, s]) => [`${full(ofDay(d))}, ${new Date(ofDay(d)).toISOString().slice(11, 16)}`, num(s)]));
   const charts = () => {
     chart($('days'), `New Blood projects per day. The most was ${num(perDay[top])} on ${date(ofDay(top))}.`, days, Math.max(...perDay), {
       middle: true, count: days, near: d => Math.floor(d), draw(svg, x, y, floor) {
@@ -192,7 +199,7 @@ async function start() {
           draw(svg, 'path', { d: `M${l} ${floor}V${y(n) + r}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}V${floor}z`, fill: '#9b0a1d', opacity: partial && i === days - 1 ? .5 : 1 });
         });
         draw(svg, 'text', { x: x(top + .5), y: y(perDay[top]) - 6, 'text-anchor': 'middle', class: 'strong' }, num(perDay[top]));
-      } }, i => [i + .5, perDay[i], `${date(ofDay(i))}: ${num(perDay[i])} new${partial && i === days - 1 ? ' so far' : ''}`]);
+      } }, i => [i + .5, perDay[i], `${full(ofDay(i))}: ${num(perDay[i])} new${partial && i === days - 1 ? ' so far' : ''}`]);
     if (curve.length < 2) return;
     const steps = Math.max(2, Math.ceil(lastStar[0] * 4)), when = i => Math.min(lastStar[0], i / 4);
     chart($('language'), `Stars on Blood: ${num(lastStar[1])} on ${date(ofDay(lastStar[0]))}.`, Math.max(lastStar[0], 1), lastStar[1], {
@@ -202,7 +209,7 @@ async function start() {
         draw(svg, 'path', { d: path, fill: 'none', stroke: '#9b0a1d', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
         draw(svg, 'circle', { cx: x(lastStar[0]), cy: y(lastStar[1]), r: 5, fill: '#9b0a1d', stroke: '#fbf7f0', 'stroke-width': 2 });
         draw(svg, 'text', { x: x(lastStar[0]) - 10, y: y(lastStar[1]) - 4, 'text-anchor': 'end', class: 'strong' }, num(lastStar[1]));
-      } }, i => [when(i), starsAt(when(i)), `${date(ofDay(when(i)))}: about ${num(starsAt(when(i)))} stars`]);
+      } }, i => [when(i), starsAt(when(i)), `${full(ofDay(when(i)))}: about ${num(starsAt(when(i)))} stars`]);
   };
 
   const counts = REGIONS.map((_, i) => projects.filter(p => p.region === i).length), most = Math.max(...counts);
@@ -222,9 +229,10 @@ async function start() {
   $('regions').append(...bars);
 
   const any = key => projects.some(p => p[key] !== null && p[key] !== '');
-  const columns = [['name', 'Project', 1], ['region', 'Category', 1], ['stars', 'Stars', -1], ['gained', 'New stars', -1], ['forks', 'Forks', -1], ['files', 'Files', -1], ['lines', 'Lines', -1], ['hours', 'Created', -1], ['pushed', 'Last push', -1]]
+  const columns = [['name', 'Project', 1], ['region', 'Category', 1], ['stars', 'Stars', -1], ['gained', 'Star change', -1], ['forks', 'Forks', -1], ['files', 'Files', -1], ['lines', 'Lines', -1], ['hours', 'Created', -1], ['pushed', 'Last push', -1]]
     .filter(([key]) => !['gained', 'forks', 'files', 'lines', 'pushed'].includes(key) || any(key));
   $('lineNote').hidden = !any('lines');
+  if (before && any('gained')) { $('starNote').textContent = `Star change is since ${date(Date.parse(before[0]), true)}, the update before this one.`; $('starNote').hidden = false; }
   let sort = 'stars', way = -1, many = 100;
   const value = (p, key) => key === 'name' ? p.name.toLowerCase() : key === 'region' ? REGIONS[p.region] : p[key];
   columns.forEach(([key, title, first], i) => {
@@ -248,8 +256,8 @@ async function start() {
         const td = make('td', undefined, key === 'region' ? 'words' : '');
         if (key === 'name') td.append(Object.assign(make('a', p.name), { href: 'https://github.com/' + p.name }));
         else if (key === 'region') td.textContent = REGIONS[p.region];
-        else if (key === 'hours') td.textContent = p.hours > 0 ? date(p.hours * 36000 + START) : 'By 12 Dec';
-        else if (key === 'pushed') td.textContent = p.pushed ? date(Date.parse(p.pushed)) : '';
+        else if (key === 'hours') td.textContent = p.hours > 0 ? full(p.hours * 36000 + START) : 'By 12 Dec 2026';
+        else if (key === 'pushed') td.textContent = p.pushed ? full(Date.parse(p.pushed)) : '';
         else td.textContent = p[key] === null ? '' : key === 'gained' && p[key] > 0 ? '+' + num(p[key]) : num(p[key]);
         tr.append(td);
       });
