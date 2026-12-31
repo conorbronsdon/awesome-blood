@@ -89,7 +89,7 @@ class Report(unittest.TestCase):
         self.assertNotIn("silent", self.projects()["a/slow"])
         self.check(date="2027-01-11", slow=(B, "timed-out"))
         self.assertEqual({"slow": "stopped"}, self.kinds())
-        self.assertIn("Each project counts by the last answer we got from it.", self.page())
+        self.assertIn("The counts use the last answer we got", self.page())
 
     def test_no_result_on_the_release_before(self):
         self.start(["quiet"], quiet=("pass", A), fresh=("untested", "-"))
@@ -105,6 +105,7 @@ class Report(unittest.TestCase):
         self.assertEqual({"a/stop", "a/old", "a/moved"}, {repo for repo, p in self.projects().items() if release_report.fixed(p)})
         text = self.page()
         self.assertIn("<h2>Fixed: 3</h2>", text)
+        self.assertIn("<h2>Stopped passing: 1</h2>", text)  # What the release did to the old commit stays.
         self.assertIn("We tried another commit later, and it passes: ", text)
         self.assertIn("First tried on 31 December 2026, last changed on 4 January 2027", text)
 

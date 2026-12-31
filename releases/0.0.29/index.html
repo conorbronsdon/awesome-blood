@@ -39,7 +39,7 @@ li { overflow-wrap: anywhere; }
 <main>
 <h1>What changed with Blood 0.0.29?</h1>
 <p>We tried the same commit of 65 projects that passed <code>blood check</code> on Blood 0.0.28. On 0.0.29, 30 pass as published, 19 pass after <code>blood pkg update</code>, and 16 don't pass.</p>
-<p class="soft">First tried on 31 December 2026, all on Linux. Each project counts by the last answer we got from it. A result here says nothing about a project's quality. It may work well on the release it was written for.</p>
+<p class="soft">First tried on 31 December 2026, all on Linux. A result here says nothing about a project's quality. It may work well on the release it was written for.</p>
 <section class="card">
 <h2>Is your project here?</h2>
 <p>In your package's folder, try the update command first. It was enough for 19 of the 35 projects that don't pass as published:</p>
@@ -51,7 +51,7 @@ blood check --all-errors</pre>
 </section>
 <section class="card">
 <h2>Stopped passing: 16</h2>
-<p class="soft">These passed on 0.0.28. The same commit doesn't pass on 0.0.29, even after <code>blood pkg update</code> if Blood asked for it.</p>
+<p class="soft">These passed on 0.0.28. The same commit doesn't pass on 0.0.29, even after <code>blood pkg update</code> if Blood asked for it. A dependency that couldn't be downloaded would look the same to us.</p>
 <ul>
 <li><a href="../../projects/afomera/fullbleed/">afomera/fullbleed</a>, at commit <a href="https://github.com/afomera/fullbleed/tree/6f2cf0b40ce8">6f2cf0b</a>. On 0.0.28 it needed <code>blood pkg update</code></li>
 <li><a href="../../projects/alex-hjkl/blood-mpv/">alex-hjkl/blood-mpv</a>, at commit <a href="https://github.com/alex-hjkl/blood-mpv/tree/60cc5d701e5b">60cc5d7</a></li>
@@ -103,7 +103,7 @@ blood check --all-errors</pre>
 </section>
 <section class="card">
 <h2>Not compared</h2>
-<p>We can't tell what the release did to these:</p>
+<p>We can't tell what the release did to these. The counts use the last answer we got:</p>
 <ul>
 <li>45 projects were at another commit by the time we tried 0.0.29. 21 pass, 11 pass after an update and 13 don't pass. 9 of those that don't pass did on 0.0.28, and either the release or the project's own changes could be why.</li>
 <li>10 projects don't pass on either release, at the same commit.</li>

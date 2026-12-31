@@ -122,7 +122,7 @@ def body(report, others):
     older = "".join(f'<a href="../{r["blood"]}/">Blood {r["blood"]}</a>' for r in others)
     return f"""<h1>What changed with Blood {blood}?</h1>
 <p>We tried the same commit of {count(compared, "project", "projects")} that passed <code>blood check</code> on Blood {before}. On {blood}, {size["kept"]} pass as published, {size["update"]} pass after <code>blood pkg update</code>, and {size["stopped"]} don't pass.</p>
-<p class="soft">{dates}, all on Linux. Each project counts by the last answer we got from it. A result here says nothing about a project's quality. It may work well on the release it was written for.</p>
+<p class="soft">{dates}, all on Linux. A result here says nothing about a project's quality. It may work well on the release it was written for.</p>
 <section class="card">
 <h2>Is your project here?</h2>
 <p>In your package's folder, try the update command first. It was enough for {size["update"]} of the {size["update"] + size["stopped"]} projects that don't pass as published:</p>
@@ -134,7 +134,7 @@ blood check --all-errors</pre>
 </section>
 <section class="card">
 <h2>Stopped passing: {size["stopped"]}</h2>
-<p class="soft">These passed on {before}. The same commit doesn't pass on {blood}, even after <code>blood pkg update</code> if Blood asked for it.</p>
+<p class="soft">These passed on {before}. The same commit doesn't pass on {blood}, even after <code>blood pkg update</code> if Blood asked for it. A dependency that couldn't be downloaded would look the same to us.</p>
 {items(groups["stopped"], stopped)}</section>
 <section class="card">
 <h2>Only need <code>blood pkg update</code>: {size["update"]}</h2>
@@ -146,7 +146,7 @@ blood check --all-errors</pre>
 {items({repo: p for repo, p in projects.items() if fixed(p)}, lambda repo, p: f", at commit {commit(repo, p['now'][1])}")}</section>
 <section class="card">
 <h2>Not compared</h2>
-<p>We can't tell what the release did to these:</p>
+<p>We can't tell what the release did to these. The counts use the last answer we got:</p>
 <ul>
 <li>{count(size["changed"], "project was", "projects were")} at another commit by the time we tried {blood}. {now.count("pass")} pass, {now.count("update")} pass after an update and {now.count("older")} don't pass. {lost} of those that don't pass did on {before}, and either the release or the project's own changes could be why.</li>
 <li>{count(size["neither"], "project doesn't", "projects don't")} pass on either release, at the same commit.</li>
