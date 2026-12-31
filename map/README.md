@@ -56,7 +56,7 @@ Is your project in the wrong place? Add a line to [regions.tsv](regions.tsv) and
 
 ## Change a sub-category
 
-The larger regions are divided into sub-categories, which are the filter buttons in each region's list. They live in [subcategories.tsv](subcategories.tsv). Each line has a region, a sub-category and the words that sort a project into it, with a tab between the three.
+The larger regions are divided into sub-categories, which are the filter buttons in each region's list and the names you see on the whale when you zoom in. On the live map, the projects of a sub-category trade places within their region so that they are together, which is why a project can sit elsewhere in the picture and the film. They live in [subcategories.tsv](subcategories.tsv). Each line has a region, a sub-category and the words that sort a project into it, with a tab between the three.
 
 - **Your project is in the wrong one:** add its `owner/name` to the words of the right line. That beats every word.
 - **A word is missing:** add it to the line. A phrase works too, and `*` stands for any letters, so `synth*` finds "synthesizer". Plurals are found without it.
