@@ -746,10 +746,23 @@ fn still(end: f32) -> Show {
 
 fn place(p: V3) -> str { "${(p.x * 1000.0f32).to_i64()} ${(p.y * 1000.0f32).to_i64()} ${(p.z * 1000.0f32).to_i64()}" }
 
-// The vessels for index.html, which draws them again: where the heart is, then a line for each vessel, the big arteries first.
+// The vessels for index.html, which draws them again: where the heart is, the number of big arteries and the check number of projects.txt, then a line for each vessel, the big arteries first.
 // Each line says at which point of the tree it starts, how many pieces it has, and the bend and end of its curve in thousandths.
-fn curves(t: Tree) -> str {
-    let out = "${place(t.nodes[0].p)}\n"
+// A number that is different for a different projects.txt. The page checks it, so that it never puts a name on another project's vessel.
+fn check_of(text: str) -> u64 {
+    let h: u64 = 2166136261
+    for i in 0..text.len() { if text.byte(i) != 13 { h = (h ^ text.byte(i).to_u64()) * 16777619 % 4294967296 } }
+    h
+}
+
+test "check number" {
+    assert check_of("") == 2166136261
+    assert check_of("foobar") == 3214735720
+    assert check_of("foo\r\nbar") == check_of("foo\nbar")
+}
+
+fn curves(t: Tree, check: u64) -> str {
+    let out = "${place(t.nodes[0].p)} ${t.branches.len() - t.tips.len()} $check\n"
     for b in t.branches { out.push("${b.from} ${b.steps} ${place(b.ctrl)} ${place(b.to)}\n") }
     out
 }
@@ -1287,15 +1300,17 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
         let gs = load_glyphs(std.sys.Fs.read_text("../art/glyphs.txt")?)?
         // Hours from 12 December 2026 to the snapshot.
         let end = std.num.parse_i64(std.sys.Fs.read_text("hours.txt")?.trim())?.to_f32() / 100.0f32
-        let ps = load(std.sys.Fs.read_text("projects.txt")?)?
+        let list = std.sys.Fs.read_text("projects.txt")?
+        let ps = load(list)?
         let t = vessels(ps)
         let show = still(end)
         if a[0] == "still" {
             std.sys.Fs.write("${a[1]}/map.png", png(poster(gs, ps, t, show, w, ss)))?
             std.sys.Fs.write("${a[1]}/tips.txt", std.bytes.of_str(tips(t, show.yaw)))?
-            std.sys.Fs.write("${a[1]}/vessels.txt", std.bytes.of_str(curves(t)))?
+            std.sys.Fs.write("${a[1]}/vessels.txt", std.bytes.of_str(curves(t, check_of(list))))?
         } else {
             let stops = load_stops(std.sys.Fs.read_text("film.tsv")?, ps)?
+            assert stops.len() > 0
             let f = std.num.parse_u64(a[4])?
             let step = std.num.parse_u64(a[5])?
             let last = std.num.parse_u64(a[6])?
