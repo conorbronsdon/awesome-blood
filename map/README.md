@@ -16,7 +16,7 @@ mkdir -p frames
 ./bloodmap frames 1920 2 599 1 599
 ```
 
-That writes the finished picture to `frames/00599.png`. The numbers are the width, the smoothing, the first frame, the step and the last frame.
+That writes the finished picture to `frames/00599.png`, and where each vessel ends to `frames/tips.txt`, in the same order as `projects.txt`. [index.html](index.html) uses both to find a project in the picture. The numbers are the width, the smoothing, the first frame, the step and the last frame.
 
 For the 20-second film, in which the whale grows from the compiler's first day, draw every frame and join them with [ffmpeg](https://ffmpeg.org). It takes about 10 minutes on one core:
 

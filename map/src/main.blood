@@ -456,11 +456,27 @@ const NAMES: [str; 9] = ["AI and agents", "Audio, video and design", "Libraries"
 const LX: [f32; 9] = [190.0, 90.0, 640.0, 1010.0, 300.0, 1290.0, 1560.0, 1500.0, 1010.0]
 const LY: [f32; 9] = [330.0, 790.0, 280.0, 880.0, 900.0, 790.0, 690.0, 170.0, 300.0]
 
+// Where the picture is seen from. `big` is 1 for a picture 1920 wide.
+fn eye(yaw: f32, big: f32) -> Eye {
+    let pitch = 0.16f32
+    Eye { cy: std.f32.cos(yaw), sy: std.f32.sin(yaw), cp: std.f32.cos(pitch), sp: std.f32.sin(pitch), k: 99.0f32 * big, ox: 925.0f32 * big, oy: 575.0f32 * big }
+}
+
+// Where each project's vessel ends, one line each in the order of projects.txt, as hundredths of a percent of the picture's width and height.
+fn tips(t: Tree, yaw: f32) -> str {
+    let e = eye(yaw, 1.0f32)
+    let out = ""
+    for tip in t.tips {
+        let s = look(e, t.nodes[tip].p)
+        out.push("${(s.x / 1920.0f32 * 10000.0f32).to_i64()}\t${(s.y / 1080.0f32 * 10000.0f32).to_i64()}\n")
+    }
+    out
+}
+
 fn frame(gs: Vec<Glyph>, ps: Vec<Project>, t: Tree, show: Show, w: u64, ss: u64) -> Canvas {
     let h = w * 9 / 16
     let big = (w * ss).to_f32() / 1920.0f32
-    let pitch = 0.16f32
-    let e = Eye { cy: std.f32.cos(show.yaw), sy: std.f32.sin(show.yaw), cp: std.f32.cos(pitch), sp: std.f32.sin(pitch), k: 99.0f32 * big, ox: 925.0f32 * big, oy: 575.0f32 * big }
+    let e = eye(show.yaw, big)
     let c = shrink(creature(ps, t, show, e, w * ss, h * ss), ss)
     let ink = v3(0.020f32, 0.008f32, 0.010f32)
     let soft = v3(0.13f32, 0.085f32, 0.075f32)
@@ -583,6 +599,7 @@ fn film(f: u64, end: f32) -> Show {
 }
 
 // bloodmap OUT WIDTH SAMPLES FIRST STEP LAST: writes OUT/00000.png and so on, at 30 frames a second.
+// OUT/tips.txt says where the vessels end in the last picture.
 pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
     provide { std.sys.Host } {
         let a = std.os.args()
@@ -602,5 +619,6 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
             std.sys.Fs.write("${a[0]}/${name[1..6]}.png", png(c))?
             f += step
         }
+        std.sys.Fs.write("${a[0]}/tips.txt", std.bytes.of_str(tips(t, film(last, end).yaw)))?
     }
 }

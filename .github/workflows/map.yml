@@ -30,6 +30,7 @@ jobs:
           mkdir "$RUNNER_TEMP/frames"
           "$RUNNER_TEMP/bloodmap" "$RUNNER_TEMP/frames" 1920 2 599 1 599
           cwebp -quiet -q 90 "$RUNNER_TEMP/frames/00599.png" -o map.webp
+          cp "$RUNNER_TEMP/frames/tips.txt" tips.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: map
@@ -39,6 +40,7 @@ jobs:
             map/history.tsv
             map/TRACKER.md
             map/map.webp
+            map/tips.txt
 
   publish:
     needs: draw
@@ -57,7 +59,7 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add map/projects.txt map/hours.txt map/history.tsv map/TRACKER.md map/map.webp
+          git add map/projects.txt map/hours.txt map/history.tsv map/TRACKER.md map/map.webp map/tips.txt
           git commit -q -m "Update the ecosystem map"
           # A submission or the weekly check can land first. Neither touches these files.
           for _ in 1 2 3; do

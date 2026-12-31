@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>Blood project map</title>
+<style>
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #14090b; background: #efe6d6; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: linear-gradient(#efe6d6, #d8ccb9); }
+main { width: min(100%, 1920px); margin: auto; padding: 1rem clamp(.75rem, 2vw, 2rem) 2rem; }
+h1 { font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 0 0 .35rem; }
+p { line-height: 1.45; }
+.intro { margin: 0 0 1rem; }
+.controls { display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); gap: 1rem 2rem; align-items: start; margin-bottom: 1rem; }
+label { display: block; font-weight: 700; margin-bottom: .35rem; }
+input, button { font: inherit; }
+input { width: 100%; border: 1px solid #62474a; border-radius: .3rem; background: #fffaf2; padding: .7rem; color: inherit; }
+button { cursor: pointer; color: inherit; }
+:focus-visible { outline: 3px solid #9b0a1d; outline-offset: 3px; }
+#results { margin: .35rem 0 0; padding: 0; list-style: none; max-height: 19rem; overflow-y: auto; }
+#results:empty { display: none; }
+#results button { display: flex; justify-content: space-between; gap: 1rem; width: 100%; padding: .55rem .7rem; text-align: left; background: #fffaf2; border: 0; border-bottom: 1px solid #d8ccb9; overflow-wrap: anywhere; }
+#results button:hover, #results button:focus-visible { background: #ead6ca; }
+#results span:last-child { white-space: nowrap; color: #67484a; font-size: .85rem; }
+.detail { border-left: 3px solid #9b0a1d; padding: 0 0 0 1rem; min-width: 0; }
+.detail:empty { display: none; }
+.detail h2 { font-size: 1.2rem; margin: 0 0 .4rem; overflow-wrap: anywhere; }
+.detail p { margin: .35rem 0; overflow-wrap: anywhere; }
+a { color: #85091a; text-underline-offset: .15em; }
+.copy { margin-top: .45rem; background: #9b0a1d; color: white; border: 1px solid #780719; border-radius: .3rem; padding: .45rem .75rem; }
+#message { min-height: 1.5em; margin: .35rem 0 0; font-size: .9rem; }
+.map { position: relative; width: 100%; line-height: 0; overflow: hidden; background: #d8ccb9; }
+.map img { display: block; width: 100%; height: auto; transition: filter .2s; }
+.map.selected img { filter: brightness(.82); }
+.map.interactive { cursor: crosshair; }
+.ring { position: absolute; width: clamp(22px, 2.7vw, 44px); aspect-ratio: 1; border: 3px solid #fffaf2; border-radius: 50%; box-shadow: 0 0 0 3px #9b0a1d, 0 0 12px 4px #14090b; transform: translate(-50%, -50%); pointer-events: none; animation: pulse 1.5s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: translate(-50%, -50%) scale(1.3); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (max-width: 700px) { .controls { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Find a Blood project</h1>
+<p class="intro">Each vessel in this whale ends in one public project written mostly in Blood. Search for one, or select a vessel's end. See also the <a href="https://github.com/conorbronsdon/awesome-blood">list of projects we check</a> and <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/map/TRACKER.md">what's new and growing</a>.</p>
+<div class="controls">
+  <div>
+    <label for="search">Project name</label>
+    <input id="search" type="search" autocomplete="off" placeholder="owner/repo" disabled aria-describedby="message">
+    <ul id="results" aria-label="Search results"></ul>
+    <p id="message" role="status" aria-live="polite">Loading projects.</p>
+  </div>
+  <section id="detail" class="detail" aria-label="Selected project"></section>
+</div>
+<div id="map" class="map">
+  <img src="map.webp" alt="A whale filled with blood vessels. Each vessel ends at a Blood project, grouped by region." width="1920" height="1080">
+  <span id="ring" class="ring" hidden aria-hidden="true"></span>
+</div>
+</main>
+<script>
+(() => {
+  'use strict';
+  const regions = ['AI and agents', 'Audio, video and design', 'Libraries', 'Desktop and mobile apps',
+    'Developer and command-line tools', 'Web, data and networking', 'Systems and hardware', 'Games', 'Learning'];
+  const status = {
+    pass: 'Passes blood check as published.', update: 'Passes after blood pkg update.',
+    older: "Doesn't pass on this release on Linux. It may be fine on the release or system it was written for.", untested: 'Not checked.', other: 'Not a Blood program.'
+  };
+  const validName = /^[A-Za-z0-9-]{1,39}\/[\w.-]{1,100}$/;
+  const start = Date.UTC(2026, 11, 12);
+  const search = document.querySelector('#search');
+  const results = document.querySelector('#results');
+  const message = document.querySelector('#message');
+  const detail = document.querySelector('#detail');
+  const map = document.querySelector('#map');
+  const ring = document.querySelector('#ring');
+  let projects = [], tips = null, curated = new Map(), snapshot = null, curatedAvailable = false;
+  const lines = text => text.replace(/\r/g, '').replace(/\n$/, '').split('\n');
+  const date = value => new Date(start + value * 36000).toISOString().slice(0, 10);
+  const get = async path => {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error('Could not load ' + path);
+    return response.text();
+  };
+  function link(text, href) {
+    const a = document.createElement('a');
+    a.textContent = text;
+    a.href = href;
+    return a;
+  }
+  function paragraph(text) {
+    const p = document.createElement('p');
+    p.textContent = text;
+    detail.append(p);
+    return p;
+  }
+  function show(project) {
+    detail.replaceChildren();
+    ring.hidden = true;
+    map.classList.remove('selected');
+    if (!project) return;
+    const heading = document.createElement('h2');
+    heading.append(link(project.name, 'https://github.com/' + project.name));
+    detail.append(heading);
+    paragraph('Region: ' + regions[project.region]);
+    paragraph('Created: ' + date(project.hours) + ' UTC');
+    paragraph('Stars' + (snapshot === null ? '' : ' as of ' + date(snapshot) + ' UTC') + ': ' + project.stars.toLocaleString());
+    const entry = curated.get(project.name.toLowerCase());
+    if (entry) {
+      paragraph(entry.description);
+      paragraph('Check: ' + (status[entry.status] || 'Not checked.'));
+      paragraph('').append(link('See the curated list', 'https://github.com/conorbronsdon/awesome-blood/blob/main/README.md'));
+    } else if (curatedAvailable) {
+      paragraph('').append(link('Author? Add this project to the list', 'https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md'));
+    }
+    paragraph('').append(link('Wrong region? Fix it', 'https://github.com/conorbronsdon/awesome-blood/blob/main/map/regions.tsv'));
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'copy';
+    copy.textContent = 'Copy link';
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(location.href); message.textContent = 'Link copied.'; }
+      catch { message.textContent = 'Could not copy. Copy the address from your browser.'; }
+    });
+    detail.append(copy);
+    if (tips) {
+      const [x, y] = tips[project.index];
+      ring.style.left = (x / 100) + '%';
+      ring.style.top = (y / 100) + '%';
+      ring.hidden = false;
+      map.classList.add('selected');
+    }
+  }
+  function select(project) {
+    results.replaceChildren();
+    search.value = project.name;
+    if (location.hash.slice(1) !== project.name) location.hash = project.name;
+    else show(project);
+    message.textContent = 'Selected ' + project.name + '.';
+  }
+  function fromHash() {
+    let name;
+    try { name = decodeURIComponent(location.hash.slice(1)); } catch { name = location.hash.slice(1); }
+    results.replaceChildren();
+    if (!name) { show(null); search.value = ''; message.textContent = ''; return; }
+    const project = projects.find(p => p.name.toLowerCase() === name.toLowerCase());
+    search.value = name;
+    show(project);
+    message.textContent = project ? 'Selected ' + project.name + '.' :
+      'This project is not in this snapshot. The map covers public repositories at least half Blood created since 12 December 2026.';
+  }
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    results.replaceChildren();
+    if (!query) { message.textContent = ''; return; }
+    const rank = p => p.short === query ? 0 : p.short.startsWith(query) ? 1 : 2;
+    const matches = projects.filter(p => p.name.toLowerCase().includes(query))
+      .sort((a, b) => rank(a) - rank(b) || b.stars - a.stars || a.name.localeCompare(b.name));
+    for (const project of matches.slice(0, 20)) {
+      const li = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      const name = document.createElement('span');
+      const stars = document.createElement('span');
+      name.textContent = project.name;
+      stars.textContent = project.stars.toLocaleString() + ' stars';
+      button.append(name, stars);
+      button.addEventListener('click', () => select(project));
+      li.append(button);
+      results.append(li);
+    }
+    message.textContent = matches.length ? matches.length.toLocaleString() + (matches.length === 1 ? ' match.' : ' matches.') + (matches.length > 20 ? ' Showing 20.' : '') : 'No matches.';
+  }
+  search.addEventListener('input', filter);
+  search.addEventListener('keydown', event => {
+    const first = results.querySelector('button');
+    if (first && event.key === 'ArrowDown') { event.preventDefault(); first.focus(); }
+    if (first && event.key === 'Enter') { event.preventDefault(); first.click(); }
+  });
+  results.addEventListener('keydown', event => {
+    const buttons = Array.from(results.querySelectorAll('button'));
+    const index = buttons.indexOf(document.activeElement);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const next = index + (event.key === 'ArrowDown' ? 1 : -1);
+      if (next < 0) search.focus(); else buttons[Math.min(next, buttons.length - 1)].focus();
+    }
+  });
+  map.addEventListener('click', event => {
+    if (!tips) return;
+    const rect = map.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.width;
+    let nearest = null, distance = .03;
+    for (const project of projects) {
+      const tip = tips[project.index];
+      const d = Math.hypot(x - tip[0] / 10000, y - tip[1] / 10000 * rect.height / rect.width);
+      if (d <= distance) { distance = d; nearest = project; }
+    }
+    if (nearest) select(nearest);
+  });
+  window.addEventListener('hashchange', fromHash);
+  async function init() {
+    try {
+      const [projectText, tipText, hoursText, curatedText] = await Promise.all([
+        get('projects.txt'), get('tips.txt').catch(() => null), get('hours.txt').catch(() => null),
+        get('../projects.tsv').catch(() => null)
+      ]);
+      const rows = lines(projectText);
+      projects = rows.map((row, index) => {
+        const [region, hours, stars, name] = row.split('\t');
+        return { region: Number(region), hours: Number(hours), stars: Number(stars), name, index,
+          short: (name || '').split('/')[1]?.toLowerCase() };
+      }).filter(p => validName.test(p.name || '') && Number.isInteger(p.region) && p.region >= 0 && p.region < regions.length &&
+        Number.isFinite(p.hours) && Number.isFinite(p.stars));
+      if (tipText !== null) {
+        const parsed = lines(tipText).map(row => row.split('\t').map(Number));
+        if (parsed.length === rows.length && parsed.every(t => t.length === 2 && t.every(n => Number.isFinite(n) && n >= 0 && n <= 10000))) {
+          tips = parsed;
+          map.classList.add('interactive');
+        }
+      }
+      if (hoursText !== null && hoursText.trim() && Number.isFinite(Number(hoursText))) snapshot = Number(hoursText);
+      if (curatedText !== null) {
+        curatedAvailable = true;
+        const table = lines(curatedText).map(row => row.split('\t'));
+        const header = table.shift();
+        for (const row of table) {
+          const name = row[header.indexOf('repo')];
+          if (validName.test(name || '')) curated.set(name.toLowerCase(), {
+            description: row[header.indexOf('description')] || '', status: row[header.indexOf('status')]
+          });
+        }
+      }
+      search.disabled = false;
+      fromHash();
+      if (matchMedia('(min-width: 701px)').matches && !location.hash) search.focus();
+    } catch {
+      message.textContent = 'Could not load the project list. Please try again later.';
+    }
+  }
+  init();
+})();
+</script>
+</body>
+</html>
