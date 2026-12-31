@@ -188,12 +188,26 @@ def ranking(rows, value, heading):
     return f"| Project | Region | {heading} |\n| --- | --- | ---: |\n{lines}"
 
 
+def details(rows, repos, old):
+    """More about each project, for the stats page. A field is empty when Blood Watch doesn't have it."""
+    more = {text_or_empty(r.get("name")).lower(): r for r in repos if isinstance(r, dict)}
+    out = ["name\tfiles\tlines\tforks\tpushed\tnew_stars\n"]
+    for r in rows:
+        key = r["name"].lower()
+        info = more.get(key, {})
+        counts = [info[k] if type(info.get(k)) is int and info[k] >= 0 else "" for k in ("files", "lines", "forks")]
+        pushed = text_or_empty(info.get("pushedAt"))[:10]
+        out.append("\t".join(map(str, [r["name"], *counts, pushed if re.fullmatch(r"\d{4}-\d\d-\d\d", pushed, re.ASCII) else "",
+                                       r["stars"] - old[key][1] if key in old else ""])) + "\n")
+    return "".join(out)
+
+
 def tracker(rows, day, old, before):
     counts = collections.Counter(r["region"] for r in rows)
     then = {int(k): int(v) for k, v in zip(range(len(REGIONS)), before[2:])} if before else {}
     since = f" since {before[0]}" if before else ""
     out = [f"# Blood ecosystem tracker\n\n**{len(rows):,} projects on {day.day} {day:%B %Y}.** ",
-           "Updated every Monday from public data.\n\n[![The Blood ecosystem drawn as the blood vessels of a whale](map.webp)](https://conorbronsdon.github.io/awesome-blood/map/)\n\n",
+           "Updated every Monday from public data. The [stats page](https://conorbronsdon.github.io/awesome-blood/stats/) has charts and every project.\n\n[![The Blood ecosystem drawn as the blood vessels of a whale](map.webp)](https://conorbronsdon.github.io/awesome-blood/map/)\n\n",
            "Looking for something that builds today? The [main list](../README.md) checks its projects against the current Blood release. This page doesn't.\n\n",
            "## By region\n\n| Region | Projects |" + (f" Change{since} |" if then else "") + "\n| --- | ---: |" + (" ---: |" if then else "") + "\n"]
     for k in sorted(range(len(REGIONS)), key=lambda k: -counts[k]):
@@ -267,6 +281,7 @@ def main():
     lines.append("\t".join(map(str, [today, len(rows), *(counts[k] for k in range(len(REGIONS)))])))
     history.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     (HERE / "projects.txt").write_text("".join(f"{r['region']}\t{r['hours']}\t{r['stars']}\t{r['name']}\n" for r in rows), encoding="utf-8", newline="\n")
+    (HERE / "details.tsv").write_text(details(rows, watch["repos"], old), encoding="utf-8", newline="\n")
     # Rounded down, so the map can't show the next day
     (HERE / "hours.txt").write_text(f"{int((now - START).total_seconds() // 36)}\n", encoding="utf-8", newline="\n")
     # The map doesn't need these, only the film does, so a problem with them doesn't stop the update

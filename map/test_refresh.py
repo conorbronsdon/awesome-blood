@@ -96,6 +96,16 @@ class Refresh(unittest.TestCase):
                     rows = self.ours(listed, {k: renamed[k] for _, k in listed}, [repo("a/chess")] + [repo(name, share=share) for name in seen])
                     self.assertEqual(set(rows), {"a/chess", expected})
 
+    def test_details_for_the_stats_page(self):
+        spec = importlib.util.spec_from_file_location("refresh", self.dir / "refresh.py")
+        refresh = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(refresh)
+        full = {**repo("a/chess", stars=9), "files": 3, "lines": 120, "forks": 2, "pushedAt": "2026-12-30T10:00:00Z"}
+        odd = {**repo("a/odd"), "files": True, "lines": -1, "forks": "2\t", "pushedAt": "2026-12-30\t<b>"}
+        rows = [{"name": "a/chess", "stars": 9}, {"name": "a/odd", "stars": 1}, {"name": "a/unseen", "stars": 3}]
+        self.assertEqual(refresh.details(rows, [full, odd, None], {"a/chess": (7, 4)}).splitlines(), [
+            "name\tfiles\tlines\tforks\tpushed\tnew_stars", "a/chess\t3\t120\t2\t2026-12-30\t5", "a/odd\t\t\t\t2026-12-30\t", "a/unseen\t\t\t\t\t"])
+
     def test_unsafe_names_and_text_stay_out(self):
         bad = ["a/b](http://x)", "a/b\tc", "a/b\n# c", "a|b/c", "a/<b>", "no-slash"]
         self.run_it([repo(n, stars=99) for n in bad] + [repo("a/good", description="[click](http://evil.example) <script>")])

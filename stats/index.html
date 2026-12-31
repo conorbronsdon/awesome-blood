@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Blood ecosystem stats: projects, stars and growth</title>
+<meta name="description" content="How the Blood programming language ecosystem is growing: new projects per day, stars, projects by category, and a sortable table of thousands of public Blood projects. Updated weekly.">
+<link rel="canonical" href="https://conorbronsdon.github.io/awesome-blood/stats/">
+<meta property="og:title" content="Blood ecosystem stats">
+<meta property="og:description" content="New projects per day, stars, categories and a sortable table of public Blood projects.">
+<meta property="og:image" content="https://conorbronsdon.github.io/awesome-blood/map/map.webp">
+<meta property="og:url" content="https://conorbronsdon.github.io/awesome-blood/stats/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../map/icon.svg">
+<style>
+:root { color-scheme: light; --ink: #14090b; --soft: #5d4644; --red: #9b0a1d; --card: #fbf7f0; --line: #d9ccc0; --hover: #efdcd2; font-family: Inter, system-ui, sans-serif; color: var(--ink); background: #efe6d6; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 72rem; padding: 1.5rem 1rem 3rem; line-height: 1.45; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); letter-spacing: -.025em; line-height: 1.1; }
+h2 { font-size: 1.1rem; }
+a { color: #85091a; text-underline-offset: .15em; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+nav { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-bottom: 1.4rem; }
+.soft { color: var(--soft); font-size: .92rem; }
+.card { background: var(--card); border-radius: .75rem; padding: 1.1rem 1.2rem; min-width: 0; }
+#when { margin-top: .4rem; }
+#tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 1.3rem 0 .8rem; }
+#tiles .label { color: var(--soft); font-size: .92rem; }
+#tiles .value { font-size: clamp(1.6rem, 3.4vw, 2.3rem); font-weight: 650; letter-spacing: -.02em; line-height: 1.2; }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.wide { grid-column: 1 / -1; }
+.plot { position: relative; margin-top: .8rem; }
+.plot svg { display: block; width: 100%; overflow: visible; }
+.plot text { font-size: 12px; fill: var(--soft); }
+.plot text.strong { fill: var(--ink); font-weight: 600; font-size: 13px; }
+.tip { position: absolute; z-index: 2; pointer-events: none; background: var(--ink); color: #fff; border-radius: .4rem; padding: .35rem .6rem; font-size: .85rem; white-space: nowrap; transform: translate(-50%, -100%); }
+details { margin-top: .7rem; font-size: .9rem; }
+summary { cursor: pointer; color: var(--soft); }
+details div { max-height: 16rem; overflow: auto; }
+.bar { display: grid; grid-template-columns: 15rem 1fr; align-items: center; gap: .8rem; width: 100%; padding: .3rem .4rem; border: 0; border-radius: .4rem; background: none; text-align: left; }
+.bar:hover, .bar[aria-pressed=true] { background: var(--hover); }
+.bar .track { display: flex; align-items: center; gap: .5rem; }
+.bar i { display: block; height: 1.1rem; background: var(--red); border-radius: 0 4px 4px 0; }
+.bar b { font-variant-numeric: tabular-nums; font-weight: 600; }
+.filters { display: flex; flex-wrap: wrap; gap: .6rem; margin: .9rem 0; }
+.filters input, .filters select { padding: .55rem .7rem; border: 1px solid #b9a79c; border-radius: .5rem; background: #fff; }
+.filters input { flex: 1 1 14rem; min-width: 0; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th, td { padding: .5rem .6rem; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+th { border-top: 0; font-weight: 600; }
+th:first-child, td:first-child, .words { text-align: left; }
+#rows td:first-child { white-space: normal; overflow-wrap: anywhere; min-width: 13rem; }
+#rows tr:hover { background: var(--hover); }
+th button { border: 0; background: none; padding: 0; font-weight: 600; }
+th button:hover { text-decoration: underline; }
+th[aria-sort] button { color: var(--red); }
+#more { margin-top: 1rem; padding: .6rem 1rem; border: 1px solid #b9a79c; border-radius: .5rem; background: none; }
+#more:hover { background: var(--hover); }
+footer { margin-top: 1.4rem; display: grid; gap: .5rem; }
+@media (max-width: 760px) {
+  #tiles, .charts { grid-template-columns: 1fr 1fr; }
+  .charts > * { grid-column: 1 / -1; }
+  .bar { grid-template-columns: 1fr; gap: .15rem; }
+}
+</style>
+</head>
+<body>
+<nav aria-label="Pages"><a href="../map/">The whale map</a><a href="https://github.com/conorbronsdon/awesome-blood">The list we check</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add your project</a></nav>
+<main>
+<h1>Blood ecosystem stats</h1>
+<p id="when" class="soft">Public projects written in the Blood programming language, updated every Monday.</p>
+<noscript><p>This page needs JavaScript. The <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/map/TRACKER.md">tracker</a> has the main tables without it.</p></noscript>
+<div id="all" hidden>
+  <div id="tiles"></div>
+  <div class="charts">
+    <section class="card"><h2>New projects per day</h2><p class="soft">By the day the repository was created (UTC)</p><div class="plot" id="days"></div><details><summary>Show as a table</summary><div id="daysTable"></div></details></section>
+    <section class="card" id="languageCard"><h2>Stars on Blood itself</h2><p class="soft">github.com/anomalyco/blood, since its repository went up. The line is straight between counts.</p><div class="plot" id="language"></div><details><summary>Show as a table</summary><div id="languageTable"></div></details></section>
+    <section class="card wide"><h2>Projects by category</h2><p class="soft"><span id="since"></span>Pick one to filter the table. Many categories are a guess from the project's name and description.</p><div id="regions" style="margin-top:.7rem"></div></section>
+    <section class="card wide" id="projects"><h2>Every project</h2>
+      <div class="filters"><input id="find" type="search" placeholder="Find a project or owner" aria-label="Find a project or owner"><select id="region" aria-label="Category"></select></div>
+      <p id="shown" class="soft" role="status"></p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Projects table"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
+      <button id="more" type="button">Show 100 more</button>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="soft">
+  <p>Counts public GitHub repositories that are at least half Blood and were created since 12 December 2026, when Blood's own repository went up, and the projects on our list. The first release came on 22 December. We haven't tried or reviewed most of these projects, and stars don't show how much a project is used.</p>
+  <p id="starNote" hidden></p>
+  <p id="lineNote" hidden>Files and lines include tests and code copied from other projects.</p>
+  <p>Data: <a href="https://blood-watch.kit-langton.workers.dev">Blood Watch</a>, GitHub and the <a href="https://github.com/ExtraBinoss/awesome-blood">ExtraBinoss catalog</a>. The files are <a href="https://github.com/conorbronsdon/awesome-blood/tree/main/map">in our repository</a>.</p>
+</footer>
+<script>
+'use strict';
+const REGIONS = ['AI and agents', 'Audio, video and design', 'Libraries', 'Desktop and mobile apps', 'Developer tools', 'Web, data and networks', 'Systems', 'Games', 'Learning'];
+const START = Date.UTC(2026, 11, 12), RELEASE = 10, VALID = /^[A-Za-z0-9-]{1,39}\/[\w.-]{1,100}$/;
+const $ = id => document.getElementById(id), num = n => n.toLocaleString('en-US');
+const short = n => n >= 10000 ? num(Math.round(n / 1000)) + 'K' : num(n);
+const date = (ms, long) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: long ? 'long' : 'short', ...(long && { year: 'numeric' }), timeZone: 'UTC' });
+const full = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const ofDay = d => START + d * 864e5;
+function make(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+function draw(svg, tag, at, text) { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in at) e.setAttribute(k, at[k]); if (text !== undefined) e.textContent = text; svg.append(e); return e; }
+async function get(path, needed) {
+  try { const r = await fetch(path, { cache: 'no-cache' }); if (r.ok) return await r.text(); } catch (e) { console.warn(e); }
+  if (needed) throw new Error(path);
+  return '';
+}
+function version(text) { try { return String(JSON.parse(text).blood || ''); } catch { return ''; } }
+const lines = text => text.split(/\r?\n/).filter(Boolean).map(l => l.split('\t'));
+
+function table(box, heads, rows) {
+  const t = make('table'), h = make('tr');
+  heads.forEach(x => h.append(Object.assign(make('th', x), { scope: 'col' })));
+  t.append(h, ...rows.map(r => { const tr = make('tr'); r.forEach(x => tr.append(make('td', x))); return tr; }));
+  box.replaceChildren(t);
+}
+function ticks(most) {
+  const rough = most / 3, p = 10 ** Math.floor(Math.log10(Math.max(rough, 1))), step = Math.max(1, [1, 2, 2.5, 5, 10].find(m => m * p >= rough) * p);
+  return Array.from({ length: Math.ceil(most / step) + 1 }, (_, i) => i * step);
+}
+// Axes, the first release, and a tooltip that follows the pointer or the arrow keys. `days` is how many days the chart covers, from the 12th.
+function chart(box, name, days, most, mark, tell) {
+  const w = Math.max(260, box.clientWidth), h = 230, left = 44, right = 14, top = 26, floor = h - 26;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', name); svg.setAttribute('tabindex', '0');
+  const scale = ticks(most), high = scale[scale.length - 1], x = d => left + d / days * (w - left - right), y = v => floor - v / high * (floor - top);
+  scale.forEach(v => { draw(svg, 'line', { x1: left, x2: w - right, y1: y(v), y2: y(v), stroke: '#d9ccc0' }); draw(svg, 'text', { x: left - 7, y: y(v) + 4, 'text-anchor': 'end' }, high >= 10000 ? (v ? num(v / 1000) + 'K' : '0') : num(v)); });
+  const middle = mark.middle ? .5 : 0, every = Math.ceil(days / Math.max(2, Math.floor((w - left) / 75)));
+  for (let d = 0; d < days; d += every) draw(svg, 'text', { x: x(d + middle), y: h - 6, 'text-anchor': d || middle ? 'middle' : 'start' }, date(ofDay(d)));
+  if (days > RELEASE) {
+    const at = x(RELEASE + (mark.middle ? 0 : mark.release));
+    draw(svg, 'line', { x1: at, x2: at, y1: top - 8, y2: floor, stroke: '#5d4644', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' });
+    draw(svg, 'text', { x: at - 6, y: top - 2, 'text-anchor': 'end' }, 'First release, 22 Dec');
+  }
+  mark.draw(svg, x, y, floor);
+  const tip = make('div', '', 'tip'), cross = draw(svg, 'line', { y1: top, y2: floor, stroke: '#14090b', visibility: 'hidden' });
+  tip.hidden = true;
+  let at = -1;
+  const show = i => {
+    at = Math.max(0, Math.min(mark.count - 1, i));
+    const [d, v, text] = tell(at), px = x(d);
+    cross.setAttribute('x1', px); cross.setAttribute('x2', px); cross.setAttribute('visibility', mark.middle ? 'hidden' : 'visible');
+    tip.textContent = text; tip.hidden = false;
+    const half = tip.offsetWidth / 2, k = box.clientWidth / w;
+    tip.style.left = Math.max(half, Math.min(box.clientWidth - half, px * k)) + 'px'; tip.style.top = Math.max(18, y(v) * k - 8) + 'px';
+  };
+  const hide = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); };
+  svg.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(); show(mark.near(((e.clientX - r.left) / r.width * w - left) / (w - left - right) * days)); });
+  svg.addEventListener('pointerleave', hide); svg.addEventListener('blur', hide); svg.addEventListener('focus', () => show(at < 0 ? mark.count - 1 : at));
+  svg.addEventListener('keydown', e => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (by) { e.preventDefault(); show(at + by); } });
+  box.replaceChildren(svg, tip);
+}
+
+async function start() {
+  const [projectText, hoursText, historyText, starText, listText, checkedText, detailText] = await Promise.all([
+    get('../map/projects.txt', true), get('../map/hours.txt', true), get('../map/history.tsv'), get('../map/stars.txt'), get('../projects.tsv'), get('../checked.json'), get('../map/details.tsv')]);
+  const end = Number(hoursText) * 36000 + START, whole = (end - START) / 864e5;
+  if (!(whole > 0)) throw new Error('hours.txt');
+  const details = new Map(lines(detailText).slice(1).map(r => [r[0].toLowerCase(), r.slice(1)]));
+  const cell = v => v === undefined || v === '' ? null : Number(v);
+  const projects = lines(projectText).map(([region, hours, stars, name]) => {
+    const [files, count, forks, pushed, gained] = details.get((name || '').toLowerCase()) || [];
+    return { name, region: Number(region), stars: Number(stars), hours: Number(hours), files: cell(files), lines: cell(count), forks: cell(forks), pushed: pushed || '', gained: cell(gained) };
+  }).filter(p => VALID.test(p.name || '') && REGIONS[p.region] && p.stars >= 0 && p.hours >= 0);
+  if (!projects.length) throw new Error('projects.txt');
+
+  $('when').textContent = `${date(end, true)}. Updated every Monday.`;
+  const list = lines(listText).slice(1), pass = list.filter(r => r[3] === 'pass').length, blood = version(checkedText);
+  const lately = projects.filter(p => p.hours * 36000 + START > end - 7 * 864e5).length, sum = projects.reduce((n, p) => n + p.stars, 0);
+  const tile = (label, value, note) => { const c = make('div', undefined, 'card'); c.append(make('p', label, 'label'), make('p', value, 'value'), make('p', note, 'soft')); $('tiles').append(c); };
+  tile('Projects', num(projects.length), 'not counting Blood itself');
+  tile('New in the last 7 days', num(lately), `${Math.round(lately / projects.length * 100)}% of all projects`);
+  tile('Stars on all of them', num(sum), `${num(projects.filter(p => p.stars === 0).length)} projects have none yet`);
+  if (list.length && blood) tile(`Pass blood check on ${blood}`, `${pass} of ${list.length}`, 'projects on our list, as published');
+
+  const days = Math.ceil(whole), perDay = Array(days).fill(0);
+  projects.forEach(p => { if (p.hours > 0) perDay[Math.min(days - 1, Math.floor(p.hours / 2400))]++; });
+  const partial = whole < days, curve = lines(starText.replace(/ /g, '\t')).map(([h, s]) => [Number(h) / 2400, Number(s)]).filter(([d, s]) => d >= 0 && d <= whole + 1 && s >= 0).sort((a, b) => a[0] - b[0]);
+  const top = perDay.indexOf(Math.max(...perDay));
+  table($('daysTable'), ['Day', 'New projects'], perDay.map((n, i) => [full(ofDay(i)) + (partial && i === days - 1 ? ' (so far)' : ''), num(n)]));
+  const starsAt = d => { let i = curve.findIndex(c => c[0] >= d); if (i < 0) return curve[curve.length - 1][1]; if (!i) return curve[0][1]; const [a, b] = [curve[i - 1], curve[i]]; return Math.round(a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0] || 1)); };
+  const lastStar = curve.length ? curve[curve.length - 1] : null;
+  if (curve.length < 2) $('languageCard').hidden = true;
+  else table($('languageTable'), ['Counted at (UTC)', 'Stars'], curve.map(([d, s]) => [`${full(ofDay(d))}, ${new Date(ofDay(d)).toISOString().slice(11, 16)}`, num(s)]));
+  const charts = () => {
+    chart($('days'), `New Blood projects per day. The most was ${num(perDay[top])} on ${date(ofDay(top))}.`, days, Math.max(...perDay), {
+      middle: true, count: days, near: d => Math.floor(d), draw(svg, x, y, floor) {
+        perDay.forEach((n, i) => {
+          if (!n) return;
+          const slot = x(1) - x(0), w = Math.max(1, Math.min(24, slot - 2)), l = x(i + .5) - w / 2, r = Math.min(4, w / 2, floor - y(n));
+          draw(svg, 'path', { d: `M${l} ${floor}V${y(n) + r}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}V${floor}z`, fill: '#9b0a1d', opacity: partial && i === days - 1 ? .5 : 1 });
+        });
+        draw(svg, 'text', { x: x(top + .5), y: y(perDay[top]) - 6, 'text-anchor': 'middle', class: 'strong' }, num(perDay[top]));
+      } }, i => [i + .5, perDay[i], `${full(ofDay(i))}: ${num(perDay[i])} new${partial && i === days - 1 ? ' so far' : ''}`]);
+    if (curve.length < 2) return;
+    const steps = Math.max(2, Math.ceil(lastStar[0] * 4)), when = i => Math.min(lastStar[0], i / 4);
+    chart($('language'), `Stars on Blood: ${num(lastStar[1])} on ${date(ofDay(lastStar[0]))}.`, Math.max(lastStar[0], 1), Math.max(...curve.map(c => c[1])), {
+      release: .86, count: steps + 1, near: d => Math.round(d * 4), draw(svg, x, y, floor) {
+        const path = curve.map(([d, s], i) => `${i ? 'L' : 'M'}${x(d)} ${y(s)}`).join('');
+        draw(svg, 'path', { d: `${path}V${floor}H${x(curve[0][0])}z`, fill: '#9b0a1d', opacity: .1 });
+        draw(svg, 'path', { d: path, fill: 'none', stroke: '#9b0a1d', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+        draw(svg, 'circle', { cx: x(lastStar[0]), cy: y(lastStar[1]), r: 5, fill: '#9b0a1d', stroke: '#fbf7f0', 'stroke-width': 2 });
+        draw(svg, 'text', { x: x(lastStar[0]) - 10, y: y(lastStar[1]) - 4, 'text-anchor': 'end', class: 'strong' }, num(lastStar[1]));
+      } }, i => [when(i), starsAt(when(i)), `${full(ofDay(when(i)))}: about ${num(starsAt(when(i)))} stars`]);
+  };
+
+  const counts = REGIONS.map((_, i) => projects.filter(p => p.region === i).length), most = Math.max(...counts);
+  const past = lines(historyText), before = past.length > 2 ? past[past.length - 2] : null;
+  if (before) $('since').textContent = `The small numbers are the change since ${date(Date.parse(before[0]), true)}. `;
+  $('region').append(new Option('Every category', ''), ...REGIONS.map((r, i) => new Option(r, i)));
+  const bars = REGIONS.map((name, i) => i).sort((a, b) => counts[b] - counts[a]).map(i => {
+    const b = make('button', undefined, 'bar'), track = make('span', undefined, 'track'), fill = make('i');
+    b.type = 'button'; b.dataset.region = i; b.setAttribute('aria-pressed', 'false');
+    fill.style.width = `calc((100% - 9rem) * ${counts[i] / most})`;
+    track.append(fill, make('b', num(counts[i])));
+    if (before && Number.isFinite(Number(before[i + 2]))) { const change = counts[i] - Number(before[i + 2]); track.append(make('span', `${change < 0 ? '−' : '+'}${num(Math.abs(change))}`, 'soft')); }
+    b.append(make('span', REGIONS[i]), track);
+    b.addEventListener('click', () => { $('region').value = $('region').value === String(i) ? '' : i; refill(); });
+    return b;
+  });
+  $('regions').append(...bars);
+
+  const any = key => projects.some(p => p[key] !== null && p[key] !== '');
+  const columns = [['name', 'Project', 1], ['region', 'Category', 1], ['stars', 'Stars', -1], ['gained', 'Star change', -1], ['forks', 'Forks', -1], ['files', 'Files', -1], ['lines', 'Lines', -1], ['hours', 'Created', -1], ['pushed', 'Last push', -1]]
+    .filter(([key]) => !['gained', 'forks', 'files', 'lines', 'pushed'].includes(key) || any(key) && (key !== 'gained' || before));
+  $('lineNote').hidden = !any('lines');
+  if (before && any('gained')) { $('starNote').textContent = `Star change is since ${date(Date.parse(before[0]), true)}, the update before this one.`; $('starNote').hidden = false; }
+  let sort = 'stars', way = -1, many = 100;
+  const value = (p, key) => key === 'name' ? p.name.toLowerCase() : key === 'region' ? REGIONS[p.region] : p[key];
+  columns.forEach(([key, title, first], i) => {
+    const th = make('th', undefined, i === 1 ? 'words' : ''), b = make('button', title);
+    th.scope = 'col'; th.dataset.key = key; b.type = 'button';
+    b.addEventListener('click', () => { way = sort === key ? -way : first; sort = key; refill(); });
+    th.append(b); $('head').append(th);
+  });
+  $('head').append(Object.assign(make('th', 'Map'), { scope: 'col' }));
+  function refill(keep) {
+    if (!keep) many = 100;
+    const q = $('find').value.trim().toLowerCase(), region = $('region').value;
+    const found = projects.filter(p => (region === '' || p.region === Number(region)) && p.name.toLowerCase().includes(q)).sort((a, b) => {
+      const x = value(a, sort), y = value(b, sort), none = v => v === null || v === '';
+      if (none(x) || none(y)) return none(x) - none(y);
+      return (x < y ? -way : x > y ? way : 0) || b.stars - a.stars || (a.name < b.name ? -1 : 1);
+    });
+    $('rows').replaceChildren(...found.slice(0, many).map(p => {
+      const tr = make('tr');
+      columns.forEach(([key]) => {
+        const td = make('td', undefined, key === 'region' ? 'words' : '');
+        if (key === 'name') td.append(Object.assign(make('a', p.name), { href: 'https://github.com/' + p.name }));
+        else if (key === 'region') td.textContent = REGIONS[p.region];
+        else if (key === 'hours') td.textContent = p.hours > 0 ? full(p.hours * 36000 + START) : 'By 12 Dec 2026';
+        else if (key === 'pushed') td.textContent = p.pushed ? full(Date.parse(p.pushed)) : '';
+        else td.textContent = p[key] === null ? '' : key === 'gained' && p[key] > 0 ? '+' + num(p[key]) : num(p[key]);
+        tr.append(td);
+      });
+      const td = make('td'); td.append(Object.assign(make('a', 'Find'), { href: '../map/#' + p.name, ariaLabel: `Find ${p.name} on the map` })); tr.append(td);
+      return tr;
+    }));
+    $('shown').textContent = found.length ? `Showing ${num(Math.min(many, found.length))} of ${num(found.length)}` : 'No project matches.';
+    $('more').hidden = found.length <= many;
+    document.querySelectorAll('#head th[data-key]').forEach(th => th.dataset.key === sort ? th.setAttribute('aria-sort', way > 0 ? 'ascending' : 'descending') : th.removeAttribute('aria-sort'));
+    bars.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.region === region)));
+  }
+  $('find').addEventListener('input', () => refill()); $('region').addEventListener('change', () => refill());
+  $('more').addEventListener('click', () => { many += 100; refill(true); });
+  $('all').hidden = false;
+  charts(); refill();
+  let width = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; charts(); } });
+}
+start().catch(e => { console.error(e); $('when').textContent = "The data didn't load. Try again in a moment."; });
+</script>
+</body>
+</html>
