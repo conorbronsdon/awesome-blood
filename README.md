@@ -183,6 +183,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | 🔧 | [Pulse](https://github.com/SnaetWarre/Pulse) | Small in-memory data store that speaks the Redis protocol. Not for data you can't lose. |
 | ✅ | [discord.blood](https://github.com/infinitytmbots/discord.blood) | Library for writing Discord bots, where each command is a struct. |
 | ✅ | [blood-mssql](https://github.com/culpritsql/blood-mssql) | SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0. |
+| ✅ | [Bloodycord](https://github.com/0mar089/Bloodycord) | Unofficial Discord client with messages and profiles. Discord may close accounts that use one. |
 | ✅ | [blodo](https://github.com/sogik/blodo) | File explorer written in Blood. |
 
 ## Learning
