@@ -728,7 +728,7 @@ function breathe(gap) {
   for (const l of whale.landing) {
     const since = whale.puffed - l.at;
     if (since < 0 || l.done) continue;
-    if (!l.seen) { l.seen = true; if (!chosen) { fresh = l.p; placed = 0; } }
+    if (!l.seen) { l.seen = true; if (!chosen && newest.includes(l.p)) { fresh = l.p; placed = 0; } }
     l.done = since > 3;
     if (l.p !== chosen) whale.mark(l.p, l.done ? 0 : 1 + 1.6 * (1 - ramp(0, 2.5, since)));
     if (l.done && fresh === l.p) { fresh = null; placed = 0; }
