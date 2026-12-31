@@ -89,6 +89,7 @@ class Report(unittest.TestCase):
         self.assertNotIn("silent", self.projects()["a/slow"])
         self.check(date="2027-01-11", slow=(B, "timed-out"))
         self.assertEqual({"slow": "stopped"}, self.kinds())
+        self.assertIn("Each project counts by the last answer we got from it.", self.page())
 
     def test_no_result_on_the_release_before(self):
         self.start(["quiet"], quiet=("pass", A), fresh=("untested", "-"))
@@ -128,6 +129,14 @@ class Report(unittest.TestCase):
         table = self.root / "projects.tsv"
         table.write_text("".join(line for line in table.read_text().splitlines(True) if "a/gone" not in line))
         self.assertNotIn("a/gone", self.page())
+
+    def test_a_result_from_another_folder_is_not_shown(self):
+        self.start(moved=("pass", A))
+        self.check(moved=(A, "older"))
+        self.assertIn("a/moved", self.page())
+        table = self.root / "projects.tsv"
+        table.write_text(table.read_text().replace("a/moved\t.\t", "a/moved\tcli\t"))
+        self.assertNotIn("a/moved", self.page())
 
 
 if __name__ == "__main__":

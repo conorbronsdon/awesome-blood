@@ -122,10 +122,10 @@ def body(report, others):
     older = "".join(f'<a href="../{r["blood"]}/">Blood {r["blood"]}</a>' for r in others)
     return f"""<h1>What changed with Blood {blood}?</h1>
 <p>We tried the same commit of {count(compared, "project", "projects")} that passed <code>blood check</code> on Blood {before}. On {blood}, {size["kept"]} pass as published, {size["update"]} pass after <code>blood pkg update</code>, and {size["stopped"]} don't pass.</p>
-<p class="soft">{dates}, all on Linux. A result here says nothing about a project's quality. It may work well on the release it was written for.</p>
+<p class="soft">{dates}, all on Linux. Each project counts by the last answer we got from it. A result here says nothing about a project's quality. It may work well on the release it was written for.</p>
 <section class="card">
 <h2>Is your project here?</h2>
-<p>Try the update command first. It was enough for {size["update"]} of the {size["update"] + size["stopped"]} projects that don't pass as published:</p>
+<p>In your package's folder, try the update command first. It was enough for {size["update"]} of the {size["update"] + size["stopped"]} projects that don't pass as published:</p>
 <pre>export BLOOD_TOOLCHAIN=local
 blood pkg update
 blood check --all-errors</pre>
@@ -158,11 +158,12 @@ blood check --all-errors</pre>
 {f'<p class="links">Other releases: {older}</p>{chr(10)}' if older else ""}"""
 
 
-def pages(root, repos, page):
-    """The page for each release, by path. A project that left the list isn't counted or named."""
+def pages(root, listed, page):
+    """The page for each release, by path. LISTED is repo to package folder. A project that left the list, or that we now
+    check in another folder, isn't counted or named."""
     out, every = {}, reports(root)
     for report in every:
-        report["projects"] = {repo: p for repo, p in report["projects"].items() if repo in repos}
+        report["projects"] = {repo: p for repo, p in report["projects"].items() if listed.get(repo) == p["package"]}
         blood = report["blood"]
         where = f"releases/{blood}/"
         about = f"Which Blood projects on our list stopped passing on {blood}, which only need blood pkg update, and which were fixed. The same commits, tried on {report['before']} and {blood}."

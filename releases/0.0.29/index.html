@@ -39,10 +39,10 @@ li { overflow-wrap: anywhere; }
 <main>
 <h1>What changed with Blood 0.0.29?</h1>
 <p>We tried the same commit of 65 projects that passed <code>blood check</code> on Blood 0.0.28. On 0.0.29, 30 pass as published, 19 pass after <code>blood pkg update</code>, and 16 don't pass.</p>
-<p class="soft">First tried on 31 December 2026, all on Linux. A result here says nothing about a project's quality. It may work well on the release it was written for.</p>
+<p class="soft">First tried on 31 December 2026, all on Linux. Each project counts by the last answer we got from it. A result here says nothing about a project's quality. It may work well on the release it was written for.</p>
 <section class="card">
 <h2>Is your project here?</h2>
-<p>Try the update command first. It was enough for 19 of the 35 projects that don't pass as published:</p>
+<p>In your package's folder, try the update command first. It was enough for 19 of the 35 projects that don't pass as published:</p>
 <pre>export BLOOD_TOOLCHAIN=local
 blood pkg update
 blood check --all-errors</pre>

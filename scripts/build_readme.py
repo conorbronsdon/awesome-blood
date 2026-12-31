@@ -207,7 +207,7 @@ def pages(items):
         about = f"{re.sub('[*`]', '', r['description'])} Blood {blood}: {BADGES[state][0]}."
         out[ROOT / where / "index.html"] = page(where, f"{name}: does it work on Blood {blood}?", about, body, STARS, r["repo"])
 
-    releases = release_report.pages(ROOT, {r["repo"] for r in items}, page)
+    releases = release_report.pages(ROOT, {r["repo"]: r["package"] for r in items}, page)
     out |= releases
     newest = next(iter(release_report.reports(ROOT)), None)
     states = [result(r, info) for r in items]
