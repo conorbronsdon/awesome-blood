@@ -909,7 +909,7 @@ function nameSpot(l, patch) {
   const right = whale.w - (open && !narrow ? 400 : 8), top = narrow ? 150 : 130, low = whale.h * (open && narrow ? .5 : 1) - 80;
   return { x: clamp(s.x - wide / 2, 8, right - wide), y: clamp(s.y - 15, top, low), out: s.x < 0 || s.x > right || s.y < top || s.y > low };
 }
-function names(l, taken) {
+function names(l, taken, own) {
   const want = new Set();
   if (whale.view.zoom > 1.7 && patches.length) {
     let all = 0;
@@ -922,7 +922,7 @@ function names(l, taken) {
     }
     for (const patch of patches) {
       const s = nameSpot(l, patch), box = [s.x, s.y, s.x + (patch.wide || patch.group.length * 8 + 20), s.y + 30];
-      if (!patch.seen || (s.out && patch.seen < all * .2) || taken.some(t => box[0] < t[2] + 6 && t[0] < box[2] + 6 && box[1] < t[3] + 4 && t[1] < box[3] + 4)) continue;
+      if (!patch.seen || (s.out && patch.seen < all * .2) || [...taken, ...own].some(t => box[0] < t[2] + 6 && t[0] < box[2] + 6 && box[1] < t[3] + 4 && t[1] < box[3] + 4)) continue;
       taken.push(box);
       want.add(patch);
     }
@@ -945,7 +945,9 @@ function place(l) {
   if (whale.view.zoom < 1.7 && whale.w > 760) for (const el of $('regions').children) { const b = el.getBoundingClientRect(); taken.push([b.left, b.top, b.right, b.bottom]); }
   // Nothing covers the project we came for.
   if (chosen) { const s = whale.look(l, chosen.at), r = chosen.size * s.k; taken.push([s.x - r, s.y - r, s.x + r - 2, s.y + r]); }
-  names(l, taken);
+  // Nor the label of that project.
+  const beside = p => { const s = whale.look(l, p.at), x = s.x + p.size * s.k + 6, y = s.y - 13; return [x, y, x + (p === list ? 100 : p === fresh ? 100 : 62) + p.short.length * 7.6, y + 27]; };
+  names(l, taken, chosen ? [beside(chosen)] : []);
   const order = [chosen, heart, list, fresh, ...projects.byStars].filter(Boolean);
   const enough = whale.view.zoom < 1.5 ? 300 : whale.view.zoom < 3 ? 60 : whale.view.zoom < 5 ? 10 : 0;
   for (const p of order) {
@@ -954,7 +956,7 @@ function place(l) {
     if (want.includes(p)) continue;
     const s = whale.look(l, p.at);
     if (s.x < 0 || s.y < 0 || s.x > whale.w || s.y > whale.h || whale.kept(l, s.z) < .6 || (l.cut < 3 && s.z < -.9 && p !== chosen)) continue;
-    const x = s.x + p.size * s.k + 6, y = s.y - 13, box = [x, y, x + (p === list ? 100 : p === fresh ? 100 : 62) + p.short.length * 7.6, y + 27];
+    const box = beside(p);
     if (box[2] > whale.w - 4 || taken.some(t => box[0] < t[2] + 4 && t[0] < box[2] + 4 && box[1] < t[3] + 3 && t[1] < box[3] + 3)) continue;
     taken.push(box);
     want.push(p);
@@ -1302,11 +1304,11 @@ function enter(i, all, group = '') {
   document.body.classList.add('open');
   aim(i, group, here);
 }
-// To the place of a sub-category on the whale, or of the whole region. Not again if that is where we went last.
+// To the place of a sub-category on the whale, or of the whole region. From the region to its full list, the view stays.
 let aimed = '';
 function aim(i, group, here) {
   const to = address(i, true, group), patch = group && projects.find(p => p.region === i && p.group === group)?.patch;
-  if (!whale || (here && aimed === to)) return;
+  if (!whale || (here && !group && aimed === to)) return;
   aimed = to;
   if (patch) fly({ at: patch.at[0], zoom: 4.2, yaw: patch.at[0][2] > 0 ? .3 : .3 + Math.PI });
   else fly({ at: projects.middles[i], zoom: i === 4 || i === 7 ? 2.4 : 2.9, yaw: .3 });
