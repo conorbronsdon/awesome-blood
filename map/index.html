@@ -58,6 +58,8 @@ button { cursor: pointer; }
 #detail p { margin-top: .5rem; line-height: 1.4; }
 #detail .stars { color: var(--red); font-size: 1.25rem; font-weight: 650; }
 #detail .why { color: #85091a; font-weight: 650; }
+/* Where the card leaves room for the Tour button, that one stops the tour. */
+#detail .why .link { display: none; margin-left: .8rem; }
 #detail .said { overflow-wrap: anywhere; }
 #detail .small { font-size: .9rem; color: var(--soft); }
 #detail h3 { margin: 1rem 0 .2rem; font-size: .95rem; }
@@ -119,6 +121,7 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
   #foot, .more { display: none; }
   #top h1 { padding-right: 9.6rem; }
   #detail { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 46vh; border-radius: 1rem 1rem 0 0; padding-bottom: max(1.2rem, env(safe-area-inset-bottom)); }
+  #detail .why .link { display: inline; }
   #detail.long { max-height: 72vh; }
   .groups { flex-wrap: nowrap; overflow-x: auto; margin-left: -1.2rem; margin-right: -1.2rem; padding: .3rem 1.2rem; scrollbar-width: none; }
   .groups .plain { flex: none; }
@@ -893,7 +896,7 @@ function shine(of) {
   whale.light(...ends);
   for (const p of of) whale.mark(p, 1);
   // To Blood or our list, when that is all there is: they aren't at the end of a vessel. Else all of the whale, beside the card.
-  if (!ends.length) { fly({ at: of[0].at, zoom: clamp(.85 / (of[0].size + .05), 3.2, 8.5), yaw: facing(of[0]) }); return; }
+  if (of.length && !ends.length) { fly({ at: of[0].at, zoom: clamp(.85 / (of[0].size + .05), 3.2, 8.5), yaw: facing(of[0]) }); return; }
   fly({ at: [0, 0, 0], zoom: whale.w > 760 ? (whale.w - 384) / whale.w : 1, yaw: .18, pitch: .16 }, null, 1.6);
   if (!still) { whale.puff(ends.slice(0, 24), 120, .1, .12); hiss(); }
   placed = 0;
@@ -1328,7 +1331,13 @@ function card(p) {
   const box = $('detail'), entry = curated.get(p.name.toLowerCase()), actions = make('div', '', 'actions');
   box.setAttribute('aria-label', 'Selected project');
   box.replaceChildren(closer(), make('p', p.name.split('/')[0], 'owner'), make('h2', p.short));
-  if (why) box.append(make('p', why, 'why'));
+  if (why) {
+    const line = make('p', why, 'why'), halt = make('button', 'Stop tour', 'link');
+    halt.type = 'button';
+    halt.addEventListener('click', () => { endTour(); halt.remove(); $('detail').focus({ preventScroll: true }); });
+    line.append(' ', halt);
+    box.append(line);
+  }
   if (p.stars !== null) box.append(make('p', '★ ' + p.stars.toLocaleString('en') + ' stars', 'stars'));
   if (entry) box.append(make('p', entry.description), make('p', 'Our check: ' + (STATUS[entry.status] || 'Not checked.'), 'small'));
   if (!entry && !special(p)) {
@@ -1404,7 +1413,7 @@ async function news() {
   const some = (title, of) => { if (!of.length) return; const all = make('ul'); all.append(...of.map(option)); box.append(make('h3', title), all); };
   some('New, with the most stars', fresh);
   if (risers.length) {
-    some('Most new stars since ' + day(grown.since), risers);
+    some('Older, with the most new stars since ' + day(grown.since), risers);
     [...box.lastChild.querySelectorAll('.pick > :last-child')].forEach((count, i) => { count.textContent = '+' + grown.of.get(risers[i]).toLocaleString('en'); });
   }
   shine(stops);
@@ -1560,13 +1569,13 @@ function visit(i, all, group) {
 function endTour() { asked++; clearTimeout(touring); touring = 0; $('tour').textContent = 'Tour'; }
 // The project with the most stars in each region, from the head to the tail.
 const biggest = () => [1, 0, 2, 3, 4, 8, 5, 6, 7].map(i => projects.byStars.find(p => p.region === i)).filter(Boolean);
-// On a tour of what's new, the card says why the project is a stop.
+// On a tour, the card says which stop this is, and for what's new also why.
 let why = '';
 function tour(stops, notes) {
   let i = 0;
   const next = () => {
     if (i === stops.length) { leave(); return; }
-    why = notes ? notes.get(stops[i]) + ' · ' + (i + 1) + ' of ' + stops.length : '';
+    why = (notes ? notes.get(stops[i]) + ' · ' : '') + (i + 1) + ' of ' + stops.length;
     show(stops[i++]);
     why = '';
     history[i === 1 ? 'pushState' : 'replaceState'](null, '', '#' + chosen.name);
@@ -1632,7 +1641,7 @@ function filter() {
   if (at) { $('message').textContent = people.length ? '' : 'Nobody with this name in this snapshot.'; return; }
   $('message').textContent = found.length ? found.length.toLocaleString('en') + (found.length === 1 ? ' match.' : ' matches.') + (found.length > 20 ? ' Showing 20.' : '') : 'No matches.';
 }
-$('search').addEventListener('input', filter);
+$('search').addEventListener('input', () => { asked++; filter(); });
 $('search').addEventListener('focus', () => { if (whale) filled(); });
 $('search').addEventListener('keydown', event => {
   if (event.isComposing) return;
@@ -1757,6 +1766,8 @@ function flatPage() {
     .then(response => response.ok ? response.blob() : Promise.reject(new Error('Could not load map.webp')))
     .then(blob => { picture.src = URL.createObjectURL(blob); })
     .catch(() => { picture.src = 'map.webp'; });
+  // The Tour button is hidden here.
+  if (snapshot !== null) { const what = make('a', "What's new", 'link'); what.href = '#new'; $('count').append(' · ', what); }
   $('still').hidden = false;
   $('still').addEventListener('click', event => {
     const box = $('still').getBoundingClientRect();
