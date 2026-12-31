@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the ecosystem snapshot: projects.txt and hours.txt for the map, history.tsv, and TRACKER.md to read.
+"""Rebuild the ecosystem snapshot: projects.txt, hours.txt and stars.txt for the map, history.tsv, and TRACKER.md to read.
 
 Usage: refresh.py [WATCH.json CATALOG.json]   (default: download both)
 
@@ -48,6 +48,22 @@ def is_name(value):
 
 def text_or_empty(value):
     return value if isinstance(value, str) else ""
+
+
+def star_lines(points, now):
+    """The stars of the language itself over time, or nothing if any point is unusable."""
+    lines, last = [], -1
+    try:
+        for p in points:
+            at, stars = datetime.datetime.fromisoformat(p["at"].replace("Z", "+00:00")), p["stars"]
+            hours = int((at - START).total_seconds() // 36)
+            if type(stars) is not int or not 0 <= stars <= 10_000_000 or hours <= last or at > now:
+                return None
+            lines.append(f"{hours}\t{stars}\n")
+            last = hours
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return None
+    return lines if len(lines) > 1 else None
 
 
 def records(repos):
@@ -185,6 +201,12 @@ def main():
     (HERE / "projects.txt").write_text("".join(f"{r['region']}\t{r['hours']}\t{r['stars']}\t{r['name']}\n" for r in rows), encoding="utf-8", newline="\n")
     # Rounded down, so the map can't show the next day
     (HERE / "hours.txt").write_text(f"{int((now - START).total_seconds() // 36)}\n", encoding="utf-8", newline="\n")
+    # The map doesn't need these, only the film does, so a problem with them doesn't stop the update
+    stars = star_lines(watch.get("starHistory"), now)
+    if stars:
+        (HERE / "stars.txt").write_text("".join(stars), encoding="utf-8", newline="\n")
+    else:
+        print("Blood Watch's star history isn't usable, so stars.txt stays as it is")
     print(f"{len(rows)} projects on {today}")
 
 

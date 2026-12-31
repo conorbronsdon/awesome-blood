@@ -35,8 +35,8 @@ class Refresh(unittest.TestCase):
         shutil.copy(HERE / "refresh.py", self.dir)
         (self.dir / "regions.tsv").write_text("repo\tregion\nA/Fixed\tLearning\n", encoding="utf-8")
 
-    def run_it(self, repos, at="2026-12-31T09:00:00Z", catalog=CATALOG):
-        for name, data in ("w.json", {"capturedAt": at, "repos": repos}), ("c.json", catalog):
+    def run_it(self, repos, at="2026-12-31T09:00:00Z", catalog=CATALOG, **more):
+        for name, data in ("w.json", {"capturedAt": at, "repos": repos, **more}), ("c.json", catalog):
             (self.dir / name).write_text(json.dumps(data), encoding="utf-8")
         return subprocess.run([sys.executable, "refresh.py", "w.json", "c.json"], cwd=self.dir, capture_output=True, text=True, encoding="utf-8")
 
@@ -111,6 +111,18 @@ class Refresh(unittest.TestCase):
             result = self.run_it(repos, catalog=catalog)
             self.assertIn("no usable projects", result.stderr)
             self.assertFalse((self.dir / "projects.txt").exists())
+
+    def test_the_stars_of_the_language(self):
+        good = [{"at": "2026-12-12T01:00:00Z", "stars": 1}, {"at": "2026-12-13T00:00:00Z", "stars": 1401}, {"at": "2026-12-31T09:00:00Z", "stars": 1400}]
+        self.assertEqual(self.run_it([repo("a/chess")], starHistory=good).returncode, 0)
+        self.assertEqual((self.dir / "stars.txt").read_text(), "100\t1\n2400\t1401\n46500\t1400\n")
+        late = {"at": "2026-12-31T09:00:01Z", "stars": 9}
+        for bad in None, [], "text", good[:1], good[::-1], [*good, late], [*good, None], [{"at": "soon", "stars": 1}, *good], [{"at": "2026-12-12T00:30:00", "stars": 1}, *good], [{"at": "2026-12-12T00:30:00Z", "stars": -1}, *good], [{"at": "2026-12-12T00:30:00Z", "stars": True}, *good]:
+            (self.dir / "history.tsv").unlink()
+            result = self.run_it([repo("a/chess")], starHistory=bad)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("stars.txt stays as it is", result.stdout)
+            self.assertEqual((self.dir / "stars.txt").read_text(), "100\t1\n2400\t1401\n46500\t1400\n")
 
     def test_dates_are_in_utc(self):
         result = self.run_it([repo("a/chess")], "2027-01-04T00:30:00+02:00")
