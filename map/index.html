@@ -860,7 +860,7 @@ function meet(someone) {
   $('search').value = '';
   const { name, of } = someone, box = $('detail'), stars = of.reduce((sum, p) => sum + p.stars, 0), count = make('p', amount(of.length) + ' ', 'stars'), actions = make('div', '', 'actions'), all = make('ul');
   $('message').textContent = 'Showing ' + name + ': ' + amount(of.length) + '.';
-  count.append(make('span', '★ ' + stars.toLocaleString('en')));
+  if (of.some(p => p.stars !== null)) count.append(make('span', '★ ' + stars.toLocaleString('en')));
   actions.append(copier(), link('GitHub', 'https://github.com/' + name, 'plain'));
   all.append(...of.map(option));
   box.setAttribute('aria-label', 'Selected person');
