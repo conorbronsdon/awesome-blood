@@ -130,3 +130,4 @@ Libraries and apps	sogik/blodo	app	pass	7a19e39e4a2d	File explorer written in Bl
 Learning	quiet-ghost/learn-blood	runner	pass	a424ced415d7	Learn Blood by fixing 114 small broken programs, in the style of Rustlings.
 Learning	vixhal-baraiya/microgpt-blood	.	pass	4047c5838a7f	A tiny GPT, trained and run with no dependencies. Short enough to read.
 Porting and developer tools	shramanb113/tfscan-blood	.	pass	e97aa81047eb	Scans AWS Terraform with 375 checks ported from checkov, and its capability list keeps it off the network.
+Libraries and apps	ogentoai/bloodstat	.	untested	-	Product analytics server for PostHog's own SDKs, with funnels, session replays, feature flags, surveys and error tracking.
