@@ -132,7 +132,7 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
   #tools button { min-width: 2.5rem; padding: 0 .4rem; }
   #time { right: .5rem; width: calc(100vw - 1rem); }
 }
-/* Two fingers do the same. */
+/* Two fingers zoom too, a tap on a region or a project goes there, and Whole goes back. */
 @media (max-width: 380px) { #in, #out { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -171,7 +171,7 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
 <p id="foot">Each vessel ends in one public Blood project, and is thicker the more projects and stars it feeds. New ones come in at the blowhole. Regions are approximate. <a href="https://github.com/conorbronsdon/awesome-blood">The list we check</a> · <a href="../projects/">What works on this release</a> · <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/map/TRACKER.md">What's new</a> · <a href="../stats/">Stats</a> · Data: Blood Watch, GitHub, ExtraBinoss</p>
 <div id="time" class="panel" role="group" aria-label="The whale over time" hidden>
   <button id="play" type="button" aria-label="Play">&#9654;&#xFE0E;</button>
-  <input id="when" type="range" min="0" step="50" aria-label="Date">
+  <input id="when" type="range" min="0" step="200" aria-label="Date">
   <output for="when" aria-hidden="true"></output>
   <button id="now" type="button" aria-label="Back to today">&#10005;&#xFE0E;</button>
 </div>
@@ -862,8 +862,8 @@ function startTime() {
   quiet = [...projects].sort((a, b) => a.hours - b.hours)[Math.floor(projects.length * .02)].hours;
   $('time').hidden = false;
   document.body.classList.add('time');
-  toTime(calm.matches ? snapshot : 0);
-  play(!calm.matches);
+  toTime(still ? snapshot : 0);
+  play(!still);
   $('play').focus({ preventScroll: true });
 }
 function endTime() {
@@ -1577,13 +1577,14 @@ function controls() {
   $('whole').addEventListener('click', leave);
   $('tour').addEventListener('click', tour);
   if (snapshot === null) $('clock').hidden = true;
-  $('when').max = snapshot;
+  // The last step ends at the snapshot or just after it, and toTime stops there.
+  $('when').max = Math.ceil(snapshot / 200) * 200;
   $('clock').addEventListener('click', startTime);
   $('now').addEventListener('click', endTime);
   $('play').addEventListener('click', () => play(!playing));
   $('when').addEventListener('input', () => { if (playing) play(false); toTime(Number($('when').value)); });
   hearing();
-  const motion = on => { still = on; if (!on) paused = false; if (on) filled(); if (on && calm.matches) { whale.swimming = []; whale.fill(whale.fish, new Float32Array(0)); } $('pause').textContent = on ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', on); wake(); };
+  const motion = on => { still = on; if (on && time !== null) play(false); if (!on) paused = false; if (on) filled(); if (on && calm.matches) { whale.swimming = []; whale.fill(whale.fish, new Float32Array(0)); } $('pause').textContent = on ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', on); wake(); };
   $('pause').addEventListener('click', () => { motion(!still); paused = still; });
   calm.addEventListener('change', () => motion(calm.matches));
   motion(still);
