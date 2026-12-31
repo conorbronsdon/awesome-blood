@@ -117,7 +117,7 @@ class Refresh(unittest.TestCase):
         self.assertEqual(self.run_it([repo("a/chess")], starHistory=good).returncode, 0)
         self.assertEqual((self.dir / "stars.txt").read_text(), "100\t1\n2400\t1401\n46500\t1400\n")
         late = {"at": "2026-12-31T09:00:01Z", "stars": 9}
-        for bad in None, [], "text", good[:1], good[::-1], [*good, late], [*good, None], [{"at": "soon", "stars": 1}, *good], [{"at": "2026-12-12T00:30:00", "stars": 1}, *good], [{"at": "2026-12-12T00:30:00Z", "stars": -1}, *good], [{"at": "2026-12-12T00:30:00Z", "stars": True}, *good]:
+        for bad in None, [], "text", good[:1], good[::-1], [*good, late], [*good, None], [{"at": "soon", "stars": 1}, *good], [{"at": "2026-12-12T00:30:00", "stars": 1}, *good], [{"at": "2026-12-12T00:30:00Z", "stars": 0}, *good], [{"at": "2026-12-12T00:30:00Z", "stars": True}, *good]:
             (self.dir / "history.tsv").unlink()
             result = self.run_it([repo("a/chess")], starHistory=bad)
             self.assertEqual(result.returncode, 0, result.stderr)

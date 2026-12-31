@@ -57,7 +57,7 @@ def star_lines(points, now):
         for p in points:
             at, stars = datetime.datetime.fromisoformat(p["at"].replace("Z", "+00:00")), p["stars"]
             hours = int((at - START).total_seconds() // 36)
-            if type(stars) is not int or not 0 <= stars <= 10_000_000 or hours <= last or at > now:
+            if type(stars) is not int or not 1 <= stars <= 10_000_000 or hours <= last or at > now:
                 return None
             lines.append(f"{hours}\t{stars}\n")
             last = hours
