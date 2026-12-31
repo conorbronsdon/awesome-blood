@@ -103,6 +103,10 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
   #regions { position: fixed; z-index: 2; left: 0; right: 0; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.4rem); display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding: .3rem 1rem; }
   .region { position: static; transform: none !important; background: var(--card); flex: none; font-size: .9rem; }
 }
+@media (max-width: 380px) {
+  #tools { left: .5rem; right: .5rem; gap: .2rem; }
+  #tools button { min-width: 2.5rem; padding: 0 .4rem; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -666,6 +670,8 @@ const wake = () => { dirty = true; };
 
 function fly(to, from, seconds) {
   filled();
+  // Only the trip that asked for a splash gets one.
+  splashing = null;
   const v = whale.view, start = { at: v.at, zoom: v.zoom, yaw: v.yaw, pitch: v.pitch };
   // Turns the short way round.
   const yaw = start.yaw + ((to.yaw - start.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
@@ -761,13 +767,13 @@ function surprise() {
   const others = projects.filter(p => p !== chosen), p = others[Math.floor(Math.random() * others.length)];
   if (!p) return;
   endTour();
-  splashing = p;
   if (!whale || still) { choose(p); return; }
   filled();
   whale.puff([p], 120, .05);
   nextPuff = 9;
   hiss();
   choose(p, clamp(1.45 + .06 * apart(p.at, HOLE), 1.5, 2.6));
+  splashing = p;
 }
 function stop() { filled(); splashing = null; flight = null; if (chosen) whale.pulse = 1; endTour(); }
 function facing(p) {
@@ -983,7 +989,7 @@ function option(p) {
   const li = make('li'), button = make('button', '', 'pick');
   button.type = 'button';
   button.append(make('span', p.name), make('span', p.stars === null ? '' : '★ ' + p.stars.toLocaleString('en')));
-  button.addEventListener('click', () => { endTour(); splashing = p; choose(p); $('detail').focus({ preventScroll: true }); });
+  button.addEventListener('click', () => { endTour(); choose(p); splashing = flight && p; $('detail').focus({ preventScroll: true }); });
   const open = link('GitHub', 'https://github.com/' + p.name, 'git');
   open.setAttribute('aria-label', 'Open ' + p.name + ' on GitHub');
   li.append(button, open);
