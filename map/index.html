@@ -57,6 +57,9 @@ button { cursor: pointer; }
 #detail .owner { color: var(--soft); overflow-wrap: anywhere; padding-right: 2rem; }
 #detail p { margin-top: .5rem; line-height: 1.4; }
 #detail .stars { color: var(--red); font-size: 1.25rem; font-weight: 650; }
+#detail .why { color: #85091a; font-weight: 650; }
+/* Where the card leaves room for the Tour button, that one stops the tour. */
+#detail .why .link { display: none; margin-left: .8rem; }
 #detail .said { overflow-wrap: anywhere; }
 #detail .small { font-size: .9rem; color: var(--soft); }
 #detail h3 { margin: 1rem 0 .2rem; font-size: .95rem; }
@@ -118,6 +121,7 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
   #foot, .more { display: none; }
   #top h1 { padding-right: 9.6rem; }
   #detail { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 46vh; border-radius: 1rem 1rem 0 0; padding-bottom: max(1.2rem, env(safe-area-inset-bottom)); }
+  #detail .why .link { display: inline; }
   #detail.long { max-height: 72vh; }
   .groups { flex-wrap: nowrap; overflow-x: auto; margin-left: -1.2rem; margin-right: -1.2rem; padding: .3rem 1.2rem; scrollbar-width: none; }
   .groups .plain { flex: none; }
@@ -880,15 +884,19 @@ function meet(someone) {
   all.append(...of.map(option));
   box.setAttribute('aria-label', 'Selected person');
   box.replaceChildren(closer(), make('h2', name), count, actions, all);
-  box.hidden = false;
-  box.scrollTop = 0;
+  shine(of);
+}
+// Opens the card, and lights the ways to all of these projects.
+function shine(of) {
+  $('detail').hidden = false;
+  $('detail').scrollTop = 0;
   document.body.classList.add('open');
   if (!whale) { rings(of); return; }
   const ends = of.filter(p => !special(p));
   whale.light(...ends);
   for (const p of of) whale.mark(p, 1);
   // To Blood or our list, when that is all there is: they aren't at the end of a vessel. Else all of the whale, beside the card.
-  if (!ends.length) { fly({ at: of[0].at, zoom: clamp(.85 / (of[0].size + .05), 3.2, 8.5), yaw: facing(of[0]) }); return; }
+  if (of.length && !ends.length) { fly({ at: of[0].at, zoom: clamp(.85 / (of[0].size + .05), 3.2, 8.5), yaw: facing(of[0]) }); return; }
   fly({ at: [0, 0, 0], zoom: whale.w > 760 ? (whale.w - 384) / whale.w : 1, yaw: .18, pitch: .16 }, null, 1.6);
   if (!still) { whale.puff(ends.slice(0, 24), 120, .1, .12); hiss(); }
   placed = 0;
@@ -1318,11 +1326,18 @@ let said = null;
 const sayings = () => said ||= get('about.txt?' + print).then(text => {
   const written = lines(text);
   return text.endsWith('\n') && written.shift() === String(print) && written.length === rows ? written : [];
-}).catch(() => []);
+}).catch(() => { said = null; return []; });
 function card(p) {
   const box = $('detail'), entry = curated.get(p.name.toLowerCase()), actions = make('div', '', 'actions');
   box.setAttribute('aria-label', 'Selected project');
   box.replaceChildren(closer(), make('p', p.name.split('/')[0], 'owner'), make('h2', p.short));
+  if (why) {
+    const line = make('p', why, 'why'), halt = make('button', 'Stop tour', 'link');
+    halt.type = 'button';
+    halt.addEventListener('click', () => { endTour(); $('detail').focus({ preventScroll: true }); });
+    line.append(' ', halt);
+    box.append(line);
+  }
   if (p.stars !== null) box.append(make('p', '★ ' + p.stars.toLocaleString('en') + ' stars', 'stars'));
   if (entry) box.append(make('p', entry.description), make('p', 'Our check: ' + (STATUS[entry.status] || 'Not checked.'), 'small'));
   if (!entry && !special(p)) {
@@ -1360,7 +1375,52 @@ function card(p) {
   box.scrollTop = 0;
   document.body.classList.add('open');
 }
+// ---- What's new: the projects of the last week with the most stars, and those that gained the most since the last update. In the address it's #new.
+let growing = null, asked = 0;
+// The gains are there from the second update on. They count only if they fit the projects on the map.
+const gains = () => growing ||= (async () => {
+  const days = lines(await get('history.tsv?' + print)).slice(1);
+  if (days.length < 2) return null;
+  const [head, ...table] = lines(await get('details.tsv?' + print)).map(row => row.split('\t')), at = head.indexOf('new_stars');
+  if (at < 0 || table.length !== rows || !projects.every(p => table[p.index][0] === p.name)) return null;
+  const since = Date.parse(days[days.length - 2].split('\t')[0]);
+  return Number.isNaN(since) ? null : { since: (since - START) / 36000, of: new Map(projects.map(p => [p, Number(table[p.index][at]) || 0])) };
+// After a failure, the next visit to the card asks again.
+})().catch(() => { growing = null; return null; });
+async function news() {
+  endTour();
+  const mine = asked, grown = await gains();
+  // Something else was opened in the meantime.
+  if (mine !== asked) return;
+  endTime();
+  clear();
+  const from = snapshot - 7 * 2400, week = projects.byStars.filter(p => p.hours >= from), fresh = [], notes = new Map();
+  // Not more than two of a region, so that there is something from everywhere.
+  for (const p of week) if (fresh.length < 10 && p.stars > 0 && fresh.filter(q => q.region === p.region).length < 2) fresh.push(p);
+  const risers = grown ? projects.filter(p => p.hours < from && grown.of.get(p) > 0).sort((a, b) => grown.of.get(b) - grown.of.get(a) || b.stars - a.stars).slice(0, 5) : [];
+  for (const p of fresh) notes.set(p, 'New this week');
+  for (const p of risers) notes.set(p, '+' + grown.of.get(p).toLocaleString('en') + (grown.of.get(p) === 1 ? ' star' : ' stars') + ' since ' + day(grown.since));
+  const stops = [...fresh, ...risers], box = $('detail'), actions = make('div', '', 'actions');
+  person = { key: '', name: "What's new", of: stops };
+  $('results').hidden = true;
+  $('search').value = '';
+  $('message').textContent = "Showing what's new.";
+  const go = (text, kind, act) => { const button = make('button', text, kind); button.type = 'button'; button.addEventListener('click', act); actions.append(button); };
+  if (whale && stops.length) go('Take the tour', 'main', () => tour(stops, notes));
+  if (whale) go('Tour the biggest', 'plain', () => tour(biggest()));
+  actions.append(copier());
+  box.setAttribute('aria-label', "What's new");
+  box.replaceChildren(closer(), make('h2', "What's new"), make('p', amount(week.length) + ' created since ' + day(from)), actions);
+  const some = (title, of) => { if (!of.length) return; const all = make('ul'); all.append(...of.map(option)); box.append(make('h3', title), all); };
+  some('New, with the most stars (at most two per region)', fresh);
+  if (risers.length) {
+    some('Older, with the most new stars since ' + day(grown.since), risers);
+    [...box.lastChild.querySelectorAll('.pick > :last-child')].forEach((count, i) => { count.textContent = '+' + grown.of.get(risers[i]).toLocaleString('en'); });
+  }
+  shine(stops);
+}
 function clear() {
+  asked++;
   if ($('detail').classList.contains('long')) listed.top = $('detail').scrollTop;
   if (whale) { whale.mark(chosen, 0); whale.light(); }
   if (whale && person) {
@@ -1507,21 +1567,37 @@ function visit(i, all, group) {
   const to = address(i, all, group);
   if (location.hash !== to) history.pushState(null, '', to);
 }
-function endTour() { clearTimeout(touring); touring = 0; $('tour').textContent = 'Tour'; }
-function tour() {
-  if (touring) { endTour(); return; }
-  // The project with the most stars in each region, from the head to the tail.
-  const stops = [1, 0, 2, 3, 4, 8, 5, 6, 7].map(i => projects.byStars.find(p => p.region === i)).filter(Boolean);
+function endTour() { asked++; $('detail').querySelector('.why .link')?.remove(); clearTimeout(touring); touring = 0; $('tour').textContent = 'Tour'; }
+// The project with the most stars in each region, from the head to the tail.
+const biggest = () => [1, 0, 2, 3, 4, 8, 5, 6, 7].map(i => projects.byStars.find(p => p.region === i)).filter(Boolean);
+// On a tour, the card says which stop this is, and for what's new also why.
+let why = '';
+function tour(stops, notes) {
   let i = 0;
   const next = () => {
     if (i === stops.length) { leave(); return; }
+    why = (notes ? notes.get(stops[i]) + ' · ' : '') + (i + 1) + ' of ' + stops.length;
+    // What had the focus goes away with the old card.
+    const held = document.activeElement, inside = $('detail').contains(held), stopper = held.matches('.why .link');
     show(stops[i++]);
+    why = '';
+    if (inside) (stopper && $('detail').querySelector('.why .link') || $('detail')).focus({ preventScroll: true });
     history[i === 1 ? 'pushState' : 'replaceState'](null, '', '#' + chosen.name);
     touring = setTimeout(next, 5200);
   };
+  endTour();
   clear();
   next();
   $('tour').textContent = 'Stop tour';
+  // The button that was pressed is gone. On a phone, the card covers the Tour button.
+  $('tour').focus({ preventScroll: true });
+  if (document.activeElement !== $('tour')) $('detail').focus({ preventScroll: true });
+}
+function newsAndGo() {
+  if (touring) { endTour(); return; }
+  if (snapshot === null) { tour(biggest()); return; }
+  if (location.hash !== '#new') history.pushState(null, '', '#new');
+  news().then(() => { if (person && !person.key) $('detail').focus({ preventScroll: true }); });
 }
 function fromAddress() {
   // What had the focus goes away with the old card.
@@ -1538,6 +1614,7 @@ function arrive() {
   // A sub-category that has another name now, or can't be loaded, shows the whole list.
   const [head, part] = name.split(':'), place = REGIONS.findIndex((_, i) => head === slug(i));
   if (place >= 0) { enter(place, part !== undefined, groupsOf(place).find(group => dashed(group) === part)); return; }
+  if (name === 'new' && snapshot !== null) { news(); return; }
   const p = everything().find(p => p.name.toLowerCase() === name.toLowerCase());
   if (p) { show(p); return; }
   const someone = name.startsWith('@') && peopleNamed(name.slice(1).toLowerCase()).find(someone => someone.key === name.slice(1).toLowerCase());
@@ -1568,7 +1645,7 @@ function filter() {
   if (at) { $('message').textContent = people.length ? '' : 'Nobody with this name in this snapshot.'; return; }
   $('message').textContent = found.length ? found.length.toLocaleString('en') + (found.length === 1 ? ' match.' : ' matches.') + (found.length > 20 ? ' Showing 20.' : '') : 'No matches.';
 }
-$('search').addEventListener('input', filter);
+$('search').addEventListener('input', () => { asked++; filter(); });
 $('search').addEventListener('focus', () => { if (whale) filled(); });
 $('search').addEventListener('keydown', event => {
   if (event.isComposing) return;
@@ -1665,7 +1742,7 @@ function controls() {
   $('out').addEventListener('click', () => glide(1 / 1.6));
   $('turn').addEventListener('click', () => { const v = whale.view; stop(); fly({ at: v.at, zoom: v.zoom, yaw: v.yaw + Math.PI / 4, pitch: v.pitch }, null, .7); });
   $('whole').addEventListener('click', leave);
-  $('tour').addEventListener('click', tour);
+  $('tour').addEventListener('click', newsAndGo);
   if (snapshot === null) $('clock').hidden = true;
   // The last step ends at the snapshot or just after it, and toTime stops there.
   $('when').max = Math.ceil(snapshot / 200) * 200;
@@ -1693,6 +1770,8 @@ function flatPage() {
     .then(response => response.ok ? response.blob() : Promise.reject(new Error('Could not load map.webp')))
     .then(blob => { picture.src = URL.createObjectURL(blob); })
     .catch(() => { picture.src = 'map.webp'; });
+  // The Tour button is hidden here.
+  if (snapshot !== null) { const what = make('a', "What's new", 'link'); what.href = '#new'; $('count').append(' · ', what); }
   $('still').hidden = false;
   $('still').addEventListener('click', event => {
     const box = $('still').getBoundingClientRect();
@@ -1775,7 +1854,7 @@ async function init() {
     window.addEventListener('popstate', fromAddress);
     window.addEventListener('hashchange', fromAddress);
     arrive();
-    setTimeout(sayings, 2500);
+    setTimeout(() => { sayings(); gains(); }, 2500);
   } catch (error) {
     console.error(error);
     $('count').textContent = '';

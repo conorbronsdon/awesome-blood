@@ -28,6 +28,8 @@ To see the live map on your computer, run `python3 -m http.server` in the folder
 
 To link to everything someone made, put their GitHub name after `#@` in the live map's address, or type it in the search box.
 
+The Tour button, or `#new` in the address, shows what's new: the projects of the last week with the most stars, not more than two of a region, and from the second weekly update on also those that gained the most stars since the update before.
+
 The clock button on the live map shows the whale as it grew, from the day each project was created. It knows only the projects that are on the map today, with the vessels as thick as today's stars make them.
 
 For the film, which travels to the projects in [film.tsv](film.tsv), draw every frame, make the sound and join them with [ffmpeg](https://ffmpeg.org). It takes a few hours on one core:
