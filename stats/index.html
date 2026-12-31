@@ -75,7 +75,7 @@ footer { margin-top: 1.4rem; display: grid; gap: .5rem; }
 </style>
 </head>
 <body>
-<nav aria-label="Pages"><a href="../map/">The whale map</a><a href="https://github.com/conorbronsdon/awesome-blood">The list we check</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add your project</a></nav>
+<nav aria-label="Pages"><a href="../map/">The whale map</a><a href="https://github.com/conorbronsdon/awesome-blood">The list we check</a><a href="../projects/">What works on this release</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add your project</a></nav>
 <main>
 <h1>Blood ecosystem stats</h1>
 <p id="when" class="soft">Public projects written in the Blood programming language, updated every Monday.</p>
@@ -117,6 +117,7 @@ async function get(path, needed) {
   if (needed) throw new Error(path);
   return '';
 }
+function silent(text) { try { const names = JSON.parse(text).unanswered; return Array.isArray(names) ? names : []; } catch { return []; } }
 function version(text) { try { return String(JSON.parse(text).blood || ''); } catch { return ''; } }
 const lines = text => text.split(/\r?\n/).filter(Boolean).map(l => l.split('\t'));
 
@@ -177,13 +178,13 @@ async function start() {
   if (!projects.length) throw new Error('projects.txt');
 
   $('when').textContent = `${date(end, true)}. Updated every Monday.`;
-  const list = lines(listText).slice(1), pass = list.filter(r => r[3] === 'pass').length, blood = version(checkedText);
+  const list = lines(listText).slice(1).filter(r => r[3] !== 'other'), pass = list.filter(r => r[3] === 'pass' && !silent(checkedText).includes(r[1])).length, blood = version(checkedText);
   const lately = projects.filter(p => p.hours * 36000 + START > end - 7 * 864e5).length, sum = projects.reduce((n, p) => n + p.stars, 0);
   const tile = (label, value, note) => { const c = make('div', undefined, 'card'); c.append(make('p', label, 'label'), make('p', value, 'value'), make('p', note, 'soft')); $('tiles').append(c); };
   tile('Projects', num(projects.length), 'not counting Blood itself');
   tile('New in the last 7 days', num(lately), `${Math.round(lately / projects.length * 100)}% of all projects`);
   tile('Stars on all of them', num(sum), `${num(projects.filter(p => p.stars === 0).length)} projects have none yet`);
-  if (list.length && blood) tile(`Pass blood check on ${blood}`, `${pass} of ${list.length}`, 'projects on our list, as published');
+  if (list.length && blood) tile(`Pass blood check on ${blood}`, `${pass} of ${list.length}`, 'Blood projects on our list, as published');
 
   const days = Math.ceil(whole), perDay = Array(days).fill(0);
   projects.forEach(p => { if (p.hours > 0) perDay[Math.min(days - 1, Math.floor(p.hours / 2400))]++; });
