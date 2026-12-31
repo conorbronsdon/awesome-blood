@@ -92,6 +92,8 @@ button { cursor: pointer; }
 .tag.ours { box-shadow: 0 0 0 1.5px var(--red), 0 .15rem .5rem #14090b30; }
 .region, #lines line { transition: opacity .35s; }
 .wait { opacity: 0; visibility: hidden; }
+.patch { padding: .28rem .6rem; background: #85091aee; color: #fff; font-weight: 650; }
+.patch.on { background: #14090b; }
 #tip { z-index: 4; background: #14090b; color: #fff; }
 #tip span { color: #ff9c9c; }
 .region { position: fixed; z-index: 1; top: 0; left: 0; padding: .25rem .5rem; border: 0; border-radius: .45rem; background: none; text-align: left; font-weight: 650; line-height: 1.2; white-space: nowrap; }
@@ -226,6 +228,42 @@ function sum(text) {
   return h;
 }
 
+// ---- Sub-categories on the whale. main.blood gives each region its place. In it, the projects of a sub-category change places
+// with others of the region until they are together, so that a name on the whale is about what is under it.
+
+let patches = [];
+function gather(at) {
+  patches = [];
+  REGIONS.forEach((_, i) => {
+    const names = groupsOf(i).sort((a, b) => (a === 'Other') - (b === 'Other') || a.localeCompare(b));
+    if (!names.length) return;
+    const here = projects.filter(p => p.region === i && p.group), many = name => here.filter(p => p.group === name).length;
+    // Halves the ends and the names, again and again, across the longer side. Both sides of the whale get the same names.
+    const share = (ends, parts) => {
+      if (parts.length === 1) { seat(ends, parts[0].name); return; }
+      let cut = 1, first = parts[0].many, best = Infinity;
+      for (let j = 1, n = 0; j < parts.length; j++) {
+        n += parts[j - 1].many;
+        if (Math.abs(n * 2 - ends.length) < best) { best = Math.abs(n * 2 - ends.length); cut = j; first = n; }
+      }
+      const long = [0, 1].map(q => { const v = ends.map(e => at[e][q]).sort((a, b) => a - b); return v[Math.floor(v.length * .95)] - v[Math.floor(v.length * .05)]; });
+      const q = long[0] >= long[1] ? 0 : 1, sorted = [...ends].sort((a, b) => at[a][q] - at[b][q] || a - b);
+      share(sorted.slice(0, first), parts.slice(0, cut));
+      share(sorted.slice(first), parts.slice(cut));
+    };
+    const seat = (ends, group) => {
+      const free = new Set(ends), mine = here.filter(p => p.group === group), move = mine.filter(p => !free.delete(p.end)), left = [...free];
+      move.forEach((p, k) => { p.end = left[k]; });
+      const middle = spots => spots.length ? [0, 1, 2].map(q => spots.map(v => v[q]).sort((a, b) => a - b)[spots.length >> 1]) : null;
+      const spots = ends.map(e => at[e]), patch = { region: i, group, many: mine.length, seen: 0, at: [middle(spots.filter(v => v[2] > 0)), middle(spots.filter(v => v[2] <= 0))].filter(Boolean) };
+      for (const p of mine) p.patch = patch;
+      if (group !== 'Other') patches.push(patch);
+    };
+    share(here.map(p => p.end), names.map(name => ({ name, many: many(name) })));
+  });
+  patches.sort((a, b) => b.many - a.many);
+}
+
 // ---- The tree, as main.blood wrote it to vessels.txt.
 
 function plant(text) {
@@ -250,8 +288,10 @@ function plant(text) {
     }
     ends.push(last);
   }
+  for (const p of projects) p.end = ends[arteries + p.index];
+  gather(at);
   const flow = new Float32Array(at.length);
-  for (const p of projects) { p.end = ends[arteries + p.index]; p.at = at[p.end]; p.size = .017 + .0115 * p.stars ** .36; flow[p.end] += 1 + Math.sqrt(p.stars); }
+  for (const p of projects) { p.at = at[p.end]; p.size = .017 + .0115 * p.stars ** .36; flow[p.end] += 1 + Math.sqrt(p.stars); }
   for (let i = at.length - 1; i > 0; i--) flow[up[i]] += flow[i];
   return { at, up, way, bend, flow };
 }
@@ -824,6 +864,14 @@ function zoom(by, x, y) {
   if (next < 1.02) v.at = [0, 0, 0];
   wake();
 }
+// The name of a sub-category at this point of the screen.
+function nameAt(x, y) {
+  for (const patch of named) {
+    const b = namePool.get(patch).getBoundingClientRect();
+    if (x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) return patch;
+  }
+  return null;
+}
 function pick(x, y) {
   // A tag lets everything through to the whale, so that a drag or a pinch can start on it. A click on it counts here.
   for (const { el, p } of shown) {
@@ -853,6 +901,42 @@ function label(el, p) {
   el.classList.toggle('ours', p === list);
   el.replaceChildren(p.short, count);
 }
+// The names of the sub-categories in the picture. One whose middle is outside, but that fills much of the picture, stays at the edge.
+const namePool = new Map();
+function nameSpot(l, patch) {
+  const s = patch.at.map(at => whale.look(l, at)).reduce((a, b) => a.z >= b.z ? a : b), wide = patch.wide || patch.group.length * 8 + 20;
+  const open = document.body.classList.contains('open'), narrow = whale.w <= 760;
+  const right = whale.w - (open && !narrow ? 400 : 8), top = narrow ? 150 : 130, low = whale.h * (open && narrow ? .5 : 1) - 80;
+  return { x: clamp(s.x - wide / 2, 8, right - wide), y: clamp(s.y - 15, top, low), out: s.x < 0 || s.x > right || s.y < top || s.y > low };
+}
+function names(l, taken) {
+  const want = new Set();
+  if (whale.view.zoom > 1.7 && patches.length) {
+    let all = 0;
+    for (const patch of patches) patch.seen = 0;
+    for (const p of projects) {
+      const s = whale.look(l, p.at);
+      if (s.x < 0 || s.y < 0 || s.x > whale.w || s.y > whale.h || s.z < -.9 || whale.kept(l, s.z) < .5) continue;
+      all++;
+      if (p.patch) p.patch.seen++;
+    }
+    for (const patch of patches) {
+      const s = nameSpot(l, patch), box = [s.x, s.y, s.x + (patch.wide || patch.group.length * 8 + 20), s.y + 30];
+      if (!patch.seen || (s.out && patch.seen < all * .2) || taken.some(t => box[0] < t[2] + 6 && t[0] < box[2] + 6 && box[1] < t[3] + 4 && t[1] < box[3] + 4)) continue;
+      taken.push(box);
+      want.add(patch);
+    }
+  }
+  for (const [patch, el] of namePool) if (!want.has(patch)) el.classList.add('off');
+  for (const patch of want) {
+    let el = namePool.get(patch);
+    if (!el) { el = make('div', patch.group, 'tag patch off'); $('tags').append(el); namePool.set(patch, el); patch.wide = el.offsetWidth; }
+    el.classList.remove('off');
+    el.classList.toggle('on', region === patch.region && listed.group === patch.group);
+  }
+  named = want;
+}
+let named = new Set();
 function place(l) {
   const taken = [], want = [], limit = whale.view.zoom < 1.5 ? 8 : whale.w < 760 ? 12 : 26;
   const block = id => { const b = $(id).getBoundingClientRect(); if (b.width) taken.push([b.left - 6, b.top - 6, b.right + 6, b.bottom + 6]); };
@@ -861,6 +945,7 @@ function place(l) {
   if (whale.view.zoom < 1.7 && whale.w > 760) for (const el of $('regions').children) { const b = el.getBoundingClientRect(); taken.push([b.left, b.top, b.right, b.bottom]); }
   // Nothing covers the project we came for.
   if (chosen) { const s = whale.look(l, chosen.at), r = chosen.size * s.k; taken.push([s.x - r, s.y - r, s.x + r - 2, s.y + r]); }
+  names(l, taken);
   const order = [chosen, heart, list, fresh, ...projects.byStars].filter(Boolean);
   const enough = whale.view.zoom < 1.5 ? 300 : whale.view.zoom < 3 ? 60 : whale.view.zoom < 5 ? 10 : 0;
   for (const p of order) {
@@ -898,6 +983,7 @@ function follow(l) {
     const s = whale.look(l, p.at);
     el.style.transform = `translate(${(s.x + p.size * s.k + 6).toFixed(1)}px, ${(s.y - 13).toFixed(1)}px)`;
   }
+  for (const patch of named) { const s = nameSpot(l, patch); namePool.get(patch).style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px)`; }
   const near = whale.w > 760 && whale.view.zoom < 1.7;
   $('regions').style.visibility = near || whale.w <= 760 ? '' : 'hidden';
   $('lines').style.visibility = near ? '' : 'hidden';
@@ -1192,6 +1278,7 @@ function enter(i, all, group = '') {
     [...groups.children].forEach((button, at) => button.addEventListener('click', () => {
       listed.group = at ? names[at - 1] : '';
       fill();
+      toPatch(i, listed.group);
       const to = address(i, true, listed.group);
       if (location.hash !== to) history.pushState(null, '', to);
     }));
@@ -1213,7 +1300,13 @@ function enter(i, all, group = '') {
   const pressed = groups.querySelector('[aria-pressed=true]');
   if (pressed) groups.scrollLeft = pressed.offsetLeft - groups.offsetLeft - 20;
   document.body.classList.add('open');
-  if (whale && !here) fly({ at: projects.middles[i], zoom: i === 4 || i === 7 ? 2.4 : 2.9, yaw: .3 });
+  if (!toPatch(i, group) && whale && !here) fly({ at: projects.middles[i], zoom: i === 4 || i === 7 ? 2.4 : 2.9, yaw: .3 });
+}
+// To the place of a sub-category on the whale.
+function toPatch(i, group) {
+  const patch = whale && group && patches.find(patch => patch.region === i && patch.group === group);
+  if (patch) fly({ at: patch.at[0], zoom: 4.2, yaw: patch.at[0][2] > 0 ? .3 : .3 + Math.PI });
+  return !!patch;
 }
 function visit(i, all, group) {
   enter(i, all, group);
@@ -1306,7 +1399,7 @@ function controls() {
   });
   stage.addEventListener('pointermove', event => {
     const was = fingers.get(event.pointerId);
-    if (!was) { if (event.pointerType === 'mouse' && !flight) { hover(pick(event.clientX, event.clientY)); $('tip').style.transform = `translate(${event.clientX + 14}px, ${event.clientY + 16}px)`; } return; }
+    if (!was) { if (event.pointerType === 'mouse' && !flight) { const patch = nameAt(event.clientX, event.clientY); hover(patch ? null : pick(event.clientX, event.clientY)); if (patch) stage.classList.add('over'); else if (!over) stage.classList.remove('over'); $('tip').style.transform = `translate(${event.clientX + 14}px, ${event.clientY + 16}px)`; } return; }
     const dx = event.clientX - was[0], dy = event.clientY - was[1];
     moved += Math.abs(dx) + Math.abs(dy);
     fingers.set(event.pointerId, [event.clientX, event.clientY]);
@@ -1327,7 +1420,7 @@ function controls() {
     spread = 0;
     if (fingers.size) return;
     stage.classList.remove('moving');
-    if (event.type === 'pointerup' && moved < 5 && event.button === 0) { const x = event.clientX, y = event.clientY, p = pick(x, y); if (p) { endTour(); choose(p); } else poke(x, y); }
+    if (event.type === 'pointerup' && moved < 5 && event.button === 0) { const x = event.clientX, y = event.clientY, patch = nameAt(x, y), p = patch ? null : pick(x, y); if (patch) { lists[patch.region] = null; visit(patch.region, true, patch.group); } else if (p) { endTour(); choose(p); } else poke(x, y); }
   };
   stage.addEventListener('pointerup', lift);
   stage.addEventListener('pointercancel', lift);
