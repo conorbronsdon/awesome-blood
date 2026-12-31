@@ -109,7 +109,8 @@ body.time #tools, body.time #foot { display: none; }
 .region:hover, .region:focus-visible { background: var(--card); }
 #still { position: relative; margin: 11rem auto 0; max-width: 1920px; }
 #still img { display: block; width: 100%; height: auto; }
-#ring { position: absolute; width: 34px; height: 34px; border: 3px solid #fffaf2; border-radius: 50%; box-shadow: 0 0 0 3px var(--red), 0 0 12px 4px #14090b; transform: translate(-50%, -50%); }
+.ring { position: absolute; width: 34px; height: 34px; border: 3px solid #fffaf2; border-radius: 50%; box-shadow: 0 0 0 3px var(--red), 0 0 12px 4px #14090b; transform: translate(-50%, -50%); }
+.ring.small { width: 18px; height: 18px; border-width: 2px; box-shadow: 0 0 0 2px var(--red), 0 0 8px 3px #14090b; }
 body.flat { overflow: auto; }
 body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.flat #foot { display: none; }
 @media (max-width: 760px) {
@@ -178,7 +179,7 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
 </div>
 <div id="still" hidden>
   <img alt="A whale filled with blood vessels. Each vessel ends at a Blood project, grouped by region." width="1920" height="1080">
-  <span id="ring" hidden aria-hidden="true"></span>
+  
 </div>
 <div id="tip" class="tag off" aria-hidden="true"></div>
 <script>
@@ -842,6 +843,19 @@ function breathe(gap) {
 }
 // ---- A person: everything of one GitHub name. In the address it's #@name.
 
+// Around these projects in the still picture.
+function rings(of) {
+  for (const ring of $('still').querySelectorAll('.ring')) ring.remove();
+  for (const p of of) {
+    const spot = special(p) ? p.spot : tips && tips[p.index];
+    if (!spot) continue;
+    const ring = make('span', '', of.length > 5 ? 'ring small' : 'ring');
+    ring.setAttribute('aria-hidden', 'true');
+    ring.style.left = spot[0] / 100 + '%';
+    ring.style.top = spot[1] / 100 + '%';
+    $('still').append(ring);
+  }
+}
 let person = null;
 const owner = p => p.name.split('/')[0];
 const owned = p => person !== null && !special(p) && person.of.includes(p);
@@ -868,7 +882,7 @@ function meet(someone) {
   box.hidden = false;
   box.scrollTop = 0;
   document.body.classList.add('open');
-  if (!whale) return;
+  if (!whale) { rings(of); return; }
   const ends = of.filter(p => !special(p));
   whale.light(...ends);
   for (const p of of) whale.mark(p, 1);
@@ -1348,7 +1362,7 @@ function clear() {
   $('detail').hidden = true;
   $('detail').classList.remove('long');
   document.body.classList.remove('open');
-  $('ring').hidden = true;
+  rings([]);
 }
 function show(p, seconds) {
   const before = chosen;
@@ -1365,12 +1379,7 @@ function show(p, seconds) {
     whale.light(p);
     fly({ at: p.at, end: p.end, yaw: facing(p), zoom: clamp(.85 / (p.size + .05), 3.2, 8.5) }, before && !special(before) && !special(p) && whale.view.zoom > 2 && !seconds ? before : null, seconds);
     wake();
-  } else if (special(p) ? p.spot : tips) {
-    const spot = p.spot || tips[p.index];
-    $('ring').style.left = spot[0] / 100 + '%';
-    $('ring').style.top = spot[1] / 100 + '%';
-    $('ring').hidden = false;
-  }
+  } else rings([p]);
 }
 function choose(p, seconds) { show(p, seconds); if (location.hash.slice(1) !== p.name) history.pushState(null, '', '#' + p.name); }
 function leave() {
