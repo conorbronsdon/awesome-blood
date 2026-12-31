@@ -3,15 +3,14 @@
 apply_results.py calls record() with results it has already validated. build_readme.py calls pages().
 
 A release is only compared with the one before it on the same commit of a project. Then the code is the same, and Blood is
-what we changed. Each project in the JSON has:
+what we changed. A project we first check later in a release has nothing to compare with. Each project in the JSON has:
   package  the folder we check
   before   [result, commit] on the release before, or null if there was none
   first    [result, commit] of the first answer on this release. If the same commit fails and later passes, it is
            the pass
-  now      [result, commit] of the newest answer on this release. A run where no result changed isn't recorded, so the
-           project may have moved on since with the same result
+  now      [result, commit] of the newest answer on this release
   same     the newest result on this release for the commit in "before"
-  silent   [reason, commit] while there is no answer yet
+  silent   [reason, commit, date] of the latest check, if it gave no answer
 """
 import datetime
 import html
@@ -26,7 +25,8 @@ KIT = "https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/READM
 
 
 def record(root, version, date, lines, info, results):
-    """Add one run. LINES and INFO are the list and checked.json from before it, RESULTS is repo to (commit, result)."""
+    """Add one run, and say if it told us anything new. LINES and INFO are the list and checked.json from before it, RESULTS
+    is repo to (commit, result)."""
     path = root / "releases" / f"{version}.json"
     listed = {r[1]: r for r in lines[1:]}
     if info["blood"] != version:
@@ -38,12 +38,13 @@ def record(root, version, date, lines, info, results):
     elif path.exists():
         report = json.loads(path.read_text(encoding="utf-8"))
     else:
-        return
+        return False
+    was = json.dumps(report["projects"])
     for repo, (commit, status) in results.items():
         p = report["projects"].get(repo)
         # Not there: added after the first check of this release. Another folder: not the same thing any more.
         if not p or p["package"] != listed[repo][2]:
-            continue
+            p = report["projects"][repo] = {"package": listed[repo][2], "before": None}
         if status in FOUND:
             if status in PASSING and p.get("first") == ["older", commit]:
                 p["first"] = [status, commit]
@@ -52,13 +53,16 @@ def record(root, version, date, lines, info, results):
             p.pop("silent", None)
             if p["before"] and p["before"][1] == commit:
                 p["same"] = status
-        elif "now" not in p:
-            p["silent"] = [status, commit]
+        else:
+            p["silent"] = [status, commit, date]
+    if json.dumps(report["projects"]) == was:
+        return False
     report["updated"] = date
     path.parent.mkdir(exist_ok=True)
     # One project on each line, so a change is easy to read.
     projects = ",\n".join(f"  {json.dumps(repo)}: {json.dumps(p)}" for repo, p in sorted(report.pop("projects").items()))
     path.write_text(json.dumps(report)[:-1] + ', "projects": {\n' + projects + "\n}}\n", encoding="utf-8")
+    return True
 
 
 def kind(p):
@@ -77,8 +81,9 @@ def kind(p):
 def fixed(p):
     """It passes on this release, at another commit than the one that didn't pass on the release before, or when we first tried this one.
 
-    A commit that failed and then passed on this release wasn't fixed by a later one."""
-    if "now" not in p or p["now"][0] not in PASSING:
+    A commit that failed and then passed on this release wasn't fixed by a later one. A project with no result on the release
+    before is never called fixed."""
+    if not p["before"] or "now" not in p or p["now"][0] not in PASSING:
         return False
     failed = [p["first"], p["before"] if p.get("same") not in PASSING else None]
     return any(old and old[0] == "older" and old[1] != p["now"][1] for old in failed)
@@ -106,11 +111,15 @@ def body(report, others):
     compared = size["kept"] + size["update"] + size["stopped"]
     already = sum(p["before"][0] == "update" for p in groups["update"].values())
 
+    def unsure(p):
+        """What to add when the answer we show isn't from the latest check."""
+        return f". Our latest check, on {day(p['silent'][2])}, gave no answer: {REASONS[p['silent'][0]]}" if "now" in p and "silent" in p else ""
+
     def items(group, say):
         out = ""
         for repo, p in sorted(group.items(), key=lambda item: item[0].lower()):
             name = html.escape(repo)
-            out += f'<li><a href="../../projects/{name}/">{name}</a>{say(repo, p)}</li>\n'
+            out += f'<li><a href="../../projects/{name}/">{name}</a>{say(repo, p)}{unsure(p)}</li>\n'
         return f"<ul>\n{out}</ul>\n" if out else "<p>None so far.</p>\n"
 
     def commit(repo, sha):
@@ -126,6 +135,7 @@ def body(report, others):
     now = [p["now"][0] for p in groups["changed"].values()]
     lost = sum(p["before"][0] in PASSING and p["now"][0] == "older" for p in groups["changed"].values())
     quiet = [p["silent"][0] for p in groups["silent"].values()]
+    late = {repo: p for repo, p in projects.items() if "now" in p and "silent" in p}
     dates = f"First tried on {day(report['started'])}" + (f", last changed on {day(report['updated'])}" if report["updated"] != report["started"] else "")
     older = "".join(f'<a href="../{r["blood"]}/">Blood {r["blood"]}</a>' for r in others)
     return f"""<h1>What changed with Blood {blood}?</h1>
@@ -158,10 +168,10 @@ blood check --all-errors</pre>
 <ul>
 <li>{count(size["changed"], "project was", "projects were")} at another commit by the time we tried {blood}. {now.count("pass")} pass, {now.count("update")} pass after an update and {now.count("older")} don't pass. {lost} of those that don't pass did on {before}, and either the release or the project's own changes could be why.</li>
 <li>{count(size["neither"], "project doesn't", "projects don't")} pass on either release, at the same commit.</li>
-{f'<li>{count(size["started"], "project", "projects")} passed on {blood} but not on {before}, at the same commit.</li>{chr(10)}' if size["started"] else ""}<li>{count(size["new"], "project had", "projects had")} no result on {before}.</li>
+{f'<li>{count(size["started"], "project", "projects")} passed on {blood} but not on {before}, at the same commit.</li>{chr(10)}' if size["started"] else ""}<li>{count(size["new"], "project", "projects")} had no result on {before}, or joined this report after our first check of {blood}.</li>
 <li>{count(len(quiet), "project hasn't", "projects haven't")} given an answer on {blood} yet: {quiet.count("timed-out")} ran out of time, {quiet.count("clone-failed")} couldn't be downloaded, and {len(quiet) - quiet.count("timed-out") - quiet.count("clone-failed")} had another problem.</li>
-</ul>
-{"<p>No answer yet:</p>" + chr(10) + items(groups["silent"], lambda repo, p: ": " + REASONS[p["silent"][0]]) if quiet else ""}</section>
+{f'<li>{count(len(late), "project", "projects")} on this page answered before, but not in our latest check. The last answer still counts.</li>{chr(10)}' if late else ""}</ul>
+{"<p>No answer yet:</p>" + chr(10) + items(groups["silent"], lambda repo, p: f": {REASONS[p['silent'][0]]}, on {day(p['silent'][2])}") if quiet else ""}{"<p>No answer in our latest check:</p>" + chr(10) + items(late, lambda repo, p: "") if late else ""}</section>
 {f'<p class="links">Other releases: {older}</p>{chr(10)}' if older else ""}"""
 
 

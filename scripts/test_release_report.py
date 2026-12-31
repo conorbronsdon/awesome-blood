@@ -94,7 +94,7 @@ class Report(unittest.TestCase):
         self.start(["quiet"], quiet=("pass", A), fresh=("untested", "-"))
         self.check(quiet=(A, "older"), fresh=(A, "older"))
         self.assertEqual({"quiet": "new", "fresh": "new"}, self.kinds())
-        self.assertIn("2 projects had no result on 0.0.28.", self.page())
+        self.assertIn("2 projects had no result on 0.0.28, or joined this report after our first check of 0.0.29.", self.page())
 
     def test_a_fix_needs_another_commit(self):
         self.start(stop=("pass", A), old=("older", A), flaky=("pass", A), moved=("pass", A))
@@ -126,10 +126,62 @@ class Report(unittest.TestCase):
         self.assertIn('<a href="../releases/0.0.30/">What changed with Blood 0.0.30</a>', self.index)
         self.assertIn("/releases/0.0.29/</loc>", self.sitemap)
 
-    def test_a_project_added_during_the_check_is_left_out(self):
+    def test_a_project_added_during_the_check_joins_at_the_next_one(self):
         self.start(new=("pass", A))
         self.check(tried=HEAD + "".join(f"S\t{repo}\t.\tpass\t{A}\tDoes it.\n" for repo in self.steady))
         self.assertNotIn("a/new", self.projects())
+        self.check(date="2027-01-04", new=(A, "older"))
+        self.assertEqual({"new": "new"}, self.kinds())
+
+    def test_a_project_added_between_runs_is_counted_but_never_broken_or_fixed(self):
+        self.start()
+        self.check()
+        with (self.root / "projects.tsv").open("a") as f:
+            f.write(f"S\ta/new\t.\tpass\t{A}\tDoes it.\n")
+        said = "1 project had no result on 0.0.28, or joined this report after our first check of 0.0.29."
+        for date, found in (("2027-01-04", (A, "older")), ("2027-01-11", (B, "pass"))):
+            self.check(date=date, new=found)
+            text = self.page()
+            self.assertIn(said, text)
+            self.assertIn("the same commit of 20 projects", text)
+            self.assertIn("<h2>Stopped passing: 0</h2>", text)
+            self.assertIn("<h2>Fixed: 0</h2>", text)
+            self.assertNotIn("a/new", text)
+
+    def test_the_page_says_when_the_latest_check_gave_no_answer(self):
+        self.start(stop=("pass", A), new=("untested", "-"))
+        self.check(stop=(A, "older"), new=(A, "pass"))
+        self.check(date="2027-01-04", stop=(B, "pass"), new=(A, "pass"))
+        self.assertIn("<h2>Fixed: 1</h2>", self.page())
+        for date, reason, words in (("2027-01-11", "timed-out", "11 January 2027, gave no answer: the check ran out of time"),
+                                    ("2027-01-18", "clone-failed", "18 January 2027, gave no answer: we couldn't download it")):
+            found = ("-" if reason == "clone-failed" else C, reason)
+            self.check(date=date, stop=found, new=found)
+            text = self.page()
+            self.assertIn("<h2>Stopped passing: 1</h2>", text)
+            self.assertIn("<h2>Fixed: 1</h2>", text)
+            self.assertIn("2 projects on this page answered before, but not in our latest check.", text)
+            # Beside stop in Stopped passing, in Fixed and in the list of silent ones, and beside new in that list.
+            self.assertEqual(4, text.count("Our latest check, on " + words))
+        self.check(date="2027-01-25", stop=(B, "pass"), new=(A, "pass"))
+        self.assertNotIn("latest check", self.page())
+
+    def test_no_answer_and_then_one(self):
+        self.start(slow=("pass", A))
+        self.check(slow=(A, "timed-out"))
+        self.assertIn("</a>: the check ran out of time, on 31 December 2026</li>", self.page())
+        self.check(date="2027-01-04", slow=(A, "pass"))
+        text = self.page()
+        self.assertNotIn("a/slow", text)
+        self.assertIn("the same commit of 21 projects", text)
+        self.assertIn("0 projects haven't given an answer on 0.0.29 yet", text)
+
+    def test_the_same_run_again_says_nothing_new(self):
+        self.start(one=("pass", A))
+        self.check(one=(A, "older"))
+        before = (self.root / "releases/0.0.29.json").read_text()
+        self.check(date="2027-01-04", one=(A, "older"))
+        self.assertEqual(before, (self.root / "releases/0.0.29.json").read_text())
 
     def test_a_project_that_left_the_list_is_not_named(self):
         self.start(gone=("pass", A))
