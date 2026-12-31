@@ -1278,7 +1278,7 @@ function enter(i, all, group = '') {
     [...groups.children].forEach((button, at) => button.addEventListener('click', () => {
       listed.group = at ? names[at - 1] : '';
       fill();
-      toPatch(i, listed.group);
+      aim(i, listed.group, true);
       const to = address(i, true, listed.group);
       if (location.hash !== to) history.pushState(null, '', to);
     }));
@@ -1300,13 +1300,16 @@ function enter(i, all, group = '') {
   const pressed = groups.querySelector('[aria-pressed=true]');
   if (pressed) groups.scrollLeft = pressed.offsetLeft - groups.offsetLeft - 20;
   document.body.classList.add('open');
-  if (!toPatch(i, group) && whale && !here) fly({ at: projects.middles[i], zoom: i === 4 || i === 7 ? 2.4 : 2.9, yaw: .3 });
+  aim(i, group, here);
 }
-// To the place of a sub-category on the whale.
-function toPatch(i, group) {
-  const patch = whale && group && patches.find(patch => patch.region === i && patch.group === group);
+// To the place of a sub-category on the whale, or of the whole region. Not again if that is where we went last.
+let aimed = '';
+function aim(i, group, here) {
+  const to = address(i, true, group), patch = group && projects.find(p => p.region === i && p.group === group)?.patch;
+  if (!whale || (here && aimed === to)) return;
+  aimed = to;
   if (patch) fly({ at: patch.at[0], zoom: 4.2, yaw: patch.at[0][2] > 0 ? .3 : .3 + Math.PI });
-  return !!patch;
+  else fly({ at: projects.middles[i], zoom: i === 4 || i === 7 ? 2.4 : 2.9, yaw: .3 });
 }
 function visit(i, all, group) {
   enter(i, all, group);
