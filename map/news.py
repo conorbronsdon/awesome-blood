@@ -14,7 +14,7 @@ SHOTS = [(110, 20, 9, 13), (34, 75, 8, 12), (75, -15, 9, 14)]
 
 
 def pick(projects, details, skip=()):
-    """The projects that gained the most stars, each from a different region."""
+    """The projects that gained the most stars, each from a different region, without those in `skip`."""
     region = {r[3].lower(): r[0] for r in projects}
     seen, out = set(), []
     for row in sorted(details, key=lambda r: -int(r["new_stars"] or 0)):
@@ -32,7 +32,9 @@ def main():
     with (HERE / "details.tsv").open(encoding="utf-8", newline="") as f:
         details = list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
     names = {r[3].lower(): r[3] for r in projects}
-    rows = [(names[repo.lower()], *shot, f"+{gained:,} stars since {day}") for (repo, gained), shot in zip(pick(projects, details), SHOTS)]
+    # The whole film already showed these.
+    shown = {line.split("\t")[0].lower() for line in (HERE / "film.tsv").read_text(encoding="utf-8").splitlines()[1:]}
+    rows = [(names[repo.lower()], *shot, f"+{gained:,} stars since {day}") for (repo, gained), shot in zip(pick(projects, details, shown), SHOTS)]
     if len(rows) < STOPS:
         sys.exit("not enough projects gained stars")
     (HERE / "news.tsv").write_text("".join("\t".join(map(str, r)) + "\n" for r in [("repo", "zoom", "turn", "trip", "stay", "words"), *rows]), encoding="utf-8", newline="\n")
