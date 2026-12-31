@@ -133,6 +133,16 @@ class Report(unittest.TestCase):
         self.check("0.0.29", "2027-01-11", one=(A, "older"))
         self.assertEqual({"one": "stopped"}, self.kinds())
         self.assertIn("that passed <code>blood check</code> on Blood 0.0.28.", self.page())
+        self.assertIn('<a href="../releases/0.0.29/">What changed with Blood 0.0.29</a>', self.index)
+
+    def test_a_folder_edited_before_the_next_release_is_not_compared(self):
+        self.start(moved=("pass", A))
+        self.check(moved=(A, "pass"))
+        table = self.root / "projects.tsv"
+        table.write_text(table.read_text().replace("a/moved\t.\t", "a/moved\tcli\t"))
+        self.check("0.0.30", "2027-01-04", moved=(A, "older"))
+        self.assertEqual({"moved": "new"}, self.kinds("0.0.30"))
+        self.assertNotIn("a/moved", self.page("0.0.30"))
 
     def test_a_project_added_during_the_check_joins_at_the_next_one(self):
         self.start(new=("pass", A))
@@ -183,6 +193,17 @@ class Report(unittest.TestCase):
         self.assertNotIn("a/slow", text)
         self.assertIn("the same commit of 21 projects", text)
         self.assertIn("0 projects haven't given an answer on 0.0.29 yet", text)
+
+    def test_a_value_that_could_change_the_page_is_refused(self):
+        self.start(one=("pass", A), slow=("pass", A))
+        self.check(one=(A, "older"), slow=(A, "timed-out"))
+        self.page()
+        path = self.root / "releases/0.0.29.json"
+        good = path.read_text()
+        for old, new in ((A, "<b>"), ('"older"', '"<b>"'), ('"timed-out"', '"<b>"'), ('"before": "0.0.28"', '"before": "<b>"'), ('"blood": "0.0.29"', '"blood": "<b>"')):
+            with self.subTest(old=old), self.assertRaisesRegex(SystemExit, "releases/0.0.29.json"):
+                path.write_text(good.replace(old, new))
+                self.page()
 
     def test_the_same_run_again_says_nothing_new(self):
         self.start(one=("pass", A))

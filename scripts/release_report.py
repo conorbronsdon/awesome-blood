@@ -16,6 +16,7 @@ import datetime
 import html
 import json
 import re
+import sys
 
 FOUND = {"pass", "update", "older"}
 PASSING = {"pass", "update"}
@@ -35,9 +36,12 @@ def record(root, version, date, lines, info, results):
         was = json.dumps(report["projects"])
     elif info["blood"] != version:
         report = {"blood": version, "before": info["blood"], "started": date, "projects": {}}
+        last = next((r["projects"] for r in reports(root) if r["blood"] == info["blood"]), {})
         for repo in results:
             _, _, package, status, commit, _ = listed[repo]
-            known = status in FOUND and repo not in info.get("unanswered", [])
+            # The list keeps its result when someone edits the folder, so that result can be about the old folder.
+            same_folder = last.get(repo, {}).get("package", package) == package
+            known = status in FOUND and same_folder and repo not in info.get("unanswered", [])
             report["projects"][repo] = {"package": package, "before": [status, commit] if known else None}
     else:
         return False
@@ -99,9 +103,25 @@ def count(n, one, many):
     return f"{n} {one if n == 1 else many}"
 
 
+def sound(report, name):
+    """Whether every value is one that record() writes, because they end up in a page."""
+    def pair(found, words, commit="[0-9a-f]{12}"):
+        return found is None or (found[0] in words and re.fullmatch(commit, found[1]))
+
+    for date in (report["started"], report["updated"], *(p["silent"][2] for p in report["projects"].values() if "silent" in p)):
+        datetime.date.fromisoformat(date)
+    return report["blood"] == name and re.fullmatch(r"\d+\.\d+\.\d+", report["before"]) and all(
+        all(pair(p.get(key), FOUND) for key in ("before", "first", "now")) and p.get("same", "pass") in FOUND
+        and pair(p.get("silent"), REASONS, "[0-9a-f]{12}|-") for p in report["projects"].values())
+
+
 def reports(root):
     """Every report, newest release first."""
-    found = [json.loads(p.read_text(encoding="utf-8")) for p in (root / "releases").glob("*.json") if re.fullmatch(r"\d+\.\d+\.\d+", p.stem)]
+    found = []
+    for path in (root / "releases").glob("*.json"):
+        found.append(json.loads(path.read_text(encoding="utf-8")))
+        if not re.fullmatch(r"\d+\.\d+\.\d+", path.stem) or not sound(found[-1], path.stem):
+            sys.exit(f"releases/{path.name}: a value that release_report.py doesn't write")
     return sorted(found, key=lambda r: [int(n) for n in r["blood"].split(".")], reverse=True)
 
 

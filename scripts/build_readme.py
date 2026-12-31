@@ -209,14 +209,14 @@ def pages(items):
 
     releases = release_report.pages(ROOT, {r["repo"]: r["package"] for r in items}, page)
     out |= releases
-    newest = next(iter(release_report.reports(ROOT)), None)
+    report = ROOT / f"releases/{blood}/index.html" in releases
     states = [result(r, info) for r in items]
     body = f"""<h1>Which Blood projects work on {blood}?</h1>
 <p>{states.count("pass")} of the {len(items)} Blood projects on our list pass <code>blood check</code> as published, and {states.count("update")} more pass after <code>blood pkg update</code>. {states.count("older")} don't pass on Linux, and {states.count("untested")} have no result.</p>
 <p class="soft">Every project with a result is tried again each week. The last full check was on {day}, and newer entries were checked when they were added. The check reads the code for errors. It says nothing about security or quality, and we may not have run a project.</p>
 """
-    if newest:
-        body += f'<p><a href="../releases/{newest["blood"]}/">What changed with Blood {newest["blood"]}</a>: the projects that stopped passing, the ones that only need an update, and the ones that were fixed.</p>\n'
+    if report:
+        body += f'<p><a href="../releases/{blood}/">What changed with Blood {blood}</a>: the projects that stopped passing, the ones that only need an update, and the ones that were fixed.</p>\n'
     for section in dict.fromkeys(r["section"] for r in items):
         body += f'<section class="card">\n<h2>{html.escape(section)}</h2>\n<ul>\n'
         for r in items:
