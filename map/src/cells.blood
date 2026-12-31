@@ -259,6 +259,11 @@ const ORIGIN_Y: f32 = 556.0f32
 // The heart is the language: its own card, with its stars since the first day. `since` counts from when the card opens.
 fn origin(mut c: Canvas, gs: Vec<Glyph>, art: Art, s: Spot, hours: f32, since: f32, pop: f32) {
     if pop <= 0.003f32 { return }
+    // The days stop where the counts stop.
+    let last = art.stars[art.stars.len() - 1]
+    let hours = std.f32.min(hours, last.x)
+    let most = 1.0f32
+    for p in art.stars { most = std.f32.max(most, p.y) }
     let k = c.w.to_f32() / 1920.0f32
     let ink = v3(0.020f32, 0.008f32, 0.010f32)
     let soft = v3(0.13f32, 0.085f32, 0.075f32)
@@ -300,7 +305,6 @@ fn origin(mut c: Canvas, gs: Vec<Glyph>, art: Art, s: Spot, hours: f32, since: f
     write(mut c, gs, 1, "stars", beside, y + 204.0f32, 38.0f32, -0.01f32, soft, pop * go)
     write(mut c, gs, 1, if days == 1 { "in 1 day" } else { "in $days days" }, beside, y + 242.0f32, 38.0f32, -0.01f32, soft, pop * go)
     // The curve so far.
-    let last = art.stars[art.stars.len() - 1]
     let left = x + 38.0f32
     let across = w - 76.0f32
     let floor = y + 372.0f32
@@ -311,18 +315,17 @@ fn origin(mut c: Canvas, gs: Vec<Glyph>, art: Art, s: Spot, hours: f32, since: f
         let at = i.to_f32() / (across * k) * last.x
         rule(mut c, px / k, floor + 1.0f32, px / k, floor + 2.0f32, soft, much * 0.35f32)
         if at > hours { continue }
-        let v = stars_at(art.stars, at) / last.y * tall
+        let v = stars_at(art.stars, at) / most * tall
         column(mut c, px, (floor - v) * k, floor * k, red, much * 0.22f32)
         // Thick enough where it is steep.
-        let next = stars_at(art.stars, at + last.x / (across * k)) / last.y * tall
+        let next = stars_at(art.stars, at + last.x / (across * k)) / most * tall
         column(mut c, px, (floor - std.f32.max(v, next) - 3.0f32) * k, (floor - v + 3.0f32) * k, red, much)
     }
-    let here = std.f32.min(hours, last.x)
-    let dot_x = left + across * here / last.x
-    let dot_y = floor - now / last.y * tall
+    let dot_x = left + across * hours / last.x
+    let dot_y = floor - now / most * tall
     pill(mut c, dot_x - 10.0f32, dot_y - 10.0f32, 20.0f32, 20.0f32, red, much)
     write(mut c, gs, 1, "12 December", left, floor + 32.0f32, 24.0f32, 0.0f32, soft, much)
-    let day = date(here)
+    let day = date(hours)
     let day = day[0..day.len() - 5]
     let span = wide(gs, 1, day, 24.0f32, 0.0f32)
     if dot_x - span > left + 170.0f32 { write(mut c, gs, 1, day, dot_x - span, floor + 32.0f32, 24.0f32, 0.0f32, ink, much) }
