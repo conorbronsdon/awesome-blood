@@ -91,6 +91,8 @@ def check_line(line, table):
         raise Hold("The section isn't one of the existing ones.")
     if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo):
         raise Hold("The repo column has to be `owner/name`.")
+    if re.search(r"/[._]", repo):
+        raise Hold("The project's name starts with a dot or underscore, so its page can't be published. Someone has to look at it.")
     if repo.lower() in {r[1].lower() for r in current}:
         raise Hold("This project is already on the list.")
     if package == "-":
@@ -183,7 +185,7 @@ def publish(number, repo, commit, status):
                 r[3], r[4] = status, commit
         TABLE.write_text("".join("\t".join(r) + "\n" for r in rows), encoding="utf-8")
         run(sys.executable, "scripts/build_readme.py")
-        git("add", "README.md", "projects.tsv", "badges")
+        git("add", "README.md", "projects.tsv", "badges", "projects", "sitemap.xml")
         if not git("diff", "--cached", "--name-only"):
             return
         git("commit", "-q", "-m", f"Publish {repo} (#{number})")
@@ -230,7 +232,7 @@ def on_map(repo):
     rows = table.read_text(encoding="utf-8").splitlines() if table.exists() else []
     if repo.lower() not in {row.split("\t")[3].strip().lower() for row in rows if row.count("\t") >= 3}:
         return ""
-    return f"\n\nIt's on the Blood ecosystem map too: https://conorbronsdon.github.io/awesome-blood/map/#{repo}"
+    return f" It's on the Blood ecosystem map too: https://conorbronsdon.github.io/awesome-blood/map/#{repo}"
 
 
 def finish(number, sha):
@@ -252,7 +254,8 @@ def finish(number, sha):
         return f"Left open: {why}"
     publish(number, repo, commit, status)
     how = "It passes `blood check`" if status == "pass" else "It passes `blood check` after `blood pkg update`"
-    comment(number, sha, f"Added, thank you. {how}. The list tries every project again each week.{on_map(repo)}")
+    comment(number, sha, f"Added, thank you. {how}. The list tries every project again each week.\n\n"
+            f"Your project's page has the result and a badge you can use: https://conorbronsdon.github.io/awesome-blood/projects/{repo}/{on_map(repo)}")
     return f"Merged {repo}: {status}"
 
 

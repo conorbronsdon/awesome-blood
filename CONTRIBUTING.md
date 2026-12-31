@@ -38,10 +38,12 @@ We remove projects that disappear, change purpose or turn out to be unsafe.
 Every Blood program on the list has a badge that changes when its result does. Replace `OWNER/NAME` with your repository, spelled as in [projects.tsv](projects.tsv):
 
 ```markdown
-[![Blood check](https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/badges/OWNER/NAME.svg)](https://github.com/conorbronsdon/awesome-blood)
+[![Blood check](https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/badges/OWNER/NAME.svg)](https://conorbronsdon.github.io/awesome-blood/projects/OWNER/NAME/)
 ```
 
 It looks like this: ![Blood check](badges/conorbronsdon/blood-cut-clock.svg)
+
+It links to your project's page, which explains the result and has this snippet ready to copy. See [all the results](https://conorbronsdon.github.io/awesome-blood/projects/).
 
 It says whether the project passes `blood check` on the release shown. It says nothing about security or quality.
 

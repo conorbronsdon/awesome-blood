@@ -111,7 +111,13 @@ class Submission(unittest.TestCase):
                 self.pull(HEAD + OLD + ROW + end)
                 self.assertEqual("Merged new/thing: update", self.finish("new/thing abcdef123456 update"))
                 self.assertIn("new/thing\tapps/cli\tupdate\tabcdef123456\t", self.git(self.hub, "show", "main:projects.tsv"))
-                self.assertIn("| 🔧 | [thing](https://github.com/new/thing) | Turns notes", self.git(self.hub, "show", "main:README.md"))
+                self.assertIn("| [🔧](https://conorbronsdon.github.io/awesome-blood/projects/new/thing/) | [thing](https://github.com/new/thing) | Turns notes", self.git(self.hub, "show", "main:README.md"))
+                page = self.git(self.hub, "show", "main:projects/new/thing/index.html")
+                self.assertIn('<p class="answer">Passes after an update</p>', page)
+                self.assertIn('<a href="https://github.com/new/thing/tree/abcdef123456">commit abcdef1</a>', page)
+                self.assertIn('<a href="new/thing/">thing</a>: passes after an update.', self.git(self.hub, "show", "main:projects/index.html"))
+                self.assertIn("/awesome-blood/projects/new/thing/</loc>", self.git(self.hub, "show", "main:sitemap.xml"))
+                self.assertIn("/awesome-blood/projects/new/thing/", self.comments[-1])
 
     def test_a_project_on_the_map_gets_its_link(self):
         self.assertEqual(submission.on_map("new/thing"), "")
@@ -149,7 +155,7 @@ class Submission(unittest.TestCase):
                                 (text, "One | two columns here.", "plain sentence"), (text, "The fastest way to do it.", "speed claim"),
                                 ("apps/cli", "../x", "package column"), ("apps/cli", "a/../../x", "package column"),
                                 ("apps/cli", "--help", "package column"), ("apps/cli", "-", "no package folder"),
-                                ("new/thing", "new/thing;id", "owner/name"), ("new/thing", "A/First", "already"),
+                                ("new/thing", "new/thing;id", "owner/name"), ("new/thing", "new/_thing", "underscore"), ("new/thing", "A/First", "already"),
                                 ("Learning", "Mine", "existing ones"), ("\t-\t", "\t", "six columns")):
             with self.subTest(new=new):
                 self.setUp()
