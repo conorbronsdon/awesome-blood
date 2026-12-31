@@ -83,9 +83,16 @@ button { cursor: pointer; }
 #tools { position: fixed; z-index: 2; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); display: flex; gap: .4rem; }
 #tools button { flex: none; white-space: nowrap; min-width: 2.75rem; height: 2.75rem; padding: 0 .8rem; border: 0; font-weight: 600; }
 #tools button:hover { background: #efdcd2; }
-#sound svg { display: block; width: 1.25rem; height: 1.25rem; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.6; }
 #sound[aria-pressed=true] svg { fill: var(--red); stroke: var(--red); }
-#foot { position: fixed; z-index: 2; left: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); max-width: min(34rem, calc(100vw - 33rem)); font-size: .85rem; line-height: 1.4; color: var(--soft); }
+#sound svg, #clock svg { display: block; width: 1.25rem; height: 1.25rem; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+#time { position: fixed; z-index: 2; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: .3rem; width: min(30rem, calc(100vw - 2rem)); height: 2.75rem; padding: 0 .3rem; }
+#time[hidden] { display: none; }
+#time button { flex: none; width: 2.4rem; height: 2.4rem; padding: 0; border: 0; border-radius: .5rem; background: none; font-size: 1.05rem; line-height: 1; }
+#time button:hover { background: #efdcd2; }
+#time input { flex: 1; min-width: 0; height: 2.4rem; margin: 0; accent-color: var(--red); touch-action: none; }
+#time output { flex: none; width: 3.6rem; text-align: right; font-weight: 600; white-space: nowrap; }
+body.time #tools, body.time #foot { display: none; }
+#foot { position: fixed; z-index: 2; left: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); max-width: min(34rem, calc(100vw - 36.5rem)); font-size: .85rem; line-height: 1.4; color: var(--soft); }
 .tag { position: fixed; z-index: 1; top: 0; left: 0; display: flex; gap: .4rem; padding: .22rem .5rem; border: 0; border-radius: .4rem; background: #fbf7f0ee; box-shadow: 0 .15rem .5rem #14090b30; font-size: .85rem; font-weight: 600; white-space: nowrap; transition: opacity .2s; will-change: transform; pointer-events: none; }
 .tag span { color: var(--red); }
 .tag.off { opacity: 0; }
@@ -115,15 +122,18 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
   #tools button { padding: 0 .6rem; font-size: .9rem; }
   #turn { display: none; }
   body.open #message { position: absolute; clip-path: inset(50%); }
-  body.open #tools, body.open #regions { display: none; }
+  body.open #tools, body.open #regions, body.time #regions { display: none; }
   #lines { display: none; }
   #regions { position: fixed; z-index: 2; left: 0; right: 0; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.4rem); display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding: .3rem 1rem; }
   .region { position: static; transform: none !important; background: var(--card); flex: none; font-size: .9rem; }
 }
-@media (max-width: 380px) {
+@media (max-width: 430px) {
   #tools { left: .5rem; right: .5rem; gap: .2rem; }
   #tools button { min-width: 2.5rem; padding: 0 .4rem; }
+  #time { right: .5rem; width: calc(100vw - 1rem); }
 }
+/* Two fingers do the same. */
+@media (max-width: 380px) { #in, #out { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -152,12 +162,19 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
   <button id="tour" class="panel" type="button">Tour</button>
   <button id="pause" class="panel" type="button" aria-pressed="false">Pause</button>
   <button id="sound" class="panel" type="button" aria-label="Heartbeat sound" title="Heartbeat sound" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17S2.5 12.4 2.5 7.2A3.9 3.9 0 0 1 10 5.6a3.9 3.9 0 0 1 7.5 1.6C17.5 12.4 10 17 10 17z"/></svg></button>
+  <button id="clock" class="panel" type="button" aria-label="Watch the whale grow" title="Watch the whale grow"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.6V10l3 2"/></svg></button>
   <button id="turn" class="panel" type="button" aria-label="Turn the whale">&#8635;</button>
   <button id="out" class="panel" type="button" aria-label="Zoom out">&minus;</button>
   <button id="in" class="panel" type="button" aria-label="Zoom in">+</button>
   <button id="whole" class="panel" type="button">Whole<span class="more"> whale</span></button>
 </div>
 <p id="foot">Each vessel ends in one public Blood project, and is thicker the more projects and stars it feeds. New ones come in at the blowhole. Regions are approximate. <a href="https://github.com/conorbronsdon/awesome-blood">The list we check</a> · <a href="../projects/">What works on this release</a> · <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/map/TRACKER.md">What's new</a> · <a href="../stats/">Stats</a> · Data: Blood Watch, GitHub, ExtraBinoss</p>
+<div id="time" class="panel" role="group" aria-label="The whale over time" hidden>
+  <button id="play" type="button" aria-label="Play">&#9654;&#xFE0E;</button>
+  <input id="when" type="range" min="0" step="50" aria-label="Date">
+  <output for="when" aria-hidden="true"></output>
+  <button id="now" type="button" aria-label="Back to today">&#10005;&#xFE0E;</button>
+</div>
 <div id="still" hidden>
   <img alt="A whale filled with blood vessels. Each vessel ends at a Blood project, grouped by region." width="1920" height="1080">
   <span id="ring" hidden aria-hidden="true"></span>
@@ -376,7 +393,7 @@ void main() {
   if (kind.x == 1.) { wa *= max(1., kind.y); wb *= max(1., kind.y); }
   float least = kind.x > 2.5 ? 0. : .6;
   float ra = max(least, wa * sa.w) * ka, rb = max(least, wb * sb.w) * kb;
-  if (max(ka, kb) < .03 || (kind.x == 2. && glow < .01)) { gl_Position = vec4(2., 2., 2., 1.); return; }
+  if (max(ka, kb) < .03 || (kind.x < 2.5 && width.y <= 0.) || (kind.x == 2. && glow < .01)) { gl_Position = vec4(2., 2., 2., 1.); return; }
   a = vec3(sa.xy, sa.z); b = vec3(sb.xy, sb.z); r = vec4(ra, rb, sa.w, 0.);
   fog = vec2(haze(sa.z), haze(sb.z)) * (1. - glow) * (kind.x > 6.5 ? .4 : 1.);
   // The wave that runs out from a poke.
@@ -456,8 +473,10 @@ class Whale {
     this.tree = plant(text);
     this.program = this.build();
     this.names = Object.fromEntries(['turn', 'focus', 'lens', 'size', 'middle', 'beat', 'blow', 'poke', 'splash'].map(n => [n, gl.getUniformLocation(this.program, n)]));
-    this.vessels = this.batch(this.pipes());
-    this.balls = this.batch(this.ends());
+    this.tubes = this.pipes();
+    this.vessels = this.batch(this.tubes);
+    this.tips = this.ends();
+    this.balls = this.batch(this.tips);
     this.lit = this.batch(new Float32Array(0));
     this.heart = this.batch(new Float32Array(36));
     // One cell for every project, spray around them, and the one at the blowhole.
@@ -523,13 +542,36 @@ class Whale {
   }
   pipes() {
     const out = [];
-    for (let j = 1; j < this.tree.at.length; j++) if (this.tree.flow[j] > 0) this.piece(out, j, 0);
+    this.pieces = [];
+    for (let j = 1; j < this.tree.at.length; j++) if (this.tree.flow[j] > 0) { this.pieces.push(j); this.piece(out, j, 0); }
     return new Float32Array(out);
   }
   ends() {
     const out = new Float32Array(rows * 12);
     for (const p of projects) out.set([...p.at, ...p.at, p.size, p.size, 0, 0, 1, 0], p.index * 12);
     return out;
+  }
+  // The whale as it was: only the projects born until then, and the vessels that lead to them. The thickness is from today's stars.
+  // Those of the last few hours glow, and the small ones are larger too. Without a time, all of it.
+  grow(until = Infinity) {
+    const { flow, up } = this.tree, { tubes, tips } = this;
+    flow.fill(0);
+    for (const p of projects) {
+      const here = p.hours <= until, i = p.index * 12;
+      if (here) flow[p.end] += 1 + Math.sqrt(p.stars);
+      tips[i + 6] = tips[i + 7] = here ? p.size : 0;
+      tips[i + 11] = here && until < Infinity ? (1 + Math.min(1, .03 / p.size)) * Math.max(0, 1 - (until - p.hours) / 700) : 0;
+    }
+    for (let i = flow.length - 1; i > 0; i--) flow[up[i]] += flow[i];
+    // In the order of `pipes`: two halves for each piece.
+    this.pieces.forEach((j, n) => {
+      const at = n * 24, i = up[j], end = flow[j] ? this.wide(j) : 0, start = end && i && flow[i] < flow[j] * 1.6 ? this.wide(i) : end;
+      tubes[at + 6] = start;
+      tubes[at + 7] = tubes[at + 18] = (start + end) / 2;
+      tubes[at + 19] = end;
+    });
+    const gl = this.gl;
+    for (const [batch, data] of [[this.vessels, tubes], [this.balls, tips]]) { gl.bindBuffer(gl.ARRAY_BUFFER, batch.buffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data); }
   }
   // A place around the blowhole for a cell that goes nowhere.
   spray(far) {
@@ -792,9 +834,71 @@ function breathe(gap) {
     if (l.done && fresh === l.p) { fresh = null; placed = 0; }
   }
   nextPuff -= gap;
-  if (nextPuff > 0 || chosen || region !== null || flight || touring || whale.view.zoom > 1.7 || !newest.length) return;
+  if (time !== null || nextPuff > 0 || chosen || region !== null || flight || touring || whale.view.zoom > 1.7 || !newest.length) return;
   nextPuff = 9 + Math.random() * 4;
   whale.puff(upNext());
+}
+// ---- The whale over time. The slider takes the place of the buttons, so there is never more on the screen.
+
+let time = null, playing = false, grown = null, grownAt = 0, quiet = 0;
+const born = p => time === null || special(p) || p.hours <= time;
+function toTime(hours) { time = clamp(hours, 0, snapshot); $('when').value = time; wake(); }
+function play(on) {
+  playing = on;
+  $('play').textContent = on ? '\u23F8\uFE0E' : '\u25B6\uFE0E';
+  $('play').setAttribute('aria-label', on ? 'Pause' : 'Play');
+  if (on && time >= snapshot) toTime(0);
+  wake();
+}
+function startTime() {
+  if (snapshot === null) return;
+  stop();
+  if (chosen || region !== null || location.hash) leave(); else whole();
+  // A puff that is still on its way.
+  whale.landing = [];
+  whale.puffed = 99;
+  fresh = null;
+  // The first days had few projects, so they go by faster.
+  quiet = [...projects].sort((a, b) => a.hours - b.hours)[Math.floor(projects.length * .02)].hours;
+  $('time').hidden = false;
+  document.body.classList.add('time');
+  toTime(calm.matches ? snapshot : 0);
+  play(!calm.matches);
+  $('play').focus({ preventScroll: true });
+}
+function endTime() {
+  if (time === null) return;
+  const inside = $('time').contains(document.activeElement);
+  time = grown = null;
+  playing = false;
+  whale.grow();
+  $('time').hidden = true;
+  document.body.classList.remove('time');
+  $('count').textContent = total();
+  REGIONS.forEach((_, i) => { $('regions').children[i].lastChild.textContent = projects.filter(p => p.region === i).length.toLocaleString('en') + ' projects'; });
+  if (inside) $('clock').focus({ preventScroll: true });
+  nextPuff = 4;
+  placed = 0;
+  wake();
+}
+function age(gap, now) {
+  if (playing) {
+    toTime(time + gap * (time < quiet ? quiet / 3 : (snapshot - quiet) / 10));
+    if (time >= snapshot) play(false);
+  }
+  if (time === null || grown === time || now - grownAt < 40) return;
+  grown = time;
+  grownAt = now;
+  whale.grow(time);
+  const many = REGIONS.map(() => 0);
+  for (const p of projects) if (p.hours <= time) many[p.region]++;
+  const all = many.reduce((a, b) => a + b, 0), named = n => n.toLocaleString('en') + (n === 1 ? ' project' : ' projects');
+  $('count').textContent = named(all) + ' on ' + day(time);
+  $('when').nextElementSibling.textContent = new Date(START + time * 36000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  $('when').setAttribute('aria-valuetext', day(time) + ', ' + named(all));
+  many.forEach((n, i) => { $('regions').children[i].lastChild.textContent = named(n); });
+  if (time >= snapshot) whale.grow();
+  wake();
 }
 // Now and then some fish swim by.
 function fishes(gap) {
@@ -818,10 +922,11 @@ function poke(x, y) {
   if (!best) return;
   whale.touch = best.at;
   whale.poked = 0;
-  if (whale.view.zoom < 1.7) { whale.puff(upNext(), 240, .3); nextPuff = Math.max(nextPuff, 9); hiss(); }
+  if (whale.view.zoom < 1.7) { whale.puff(time === null ? upNext() : [], 240, .3); nextPuff = Math.max(nextPuff, 9); hiss(); }
 }
 // Goes to any project, right behind a blood cell that leaves the blowhole for it.
 function surprise() {
+  endTime();
   const others = projects.filter(p => p !== chosen), p = others[Math.floor(Math.random() * others.length)];
   if (!p) return;
   endTour();
@@ -881,6 +986,7 @@ function pick(x, y) {
   const l = whale.lens();
   let best = null, score = Infinity;
   for (const p of everything()) {
+    if (!born(p)) continue;
     const s = whale.look(l, p.at), kept = whale.kept(l, s.z);
     if (kept < .4 || (l.cut < 3 && s.z < -2)) continue;
     const r = p.size * s.k * kept, d = Math.hypot(s.x - x, s.y - y);
@@ -897,7 +1003,7 @@ const tagPool = [];
 let shown = [];
 function label(el, p) {
   const count = document.createElement('span');
-  count.textContent = p === list ? '+ add yours' : p.stars === null ? '' : p === fresh ? 'new' : '★ ' + about(p.stars);
+  count.textContent = p === list ? '+ add yours' : p.stars === null || time !== null ? '' : p === fresh ? 'new' : '★ ' + about(p.stars);
   el.classList.toggle('ours', p === list);
   el.replaceChildren(p.short, count);
 }
@@ -915,6 +1021,7 @@ function names(l, taken, own) {
     let all = 0;
     for (const patch of patches) patch.seen = 0;
     for (const p of projects) {
+      if (!born(p)) continue;
       const s = whale.look(l, p.at);
       if (s.x < 0 || s.y < 0 || s.x > whale.w || s.y > whale.h || s.z < -.9 || whale.kept(l, s.z) < .5) continue;
       all++;
@@ -940,7 +1047,7 @@ let named = new Set();
 function place(l) {
   const taken = [], want = [], limit = whale.view.zoom < 1.5 ? 8 : whale.w < 760 ? 12 : 26;
   const block = id => { const b = $(id).getBoundingClientRect(); if (b.width) taken.push([b.left - 6, b.top - 6, b.right + 6, b.bottom + 6]); };
-  ['top', 'star', 'detail', 'tools'].forEach(block);
+  ['top', 'star', 'detail', 'tools', 'time'].forEach(block);
   if (whale.view.zoom < 1.7) block('foot');
   if (whale.view.zoom < 1.7 && whale.w > 760) for (const el of $('regions').children) { const b = el.getBoundingClientRect(); taken.push([b.left, b.top, b.right, b.bottom]); }
   // Nothing covers the project we came for.
@@ -953,7 +1060,7 @@ function place(l) {
   for (const p of order) {
     if (want.length >= limit) break;
     if (p !== chosen && p !== fresh && !special(p) && p.stars < enough) break;
-    if (want.includes(p)) continue;
+    if (!born(p) || want.includes(p)) continue;
     const s = whale.look(l, p.at);
     if (s.x < 0 || s.y < 0 || s.x > whale.w || s.y > whale.h || whale.kept(l, s.z) < .6 || (l.cut < 3 && s.z < -.9 && p !== chosen)) continue;
     const box = beside(p);
@@ -977,7 +1084,8 @@ function place(l) {
     label(t.el, p);
     t.el.classList.remove('off');
   }
-  for (const t of tagPool) if (t.p && t.was !== (t.p === fresh)) { t.was = t.p === fresh; label(t.el, t.p); }
+  // The stars are today's, so they aren't on the labels of an earlier day.
+  for (const t of tagPool) { const is = (t.p === fresh) + ' ' + (time === null); if (t.p && t.was !== is) { t.was = is; label(t.el, t.p); } }
   shown = tagPool.filter(t => t.p);
 }
 function follow(l) {
@@ -1006,6 +1114,7 @@ function frame(now) {
   const gap = Math.min(.1, (now - last) / 1000 || 0);
   last = now;
   listen(gap);
+  age(gap, now);
   if (whale.gl.isContextLost() || (!flight && still && !dirty)) return;
   dirty = false;
   if (!still) { whale.clock += gap; whale.poked += gap; whale.splashed += gap; breathe(gap); fishes(gap); }
@@ -1189,6 +1298,7 @@ function clear() {
 function show(p, seconds) {
   const before = chosen;
   if (before === p) return;
+  endTime();
   clear();
   chosen = p;
   $('results').hidden = true;
@@ -1236,6 +1346,7 @@ function enter(i, all, group = '') {
     groups.append(button);
   }
   endTour();
+  endTime();
   clear();
   region = i;
   $('results').hidden = true;
@@ -1381,7 +1492,7 @@ $('results').addEventListener('keydown', event => {
   const buttons = Array.from($('results').querySelectorAll('button')), next = buttons.indexOf(document.activeElement) + (event.key === 'ArrowDown' ? 1 : -1);
   if (next < 0) $('search').focus(); else buttons[Math.min(next, buttons.length - 1)].focus();
 });
-document.addEventListener('keydown', event => { if (event.key === 'Escape' && (chosen || region !== null)) leave(); });
+document.addEventListener('keydown', event => { if (event.key !== 'Escape') return; if (time !== null) endTime(); else if (chosen || region !== null) leave(); });
 
 function controls() {
   const stage = $('stage'), fingers = new Map();
@@ -1465,6 +1576,12 @@ function controls() {
   $('turn').addEventListener('click', () => { const v = whale.view; stop(); fly({ at: v.at, zoom: v.zoom, yaw: v.yaw + Math.PI / 4, pitch: v.pitch }, null, .7); });
   $('whole').addEventListener('click', leave);
   $('tour').addEventListener('click', tour);
+  if (snapshot === null) $('clock').hidden = true;
+  $('when').max = snapshot;
+  $('clock').addEventListener('click', startTime);
+  $('now').addEventListener('click', endTime);
+  $('play').addEventListener('click', () => play(!playing));
+  $('when').addEventListener('input', () => { if (playing) play(false); toTime(Number($('when').value)); });
   hearing();
   const motion = on => { still = on; if (!on) paused = false; if (on) filled(); if (on && calm.matches) { whale.swimming = []; whale.fill(whale.fish, new Float32Array(0)); } $('pause').textContent = on ? 'Play' : 'Pause'; $('pause').setAttribute('aria-pressed', on); wake(); };
   $('pause').addEventListener('click', () => { motion(!still); paused = still; });
