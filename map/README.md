@@ -26,6 +26,8 @@ That writes three files to `frames`:
 
 To see the live map on your computer, run `python3 -m http.server` in the folder above this one and open `http://localhost:8000/map/`.
 
+The clock button on the live map shows the whale as it grew, from the day each project was created. It knows only the projects that are on the map today, with the vessels as thick as today's stars make them.
+
 For the film, which travels to the projects in [film.tsv](film.tsv), draw every frame, make the sound and join them with [ffmpeg](https://ffmpeg.org). It takes a few hours on one core:
 
 ```sh
