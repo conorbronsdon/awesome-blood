@@ -1011,15 +1011,6 @@ function closer() {
   button.addEventListener('click', () => { leave(); $('search').focus({ preventScroll: true }); });
   return button;
 }
-function copier() {
-  const copy = make('button', 'Copy link', 'plain');
-  copy.type = 'button';
-  copy.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(location.href); $('message').textContent = 'Link copied.'; }
-    catch { $('message').textContent = 'Could not copy. Copy the address from your browser.'; }
-  });
-  return copy;
-}
 // The stars of Blood itself since the first day.
 function curve() {
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
@@ -1053,7 +1044,12 @@ function card(p) {
     facts.append(all, (p.hours > 0 ? ' · created ' + day(p.hours) : ' · created by 12 December 2026') + (snapshot === null ? '' : ' · stars from ' + day(snapshot)));
     box.append(facts);
   }
-  const copy = copier();
+  const copy = make('button', 'Copy link', 'plain');
+  copy.type = 'button';
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(location.href); $('message').textContent = 'Link copied.'; }
+    catch { $('message').textContent = 'Could not copy. Copy the address from your browser.'; }
+  });
   if (p === list) actions.append(link('Add your project', ADD, 'main'), link('See the list', 'https://github.com/' + p.name, 'plain'));
   else actions.append(link('Open on GitHub', 'https://github.com/' + p.name, 'main'), copy);
   box.append(actions);
@@ -1171,7 +1167,13 @@ function enter(i, all, group = '') {
       button.addEventListener('click', () => { listed.newest = name === 'Newest'; fill(); });
       sort.append(button);
     }
-    sort.append(copier());
+    const copy = make('button', 'Copy link', 'plain');
+    copy.type = 'button';
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(location.href); $('message').textContent = 'Link copied.'; }
+      catch { $('message').textContent = 'Could not copy. Copy the address from your browser.'; }
+    });
+    sort.append(copy);
     [...groups.children].forEach((button, at) => button.addEventListener('click', () => {
       listed.group = at ? names[at - 1] : '';
       fill();
