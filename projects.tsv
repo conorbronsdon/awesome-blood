@@ -123,5 +123,6 @@ Libraries and apps	sdairs/bloodhouse	.	pass	c5074fc43f0a	Experiment in having ag
 Libraries and apps	SnaetWarre/Pulse	.	update	920be4b75075	Small in-memory data store that speaks the Redis protocol. Not for data you can't lose.
 Libraries and apps	infinitytmbots/discord.blood	.	pass	537fedcdf1f2	Library for writing Discord bots, where each command is a struct.
 Libraries and apps	culpritsql/blood-mssql	mssql	pass	6cbfa42ce91e	SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0.
+Libraries and apps	coinpaprika/dexpaprika-sdk-blood	.	untested	-	Client for the DexPaprika API: pools, tokens, candles and live prices from decentralized exchanges.
 Learning	quiet-ghost/learn-blood	runner	pass	a424ced415d7	Learn Blood by fixing 114 small broken programs, in the style of Rustlings.
 Learning	vixhal-baraiya/microgpt-blood	.	pass	4047c5838a7f	A tiny GPT, trained and run with no dependencies. Short enough to read.
