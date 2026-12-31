@@ -51,7 +51,7 @@ def text_or_empty(value):
 
 
 def star_lines(points, now):
-    """The stars of the language itself over time, or nothing if any point is unusable."""
+    """The stars of the language itself over time, or nothing if any point is unusable or the newest is over a day old."""
     lines, last = [], -1
     try:
         for p in points:
@@ -63,7 +63,7 @@ def star_lines(points, now):
             last = hours
     except (AttributeError, KeyError, TypeError, ValueError):
         return None
-    return lines if len(lines) > 1 else None
+    return lines if len(lines) > 1 and last >= (now - START).total_seconds() // 36 - 2400 else None
 
 
 def records(repos):

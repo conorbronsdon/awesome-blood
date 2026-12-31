@@ -26,6 +26,7 @@ jobs:
         working-directory: map
         run: |
           sudo apt-get install -y -q webp
+          for t in main sound cells flesh; do blood test "src/$t.blood"; done
           blood build src/main.blood --release -o "$RUNNER_TEMP/bloodmap"
           mkdir "$RUNNER_TEMP/frames"
           "$RUNNER_TEMP/bloodmap" still "$RUNNER_TEMP/frames" 1920 2
