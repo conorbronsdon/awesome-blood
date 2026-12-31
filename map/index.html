@@ -136,8 +136,8 @@ a { color: #85091a; text-underline-offset: .15em; }
   function select(project) {
     results.replaceChildren();
     search.value = project.name;
+    show(project);
     if (location.hash.slice(1) !== project.name) location.hash = project.name;
-    else show(project);
     message.textContent = 'Selected ' + project.name + '.';
   }
   function fromHash() {
