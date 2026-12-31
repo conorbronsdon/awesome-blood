@@ -2,9 +2,9 @@
 
 **[Open the live map](https://conorbronsdon.github.io/awesome-blood/map/)** to zoom in, follow the vessels and find your project.
 
-![The Blood ecosystem drawn as the blood vessels of a humpback whale, with nine labeled regions](map.webp)
+[![The Blood ecosystem drawn as the blood vessels of a humpback whale, with nine labeled regions](map.webp)](https://conorbronsdon.github.io/awesome-blood/map/)
 
-A Blood program draws every public project written mostly in Blood as the blood vessels of a whale. The heart is the compiler. Each vessel ends in one project, and is thicker the more projects and stars it feeds.
+A Blood program draws the public projects written mostly in Blood, as found by [Blood Watch](https://blood-watch.kit-langton.workers.dev), as the blood vessels of a whale. The heart is the compiler. Each vessel ends in one project, and is thicker the more projects and stars it feeds.
 
 The [tracker](TRACKER.md) has the same data as tables: what's new, what's gaining stars and how each region is growing. Both update every Monday.
 
@@ -39,6 +39,8 @@ The numbers are the width, the smoothing, the first frame, the step and the last
 [sound.blood](src/sound.blood) makes the sound from the same times as the pictures: the heart is heard when it moves, and a note plays as vessels grow. It uses no recordings.
 
 [stars.txt](stars.txt) has the stars of [Blood itself](https://github.com/anomalyco/blood) over time, for the card at the heart: hundredths of an hour since 12 December 2026 (UTC), and the count. It comes from Blood Watch. [cells.blood](src/cells.blood) draws that card, and packs blood cells into the word Blood.
+
+`animate.py` records the opening of the live map as `opening.webp`, the moving whale in the main README. It needs Chrome, Playwright and Pillow, and it's run by hand.
 
 ## Update the data
 
