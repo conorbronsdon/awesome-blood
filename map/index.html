@@ -847,7 +847,7 @@ const owner = p => p.name.split('/')[0];
 const owned = p => person !== null && !special(p) && person.of.includes(p);
 const peopleNamed = start => {
   const all = new Map();
-  for (const p of [...projects.byStars, heart, list].filter(Boolean)) { const key = owner(p).toLowerCase(); if (key.startsWith(start)) all.set(key, [...(all.get(key) || []), p]); }
+  for (const p of [heart, ...projects.byStars, list].filter(Boolean)) { const key = owner(p).toLowerCase(); if (key.startsWith(start)) all.set(key, [...(all.get(key) || []), p]); }
   return [...all].map(([key, of]) => ({ key, name: owner(of[0]), of })).sort((a, b) => (b.key === start) - (a.key === start) || b.of.length - a.of.length || a.key.localeCompare(b.key));
 };
 const amount = n => n.toLocaleString('en') + (n === 1 ? ' project' : ' projects');
@@ -872,7 +872,8 @@ function meet(someone) {
   const ends = of.filter(p => !special(p));
   whale.light(...ends);
   for (const p of of) whale.mark(p, 1);
-  // All of the whale, beside the card.
+  // To Blood or our list, when that is all there is: they aren't at the end of a vessel. Else all of the whale, beside the card.
+  if (!ends.length) { fly({ at: of[0].at, zoom: clamp(.85 / (of[0].size + .05), 3.2, 8.5), yaw: facing(of[0]) }); return; }
   fly({ at: [0, 0, 0], zoom: whale.w > 760 ? (whale.w - 384) / whale.w : 1, yaw: .18, pitch: .16 }, null, 1.6);
   if (!still) { whale.puff(ends.slice(0, 24), 120, .1, .12); hiss(); }
   placed = 0;
@@ -985,7 +986,7 @@ function surprise() {
   choose(p, clamp(1.45 + .06 * apart(p.at, HOLE), 1.5, 2.6));
   splashing = p;
 }
-function stop() { filled(); splashing = null; flight = null; if (chosen) whale.pulse = 1; endTour(); }
+function stop() { filled(); splashing = null; flight = null; if (chosen || person) whale.pulse = 1; endTour(); }
 function facing(p) {
   // Shows a project from its own side of the body, turned a little.
   const side = p.at[2] < -.15 ? -1 : 1;
@@ -1549,7 +1550,7 @@ $('search').addEventListener('input', filter);
 $('search').addEventListener('focus', () => { if (whale) filled(); });
 $('search').addEventListener('keydown', event => {
   if (event.isComposing) return;
-  const first = $('results').querySelector('button');
+  const first = $('results').hidden ? null : $('results').querySelector('button');
   if (first && event.key === 'ArrowDown') { event.preventDefault(); first.focus(); }
   if (first && event.key === 'Enter') { event.preventDefault(); first.click(); }
 });
