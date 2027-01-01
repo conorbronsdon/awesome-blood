@@ -39,8 +39,9 @@ def record(root, version, date, lines, info, results):
         last = next((r["projects"] for r in reports(root) if r["blood"] == info["blood"]), {})
         for repo in results:
             _, _, package, status, commit, _ = listed[repo]
-            # The list keeps its result when someone edits the folder, so that result can be about the old folder.
-            same_folder = last.get(repo, {}).get("package", package) == package
+            # The list keeps its result when someone edits the folder, so that result can be about the old folder. If the
+            # last report doesn't have the project, we can't tell. Before the first report there was nothing to ask.
+            same_folder = not last or last.get(repo, {}).get("package") == package
             known = status in FOUND and same_folder and repo not in info.get("unanswered", [])
             report["projects"][repo] = {"package": package, "before": [status, commit] if known else None}
     else:
@@ -189,7 +190,7 @@ blood check --all-errors</pre>
 <ul>
 <li>{count(size["changed"], "project was", "projects were")} at another commit by the time we tried {blood}. {now.count("pass")} pass, {now.count("update")} pass after an update and {now.count("older")} don't pass. {lost} of those that don't pass did on {before}, and either the release or the project's own changes could be why.</li>
 <li>{count(size["neither"], "project doesn't", "projects don't")} pass on either release, at the same commit.</li>
-{f'<li>{count(size["started"], "project", "projects")} passed on {blood} but not on {before}, at the same commit.</li>{chr(10)}' if size["started"] else ""}<li>{count(size["new"], "project", "projects")} had no result on {before}, or joined this report after our first check of {blood}.</li>
+{f'<li>{count(size["started"], "project", "projects")} passed on {blood} but not on {before}, at the same commit.</li>{chr(10)}' if size["started"] else ""}<li>{count(size["new"], "project", "projects")} had no result on {before} that we can compare, or joined this report after our first check of {blood}.</li>
 <li>{count(len(quiet), "project hasn't", "projects haven't")} given an answer on {blood} yet: {quiet.count("timed-out")} ran out of time, {quiet.count("clone-failed")} couldn't be downloaded, and {len(quiet) - quiet.count("timed-out") - quiet.count("clone-failed")} had another problem.</li>
 {f'<li>{count(len(late), "project", "projects")} on this page answered before, but not in our latest check. The last answer still counts.</li>{chr(10)}' if late else ""}</ul>
 {"<p>No answer yet:</p>" + chr(10) + items(groups["silent"], lambda repo, p: f": {REASONS[p['silent'][0]]}, on {day(p['silent'][2])}") if quiet else ""}{"<p>No answer in our latest check:</p>" + chr(10) + items(late, lambda repo, p: "") if late else ""}</section>

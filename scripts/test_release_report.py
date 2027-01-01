@@ -94,7 +94,7 @@ class Report(unittest.TestCase):
         self.start(["quiet"], quiet=("pass", A), fresh=("untested", "-"))
         self.check(quiet=(A, "older"), fresh=(A, "older"))
         self.assertEqual({"quiet": "new", "fresh": "new"}, self.kinds())
-        self.assertIn("2 projects had no result on 0.0.28, or joined this report after our first check of 0.0.29.", self.page())
+        self.assertIn("2 projects had no result on 0.0.28 that we can compare, or joined this report after our first check of 0.0.29.", self.page())
 
     def test_a_fix_needs_another_commit(self):
         self.start(stop=("pass", A), old=("older", A), flaky=("pass", A), moved=("pass", A))
@@ -144,6 +144,15 @@ class Report(unittest.TestCase):
         self.assertEqual({"moved": "new"}, self.kinds("0.0.30"))
         self.assertNotIn("a/moved", self.page("0.0.30"))
 
+    def test_a_project_the_last_report_lacks_is_not_compared(self):
+        self.start()
+        self.check()
+        with (self.root / "projects.tsv").open("a") as f:
+            f.write(f"S\ta/new\tcli\tpass\t{A}\tDoes it.\n")  # Checked in another folder when it was added, for all we know.
+        self.check("0.0.30", "2027-01-04", new=(A, "older"))
+        self.assertEqual({"new": "new"}, self.kinds("0.0.30"))
+        self.assertNotIn("a/new", self.page("0.0.30"))
+
     def test_a_project_added_during_the_check_joins_at_the_next_one(self):
         self.start(new=("pass", A))
         self.check(tried=HEAD + "".join(f"S\t{repo}\t.\tpass\t{A}\tDoes it.\n" for repo in self.steady))
@@ -156,7 +165,7 @@ class Report(unittest.TestCase):
         self.check()
         with (self.root / "projects.tsv").open("a") as f:
             f.write(f"S\ta/new\t.\tpass\t{A}\tDoes it.\n")
-        said = "1 project had no result on 0.0.28, or joined this report after our first check of 0.0.29."
+        said = "1 project had no result on 0.0.28 that we can compare, or joined this report after our first check of 0.0.29."
         for date, found in (("2027-01-04", (A, "older")), ("2027-01-11", (B, "pass"))):
             self.check(date=date, new=found)
             text = self.page()
