@@ -68,7 +68,7 @@ mkdir -p frames
 ffmpeg -framerate 30 -i frames/%05d.png -c:v libx264 -crf 16 -pix_fmt yuv420p release.mp4
 ```
 
-The numbers are the width, the first frame, the step and the last frame. Then come the two versions, and how many projects pass with no changes, pass after `blood pkg update` and don't pass. These are from [our 0.0.30 report](https://conorbronsdon.github.io/awesome-blood/releases/0.0.30/). One run draws one frame at a time, so start several with different first frames and a bigger step to use more of your processor.
+The numbers are the width, the first frame, the step and the last frame. Then come the two versions, and how many projects pass with no changes, pass after `blood pkg update` and don't pass. These are from [our 0.0.30 report](https://exploreblood.com/releases/0.0.30/). One run draws one frame at a time, so start several with different first frames and a bigger step to use more of your processor.
 
 ## The whale on the home page
 
