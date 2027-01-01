@@ -55,7 +55,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .rack { display: flex; flex-wrap: wrap; gap: 1.8rem 2.2rem; }
 .rack h3 { margin-bottom: .55rem; font-size: 1.05rem; font-weight: 750; }
 .rack div { display: flex; flex-wrap: wrap; gap: .9rem .5rem; }
-.rack .t { transition: transform .18s, opacity .2s; }
+.rack .t { scroll-margin-top: 2rem; transition: transform .18s, opacity .2s; }
 .rack .t::after { content: ""; position: absolute; inset: -.3rem -.25rem; } /* More room for a finger. */
 .rack .t:hover, .rack .t:focus-visible, .rack .on { transform: translateY(-.5rem); }
 .rack .t:focus-visible { outline-offset: 5px; }
@@ -177,7 +177,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 </div></section>
 <section><h3>Audio and speech</h3><div>
 <a class="t pass" style="--cap:#8a63b8" href="projects/forktheseguys/blood-stt/" aria-label="blood-stt: Passes"><i></i></a>
-<a class="t pass" style="--cap:#8a63b8" href="projects/AidenGeunGeun/Vein/" aria-label="Vein: Passes"><i></i></a>
+<a class="t pass" style="--cap:#8a63b8" href="projects/AidenGeunGeun/Vein/" aria-label="AidenGeunGeun/Vein: Passes"><i></i></a>
 <a class="t pass" style="--cap:#8a63b8" href="projects/ibraschwan/blood-av/" aria-label="blood-av: Passes"><i></i></a>
 <a class="t pass" style="--cap:#8a63b8" href="projects/ibraschwan/blood-wave/" aria-label="blood-wave: Passes"><i></i></a>
 <a class="t pass" style="--cap:#8a63b8" href="projects/Bloodstride-Labs/peakstride/" aria-label="peakstride: Passes"><i></i></a>
@@ -186,7 +186,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <a class="t pass" style="--cap:#8a63b8" href="projects/nirtamir2/glance/" aria-label="glance: Passes"><i></i></a>
 <a class="t pass" style="--cap:#8a63b8" href="projects/JalopyMusic/blood-orng/" aria-label="blood-orng: Passes"><i></i></a>
 <a class="t pass" style="--cap:#8a63b8" href="projects/ThatOrJohn/osso/" aria-label="osso: Passes"><i></i></a>
-<a class="t pass" style="--cap:#8a63b8" href="projects/DuoSRX/artery/" aria-label="artery: Passes"><i></i></a>
+<a class="t pass" style="--cap:#8a63b8" href="projects/DuoSRX/artery/" aria-label="DuoSRX/artery: Passes"><i></i></a>
 <a class="t pass" style="--cap:#8a63b8" href="projects/gusquadri/bloodym/" aria-label="bloodym: Passes"><i></i></a>
 <a class="t update" style="--cap:#8a63b8" href="projects/mattmartinez/Murmur/" aria-label="Murmur: Passes after an update"><i></i></a>
 <a class="t update" style="--cap:#8a63b8" href="projects/machillef/blood-audio/" aria-label="blood-audio: Passes after an update"><i></i></a>
@@ -200,12 +200,12 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <a class="t untested" style="--cap:#8a63b8" href="projects/mkecasewire/bloodline-daw/" aria-label="bloodline-daw: Not checked"><i></i></a>
 </div></section>
 <section><h3>Agents and browsers</h3><div>
-<a class="t pass" style="--cap:#e3a21a" href="projects/raihankhan-rk/bloodwright/" aria-label="bloodwright: Passes"><i></i></a>
-<a class="t pass" style="--cap:#e3a21a" href="projects/AndreaGriffiths11/blood-mcp/" aria-label="blood-mcp: Passes"><i></i></a>
+<a class="t pass" style="--cap:#e3a21a" href="projects/raihankhan-rk/bloodwright/" aria-label="raihankhan-rk/bloodwright: Passes"><i></i></a>
+<a class="t pass" style="--cap:#e3a21a" href="projects/AndreaGriffiths11/blood-mcp/" aria-label="AndreaGriffiths11/blood-mcp: Passes"><i></i></a>
 <a class="t pass" style="--cap:#e3a21a" href="projects/yanstd888/bloodwall/" aria-label="bloodwall: Passes"><i></i></a>
 <a class="t pass" style="--cap:#e3a21a" href="projects/morluto/smokinggun/" aria-label="smokinggun: Passes"><i></i></a>
 <a class="t pass" style="--cap:#e3a21a" href="projects/sn41lz/bpdf/" aria-label="bpdf: Passes"><i></i></a>
-<a class="t pass" style="--cap:#e3a21a" href="projects/Thimorrow/bloodwright/" aria-label="bloodwright: Passes"><i></i></a>
+<a class="t pass" style="--cap:#e3a21a" href="projects/Thimorrow/bloodwright/" aria-label="Thimorrow/bloodwright: Passes"><i></i></a>
 <a class="t pass" style="--cap:#e3a21a" href="projects/galfrevn/typ0/" aria-label="typ0: Passes"><i></i></a>
 <a class="t pass" style="--cap:#e3a21a" href="projects/olostep-api/blood-sandbox/" aria-label="blood-sandbox: Passes"><i></i></a>
 <a class="t pass" style="--cap:#e3a21a" href="projects/lusor-ai/blood-phone/" aria-label="blood-phone: Passes"><i></i></a>
@@ -215,7 +215,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <a class="t update" style="--cap:#e3a21a" href="projects/0xkernveil/BloodDB/" aria-label="BloodDB: Passes after an update"><i></i></a>
 <a class="t older" style="--cap:#e3a21a" href="projects/kllymx/firecrawl-blood/" aria-label="firecrawl-blood: Doesn't pass"><i></i></a>
 <a class="t older" style="--cap:#e3a21a" href="projects/G-man3207/oh-my-blood/" aria-label="oh-my-blood: Doesn't pass"><i></i></a>
-<a class="t older" style="--cap:#e3a21a" href="projects/jamesward/blood-mcp/" aria-label="blood-mcp: Doesn't pass"><i></i></a>
+<a class="t older" style="--cap:#e3a21a" href="projects/jamesward/blood-mcp/" aria-label="jamesward/blood-mcp: Doesn't pass"><i></i></a>
 <a class="t older" style="--cap:#e3a21a" href="projects/Heman10x-NGU/llama.blood/" aria-label="llama.blood: Doesn't pass"><i></i></a>
 <a class="t untested" style="--cap:#e3a21a" href="projects/context-dot-dev/blood-browser/" aria-label="blood-browser: Not checked"><i></i></a>
 </div></section>
@@ -247,7 +247,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <a class="t pass" style="--cap:#8d9299" href="projects/Joseluk/bbox3d/" aria-label="bbox3d: Passes"><i></i></a>
 <a class="t pass" style="--cap:#8d9299" href="projects/y0u-0/blood-supercluster/" aria-label="blood-supercluster: Passes"><i></i></a>
 <a class="t pass" style="--cap:#8d9299" href="projects/saboorsarem/Blood-Office/" aria-label="Blood-Office: Passes"><i></i></a>
-<a class="t pass" style="--cap:#8d9299" href="projects/matthewp/artery/" aria-label="artery: Passes"><i></i></a>
+<a class="t pass" style="--cap:#8d9299" href="projects/matthewp/artery/" aria-label="matthewp/artery: Passes"><i></i></a>
 <a class="t pass" style="--cap:#8d9299" href="projects/rishabhx29/serumui/" aria-label="serumui: Passes"><i></i></a>
 <a class="t pass" style="--cap:#8d9299" href="projects/stolinski/blsd/" aria-label="blsd: Passes"><i></i></a>
 <a class="t pass" style="--cap:#8d9299" href="projects/mortezaom/bloodfetch/" aria-label="bloodfetch: Passes"><i></i></a>
@@ -272,9 +272,9 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <a class="t older" style="--cap:#8d9299" href="projects/arxhr007/blood-bank/" aria-label="blood-bank: Doesn't pass"><i></i></a>
 <a class="t older" style="--cap:#8d9299" href="projects/minpeter/batuin/" aria-label="batuin: Doesn't pass"><i></i></a>
 <a class="t older" style="--cap:#8d9299" href="projects/sauryagur/bloodtop/" aria-label="bloodtop: Doesn't pass"><i></i></a>
-<a class="t older" style="--cap:#8d9299" href="projects/atresnjo/vein/" aria-label="vein: Doesn't pass"><i></i></a>
-<a class="t older" style="--cap:#8d9299" href="projects/Psycarlo/hematite/" aria-label="hematite: Doesn't pass"><i></i></a>
-<a class="t older" style="--cap:#8d9299" href="projects/desboisGIT/hematite/" aria-label="hematite: Doesn't pass"><i></i></a>
+<a class="t older" style="--cap:#8d9299" href="projects/atresnjo/vein/" aria-label="atresnjo/vein: Doesn't pass"><i></i></a>
+<a class="t older" style="--cap:#8d9299" href="projects/Psycarlo/hematite/" aria-label="Psycarlo/hematite: Doesn't pass"><i></i></a>
+<a class="t older" style="--cap:#8d9299" href="projects/desboisGIT/hematite/" aria-label="desboisGIT/hematite: Doesn't pass"><i></i></a>
 <a class="t older" style="--cap:#8d9299" href="projects/codepawl/marrow/" aria-label="marrow: Doesn't pass"><i></i></a>
 <a class="t older" style="--cap:#8d9299" href="projects/fahmiirsyadk/devour/" aria-label="devour: Doesn't pass"><i></i></a>
 <a class="t older" style="--cap:#8d9299" href="projects/nexxeln/btorrent/" aria-label="btorrent: Doesn't pass"><i></i></a>
@@ -301,7 +301,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <li data-repo="osfv/basalt" data-result="pass" data-kind="Video and motion"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/osfv/basalt/">basalt</a><span class="mark">Passes</span><p class="soft">3D terrain engine that renders on the CPU. Downloads are for Windows.</p><span class="stars soft"></span></li>
 <li data-repo="spinualexandru/raylib-blood" data-result="pass" data-kind="Video and motion"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/spinualexandru/raylib-blood/">raylib-blood</a><span class="mark">Passes</span><p class="soft">The raylib game library for Linux desktops, over its C backend.</p><span class="stars soft"></span></li>
 <li data-repo="forktheseguys/blood-stt" data-result="pass" data-kind="Audio and speech"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/forktheseguys/blood-stt/">blood-stt</a><span class="mark">Passes</span><p class="soft">Runs five speech-to-text model families, Whisper and Parakeet among them, on your own machine. GPL-3.0.</p><span class="stars soft"></span></li>
-<li data-repo="AidenGeunGeun/Vein" data-result="pass" data-kind="Audio and speech"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/AidenGeunGeun/Vein/">Vein</a><span class="mark">Passes</span><p class="soft">Mac app that turns recordings into timestamped Markdown transcripts.</p><span class="stars soft"></span></li>
+<li data-repo="AidenGeunGeun/Vein" data-result="pass" data-kind="Audio and speech"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/AidenGeunGeun/Vein/">AidenGeunGeun/Vein</a><span class="mark">Passes</span><p class="soft">Mac app that turns recordings into timestamped Markdown transcripts.</p><span class="stars soft"></span></li>
 <li data-repo="ibraschwan/blood-av" data-result="pass" data-kind="Audio and speech"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/ibraschwan/blood-av/">blood-av</a><span class="mark">Passes</span><p class="soft">Converts WAV, FLAC and Y4M using ffmpeg&#x27;s command line.</p><span class="stars soft"></span></li>
 <li data-repo="ibraschwan/blood-wave" data-result="pass" data-kind="Audio and speech"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/ibraschwan/blood-wave/">blood-wave</a><span class="mark">Passes</span><p class="soft">Waveform peaks from WAV files as JSON, <code>.dat</code> or SVG.</p><span class="stars soft"></span></li>
 <li data-repo="Bloodstride-Labs/peakstride" data-result="pass" data-kind="Audio and speech"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/Bloodstride-Labs/peakstride/">peakstride</a><span class="mark">Passes</span><p class="soft">Multichannel waveform summaries for editors, with C and WebAssembly interfaces.</p><span class="stars soft"></span></li>
@@ -310,14 +310,14 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <li data-repo="nirtamir2/glance" data-result="pass" data-kind="Audio and speech"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/nirtamir2/glance/">glance</a><span class="mark">Passes</span><p class="soft">Live English and Hebrew captions for whatever a Mac is playing, made on the device.</p><span class="stars soft"></span></li>
 <li data-repo="JalopyMusic/blood-orng" data-result="pass" data-kind="Audio and speech"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/JalopyMusic/blood-orng/">blood-orng</a><span class="mark">Passes</span><p class="soft">Framework for making VST3 audio plug-ins on Mac, Windows and Linux.</p><span class="stars soft"></span></li>
 <li data-repo="ThatOrJohn/osso" data-result="pass" data-kind="Audio and speech"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/ThatOrJohn/osso/">osso</a><span class="mark">Passes</span><p class="soft">Music workstation for Macs with Apple silicon, with instruments, effects and a piano roll. GPL-3.0.</p><span class="stars soft"></span></li>
-<li data-repo="DuoSRX/artery" data-result="pass" data-kind="Audio and speech"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/DuoSRX/artery/">artery</a><span class="mark">Passes</span><p class="soft">Menu bar mixer for Mac that balances game sound against voice chat.</p><span class="stars soft"></span></li>
+<li data-repo="DuoSRX/artery" data-result="pass" data-kind="Audio and speech"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/DuoSRX/artery/">DuoSRX/artery</a><span class="mark">Passes</span><p class="soft">Menu bar mixer for Mac that balances game sound against voice chat.</p><span class="stars soft"></span></li>
 <li data-repo="gusquadri/bloodym" data-result="pass" data-kind="Audio and speech"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/gusquadri/bloodym/">bloodym</a><span class="mark">Passes</span><p class="soft">Unofficial YouTube Music player for Mac and Linux, with its own audio engine and a terminal interface.</p><span class="stars soft"></span></li>
-<li data-repo="raihankhan-rk/bloodwright" data-result="pass" data-kind="Agents and browsers"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/raihankhan-rk/bloodwright/">bloodwright</a><span class="mark">Passes</span><p class="soft">Playwright-compatible browser driver, test runner and MCP server.</p><span class="stars soft"></span></li>
-<li data-repo="AndreaGriffiths11/blood-mcp" data-result="pass" data-kind="Agents and browsers"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/AndreaGriffiths11/blood-mcp/">blood-mcp</a><span class="mark">Passes</span><p class="soft">Gives agents that write Blood the compiler&#x27;s errors, signatures, guide and test results.</p><span class="stars soft"></span></li>
+<li data-repo="raihankhan-rk/bloodwright" data-result="pass" data-kind="Agents and browsers"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/raihankhan-rk/bloodwright/">raihankhan-rk/bloodwright</a><span class="mark">Passes</span><p class="soft">Playwright-compatible browser driver, test runner and MCP server.</p><span class="stars soft"></span></li>
+<li data-repo="AndreaGriffiths11/blood-mcp" data-result="pass" data-kind="Agents and browsers"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/AndreaGriffiths11/blood-mcp/">AndreaGriffiths11/blood-mcp</a><span class="mark">Passes</span><p class="soft">Gives agents that write Blood the compiler&#x27;s errors, signatures, guide and test results.</p><span class="stars soft"></span></li>
 <li data-repo="yanstd888/bloodwall" data-result="pass" data-kind="Agents and browsers"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/yanstd888/bloodwall/">bloodwall</a><span class="mark">Passes</span><p class="soft">Firewall for Claude Code hooks that hides secrets and checks MCP servers.</p><span class="stars soft"></span></li>
 <li data-repo="morluto/smokinggun" data-result="pass" data-kind="Agents and browsers"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/morluto/smokinggun/">smokinggun</a><span class="mark">Passes</span><p class="soft">Finds complexity hotspots in code and helps agents test whether a change is worth making.</p><span class="stars soft"></span></li>
 <li data-repo="sn41lz/bpdf" data-result="pass" data-kind="Agents and browsers"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/sn41lz/bpdf/">bpdf</a><span class="mark">Passes</span><p class="soft">Turns PDFs into Markdown and searches their text, from the command line or as an MCP server.</p><span class="stars soft"></span></li>
-<li data-repo="Thimorrow/bloodwright" data-result="pass" data-kind="Agents and browsers"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/Thimorrow/bloodwright/">bloodwright</a><span class="mark">Passes</span><p class="soft">Browser driver and test runner for agents and TypeScript tests, for Chromium, Firefox and WebKit. Alpha.</p><span class="stars soft"></span></li>
+<li data-repo="Thimorrow/bloodwright" data-result="pass" data-kind="Agents and browsers"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/Thimorrow/bloodwright/">Thimorrow/bloodwright</a><span class="mark">Passes</span><p class="soft">Browser driver and test runner for agents and TypeScript tests, for Chromium, Firefox and WebKit. Alpha.</p><span class="stars soft"></span></li>
 <li data-repo="galfrevn/typ0" data-result="pass" data-kind="Agents and browsers"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/galfrevn/typ0/">typ0</a><span class="mark">Passes</span><p class="soft">Coding agent for the terminal that can try fixes in parallel and shows changes before you commit.</p><span class="stars soft"></span></li>
 <li data-repo="olostep-api/blood-sandbox" data-result="pass" data-kind="Agents and browsers"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/olostep-api/blood-sandbox/">blood-sandbox</a><span class="mark">Passes</span><p class="soft">Disposable local Linux machine where an agent can write code, run tests and render web pages.</p><span class="stars soft"></span></li>
 <li data-repo="lusor-ai/blood-phone" data-result="pass" data-kind="Agents and browsers"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/lusor-ai/blood-phone/">blood-phone</a><span class="mark">Passes</span><p class="soft">Command line and MCP server for controlling mobile phones.</p><span class="stars soft"></span></li>
@@ -337,7 +337,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <li data-repo="Joseluk/bbox3d" data-result="pass" data-kind="Libraries and apps"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/Joseluk/bbox3d/">bbox3d</a><span class="mark">Passes</span><p class="soft">Physics engine for 3D games, reworked from Box3D without calling C code.</p><span class="stars soft"></span></li>
 <li data-repo="y0u-0/blood-supercluster" data-result="pass" data-kind="Libraries and apps"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/y0u-0/blood-supercluster/">blood-supercluster</a><span class="mark">Passes</span><p class="soft">Groups nearby points on a map into clusters, as a Blood version of Supercluster.</p><span class="stars soft"></span></li>
 <li data-repo="saboorsarem/Blood-Office" data-result="pass" data-kind="Libraries and apps"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/saboorsarem/Blood-Office/">Blood-Office</a><span class="mark">Passes</span><p class="soft">Desktop office suite with a word processor, spreadsheet and slides.</p><span class="stars soft"></span></li>
-<li data-repo="matthewp/artery" data-result="pass" data-kind="Libraries and apps"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/matthewp/artery/">artery</a><span class="mark">Passes</span><p class="soft">Framework for writing Cloudflare Workers, with templates checked when you compile.</p><span class="stars soft"></span></li>
+<li data-repo="matthewp/artery" data-result="pass" data-kind="Libraries and apps"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/matthewp/artery/">matthewp/artery</a><span class="mark">Passes</span><p class="soft">Framework for writing Cloudflare Workers, with templates checked when you compile.</p><span class="stars soft"></span></li>
 <li data-repo="rishabhx29/serumui" data-result="pass" data-kind="Libraries and apps"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/rishabhx29/serumui/">serumui</a><span class="mark">Passes</span><p class="soft">Copy-and-paste components for Blood&#x27;s native UI package.</p><span class="stars soft"></span></li>
 <li data-repo="stolinski/blsd" data-result="pass" data-kind="Libraries and apps"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/stolinski/blsd/">blsd</a><span class="mark">Passes</span><p class="soft">Lists files in the terminal with colors and icons, like lsd.</p><span class="stars soft"></span></li>
 <li data-repo="mortezaom/bloodfetch" data-result="pass" data-kind="Libraries and apps"><span class="t small pass" aria-hidden="true"><i></i></span><a href="projects/mortezaom/bloodfetch/">bloodfetch</a><span class="mark">Passes</span><p class="soft">Shows your system&#x27;s details in the terminal, on Windows, macOS and Linux.</p><span class="stars soft"></span></li>
@@ -390,7 +390,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <li data-repo="Heman10x-NGU/whisper.blood" data-result="older" data-kind="Audio and speech"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/Heman10x-NGU/whisper.blood/">whisper.blood</a><span class="mark">Doesn't pass</span><p class="soft">English speech-to-text with the Whisper models, for Macs with Apple silicon.</p><span class="stars soft"></span></li>
 <li data-repo="kllymx/firecrawl-blood" data-result="older" data-kind="Agents and browsers"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/kllymx/firecrawl-blood/">firecrawl-blood</a><span class="mark">Doesn't pass</span><p class="soft">Scrape, crawl and map websites locally, after Firecrawl. AGPL-3.0.</p><span class="stars soft"></span></li>
 <li data-repo="G-man3207/oh-my-blood" data-result="older" data-kind="Agents and browsers"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/G-man3207/oh-my-blood/">oh-my-blood</a><span class="mark">Doesn't pass</span><p class="soft">Coding agent for the terminal.</p><span class="stars soft"></span></li>
-<li data-repo="jamesward/blood-mcp" data-result="older" data-kind="Agents and browsers"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/jamesward/blood-mcp/">blood-mcp</a><span class="mark">Doesn't pass</span><p class="soft">Server and client library for the Model Context Protocol. Early, like Blood itself.</p><span class="stars soft"></span></li>
+<li data-repo="jamesward/blood-mcp" data-result="older" data-kind="Agents and browsers"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/jamesward/blood-mcp/">jamesward/blood-mcp</a><span class="mark">Doesn't pass</span><p class="soft">Server and client library for the Model Context Protocol. Early, like Blood itself.</p><span class="stars soft"></span></li>
 <li data-repo="Heman10x-NGU/llama.blood" data-result="older" data-kind="Agents and browsers"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/Heman10x-NGU/llama.blood/">llama.blood</a><span class="mark">Doesn't pass</span><p class="soft">Runs language models on your own machine with Apple Metal or NVIDIA CUDA, after llama.cpp.</p><span class="stars soft"></span></li>
 <li data-repo="hashgraph-online/blood-scanner" data-result="older" data-kind="Porting and developer tools"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/hashgraph-online/blood-scanner/">blood-scanner</a><span class="mark">Doesn't pass</span><p class="soft">Security scanner and linter for Blood projects.</p><span class="stars soft"></span></li>
 <li data-repo="anomalyco/blood-watch" data-result="older" data-kind="Porting and developer tools"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/anomalyco/blood-watch/">blood-watch</a><span class="mark">Doesn't pass</span><p class="soft">Tracks public Blood repositories on GitHub and builds a site with counts, charts and downloads.</p><span class="stars soft"></span></li>
@@ -401,9 +401,9 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <li data-repo="arxhr007/blood-bank" data-result="older" data-kind="Libraries and apps"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/arxhr007/blood-bank/">blood-bank</a><span class="mark">Doesn't pass</span><p class="soft">More than 200 command-line tools for Linux and Windows.</p><span class="stars soft"></span></li>
 <li data-repo="minpeter/batuin" data-result="older" data-kind="Libraries and apps"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/minpeter/batuin/">batuin</a><span class="mark">Doesn't pass</span><p class="soft">Shell history search compatible with Atuin.</p><span class="stars soft"></span></li>
 <li data-repo="sauryagur/bloodtop" data-result="older" data-kind="Libraries and apps"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/sauryagur/bloodtop/">bloodtop</a><span class="mark">Doesn't pass</span><p class="soft">Terminal monitor for Linux with processor, memory, disk and network use and a process tree.</p><span class="stars soft"></span></li>
-<li data-repo="atresnjo/vein" data-result="older" data-kind="Libraries and apps"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/atresnjo/vein/">vein</a><span class="mark">Doesn't pass</span><p class="soft">Builds iPhone and Mac apps with native UIKit and AppKit views.</p><span class="stars soft"></span></li>
-<li data-repo="Psycarlo/hematite" data-result="older" data-kind="Libraries and apps"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/Psycarlo/hematite/">hematite</a><span class="mark">Doesn't pass</span><p class="soft">Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental.</p><span class="stars soft"></span></li>
-<li data-repo="desboisGIT/hematite" data-result="older" data-kind="Libraries and apps"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/desboisGIT/hematite/">hematite</a><span class="mark">Doesn't pass</span><p class="soft">Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.</p><span class="stars soft"></span></li>
+<li data-repo="atresnjo/vein" data-result="older" data-kind="Libraries and apps"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/atresnjo/vein/">atresnjo/vein</a><span class="mark">Doesn't pass</span><p class="soft">Builds iPhone and Mac apps with native UIKit and AppKit views.</p><span class="stars soft"></span></li>
+<li data-repo="Psycarlo/hematite" data-result="older" data-kind="Libraries and apps"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/Psycarlo/hematite/">Psycarlo/hematite</a><span class="mark">Doesn't pass</span><p class="soft">Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental.</p><span class="stars soft"></span></li>
+<li data-repo="desboisGIT/hematite" data-result="older" data-kind="Libraries and apps"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/desboisGIT/hematite/">desboisGIT/hematite</a><span class="mark">Doesn't pass</span><p class="soft">Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.</p><span class="stars soft"></span></li>
 <li data-repo="codepawl/marrow" data-result="older" data-kind="Libraries and apps"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/codepawl/marrow/">marrow</a><span class="mark">Doesn't pass</span><p class="soft">Trains and runs models on the CPU, CUDA and Apple Metal.</p><span class="stars soft"></span></li>
 <li data-repo="fahmiirsyadk/devour" data-result="older" data-kind="Libraries and apps"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/fahmiirsyadk/devour/">devour</a><span class="mark">Doesn't pass</span><p class="soft">Monitoring server for Linux and macOS that collects telemetry and checks uptime, stored in SQLite.</p><span class="stars soft"></span></li>
 <li data-repo="nexxeln/btorrent" data-result="older" data-kind="Libraries and apps"><span class="t small older" aria-hidden="true"><i></i></span><a href="projects/nexxeln/btorrent/">btorrent</a><span class="mark">Doesn't pass</span><p class="soft">BitTorrent library modeled on libtorrent, with C and Python interfaces.</p><span class="stars soft"></span></li>
@@ -453,7 +453,7 @@ function pick(row, open) {
   for (const tube of tubes) tube.classList.toggle('on', tube === row.tube);
   const link = make('a', 'Open the full result'), close = make('button', '\u00d7');
   link.href = row.link.href; close.type = 'button'; close.setAttribute('aria-label', 'Close');
-  close.addEventListener('click', () => $('slip').classList.remove('open-slip'));
+  close.addEventListener('click', () => { row.tube.focus({ preventScroll: true }); $('slip').classList.remove('open-slip'); });
   $('slip').replaceChildren(make('p', row.querySelector('.mark').textContent, 'said'), make('h3', row.link.textContent), row.querySelector('p').cloneNode(true), make('p', row.querySelector('.stars').textContent, 'soft'), link, close);
   $('slip').hidden = false;
   $('slip').classList.toggle('open-slip', open);
@@ -462,7 +462,12 @@ function pick(row, open) {
 function stop(tube) { for (const t of tubes) t.tabIndex = t === tube ? 0 : -1; }
 for (const tube of tubes) {
   tube.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pick(chosen = tube.row, false); });
-  tube.addEventListener('focus', () => { stop(tube); pick(chosen = tube.row, false); });
+  tube.addEventListener('focus', () => {
+    const keys = tube.matches(':focus-visible');
+    stop(tube); pick(chosen = tube.row, keys);
+    // On a small screen the details cover the bottom, so bring the tube to the top.
+    if (keys && getComputedStyle($('slip')).position === 'fixed') tube.scrollIntoView({ block: 'start' });
+  });
   // A finger can't hover, so a tap shows the details and their link opens the page.
   tube.addEventListener('click', e => { if (e.pointerType === 'touch') { e.preventDefault(); pick(chosen = tube.row, true); } });
   tube.addEventListener('keydown', e => {
@@ -470,6 +475,8 @@ for (const tube of tubes) {
     if (to !== undefined) { e.preventDefault(); on[to]?.focus(); }
   });
 }
+// Leaving the tubes and their details closes the sheet on a small screen.
+document.querySelector('.lab').addEventListener('focusout', e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) $('slip').classList.remove('open-slip'); });
 // `keep` leaves the chosen project in place, for changes that the reader didn't ask for.
 function show(keep) {
   const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean), searching = words.length > 0, kind = $('kind').value;
@@ -486,7 +493,7 @@ function show(keep) {
   $('all').textContent = `Show all ${hits.length}`;
   $('slip').hidden = !hits.length;
   if (keep && found.has(chosen)) pick(chosen, $('slip').classList.contains('open-slip'));
-  else if (hits.length) { chosen = null; stop(tubes.find(tube => !tube.inert)); pick(hits[0], false); }
+  else if (hits.length) { chosen = null; stop(hits[0].tube); pick(hits[0], false); }
   $('map-hits').hidden = !others.length;
   $('map-count').textContent = `${number(others.length)} more on the map, by name. We haven't tried ${others.length === 1 ? 'it' : 'these'}.` + (others.length > FEW ? ` The ${FEW} with the most stars:` : '');
   $('map-list').replaceChildren(...others.slice(0, FEW).map(project => {

@@ -56,7 +56,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .rack { display: flex; flex-wrap: wrap; gap: 1.8rem 2.2rem; }
 .rack h3 { margin-bottom: .55rem; font-size: 1.05rem; font-weight: 750; }
 .rack div { display: flex; flex-wrap: wrap; gap: .9rem .5rem; }
-.rack .t { transition: transform .18s, opacity .2s; }
+.rack .t { scroll-margin-top: 2rem; transition: transform .18s, opacity .2s; }
 .rack .t::after { content: ""; position: absolute; inset: -.3rem -.25rem; } /* More room for a finger. */
 .rack .t:hover, .rack .t:focus-visible, .rack .on { transform: translateY(-.5rem); }
 .rack .t:focus-visible { outline-offset: 5px; }
@@ -137,7 +137,7 @@ function pick(row, open) {
   for (const tube of tubes) tube.classList.toggle('on', tube === row.tube);
   const link = make('a', 'Open the full result'), close = make('button', '\\u00d7');
   link.href = row.link.href; close.type = 'button'; close.setAttribute('aria-label', 'Close');
-  close.addEventListener('click', () => $('slip').classList.remove('open-slip'));
+  close.addEventListener('click', () => { row.tube.focus({ preventScroll: true }); $('slip').classList.remove('open-slip'); });
   $('slip').replaceChildren(make('p', row.querySelector('.mark').textContent, 'said'), make('h3', row.link.textContent), row.querySelector('p').cloneNode(true), make('p', row.querySelector('.stars').textContent, 'soft'), link, close);
   $('slip').hidden = false;
   $('slip').classList.toggle('open-slip', open);
@@ -146,7 +146,12 @@ function pick(row, open) {
 function stop(tube) { for (const t of tubes) t.tabIndex = t === tube ? 0 : -1; }
 for (const tube of tubes) {
   tube.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pick(chosen = tube.row, false); });
-  tube.addEventListener('focus', () => { stop(tube); pick(chosen = tube.row, false); });
+  tube.addEventListener('focus', () => {
+    const keys = tube.matches(':focus-visible');
+    stop(tube); pick(chosen = tube.row, keys);
+    // On a small screen the details cover the bottom, so bring the tube to the top.
+    if (keys && getComputedStyle($('slip')).position === 'fixed') tube.scrollIntoView({ block: 'start' });
+  });
   // A finger can't hover, so a tap shows the details and their link opens the page.
   tube.addEventListener('click', e => { if (e.pointerType === 'touch') { e.preventDefault(); pick(chosen = tube.row, true); } });
   tube.addEventListener('keydown', e => {
@@ -154,6 +159,8 @@ for (const tube of tubes) {
     if (to !== undefined) { e.preventDefault(); on[to]?.focus(); }
   });
 }
+// Leaving the tubes and their details closes the sheet on a small screen.
+document.querySelector('.lab').addEventListener('focusout', e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) $('slip').classList.remove('open-slip'); });
 // `keep` leaves the chosen project in place, for changes that the reader didn't ask for.
 function show(keep) {
   const words = $('q').value.toLowerCase().split(/\\s+/).filter(Boolean), searching = words.length > 0, kind = $('kind').value;
@@ -170,7 +177,7 @@ function show(keep) {
   $('all').textContent = `Show all ${hits.length}`;
   $('slip').hidden = !hits.length;
   if (keep && found.has(chosen)) pick(chosen, $('slip').classList.contains('open-slip'));
-  else if (hits.length) { chosen = null; stop(tubes.find(tube => !tube.inert)); pick(hits[0], false); }
+  else if (hits.length) { chosen = null; stop(hits[0].tube); pick(hits[0], false); }
   $('map-hits').hidden = !others.length;
   $('map-count').textContent = `${number(others.length)} more on the map, by name. We haven't tried ${others.length === 1 ? 'it' : 'these'}.` + (others.length > FEW ? ` The ${FEW} with the most stars:` : '');
   $('map-list').replaceChildren(...others.slice(0, FEW).map(project => {
@@ -210,8 +217,8 @@ fetch('map/projects.txt').then(r => r.ok ? r.text() : '').then(text => {
 
 
 def plain(text):
-    """A description without the marks that projects.tsv uses, or the brackets of a Markdown link."""
-    return re.sub(r"[*`\[\]]", "", text)
+    """A description without the marks that projects.tsv uses, and with no working Markdown link."""
+    return re.sub("[*`]", "", text).replace("](", "] (")
 
 
 def tried(r):
@@ -221,6 +228,10 @@ def tried(r):
 
 def home(items, state, blood, day, report, prose, answers):
     states = [state(r) for r in items]
+    short = [r["repo"].split("/")[1].lower() for r in items]
+    def title(r):  # Two projects can have one name, and then the owner tells them apart.
+        name = r["repo"].split("/")[1]
+        return r["repo"] if short.count(name.lower()) > 1 else name
     weekly = sum(map(tried, items))
     quiet = sum(tried(r) and state(r) == "untested" for r in items)
     silent = f"{quiet} of these {'has' if quiet == 1 else 'have'} no result for {blood} yet. " if quiet else ""
@@ -229,7 +240,7 @@ def home(items, state, blood, day, report, prose, answers):
     for r in ranked:
         repo, s = html.escape(r["repo"]), state(r)
         rows += (f'<li data-repo="{repo}" data-result="{s}" data-kind="{html.escape(r["section"])}"><span class="t small {s}" aria-hidden="true"><i></i></span>'
-                 f'<a href="projects/{repo}/">{html.escape(r["repo"].split("/")[1])}</a><span class="mark">{answers[s][0]}</span><p class="soft">{prose(r["description"])}</p><span class="stars soft"></span></li>\n')
+                 f'<a href="projects/{repo}/">{html.escape(title(r))}</a><span class="mark">{answers[s][0]}</span><p class="soft">{prose(r["description"])}</p><span class="stars soft"></span></li>\n')
     sections = list(dict.fromkeys(r["section"] for r in items))
     size = {s: sum(r["section"] == s for r in items) for s in sections}
     small = [s for s in sections if size[s] < 6]
@@ -240,7 +251,7 @@ def home(items, state, blood, day, report, prose, answers):
         rack += f'<section><h3>{html.escape(section)}</h3><div>\n'
         for r in ranked:
             if r["section"] == section:
-                rack += f'<a class="t {state(r)}" style="--cap:{cap}" href="projects/{html.escape(r["repo"])}/" aria-label="{html.escape(r["repo"].split("/")[1])}: {answers[state(r)][0]}"><i></i></a>\n'
+                rack += f'<a class="t {state(r)}" style="--cap:{cap}" href="projects/{html.escape(r["repo"])}/" aria-label="{html.escape(title(r))}: {answers[state(r)][0]}"><i></i></a>\n'
         rack += "</div></section>\n"
     kinds = "".join(f"<option>{html.escape(s)}</option>" for s in sections)
     key = "".join(f'<button type="button" value="{s}" aria-pressed="false"><span class="t small {s}" aria-hidden="true"><i></i></span><span><strong>{states.count(s)}</strong> {answers[s][0]}</span></button>\n' for s in ORDER)
