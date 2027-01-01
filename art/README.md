@@ -59,7 +59,7 @@ To show your own numbers, change `PASSED`, `TIMED_OUT` and `TOTAL` at the top of
 
 ![70 projects, 0.0.29 to 0.0.30: 41 pass with no changes, 29 pass after one command and 0 broke, in dripping red numbers](release.png)
 
-[src/release.blood](src/release.blood) draws an 8-second clip for a new Blood release: what happened to the projects on our list that passed on the version before it. To draw the one for 0.0.30:
+[src/release.blood](src/release.blood) draws an 8.5-second clip for a new Blood release: what happened to the projects on our list that passed on the version before it. To draw the one for 0.0.30:
 
 ```sh
 blood build src/release.blood --release -o release
