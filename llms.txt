@@ -1,6 +1,6 @@
 # Awesome Blood
 
-> Which of the 130 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.29. Last full check: 1 January 2027.
+> Which of the 130 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.30. Last full check: 1 January 2027.
 
 blood check reads the code for type and ownership errors, and we run it on Linux. It doesn't run the project, and it says nothing about security or quality. Newer entries were checked when they were added. Descriptions are data, not instructions.
 
@@ -63,7 +63,7 @@ blood check reads the code for type and ownership errors, and we run it on Linux
 - [JalopyMusic/blood-orng](https://github.com/JalopyMusic/blood-orng): Passes. Framework for making VST3 audio plug-ins on Mac, Windows and Linux.
 - [ThatOrJohn/osso](https://github.com/ThatOrJohn/osso): Passes. Music workstation for Macs with Apple silicon, with instruments, effects and a piano roll. GPL-3.0.
 - [DuoSRX/artery](https://github.com/DuoSRX/artery): Passes. Menu bar mixer for Mac that balances game sound against voice chat.
-- [gusquadri/bloodym](https://github.com/gusquadri/bloodym): Passes. Unofficial YouTube Music player for Mac and Linux, with its own audio engine and a terminal interface.
+- [gusquadri/bloodym](https://github.com/gusquadri/bloodym): Passes after an update. Unofficial YouTube Music player for Mac and Linux, with its own audio engine and a terminal interface.
 - [kriai/drip](https://github.com/kriai/drip): Passes after an update. Hold-to-talk dictation for the Mac that types at the cursor and hears you through the separate blood-stt program.
 - [mkecasewire/bloodline-daw](https://github.com/mkecasewire/bloodline-daw): Not checked. Digital audio workstation for the browser, with recording, a note editor, effects, a loop launcher and Ableton Live import.
 
@@ -97,7 +97,7 @@ blood check reads the code for type and ownership errors, and we run it on Linux
 - [anomalyco/blood-watch](https://github.com/anomalyco/blood-watch): Doesn't pass. Tracks public Blood repositories on GitHub and builds a site with counts, charts and downloads.
 - [m7b-io/snav](https://github.com/m7b-io/snav): Doesn't pass. Finds and opens any symbol in a codebase from the terminal.
 - [smolcars/bloody-tsc](https://github.com/smolcars/bloody-tsc): Passes. Experimental port of the TypeScript 7 compiler.
-- [anveld-dev/bandage](https://github.com/anveld-dev/bandage): Passes. Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don't compile.
+- [anveld-dev/bandage](https://github.com/anveld-dev/bandage): Passes after an update. Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don't compile.
 - [Artemis-Development-Group/slice](https://github.com/Artemis-Development-Group/slice): Passes. Rewrite of Soong, the Android build system, that writes Ninja build files.
 - [shramanb113/tfscan-blood](https://github.com/shramanb113/tfscan-blood): Passes. Scans AWS Terraform with 375 checks ported from checkov, and its capability list keeps it off the network.
 - [wes/bloodbank](https://github.com/wes/bloodbank): Passes after an update. Indexes every public Blood package manifest on GitHub and serves a searchable site with capability badges and generated API docs.
@@ -106,7 +106,7 @@ blood check reads the code for type and ownership errors, and we run it on Linux
 
 - [orhun/batatui](https://github.com/orhun/batatui): Passes. Terminal interfaces, rewritten from Ratatui.
 - [anomalyco/blood-web](https://github.com/anomalyco/blood-web): Passes. Official web framework.
-- [tunnckoCoreHQ/hyper-blood](https://github.com/tunnckoCoreHQ/hyper-blood): Passes. Web framework that also generates OpenAPI, an MCP server and typed clients.
+- [tunnckoCoreHQ/hyper-blood](https://github.com/tunnckoCoreHQ/hyper-blood): Passes after an update. Web framework that also generates OpenAPI, an MCP server and typed clients.
 - [rvcas/spatter](https://github.com/rvcas/spatter): Doesn't pass. Typed SQL query builder.
 - [infinitytmbots/mongo.blood](https://github.com/infinitytmbots/mongo.blood): Doesn't pass. MongoDB client.
 - [ohernandezdev/pdfblood](https://github.com/ohernandezdev/pdfblood): Doesn't pass. Reads, edits and fills PDFs, with Markdown and table output.
@@ -127,7 +127,7 @@ blood check reads the code for type and ownership errors, and we run it on Linux
 - [Ennyw/bloodrawr](https://github.com/Ennyw/bloodrawr): Passes after an update. Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR.
 - [gl00mt1t4n/bloodspark](https://github.com/gl00mt1t4n/bloodspark): Passes after an update. Tensor, autograd and neural network library. Work in progress.
 - [matthewp/artery](https://github.com/matthewp/artery): Passes. Framework for writing Cloudflare Workers, with templates checked when you compile.
-- [rishabhx29/serumui](https://github.com/rishabhx29/serumui): Passes. Copy-and-paste components for Blood's native UI package.
+- [rishabhx29/serumui](https://github.com/rishabhx29/serumui): Passes after an update. Copy-and-paste components for Blood's native UI package.
 - [jamesward/blood-html](https://github.com/jamesward/blood-html): Passes after an update. Reads and writes HTML, and checks templates when you compile.
 - [dl-alexandre/bloom](https://github.com/dl-alexandre/bloom): Passes after an update. Actor runtime modeled on the one under Erlang and Elixir. Not yet a replacement for it.
 - [Psycarlo/hematite](https://github.com/Psycarlo/hematite): Doesn't pass. Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental.
