@@ -45,8 +45,8 @@ def rows():
             sys.exit(f"projects.tsv: bad or repeated repo: {r['repo']}")
         if r["status"] not in MARKS or not re.fullmatch(r"[0-9a-f]{12}" + "|-" * (r["status"] == "untested"), r["commit"]) or "|" in r["description"]:
             sys.exit(f"projects.tsv: bad status, commit or description: {r['repo']}")
-        if r["status"] in BADGES and re.search(r"(^|/)[._]", r["repo"]):
-            sys.exit(f"projects.tsv: GitHub Pages leaves out folders that start with a dot or underscore: {r['repo']}")
+        if r["status"] in BADGES and project_pages.AWKWARD.search(r["repo"]):
+            sys.exit(f"projects.tsv: GitHub Pages or Windows can't have a folder with this name: {r['repo']}")
         seen.add(r["repo"].lower())
     return out
 

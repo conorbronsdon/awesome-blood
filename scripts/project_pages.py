@@ -1,7 +1,7 @@
 """A page and an RSS feed for each project with a tube on the home page, and one shared page that shows any other project of the map.
 
-build_readme.py calls pages(). A project that we tried on any release keeps its page, so links and feeds go on working when it
-loses a star. Names and descriptions come from strangers. everything.py has escaped the descriptions already, and the feeds and the
+build_readme.py calls pages(). A popular project that we tried on any release keeps its page, so links and feeds go on working when
+it loses a star. A feed is made from the newest records, so a result that changes and then changes back leaves no trace in it. Names and descriptions come from strangers. everything.py has escaped the descriptions already, and the feeds and the
 compiler's errors are told in our own words only.
 """
 import csv
@@ -20,7 +20,7 @@ REPOSITORY = "https://github.com/conorbronsdon/awesome-blood/blob/main/"
 SHARED = "projects/any/"
 NOTE = "The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run the project."
 # Folders that GitHub Pages leaves out, or that Windows can't make, so nobody there could clone this repository
-AWKWARD = re.compile(r"(^|/)[._]|\.$|/(con|prn|aux|nul|com\d|lpt\d)(\.|$)", re.I)
+AWKWARD = re.compile(r"(^|/)[._]|\.$|(^|/)(con|prn|aux|nul|com\d|lpt\d)(\.|/|$)", re.I)
 SAYS = {"pass": "passes", "update": "passes after an update", "older": "doesn't pass"}
 WHY = {"fork": "It's a fork, and we only try the original.", "list": "It's a list of projects, not a Blood program.", "no-package": "We found no <code>package.blood</code> file in it."}
 
@@ -29,8 +29,10 @@ STYLE = """.facts { display: grid; grid-template-columns: repeat(auto-fit, minma
 .facts dd { margin: 0; font-weight: 750; font-size: 1.15rem; overflow-wrap: anywhere; }"""
 
 # The shared page. Everything it shows comes from strangers, so it goes in as text and never as HTML.
-SCRIPT = """const $ = id => document.getElementById(id), own = new Map(OWN.map(name => [name.toLowerCase(), name]));
-const regions = REGIONS, number = n => Number(n).toLocaleString('en-US'), count = (n, one) => `${number(n)} ${one}${Number(n) === 1 ? '' : 's'}`;
+SCRIPT = """const $ = id => document.getElementById(id), own = new Map(%OWN%.map(name => [name.toLowerCase(), name]));
+// The results of the few projects whose names can't be folders
+const results = new Map(%RESULTS%), untried = [$('tube').innerHTML, $('answer').textContent, $('why').textContent];
+const regions = %REGIONS%, number = n => Number(n).toLocaleString('en-US'), count = (n, one) => `${number(n)} ${one}${Number(n) === 1 ? '' : 's'}`;
 const get = name => fetch('../../map/' + name).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(text => text.split('\\n').slice(0, -1));
 const files = {}, load = name => files[name] ??= get(name).catch(error => { delete files[name]; throw error; });
 let turn = 0;
@@ -48,6 +50,8 @@ async function show() {
     const [region, , stars, name] = row;
     say(name.split('/')[1], row[5] || '');
     $('github').href = 'https://github.com/' + name; $('github').textContent = name + ' on GitHub';
+    const [tube, answer, why] = results.get(key) || untried;
+    $('tube').innerHTML = tube; $('answer').textContent = answer; $('why').textContent = why;
     $('map').hidden = at < 0; $('map').href = '../../map/#' + name;
     const facts = [['Stars', number(stars)], ['Kind', regions[region]]];
     if (row[4]) facts.splice(1, 0, ['Blood', row[4] + '% of the code']);
@@ -165,6 +169,7 @@ def pages(root, items, world, info, day, causes, tools):
         body = f'<h1>{name}</h1>\n<p>{about}</p>\n<p class="links">{links}</p>\n'
         if not listed:
             body += f'<p class="soft">This project isn\'t on <a href="../../">our list</a>. It has a page because it has, or had, {popular.STARS} or more stars. That isn\'t a recommendation, and nobody submitted or vetted it.</p>\n'
+        again = "" if left else f" Every project with a result is tried again each week. The last full check was on {day}{', and newer entries were checked when they were added' if listed else ''}."
         error = errors.get(key)
         why = ""
         if result == "older" and error and error["commit"] == got["commit"]:
@@ -175,7 +180,7 @@ def pages(root, items, world, info, day, causes, tools):
 <h2>Does it pass on Blood {blood}?</h2>
 <div class="verdict">{tube(result)}<p class="answer">{short}</p></div>
 <p>{long}</p>
-{why}<p class="soft">{NOTE} Every project with a result is tried again each week. The last full check was on {day}, and newer entries on our list were checked when they were added.</p>
+{why}<p class="soft">{NOTE}{again}</p>
 </section>
 """
         lines = "".join(f'<li><div>{tube(r["now"][0] if "now" in r else "untested")}</div><div><strong>Blood {version}</strong>: {answers[r["now"][0]][0].lower() + ", at " + at(r["now"][1]) if "now" in r else "no answer"}</div></li>\n' for version, r, _ in past)
@@ -214,15 +219,18 @@ def pages(root, items, world, info, day, causes, tools):
         out[root / where / "index.html"] = page(where, f"{p['repo'].split('/')[1]}: does it pass on Blood {blood}?", f"{plain} Blood {blood}: {labels[result][0]}.".strip(), body, style=STYLE)
         out[root / where / "feed.xml"] = feed(p["repo"], where, past, site)
 
-    script = SCRIPT.replace("OWN", json.dumps([p["repo"] for p in mine]), 1).replace("REGIONS", json.dumps(everything.REGIONS), 1)
+    own = {p["repo"].lower() for p in mine}
+    results = [[p["repo"].lower(), [tube(p["result"]), answers[p["result"]][0], f"This is our newest result on Blood {blood}. The project's name can't be a folder here, so it has no page of its own."]] for p in world["rows"] if p["repo"].lower() not in own and p["result"] != "untested"]
+    values = {"OWN": [p["repo"] for p in mine], "RESULTS": results, "REGIONS": everything.REGIONS}
+    script = re.sub("%([A-Z]+)%", lambda m: json.dumps(values[m[1]]).replace("<", "\\u003c"), SCRIPT)  # In one go, because a name can hold anything
     body = f"""<h1 id="name">Any Blood project</h1>
 <p id="about">This page needs JavaScript. Without it, use the <a href="../">list of results</a>.</p>
 <div id="found" hidden>
 <p class="links"><a id="github" href="https://github.com/">GitHub</a><a id="map" href="../../map/">Find it on the whale map</a></p>
 <section class="card">
 <h2>Does it pass on Blood {blood}?</h2>
-<div class="verdict">{tube("untested")}<p class="answer">{answers["untested"][0]}</p></div>
-<p>We check the projects on our list, and popular ones with {popular.STARS} or more stars that are at least {popular.LEAST}% Blood. We haven't tried this one.</p>
+<div class="verdict"><span id="tube">{tube("untested")}</span><p id="answer" class="answer">{answers["untested"][0]}</p></div>
+<p id="why">We check the projects on our list, and popular ones with {popular.STARS} or more stars that are at least {popular.LEAST}% Blood. We haven't tried this one.</p>
 </section>
 <section class="card">
 <h2>About the project</h2>

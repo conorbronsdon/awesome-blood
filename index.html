@@ -1606,7 +1606,7 @@ function line(p) {
   const item = p.item = make('li', ''), tube = make('span', '', 't small untested');
   p.link = make('a', p.repo.split('/')[1]); p.link.href = 'projects/any/#' + p.repo; p.link.title = p.repo;
   tube.append(make('i', '')); tube.setAttribute('aria-hidden', 'true');
-  item.append(tube, p.link, make('span', 'Not tried yet', 'mark'), make('p', p.about, 'soft'), make('span', count(p.stars, 'star'), 'stars soft'));
+  item.append(tube, p.link, make('span', 'Not in our checks', 'mark'), make('p', p.about, 'soft'), make('span', count(p.stars, 'star'), 'stars soft'));
   return item;
 }
 // `keep` leaves the chosen project in place, for changes that the reader didn't ask for.

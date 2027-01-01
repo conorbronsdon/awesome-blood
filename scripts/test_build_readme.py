@@ -193,14 +193,28 @@ class Test(unittest.TestCase):
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
         self.assertIn('<p class="answer">Doesn\'t pass</p>', self.page("m/few"))
         self.assertIn("so we don't try it any more", self.page("m/few"))
+        self.assertNotIn("tried again each week", self.page("m/few"))
+        self.assertIn("tried again each week", self.page("a/one"))
 
     def test_a_name_that_cannot_be_a_folder_goes_to_the_shared_page(self):
-        names = ["m/..", "m/.dots", "m/_under", "m/end.", "m/CON", "m/nul.txt"]
+        names = ["m/..", "m/.dots", "m/_under", "m/end.", "m/CON", "m/nul.txt", "con/one"]
         self.map(*((0, 100, 50, name, "", "One.") for name in names))
+        self.popular(**{"end.": "pass", "CON": "untested"})
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
         self.assertEqual({f"projects/any/#{name}" for name in names} | {"projects/a/one/"}, {href for _, href in self.tubes().values()})
-        self.assertFalse((self.root / "projects/m").exists())
+        self.assertFalse((self.root / "projects/m").exists() or (self.root / "projects/con").exists())
+        results = json.loads(re.search(r"results = new Map\((.*)\), untried", self.read("projects/any/index.html"))[1])
+        self.assertEqual([("m/end.", "Passes")], [(name, said[1]) for name, said in results])
         self.assertIn("Which Blood projects pass", self.read("projects/index.html"))
+
+    def test_no_name_can_break_the_shared_page(self):
+        names = ["REGIONS/REGIONS", "m/OWN", "m/RESULTS"]
+        self.map(*((0, 100, 50, name, "", "One.") for name in names))
+        self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
+        text = self.read("projects/any/index.html")
+        self.assertEqual({"a/one", *names}, set(json.loads(re.search(r"own = new Map\((\[.*?\])", text)[1])))
+        self.assertIn('const regions = ["AI and agents"', text)
+        self.assertNotRegex(text, "%[A-Z]+%")
 
     def test_history_and_feed(self):
         one = {"before": ["older", "1" * 12], "first": ["older", "1" * 12], "now": ["pass", "3" * 12]}
@@ -346,7 +360,7 @@ class Test(unittest.TestCase):
             self.assertTrue((SCRIPT.parent.parent / "site" / name).exists())
 
     def test_a_folder_pages_would_skip_is_refused(self):
-        for repo in ("a/_one", "a/.one"):
+        for repo in ("a/_one", "a/.one", "a/one.", "a/con", "AUX/one"):
             self.assertIn("GitHub Pages", self.build(("S", repo, ".", "pass", "a" * 12, "Does it.")).stderr)
 
 
