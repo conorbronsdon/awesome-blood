@@ -158,7 +158,7 @@ body.flat #stage, body.flat #lines, body.flat #tools, body.flat #regions, body.f
   <h1>The Blood ecosystem map</h1>
   <p id="count">Loading</p>
   <div id="find">
-  <input id="search" type="search" autocomplete="off" placeholder="Project or @name" aria-label="Find a project, or a person by GitHub name" disabled aria-describedby="message">
+  <input id="search" type="search" autocomplete="off" placeholder="Project, topic or @name" aria-label="Find a project, a category, or a person by GitHub name" disabled aria-describedby="message">
   <button id="random" type="button" aria-label="Go to a random project" disabled>Random</button>
   </div>
   <ul id="results" class="panel" aria-label="Search results" hidden></ul>
@@ -1106,7 +1106,9 @@ function names(l, taken, own) {
       all++;
       if (p.patch) p.patch.seen++;
     }
-    for (const patch of patches) {
+    // The one that's open gets its place first, then the largest.
+    const open = patch => region === patch.region && listed.group === patch.group;
+    for (const patch of [...patches.filter(open), ...patches.filter(patch => !open(patch))]) {
       const s = nameSpot(l, patch), box = [s.x, s.y, s.x + (patch.wide || patch.group.length * 8 + 20), s.y + 30];
       if (!patch.seen || (s.out && patch.seen < all * .2) || [...taken, ...own].some(t => box[0] < t[2] + 6 && t[0] < box[2] + 6 && box[1] < t[3] + 4 && t[1] < box[3] + 4)) continue;
       taken.push(box);
@@ -1693,6 +1695,23 @@ function arrive() {
   const mine = asked;
   partly().then(all => { const p = called(all, name); if (p && mine === asked) showPartly(p); });
 }
+// The regions and sub-categories with every typed word at the start of one of theirs. A sub-category needs one in its own name.
+function topicsNamed(query) {
+  const typed = query.split(/[^a-z0-9]+/).filter(word => word && word !== 'and'), words = name => name.toLowerCase().split(/[^a-z0-9]+/);
+  const has = (names, word) => names.some(name => name.startsWith(word)), found = [];
+  if (typed.join('').length < 2) return found;
+  REGIONS.forEach((place, i) => {
+    const own = words(place);
+    if (typed.every(word => has(own, word))) found.push({ i, group: '', name: place, size: projects.filter(p => p.region === i).length });
+    for (const group of groupsOf(i)) {
+      const names = words(group);
+      if (group !== 'Other' && typed.some(word => has(names, word)) && typed.every(word => has(names, word) || has(own, word)))
+        found.push({ i, group, name: group, size: projects.filter(p => p.region === i && p.group === group).length });
+    }
+  });
+  const rank = t => { const name = t.name.toLowerCase(); return name === query || !t.group && name.startsWith(query) ? 0 : words(name)[0].startsWith(typed[0]) ? 1 : 2; };
+  return found.sort((a, b) => rank(a) - rank(b) || !!a.group - !!b.group || b.size - a.size);
+}
 function filter() {
   const typed = $('search').value.trim().toLowerCase(), at = typed.startsWith('@'), query = at ? typed.slice(1) : typed;
   $('results').replaceChildren();
@@ -1703,6 +1722,9 @@ function filter() {
   const people = peopleNamed(query).filter(someone => at || someone.key === query).slice(0, at ? 20 : 1);
   if (!halves) partly().then(all => { if (all.length && $('search').value.trim().toLowerCase() === typed) filter(); });
   const found = at ? [] : [...everything(), ...partials].filter(p => p.name.toLowerCase().includes(query)).sort((a, b) => rank(a) - rank(b) || !!a.share - !!b.share || b.stars - a.stars || a.name.localeCompare(b.name));
+  const topics = at ? [] : topicsNamed(query);
+  // Enter takes the first line, so a project with exactly this name stays there, unless it's also the name of a category.
+  const exact = topics.length && !topics.some(t => t.name.toLowerCase() === query) && found.length && !rank(found[0]) ? found.splice(0, 1) : [];
   for (const someone of people) {
     const li = make('li'), button = make('button', '', 'pick');
     button.type = 'button';
@@ -1711,10 +1733,26 @@ function filter() {
     li.append(button);
     $('results').append(li);
   }
-  found.slice(0, 20).forEach(p => $('results').append(option(p)));
-  $('results').hidden = !found.length && !people.length;
+  exact.forEach(p => $('results').append(option(p)));
+  for (const { i, group, name, size } of topics.slice(0, 6)) {
+    const li = make('li'), button = make('button', '', 'pick topic'), label = make('span', name);
+    button.type = 'button';
+    if (group) label.append(make('small', ' ' + REGIONS[i]));
+    button.append(label, make('span', amount(size)));
+    // All of it, without the words typed there earlier.
+    button.addEventListener('click', () => { lists[i] = null; visit(i, true, group); });
+    li.append(button);
+    $('results').append(li);
+  }
+  found.slice(0, 20 - exact.length).forEach(p => $('results').append(option(p)));
+  found.push(...exact);
+  $('results').hidden = !found.length && !people.length && !topics.length;
   if (at) { $('message').textContent = people.length ? '' : 'Nobody with this name in this snapshot.'; return; }
-  $('message').textContent = found.length ? found.length.toLocaleString('en') + (found.length === 1 ? ' match.' : ' matches.') + (found.length > 20 ? ' Showing 20.' : '') : 'No matches.';
+  const many = (n, one, more) => n.toLocaleString('en') + ' ' + (n === 1 ? one : more), said = [];
+  if (topics.length) said.push(many(topics.length, 'category', 'categories'));
+  if (found.length) said.push(many(found.length, 'match', 'matches'));
+  const shown = [topics.length > 6 ? '6 categories' : '', found.length > 20 ? '20 projects' : ''].filter(Boolean).join(' and ');
+  $('message').textContent = said.length ? said.join(', ') + '.' + (shown && ' Showing ' + shown + '.') : 'No matches.';
 }
 $('search').addEventListener('input', () => { asked++; filter(); });
 $('search').addEventListener('focus', () => { if (whale) filled(); });

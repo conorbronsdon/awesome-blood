@@ -1496,14 +1496,15 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 
 </main>
 <script>
-// Words that say nothing about a project, and names for the same thing.
+// Words that say nothing about a project, and names for the same thing. What comes after a > is a kind of it: crypto finds Bitcoin, but Bitcoin doesn't find everything about crypto.
 const SMALL = new Set('a an and are as at be by can do does for from how i if in is it its my of on or so that the their this to use using want what when which who why with without written blood'.split(' '));
 const ALIKE = ['cad|computer aided design|parametric modeling|parametric modelling|mechanical design', 'pcb|circuit board|printed circuit', 'speech to text|stt|speech recognition|transcription|transcribe|dictation',
   'text to speech|tts|speech synthesis', 'screen recorder|screen recording|screencast', 'llm|large language model|language model', 'cli|command line', 'tui|terminal ui|terminal user interface|terminal interface',
   'gui|graphical user interface|graphical interface', 'db|database', 'kubernetes|k8s', 'auth|authentication|login|sign in', 'spreadsheet|excel|xlsx', 'todo|to do list|task list|task manager', 'wasm|webassembly',
   'rss|feed reader', 'image editor|photo editor|image editing|photo editing', 'video editor|video editing', 'music player|audio player', 'synth|synthesizer|synthesiser', 'ocr|text recognition', 'http server|web server',
   'lsp|language server', 'ide|code editor', 'regex|regular expression', 'ml|machine learning', 'os|operating system', 'vector database|vector db|vector store', 'notes app|note taking', 'ebook|e book|epub',
-  'app launcher|application launcher', 'color|colour', 'visualizer|visualiser'].map(names => names.split('|'));
+  'app launcher|application launcher', 'color|colour', 'visualizer|visualiser',
+  'crypto|cryptocurrency|blockchain|web3>bitcoin|ethereum|evm|solana|defi|onchain|smart contract'].map(names => names.split('>').map(part => part.split('|')));
 const escaped = text => text.replace(/[\\^$.*+?()[\]{}|\/]/g, '\\$&');
 // What the singular and the plural of a word both begin with, and the endings they can have.
 const ending = word => /^(?:news|https|series|redis|canvas)$/.test(word) || word.length < 4 ? [word, '(?:s|es)?'] : /(?:ies|y)$/.test(word) ? [word.replace(/(?:ies|y)$/, ''), '(?:y|ies?|ys)']
@@ -1515,7 +1516,7 @@ const whole = names => new RegExp('(?:^|[^\\p{L}\\p{N}])(?:' + names.map(name =>
 }).join('|') + ')(?![\\p{L}\\p{N}])', 'u');
 // A project without any of these beginnings can't match, and looking for them is quick.
 const hints = names => [...new Set(names.map(name => { const words = name.split(' '); return words.length > 1 ? words[0] : ending(name)[0]; }))];
-const PHRASES = ALIKE.flatMap(names => names.map(name => ({ name, names, find: whole([name]) }))).sort((a, b) => b.name.length - a.name.length);
+const PHRASES = ALIKE.flatMap(([names, kinds = []]) => names.map(name => ({ name, names: [...names, ...kinds], find: whole([name]) }))).sort((a, b) => b.name.length - a.name.length);
 function terms(text) {
   const found = [];
   let left = text.toLowerCase();

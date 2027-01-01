@@ -287,6 +287,22 @@ class Refresh(unittest.TestCase):
         for name in before.keys() - {"w.json", "subcategories.tsv"}:
             self.assertEqual((self.dir / name).read_bytes(), before[name], name)
 
+    def test_sorting_again_also_does_the_partly_blood(self):
+        self.divide("Games\tBoard games\tchess")
+        games = {"entries": [*CATALOG["entries"], *({"repo": f"a/{n}", "category": "Games"} for n in ("one", "two"))]}
+        repos = [repo("a/plain"), {**repo("a/one", description="chess"), "bloodShare": 0.2}, {**repo("a/two", description="a wallet"), "bloodShare": 0.05}]
+        self.assertEqual(self.run_it(repos, catalog=games).returncode, 0)
+        before = [line.split("\t") for line in (self.dir / "partly.txt").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual({r[3]: r[6] for r in before}, {"a/one": "Board games", "a/two": "Other"})
+        # Blood Watch doesn't have the second one now, so its description in the file is used
+        (self.dir / "w.json").write_text(json.dumps({"capturedAt": "2027-02-01T00:00:00Z", "repos": repos[:2]}), encoding="utf-8")
+        self.divide("Games\tBoard games\tchess", "Games\tCrypto\twallet")
+        again = subprocess.run([sys.executable, "refresh.py", "--sort", "w.json", "c.json"], cwd=self.dir, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(again.returncode, 0, again.stderr)
+        after = [line.split("\t") for line in (self.dir / "partly.txt").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual([r[:6] for r in after], [r[:6] for r in before])
+        self.assertEqual({r[3]: r[6] for r in after}, {"a/one": "Board games", "a/two": "Crypto"})
+
     def test_a_bad_subcategories_file_stops_the_update_before_it_writes(self):
         for lines in (["Game\tBoard\tchess"], ["Games\tBoard"], ["Games\t<b>\tchess"], ["Games\tAll\tchess"], ["Games\tBoard\tche$$"], ["Games\tBoard\t*"], ["Games\tOther\tchess"],
                       ["Games\tBoard games\tchess", "Games\tBoard-games\tgo"], ["Games\tBoard\ta/x", "Games\tBlocks\tA/X"]):

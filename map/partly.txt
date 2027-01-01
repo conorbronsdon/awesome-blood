@@ -267,7 +267,7 @@
 4	0	58	everr-labs/everr	1.3		Other
 2	0	479	everruns/bashkit	0.1	Virtual Bash interpreter with a virtual file system for multi-tenant environments.	Building blocks
 2	0	17	everruns/tuika	0.3	A terminal application UI framework, written in Rust.	Interfaces and graphics
-4	0	180	evmts/guillotine	1.3	An ultra-high performance and flexible EVM. Written in zig	Other
+4	0	180	evmts/guillotine	1.3	An ultra-high performance and flexible EVM. Written in zig	Crypto and blockchain
 3	0	1	f-ai-labs/Struct	0.3	Agentic Tool based chat interface for Windows, Linux, and Macos	Chat, mail and browsers
 4	0	0	fallenclocks/sledgehammer	0.2	Patch-resilient binary analysis, runtime hooking, and live discovery workbench in Rust. Pairs static diffing and reflection scanning with an MCP server, autopilot harness, and desktop UI to build and maintain address libraries across game updates.	Languages, builds and packages
 4	0	1	farming-labs/polyroute	2.7	Write web routes in Rust, Go, or Python and serve them as standard fetch handlers.	Systems, servers and containers
@@ -505,7 +505,7 @@
 0	0	1806	theopenco/llmgateway	15	Route, manage, and analyze your LLM requests across multiple providers with a unified API interface.	Model gateways and usage
 5	0	1	theskumar/theskumar.github.com	12	Handcrafted landing page of Saurabh Kumar's website.	Web frameworks and sites
 2	0	3	thevilledev/hayahash	0.9	Experimental fast, portable 64- and 128-bit non-cryptographic hash functions	Security and cryptography
-4	0	3	tickerzhq/tickerz-open	0.2	Recount any signed Tickerz number from its public source and check its Bitcoin proof.	Other
+4	0	3	tickerzhq/tickerz-open	0.2	Recount any signed Tickerz number from its public source and check its Bitcoin proof.	Crypto and blockchain
 4	0	5	timothycrosley/benefitpredict	0.1	Open source best effort cost prediction before your EOB	Other
 3	0	1	tommyothen/stroopy	24	Local voice typing for Linux. Hold a key, talk, and tidy text lands at your cursor. In beta.	Screenshots, voice and keyboard
 5	0	1	tonyarcher/webapp-workbench	10	Sandbox of small web apps - personal tools and a portfolio	Web frameworks and sites
@@ -517,7 +517,7 @@
 2	0	78	tuist/struo	0.1	Run once. Reuse everywhere.	Other
 4	0	6	tungsten-lang/tungsten	0.1		Other
 4	0	1	tyamahori/dotfiles	0.6		Terminals, shells and editors
-5	0	2	tzarebczan/z-stack	3.4	Zcash wallet engine and TypeScript SDK for web applications	Web frameworks and sites
+5	0	2	tzarebczan/z-stack	3.4	Zcash wallet engine and TypeScript SDK for web applications	Crypto and blockchain
 4	0	1	u-k-g/ukg	22	monorepo of my projects under *.ukg.one	Git and code review
 4	0	1	ukjent7/lueying	4.4		Other
 4	0	0	ulbrich/amqhora	6.2	An open file format that stores a tree of files and folders, with a version history per file, in one SQLite database	Data and web tools
@@ -675,7 +675,7 @@
 4	24964	0	carterworks/slop	12	Quick, vibe-coded projects, one per folder	Other
 3	25016	1	jmariasanchez/max-reader	2.5	Read and listen to PDFs and EPUBs on macOS with local speech and OCR. Built with Rust and Rune. No account or server required.	Notes, writing and documents
 4	25101	0	hardbyte/hitari	7.3		Other
-2	25111	5	fwmu/rat-sdk	0.3	A small library for writing Solana programs in Rattle. As fast as Pinocchio, with the code that finds your accounts proven.	Network and services
+2	25111	5	fwmu/rat-sdk	0.3	A small library for writing Solana programs in Rattle. As fast as Pinocchio, with the code that finds your accounts proven.	Crypto and blockchain
 2	25166	0	jdot-dev/bloodroute	44	Local LLM router with cost/health/latency/weighted selection, durable limits, checked OpenRouter receipts and a full Blood/Synergy port.	AI
 2	25190	0	FelixAllistar/observatory	28	Observatory — Pure-Blood RL telemetry hub, Experiment DAG, ViewSpec IR dashboards, cryptographic backups, and native GPU Rune UI for PufferLib 5.0 (with Lean-verified Bend 2 specs)	Building blocks
 3	25394	3	luma-lang/luma	0.1	Empowering humans and machines to build small, fast, and clear software.	Other
@@ -850,7 +850,7 @@
 7	28764	0	Blankeos/rubedo	47	A cube that bleeds, and solves itself. Written in Blood.	Other
 3	28770	16	AxxzyWasTaken/enclave-messages	37	Native Blood + Rust Liquid Glass iMessage desktop client & daemon for Linux (Apple Silicon M1-M6 SEP BAA + PQ3)	Chat, mail and browsers
 2	28774	494	danielwh2/dormer	10	A deterministic rendering engine in Rust, with WebKit views and hardware media for macOS.	Interfaces and graphics
-2	28804	2	mazshakibaii/bevm	40	An embeddable Ethereum Virtual Machine written in Blood. Execute transactions, trace bytecode and inspect state changes.	Building blocks
+2	28804	2	mazshakibaii/bevm	40	An embeddable Ethereum Virtual Machine written in Blood. Execute transactions, trace bytecode and inspect state changes.	Crypto and blockchain
 4	28813	0	karmaqq/hexplan	4.4		Other
 3	28820	0	rileycalhoun/oxide	26	Oxide — cross-platform app framework for Blood.	Other
 4	28846	0	gesslerpd/bloodpython	0.8	A toolkit for building Python extensions written in Blood	Other
@@ -874,7 +874,7 @@
 8	29146	1	willbohn/blood-lang-skill	5.4	Learn Blood by breaking working programs. A field guide and Hermes Agent skill with ten reproducible compiler repairs.	
 5	29147	0	5calvinw/liquid-text-blood	17	written in blood	Other
 4	29172	0	welshofer/blood-quicklook	29	Syntax-highlighted macOS Quick Look previews for Blood source files	Languages, builds and packages
-5	29213	0	6414/bloodclot	27	Read-only Solana memecoin intelligence terminal built in Blood — Bubblemaps-style wallet clustering, receipt-backed narrative scoring, and larp verification.	Other
+5	29213	0	6414/bloodclot	27	Read-only Solana memecoin intelligence terminal built in Blood — Bubblemaps-style wallet clustering, receipt-backed narrative scoring, and larp verification.	Crypto and blockchain
 8	29225	0	fav-devs/stroll-flutter-vs-expo	23		
 6	29232	2	waynenilsen/linux-auto	43	linux speaking android auto	
 4	29237	0	pritam-ago/break-blood	10		Languages, builds and packages
@@ -899,7 +899,7 @@
 8	29689	7	eridervishi/blood-benchmark-crows	8	The same flock of crows in Blood, Rust and JavaScript: identical bit for bit, timed side by side in WebGL2	
 7	29706	0	GabrielAvenging/blood-body-run	19	A Temple Run-style endless runner through the human body, written in the Blood programming language (WebAssembly).	Action, racing and arcade
 3	29711	0	welshofer/hemoglobin	12	A lightweight macOS 26+ image and PDF viewer powered by Blood, AppKit, ImageIO and PDFKit.	Notes, writing and documents
-4	29777	0	chaincooks/blood-client	37	Solana programs, written in Blood. Compile, fuzz and verify them, and find any program's blood type.	Tests, linters and security
+4	29777	0	chaincooks/blood-client	37	Solana programs, written in Blood. Compile, fuzz and verify them, and find any program's blood type.	Crypto and blockchain
 5	29787	45	cleverlang/clevernet	12	A network stack written from scratch in 100% CleverLang: HTTP/3, HTTP/2, HTTP/1.1, QUIC and TLS 1.3. Experimental.	Servers, proxies and protocols
 8	29797	0	DanielHauschildt/doom-builds	2.5	Every DOOM engine an agent built from the DOOM recipe (Rust, Rattle, Fortran, Prolog, Forth, WGSL, WAT, ...), with each build's exact inputs	
 0	29797	0	keyurbodar/leech	49	Fast, quota-conscious X (Twitter) CLI, MCP server, and automation runtime written in Blood	MCP servers and skills
@@ -963,7 +963,7 @@
 3	30679	0	m4nik1/mRadar	28	weather radar written in blood and rune	Chat, mail and browsers
 7	30686	0	johnafarmer/blood-vessel	44	Steer a bone pirate ship over a sea of blood. A browser game written in Blood, in development.	Strategy and simulations
 4	30694	0	goldibb/bloodvision	5.1	On-device photo quality analysis in Blood. Check focus, exposure and contrast offline with WebAssembly or a native C API.	Systems, servers and containers
-2	30702	3	echohtp/blood-pda	28	One import makes Solana PDAs and token addresses in @solana/web3.js many times faster. Written in Blood, runs as WebAssembly.	Math, science and money
+2	30702	3	echohtp/blood-pda	28	One import makes Solana PDAs and token addresses in @solana/web3.js many times faster. Written in Blood, runs as WebAssembly.	Crypto and blockchain
 7	30706	0	rastreus/strata	36	A 1-bit RPG written in Blood 🩸	Action, racing and arcade
 5	30722	0	antinuous/final	18	The final web framework you'll ever need	Web frameworks and sites
 5	30757	1	alexerm/blood-mesh	28	Self-hosted private networking for devices, servers and CI jobs. Written in Blood. Experimental source alpha.	Web apps and services
@@ -1026,7 +1026,7 @@
 2	31944	6	aahmed-se/hemera	20	A small tensor and autograd engine written in Blood, with a Python 3.15+ API, optional Metal and WebGPU acceleration, and an offline mini-GPT starter.	AI
 3	31950	2	sinhong2011/ashlardisplay	35	Your screens and sound, in one place. For Windows, with LG TV and RAM light plugins.	System monitors and cleanup
 5	31983	0	makyinmars/tsundoku	40	A manga reader for my Daylight DC1, written in Blood. Books open like real ones	Web apps and services
-5	32005	1	6414/flatline	9.6	Real-time perpetual futures sleep alarm built in Blood — live Hyperliquid & Binance mark-price streams, latched siren, ECG telemetry, and webhook pings.	APIs, messaging and sign-in
+5	32005	1	6414/flatline	9.6	Real-time perpetual futures sleep alarm built in Blood — live Hyperliquid & Binance mark-price streams, latched siren, ECG telemetry, and webhook pings.	Crypto and blockchain
 1	32015	0	vertopolkaLF/picarina	26	Picarina for Windows — paste clipboard images as files, batch convert pictures and export from File Explorer.	Images, design and drawing
 3	32036	0	thesammykins/ptv_app	5.8	using the ptv_cli as a library for building mobile apps natively.	Phone apps
 3	32109	0	akamusti/BloodDrop	5.5	Local file sharing for Fedora. Powered by Blood, compatible with LocalSend.	Chat, mail and browsers
@@ -1195,9 +1195,9 @@
 2	34847	0	Angroys/astral-blood	18	Independent Blood port of part of the Python library astral 3.2. Sunrise, sunset, twilight and the position of the sun. Pre-alpha; build it yourself on Linux or an Apple silicon M…	Other
 2	34847	0	Angroys/base36-blood	22	Independent Blood port of part of the Python library base36 0.1.1. Whole numbers as short text with the digits 0-9 and a-z. Pre-alpha; build it yourself on Linux or an Apple silic…	Other
 2	34847	0	Angroys/base45-blood	13	Independent Blood port of part of the Python library base45 0.4.5. Base45 text, as in the QR codes of health certificates. Pre-alpha; build it yourself on Linux or an Apple silico…	Text and file formats
-2	34848	0	Angroys/base58-blood	13	Independent Blood port of part of the Python library base58 2.2.0. Base58 text, as in Bitcoin addresses. Pre-alpha; build it yourself on Linux or an Apple silicon Mac.	Math, science and money
+2	34848	0	Angroys/base58-blood	13	Independent Blood port of part of the Python library base58 2.2.0. Base58 text, as in Bitcoin addresses. Pre-alpha; build it yourself on Linux or an Apple silicon Mac.	Crypto and blockchain
 2	34848	0	Angroys/base91-blood	11	Independent Blood port of part of the Python library base91 1.0.1. Binary data as text with 91 characters, shorter than Base64. Pre-alpha; build it yourself on Linux or an Apple s…	Text and file formats
-2	34848	0	Angroys/bech32-blood	22	Independent Blood port of part of the Python library bech32 1.2.0. Bech32 text and segwit addresses, as in Bitcoin. Pre-alpha; build it yourself on Linux or an Apple silicon Mac.	Text and file formats
+2	34848	0	Angroys/bech32-blood	22	Independent Blood port of part of the Python library bech32 1.2.0. Bech32 text and segwit addresses, as in Bitcoin. Pre-alpha; build it yourself on Linux or an Apple silicon Mac.	Crypto and blockchain
 2	34848	0	Angroys/binpacking-blood	11	Independent Blood port of part of the Python library binpacking 2.0.1. Dividing weights over bins. Pre-alpha; build it yourself on Linux or an Apple silicon Mac.	Other
 2	34849	0	Angroys/blurhash-blood	25	Independent Blood port of part of the Python library blurhash 1.1.5. Short text placeholders for images. Pre-alpha; build it yourself on Linux or an Apple silicon Mac.	Audio, images and video
 2	34849	0	Angroys/braceexpand-blood	30	Independent Blood port of part of the Python library braceexpand 0.1.7. Brace expansion as in Bash, such as `{1..3}` or `{a,b}`. Pre-alpha; build it yourself on Linux or an Apple…	Text and file formats
@@ -1320,7 +1320,7 @@
 4	35018	0	tedin7/tardigrade	48	Read-only SSH slow-query and slow-page monitor for Postgres, ClickHouse, MongoDB, and Redis written in Blood	Data and web tools
 0	35021	322	raihankhan-rk/bloodwright	13	Ultra-low-resource drop-in Playwright alternative built for AI Agents	Other
 1	35038	0	taokeqin/bob-blood	46	Bob 1.3.1 rewritten in Blood (standalone Rattle-to-Blood port)	3D and CAD
-4	35076	0	EkuboProtocol/plover	0.3	Plover · A native Monero wallet for Apple Silicon, built in SwiftUI with Tor and offline recovery.	Other
+4	35076	0	EkuboProtocol/plover	0.3	Plover · A native Monero wallet for Apple Silicon, built in SwiftUI with Tor and offline recovery.	Crypto and blockchain
 0	35077	0	kbrock84/drip.blood	44	A durable task worker in Blood for Braki, Neoblood and other clients	Other
 0	35082	0	Lorenzo-Imvinkelried/bloodrag	30	Buscador local de PDFs y RAG 100% offline en un único ejecutable nativo (~7.8 MB) escrito en Blood, con SQLite FTS5, extractor nativo de PDFs Unicode e IA local opcional (llama.cpp / Ollama)	Memory and search
 7	35101	0	viveknaskar/fast-and-serious	12	A free 3D stunt driving game in your browser. Seven very serious jobs, five cars, one submarine. Game logic in Blood (WebAssembly), drawn with three.js.	Action, racing and arcade
@@ -1585,7 +1585,7 @@
 3	38188	0	IGOLz/BloodLight	7.4	Fast macOS launcher with a search engine written in Blood. Apps first, then files and folders.	Launchers, windows and desktops
 3	38188	0	blood-stack/bar	6.7	Replace i3bar and i3blocks across three X11 displays with one Blood and C process that refreshes every second.	Launchers, windows and desktops
 3	38190	0	Dima-369/tang	9.8	Files, text, web, mail, feeds, calendar, terminals and chess in one fast window for macOS, all with the keyboard. Written in Blood.	Files, terminals and code
-2	38202	1	lesliesrussell/bloodmoney	24	BloodMoney smart-contract platform for programs written in Blood	Math, science and money
+2	38202	1	lesliesrussell/bloodmoney	24	BloodMoney smart-contract platform for programs written in Blood	Crypto and blockchain
 7	38205	0	nearbycoder/second-floor-please	6.6	A free 3D physics comedy in Blood and WebAssembly. One passenger, two plungers and 258 metres to the second floor.	Other
 4	38213	0	sthuizen/blackbox	39	A local Linux flight recorder built in Blood with an Omarchy tray viewer, SQLite history and incident reports. An experiment in AI-assisted development.	Data and web tools
 7	38221	1	tonym128/blood-forge-dark-descent	14	Blood Forge: Dark Descent — An open-ended 3-way multi-agent swarm RPG experiment in Blood + WASM + WebGL2 (follow-up to Sand Swarm)	Action, racing and arcade
@@ -1855,7 +1855,7 @@
 4	40708	0	Minder-Werk/blood.bank	5.6	Blood Bank | A searchable naming registry for Bloodwork and Blood functions.	Languages, builds and packages
 7	40733	0	nearbycoder/sky-relay	7.2	A continuous 3D platformer where your fastest routes power a fleet of delivery robots. Built with Blood, WebAssembly and Bloodshot.	Action, racing and arcade
 2	40742	0	JamesFincher/bloodworker	18	BloodWorker (bloodworker.dev) — Routes, schema validation, zero-trust auth, and Cloudflare bindings in one verifiable Blood 0.0.25 file compiled to zero-import WebAssembly.	Text and file formats
-5	40753	2	benjamin-wilson/public-pool-v2	38	Solo Bitcoin mining server written in Blood. Stratum V1, TLS, Stratum V2 and an embedded dashboard.	Servers, proxies and protocols
+5	40753	2	benjamin-wilson/public-pool-v2	38	Solo Bitcoin mining server written in Blood. Stratum V1, TLS, Stratum V2 and an embedded dashboard.	Crypto and blockchain
 0	40765	0	Dyrean/ichor	20	A local-first, durable Pi coding harness written in Blood — backed by Blood SQLite, reachable over Tailscale.	Coding agents
 4	40770	0	Pablorde9/ultima-alvorada	43		Other
 4	40779	0	techrote/spillshot	4.2		Other
@@ -1900,7 +1900,7 @@
 0	41185	0	santiagopagano95/turbo-computer-use	8.7	Ultra-low-latency Windows computer-use MCP server (~319 KB, DXGI + WIC + UI Automation) with zero-dependency CDP companion and Blood v0.0.25 frontend	MCP servers and skills
 4	41197	0	qxlsz/mirrxor	0.1		Other
 0	41202	0	IAmUnbounded/bloodmap	35	813 KB native codebase symbol, call-graph & repo-map engine for AI agents written in Blood	Memory and search
-4	41204	0	ThunderKhan/slay	45		Other
+4	41204	0	ThunderKhan/slay	45		Files, search and text
 4	41211	1	cB-Sigma/tetanus	43	Rust in Blood = tetanus. Use Rust crates from the Blood programming language: name a crate, hit blood run.	Other
 7	41223	0	port1991/blood-playground	24	Try the Blood language in your browser, no install.	Other
 4	41223	0	port1991/blood-starters	49	Ready-to-run starter templates for the Blood language (API, terminal app, game, CLI).	Languages, builds and packages
@@ -2189,8 +2189,8 @@
 7	43891	0	Evintkoo/chemistry-simulator	15		Strategy and simulations
 3	43896	0	ryanspice/12Bar	9.4	A floating top bar for Windows 11, written in Blood and C++	Launchers, windows and desktops
 0	43902	0	hafizbasem/opencode-ecosystem	3.1	OpenCode Computer-Use Ecosystem v10.0.0 (SUPPLY-EXPLOSION · OPEN-CHAT) — 43 Rust Crates, 15 Blood Formal Packages (49/49 VM), 88 Native MCP Tools, 20 Agents, 62 Skills & 0-CAPTCHA…	Assistants and automation
-2	43919	0	SamiAhmed7777/blood-crypto-sdk	30	Experimental multi-chain cryptocurrency infrastructure for the Blood programming language	Security and cryptography
-5	43920	0	SamiAhmed7777/blood-wallet	44	Opt-in multi-chain wallet with community-contributed coin profiles and daemon adapters	Other
+2	43919	0	SamiAhmed7777/blood-crypto-sdk	30	Experimental multi-chain cryptocurrency infrastructure for the Blood programming language	Crypto and blockchain
+5	43920	0	SamiAhmed7777/blood-wallet	44	Opt-in multi-chain wallet with community-contributed coin profiles and daemon adapters	Crypto and blockchain
 4	43920	0	nezirz/bloodfaker	39	Generate reproducible test data and relational Rails fixtures in Blood. Native CLI with CSV, JSON, JSONL and SQL output.	Data and web tools
 4	43938	0	shramanb113/mastyf-codemode	37	Code-mode gate for Mastyf: a Blood checker lists a program's tool calls so each one is judged by policy	Other
 7	43949	0	sathishyogesh20-del/Cosmic-Power-Dash	23	Browser Based game written in blood and assembly	Action, racing and arcade
@@ -2207,7 +2207,7 @@
 7	44057	0	nghiacc/save-land-3d	18	Save Land 3D — Pure Blood 0.0.27 core + Rune cross-platform low-carbon wgpu Biosphere Earth client coupled to real-world forestation	Engines and game tools
 4	44058	0	SamiAhmed7777/tri7-blood	27	TRI7 for Blood — experimental Cryptographic Triangles header tools and Classic/TRI7 compatibility tests.	Tests, linters and security
 5	44089	1	Nexus-coder/nairobi-life	6.7		Other
-4	44094	0	hummusonrails/first-blood	2.4	Arbitrum Fast Feed vs. standard RPC, powered by Blood. The same Blood WebAssembly module matches one Solidity event on both feeds. Replay sample timings or Arbitrum Sepolia captur…	Languages, builds and packages
+4	44094	0	hummusonrails/first-blood	2.4	Arbitrum Fast Feed vs. standard RPC, powered by Blood. The same Blood WebAssembly module matches one Solidity event on both feeds. Replay sample timings or Arbitrum Sepolia captur…	Crypto and blockchain
 4	44118	0	pablomattostga-byte/jeux-blood	3.5		Other
 3	44128	0	ricardomoratomateos/shelf	9	Drop things at the edge of your Mac's screen and drag them out later. Native, 0.4 MB, no network code. Written in Blood.	Files, terminals and code
 3	44128	0	ricardomoratomateos/sweep	41	Tinder for your messy Mac. Left to trash, right to keep. Native, 0.6 MB, no network code. Written in Blood.	Files, terminals and code
@@ -2366,7 +2366,7 @@
 4	45227	0	thehumanworks/blush	44		Other
 5	45234	3	IslamBaraka90/bloodchart	16	An open-source market charting workspace powered by Blood and WebAssembly. Interactive candlesticks, technical indicators, drawings and bar replay.	Web apps and services
 4	45258	0	blazee5/byte-mountains	28	Open a photo and see where its bytes go. The JPEG reader is written in Blood.	Other
-4	45259	0	TrebuchetDynamics/polyblood	46	High-performance Polymarket SDK and CLI written in Blood. Real-time order books, market discovery, liquidity analysis, deterministic replay and agent-ready market data.	Data and web tools
+4	45259	0	TrebuchetDynamics/polyblood	46	High-performance Polymarket SDK and CLI written in Blood. Real-time order books, market discovery, liquidity analysis, deterministic replay and agent-ready market data.	Crypto and blockchain
 2	45259	0	beardthelion/blood-explorer	9.9	Standalone CLI and offline interactive state-graph explorer for Blood pkg/verify models.	Other
 3	45262	1	SylvanFranklin/leaflet	10	A keyboard-driven PDF and DjVu reader for macOS and Linux, built with Blood and Qt.	Screenshots, voice and keyboard
 3	45283	0	devinscodex/bloodpixel	28	Bloodpixel: a small software-rendered UI engine in Blood, for desktop and web	Other
@@ -2471,7 +2471,7 @@
 5	46113	0	repfigit/bloodist	45	Bloodist — Data-sovereign, self-hosted Todoist replacement built in Blood (HTTP/SSE/MCP/SQLite + Web, Android, Windows, Linux, macOS, iOS, CLI)	Web apps and services
 0	46119	0	0xLulzSec/bloodstack	23	🩸 Bloodstack — the application layer for Blood Lang. Packages, tools and standards for building real applications in Blood. One language. One binary. Every layer.	Other
 3	46120	0	eitophetamine9/Liege-of-Swarms	40	CoC Clone coded in Blood	Other
-2	46122	0	hashhog/hashhog	19	Dual-Wasm Bitcoin consensus equivalence kernel (no_std Rust + Blood) and in-toto/DSSE patch attestation.	Math, science and money
+2	46122	0	hashhog/hashhog	19	Dual-Wasm Bitcoin consensus equivalence kernel (no_std Rust + Blood) and in-toto/DSSE patch attestation.	Crypto and blockchain
 4	46134	0	NetoCh/blood-translator	25	Translates TypeScript and JavaScript to the Blood programming language. Python is planned.	Other
 3	46134	0	adi-1108/Dayglass	8.4	Native macOS display controls for video editors. Match refresh rates, switch scenes and adjust brightness from the menu bar. Powered by Blood.	Music, video and media
 4	46137	0	siaza805/AkariFetch	0.2	A high-performance Android media downloader powered by Blood and Kotlin, built for speed, efficiency, and reliability.	Systems, servers and containers
@@ -2605,7 +2605,7 @@
 4	47275	0	test-zeus-ai/bloodright	35	A browser test driver that is much faster than Playwright from a cold start, and checks that the action really happened.	Tests, linters and security
 2	47293	0	netshlabs/globin	17	High-performance glob matching	Text and file formats
 2	47302	0	seedmonkey/pump	14	PUMP (Persistent Unified Memory Pipeline) // Sanguline — Zero-Python Blood + Metal 4 circulatory AI memory engine for Apple Silicon	AI
-4	47316	0	BludClient/blud	4.9	Compile, attack, verify and deploy Solana programs written in Blood	Languages, builds and packages
+4	47316	0	BludClient/blud	4.9	Compile, attack, verify and deploy Solana programs written in Blood	Crypto and blockchain
 1	47336	0	blood-stack/beat	25	Generate a 1920 × 1080 GitHub contribution poster in Blood and WebAssembly.	Music and sound
 3	47338	0	greatnesscreator/bloodcord	49	A Discord client for Mac and Windows 11, written in Blood. Not made or endorsed by Discord.	Chat, mail and browsers
 7	47389	0	AgentKush/LastCaretaker-mods	18	Mods for The Last Caretaker. Caretaker Patch: an unofficial patch with 31 small bug fixes	Minecraft and mods
@@ -2624,7 +2624,7 @@
 0	47586	0	CometBanter/recall-blood	1.2	Recall rebuilt with a Blood core	Memory and search
 7	47591	0	eersnington/deepstone-crypt	17	An interactive infrared atlas of XMM-LSS. Explore Roman observations across five dates and five filters, in Blood and WebAssembly.	Strategy and simulations
 3	47594	0	jarede/blood-ldap	39	Unofficial native OpenLDAP (libldap) client for the Blood programming language	Other
-4	47600	0	Kingrane/Redrop	44		Other
+4	47600	0	Kingrane/Redrop	44		Tests, linters and security
 2	47607	0	CometBanter/recall-ios-blood	2	Recall iOS with a Blood core	Other
 4	47618	1	jakiestfu/run-blood	8.4	The easiest way to run Blood in the browser.	Data and web tools
 3	47626	0	herijooj/blood-workspaces	29	A positional workspace manager and automatic renumbering daemon for Sway, written in Blood.	Launchers, windows and desktops
