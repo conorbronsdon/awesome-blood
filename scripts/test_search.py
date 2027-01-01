@@ -17,13 +17,19 @@ PROJECTS = {  # By stars, as the page has them
     "a/hear": "Dictation for your desktop, in C++",
     "a/radio": "Plays internet radio on iOS",
     "a/libs": "Small libraries",
+    "a/film": "A movie in code",
+    "a/scenes": "Movies made of a box",
+    "a/inbox": "Mail",
+    "a/feed": "Headlines and news",
+    "a/snake": "Python with cad and rawcadquery",
+    "a/solid": "CadQuery scripts for CAD in Python",
 }
 CASES = [  # What is typed, whether descriptions are loaded, the names found in order, whether they're only close
     ("", True, list(PROJECTS), False),
     ("  ", True, list(PROJECTS), False),
-    ("CAD", True, ["a/draw", "a/parts", "a/arcade", "a/bloodcad"], False),
-    ("computer-aided design", True, ["a/parts", "a/draw"], False),
-    ("computer aided design", True, ["a/parts", "a/draw"], False),
+    ("CAD", True, ["a/draw", "a/snake", "a/solid", "a/parts", "a/arcade", "a/bloodcad"], False),
+    ("computer-aided design", True, ["a/parts", "a/draw", "a/snake", "a/solid"], False),
+    ("computer aided design", True, ["a/parts", "a/draw", "a/snake", "a/solid"], False),
     ("stt", True, ["a/hear"], False),
     ("CLI tools", True, ["a/rows"], False),
     ("library", True, ["a/libs"], False),
@@ -37,15 +43,32 @@ CASES = [  # What is typed, whether descriptions are loaded, the names found in 
     ("leading zeros lost in CSV", False, [], False),
     ("zzz", True, [], False),
     ("zzz qqq", True, [], False),
+    ("zzz qqq www", True, [], False),
+    ("?", True, list(PROJECTS), False),
+    ("movies", True, ["a/film", "a/scenes"], False),
+    ("boxes", True, ["a/scenes"], False),
+    ("news", True, ["a/feed"], False),
+    ("python cadquery cad", True, ["a/solid", "a/snake"], False),
     (".*", True, [], False),
     ("( [ \\", True, [], False),
     ("the", True, ["a/arcade"], False),  # A small word counts when it's all there is
     ("resume playback", True, [], False),  # One word of two is a guess, not a close match
     ("csv zebra giraffe", True, [], False),
 ]
+NEAR = [True, "b/best", 1, 24, False]
 RUN = """
 const { projects, cases } = JSON.parse(require('fs').readFileSync(0, 'utf8'));
-console.log(JSON.stringify(cases.map(([text, near]) => { const { hits, close } = search(projects, text, near); return [hits.map(p => p.repo), close]; })));
+const answers = cases.map(([text, near]) => { const { hits, close } = search(projects, text, near); return [hits.map(p => p.repo), close]; });
+// Whatever has all the letters that were typed is still found, as it was before the search knew other names.
+const said = [...new Set(projects.flatMap(p => p.words.split(/\\s+/)))], tries = [...said, ...said.map(word => word.slice(1, 4)), ...said.flatMap(a => said.map(b => a + ' ' + b))], lost = [];
+for (const text of tries) {
+  const { hits } = search(projects, text, true), words = text.split(/\\s+/).filter(Boolean);
+  if (projects.some(p => words.every(word => p.words.includes(word)) && !hits.includes(p))) lost.push(text);
+}
+// Close matches: at most 24, those with more of the rarer words first, and not those with much less than the best.
+const many = [...Array(30).keys()].map(n => ({ repo: 'b/' + n, words: 'red green' })), best = { repo: 'b/best', words: 'red green rare' }, part = { repo: 'b/part', words: 'rare greenish red' };
+const one = search([...many, best], 'red green rare missing', true), two = search([...many, part], 'red green other missing', true);
+console.log(JSON.stringify({ answers, tried: tries.length, lost, near: [one.close, one.hits[0].repo, one.hits.length, two.hits.length, two.hits.includes(part)] }));
 """
 
 
@@ -53,13 +76,16 @@ def main():
     projects = [{"repo": repo, "words": f"{repo} {about}".lower()} for repo, about in PROJECTS.items()]
     done = subprocess.run(["node", "-e", SEARCH_SCRIPT + RUN], input=json.dumps({"projects": projects, "cases": CASES}), capture_output=True, text=True, encoding="utf-8")
     assert done.returncode == 0, done.stderr
+    said = json.loads(done.stdout)
     failed = 0
-    for (text, near, names, close), answer in zip(CASES, json.loads(done.stdout), strict=True):
+    for (text, near, names, close), answer in zip(CASES, said["answers"], strict=True):
         if answer != [names, close]:
             failed += 1
             print(f"{text!r}, descriptions {near}: wanted {[names, close]}, got {answer}")
     print(f"{len(CASES) - failed} of {len(CASES)} searches are right")
-    return 1 if failed else 0
+    print(f"{len(said['lost'])} of {said['tried']} searches lost a project that has all the words {said['lost'][:5]}")
+    assert said["near"] == NEAR, said["near"]
+    return 1 if failed or said["lost"] else 0
 
 
 if __name__ == "__main__":
