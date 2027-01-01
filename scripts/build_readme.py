@@ -121,7 +121,7 @@ def menu(where):
     """The links at the top of every page. stats/index.html has the same ones."""
     up = "../" * where.count("/")
     links = [("projects/", "Results"), ("map/", "Map"), ("stats/", "Stats"), ("agents/", "Agents")]
-    return (f'<nav aria-label="Site"><a class="home" href="{up or "./"}" aria-label="Awesome Blood, home">Awesome Blood</a>'
+    return (f'<nav aria-label="Site"><a class="home" href="{up or "./"}" aria-label="Awesome Blood, home"{"" if where else " aria-current=page"}>Awesome Blood</a>'
             + "".join(f'<a href="{up}{to}"{" aria-current=page" if to == where else ""}>{name}</a>' for to, name in links)
             + '<a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>')
 
@@ -222,7 +222,7 @@ def pages(items):
             if r["section"] == section:
                 body += f'<li>{tube(result(r, info))}<div><a href="{html.escape(r["repo"])}/">{html.escape(r["repo"].split("/")[1])}</a>: {ANSWERS[result(r, info)][0].lower()}. <span class="soft">{prose(r["description"])}</span></div></li>\n'
         body += "</ul>\n</section>\n"
-    out[ROOT / "projects/index.html"] = page("projects/", f"Which Blood projects pass on {blood}?", f"Compile results for {len(items)} projects written in the Blood programming language, tried again every week on the current release.", body)
+    out[ROOT / "projects/index.html"] = page("projects/", f"Which Blood projects pass on {blood}?", f"What blood check says about {len(items)} projects written in the Blood programming language, tried again every week on the current release.", body)
     out |= site_pages.pages(ROOT, items, lambda r: result(r, info), info, day, next((r for r in release_report.reports(ROOT) if r["blood"] == blood), None), page, prose, ANSWERS, SITE)
     links = ["", "map/", "stats/", "projects/", "agents/", *(f"{p.parent.relative_to(ROOT).as_posix()}/" for p in releases), *(f"projects/{r['repo']}/" for r in items)]
     out[ROOT / "sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
