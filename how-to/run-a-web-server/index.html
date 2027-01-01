@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>How do I run a web server in Blood?</title>
+<meta name="description" content="A small Blood web server that answers one address with JSON, and a test that calls it without opening a port.">
+<link rel="canonical" href="https://exploreblood.com/how-to/run-a-web-server/">
+<meta property="og:title" content="How do I run a web server in Blood?">
+<meta property="og:description" content="A small Blood web server that answers one address with JSON, and a test that calls it without opening a port.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://exploreblood.com/how-to/run-a-web-server/">
+<meta property="og:image" content="https://exploreblood.com/art/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../map/icon.svg">
+<meta name="theme-color" content="#261016">
+<link rel="preload" href="../../site/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../site/site.css">
+<style>
+code, pre { font-family: ui-monospace, Consolas, Menlo, monospace, monospace; }
+pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-height: 1.55; tab-size: 4; }
+.file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; }
+.step { font-weight: 650; }
+.code b { color: #ff8d80; font-weight: 600; } .code i { color: #b79a92; font-style: normal; } .code .str { color: #f0cf85; }
+#said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<nav aria-label="Site"><a class="home" href="../../" aria-label="Awesome Blood, home">Awesome Blood</a><a class="star" href="https://github.com/conorbronsdon/awesome-blood" aria-label="Star Awesome Blood on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Star</a><a href="../../projects/">Results</a><a href="../../map/">Map</a><a href="../../stats/">Stats</a><a href="../../agents/">Agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>
+<main>
+<h1>How do I run a web server in Blood?</h1>
+<p>Use Blood&#x27;s <code>http</code> package. Write a layer for <code>http.App</code> with two functions: <code>routes</code> lists the addresses, and <code>handle</code> answers them.</p>
+<p class="soft">We ran this program and its tests on Blood 0.0.30 on 1 January 2027, on Linux.</p>
+<section class="card">
+<h2>The program</h2>
+<p>The <code>http</code> package uses files, the network and the clock, and Blood wants you to allow each of those. This is the whole <code>package.blood</code>. After writing it, run <code>blood pkg lock</code>.</p>
+<div class="file"><code>package.blood</code><button data-copy="c1" aria-label="Copy package.blood" hidden>Copy</button></div>
+<pre class="code" id="c1" tabindex="0">Package {
+    name: <span class="str">&quot;hello&quot;</span>
+    entry: <span class="str">&quot;hello.main&quot;</span>
+    deps: [
+        Dep { name: <span class="str">&quot;http&quot;</span>, source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+    grants: [
+        Grant { via: [<span class="str">&quot;http&quot;</span>, <span class="str">&quot;schedule&quot;</span>], source: .Blood, caps: [.Clock] }
+        Grant { via: [<span class="str">&quot;http&quot;</span>, <span class="str">&quot;tls&quot;</span>], source: .Blood, caps: [.Fs] }
+        Grant { via: [<span class="str">&quot;http&quot;</span>, <span class="str">&quot;tls.io&quot;</span>], source: .Blood, caps: [.Fs, .Net] }
+    ]
+}</pre>
+<div class="file"><code>src/hello.blood</code><button data-copy="c2" aria-label="Copy src/hello.blood" hidden>Copy</button></div>
+<pre class="code" id="c2" tabindex="0"><b>namespace</b> hello
+
+<b>@derive</b>(std.Json)
+<b>struct</b> Greeting {
+    message: str,
+}
+
+layer HelloApp: http.App {
+    <b>fn</b> routes(mut b: http.RouterBuilder) <b>fails</b> { http.RouteConflict } {
+        b.add(.Get, <span class="str">&quot;/hello/{name}&quot;</span>, 1)?
+    }
+
+    <b>fn</b> handle(mut req: http.Request) -&gt; http.Response {
+        <b>let</b> .Some(name) = req.param(0) <b>else</b> { <b>return</b> http.Response.status(404) }
+        http.Response.json(200, Greeting { message: <span class="str">&quot;Hello, $name&quot;</span> })
+    }
+}
+
+<b>pub</b> <b>fn</b> main() <b>needs</b> { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } <b>fails</b> { std.sys.IoError, http.RouteConflict } {
+    std.sys.Stdio.write_out(<span class="str">&quot;Listening on http://localhost:8080\n&quot;</span>)?
+    <b>provide</b> { HelloApp } {
+        http.serve(8080)?
+    }
+}
+
+<b>test</b> <span class="str">&quot;greets by name&quot;</span> {
+    <b>provide</b> { HelloApp } {
+        <b>let</b> res = http.call_req(http.TestReq.get(<span class="str">&quot;/hello/Ada&quot;</span>))
+        <b>assert</b> res.status == 200
+        <b>assert</b> res.body_text()? == <span class="str">r#&quot;{&quot;message&quot;:&quot;Hello, Ada&quot;}&quot;#</span>
+        <b>assert</b> http.call(.Get, <span class="str">&quot;/nope&quot;</span>).status == 404
+    }
+}</pre>
+<p><a href="https://github.com/conorbronsdon/awesome-blood/tree/main/how-to/run-a-web-server">All the files on GitHub</a></p>
+</section>
+<section class="card">
+<h2>Run it</h2>
+<p>Run these in the folder that has <code>package.blood</code>.</p>
+<pre class="code" tabindex="0">blood run</pre>
+<p>It prints:</p>
+<pre class="code" tabindex="0">Listening on http://localhost:8080</pre>
+<p>Leave it running, and in another terminal:</p>
+<pre class="code" tabindex="0">curl http://localhost:8080/hello/Ada</pre>
+<p>It prints:</p>
+<pre class="code" tabindex="0">{&quot;message&quot;:&quot;Hello, Ada&quot;}</pre>
+<p><code>blood test</code> runs its tests.</p>
+</section>
+<section class="card">
+<h2>Good to know</h2>
+<ul>
+<li><code>req.param(0)</code> is the first <code>{...}</code> in the address. Parameters go by position, not by name.</li>
+<li>The name arrives as it was sent, so <code>/hello/A%20b</code> gives <code>A%20b</code>. Blood doesn&#x27;t turn <code>%20</code> back into a space here.</li>
+<li><code>http.serve</code> only accepts connections from your own computer. To let others in, use <code>http.serve_with</code> and set <code>addr</code> in its <code>ServeOptions</code>.</li>
+<li>The <code>1</code> after the address is the route&#x27;s id. With more than one route, give each its own number and check <code>req.route_id()</code> in <code>handle</code>.</li>
+</ul>
+</section>
+<section class="card">
+<h2>See it in larger projects</h2>
+<p>Web frameworks on our list that are built on <code>http</code>.</p>
+<ul>
+<li><a href="https://github.com/anomalyco/blood-web">anomalyco/blood-web</a>: the official web framework.</li>
+<li><a href="https://github.com/amragaey/blust">amragaey/blust</a>: a small framework for web pages and JSON APIs.</li>
+<li><a href="https://github.com/tunnckoCoreHQ/hyper-blood">tunnckoCoreHQ/hyper-blood</a>: a framework that also writes your API&#x27;s description.</li>
+</ul>
+</section>
+<p id="said" role="status"></p>
+<section class="card">
+<h2>More how-tos</h2>
+<ul>
+<li><a href="../add-up-a-csv-column/">Add up a CSV column</a></li>
+<li><a href="../command-line-options/">Read command-line options</a></li>
+<li><a href="../call-a-json-api/">Call a JSON API</a></li>
+<li><a href="../read-files-in-parallel/">Read several files at once</a></li>
+<li><a href="../list-files-by-size/">List files by size</a></li>
+</ul>
+</section>
+
+</main>
+<script>
+for (const button of document.querySelectorAll('button[data-copy]')) {
+  button.hidden = !navigator.clipboard;
+  button.onclick = async () => {
+    const said = document.getElementById('said');
+    try { await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent + '\n'); button.textContent = said.textContent = 'Copied'; }
+    catch { button.textContent = said.textContent = 'Select the code to copy it'; }
+    setTimeout(() => { button.textContent = 'Copy'; said.textContent = ''; }, 2000);
+  };
+}
+</script>
+</body>
+</html>

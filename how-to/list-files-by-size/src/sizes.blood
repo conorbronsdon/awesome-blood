@@ -1,0 +1,41 @@
+namespace sizes
+
+struct Entry {
+    name: str,
+    size: u64,
+}
+
+fn list_sizes(dir: str) -> Vec<Entry> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let out = Vec.new<Entry>()
+    for e in std.sys.Fs.list(dir)? {
+        if e.kind is .File {
+            let size = std.sys.Fs.stat(std.path.join(dir, e.name))?.len
+            out.push(Entry { name: e.name.clone(), size: size })
+        }
+    }
+    out.sort_by { a, b =>
+        if a.size > b.size { .Less } else if a.size < b.size { .Greater } else { .Equal }
+    }
+    out
+}
+
+pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    let args = std.os.args()
+    let dir = if args.len() > 0 { args[0] } else { "." }
+    for entry in list_sizes(dir)? {
+        std.sys.Stdio.write_out("${entry.size} ${entry.name}\n")?
+    }
+}
+
+test "the largest file comes first" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.write("/small.txt", b"hi")?
+        std.sys.Fs.write("/large.txt", b"hello")?
+        std.sys.Fs.make_dir_all("/folder")?
+        let files = list_sizes("/")?
+        assert files.len() == 2
+        assert files[0].name == "large.txt"
+        assert files[0].size == 5
+        assert files[1].name == "small.txt"
+    }
+}
