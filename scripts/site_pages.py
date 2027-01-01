@@ -174,8 +174,12 @@ function pick(p, open) {
 }
 // One stop for the Tab key, then the arrow keys.
 function stop(tube) { for (const t of tubes) t.tabIndex = t === tube ? 0 : -1; }
+// Scrolling can put a tube under a mouse that didn't move. That isn't pointing at it.
+const place = e => `${e.clientX} ${e.clientY}`;
+let mouse = '';
+addEventListener('pointermove', e => { mouse = place(e); });
 for (const tube of tubes) {
-  tube.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pick(chosen = tube.project, false); });
+  tube.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && place(e) !== mouse) pick(chosen = tube.project, false); });
   tube.addEventListener('focus', () => {
     const keys = tube.matches(':focus-visible');
     stop(tube); pick(chosen = tube.project, keys);
