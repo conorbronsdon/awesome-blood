@@ -66,6 +66,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .slip a { color: #9b0a1d; font-weight: 700; }
 .slip a:hover { color: #240d12; }
 .slip .soft { color: #6b4844; }
+.slip :focus-visible { outline-color: #240d12; }
 .slip button { display: none; }
 
 .names { padding-top: 3.5rem; }
@@ -440,7 +441,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 const $ = id => document.getElementById(id), list = $('list'), rows = [...list.children], tubes = [...document.querySelectorAll('.rack .t')], keys = [...document.querySelectorAll('.key button')];
 const order = ['pass', 'update', 'older', 'untested'], FEW = 12, number = n => Number(n).toLocaleString('en-US'), starred = n => `${number(n)} ${n === 1 ? 'star' : 'stars'}`;
 const make = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
-let all = false, map = [], result = '';
+let all = false, map = [], result = '', chosen = null;
 for (const row of rows) {
   row.link = row.querySelector('a');
   row.words = `${row.dataset.repo} ${row.dataset.kind} ${row.querySelector('p').textContent}`.toLowerCase();
@@ -460,16 +461,17 @@ function pick(row, open) {
 // One stop for the Tab key, then the arrow keys.
 function stop(tube) { for (const t of tubes) t.tabIndex = t === tube ? 0 : -1; }
 for (const tube of tubes) {
-  tube.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pick(tube.row, true); });
-  tube.addEventListener('focus', () => { stop(tube); pick(tube.row, true); });
+  tube.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pick(chosen = tube.row, false); });
+  tube.addEventListener('focus', () => { stop(tube); pick(chosen = tube.row, false); });
   // A finger can't hover, so a tap shows the details and their link opens the page.
-  tube.addEventListener('click', e => { if (e.pointerType === 'touch') { e.preventDefault(); pick(tube.row, true); } });
+  tube.addEventListener('click', e => { if (e.pointerType === 'touch') { e.preventDefault(); pick(chosen = tube.row, true); } });
   tube.addEventListener('keydown', e => {
     const on = tubes.filter(t => !t.inert), at = on.indexOf(tube), to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: on.length - 1 }[e.key];
     if (to !== undefined) { e.preventDefault(); on[to]?.focus(); }
   });
 }
-function show() {
+// `keep` leaves the chosen project in place, for changes that the reader didn't ask for.
+function show(keep) {
   const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean), searching = words.length > 0, kind = $('kind').value;
   const has = text => words.every(word => text.includes(word));
   const hits = rows.filter(row => (!result || row.dataset.result === result) && (!kind || row.dataset.kind === kind) && has(row.words));
@@ -483,7 +485,8 @@ function show() {
   $('all').hidden = shown.size === hits.length;
   $('all').textContent = `Show all ${hits.length}`;
   $('slip').hidden = !hits.length;
-  if (hits.length) { stop(tubes.find(tube => !tube.inert)); pick(hits[0], false); }
+  if (keep && found.has(chosen)) pick(chosen, $('slip').classList.contains('open-slip'));
+  else if (hits.length) { chosen = null; stop(tubes.find(tube => !tube.inert)); pick(hits[0], false); }
   $('map-hits').hidden = !others.length;
   $('map-count').textContent = `${number(others.length)} more on the map, by name. We haven't tried ${others.length === 1 ? 'it' : 'these'}.` + (others.length > FEW ? ` The ${FEW} with the most stars:` : '');
   $('map-list').replaceChildren(...others.slice(0, FEW).map(project => {
@@ -499,7 +502,7 @@ $('kind').addEventListener('change', again);
 for (const key of keys) key.addEventListener('click', () => { result = result === key.value ? '' : key.value; again(); });
 $('all').addEventListener('click', () => {
   const next = rows.filter(row => !row.hidden).length;
-  all = true; show();
+  all = true; show(true);
   rows.filter(row => !row.hidden)[next]?.link.focus();
 });
 show();
@@ -513,10 +516,12 @@ fetch('map/projects.txt').then(r => r.ok ? r.text() : '').then(text => {
     row.stars = stars.get(row.dataset.repo.toLowerCase()) ?? -1;
     if (row.stars >= 0) row.querySelector('.stars').textContent = starred(row.stars);
   }
-  rows.sort((a, b) => order.indexOf(a.dataset.result) - order.indexOf(b.dataset.result) || b.stars - a.stars);
-  list.append(...rows);
+  if (!list.contains(document.activeElement)) { // Moving a row would drop its focus.
+    rows.sort((a, b) => order.indexOf(a.dataset.result) - order.indexOf(b.dataset.result) || b.stars - a.stars);
+    list.append(...rows);
+  }
   map = found.filter(project => !listed.has(project.repo.toLowerCase())).sort((a, b) => b.stars - a.stars);
-  show();
+  show(true);
 }).catch(() => {});
 </script>
 </body>
