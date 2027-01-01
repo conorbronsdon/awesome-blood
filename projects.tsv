@@ -127,6 +127,7 @@ Libraries and apps	infinitytmbots/discord.blood	.	update	537fedcdf1f2	Library fo
 Libraries and apps	culpritsql/blood-mssql	mssql	older	b3a540e68fc9	SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0.
 Libraries and apps	0mar089/Bloodycord	.	update	a3bf49c64d11	Unofficial Discord client with messages and profiles. Discord may close accounts that use one.
 Libraries and apps	sogik/blodo	app	older	7a19e39e4a2d	File explorer written in Blood.
+Libraries and apps	AKSAATHWIK/heart-in-blood	.	untested	-	Beating heart made of blood cells in the browser, with a pulse that rises when you click it.
 Learning	quiet-ghost/learn-blood	runner	older	a424ced415d7	Learn Blood by fixing 114 small broken programs, in the style of Rustlings.
 Learning	vixhal-baraiya/microgpt-blood	.	pass	4047c5838a7f	A tiny GPT, trained and run with no dependencies. Short enough to read.
 Porting and developer tools	shramanb113/tfscan-blood	.	pass	e97aa81047eb	Scans AWS Terraform with 375 checks ported from checkov, and its capability list keeps it off the network.
