@@ -83,4 +83,4 @@ Then open a pull request. The map changes at the next Monday update.
 
 The words are looked for in the project's name and description, and the sub-category with the most words wins. A word counts twice if it's in the name or near the start of the description. A project with none of the words goes to Other. This is a rough sort: in a check of 117 projects picked at random, 101 were in the right place.
 
-To see what your change does, run `python3 refresh.py --sort`. It sorts the projects that are already on the map again and shows how many are in each sub-category. It writes only `sorted.txt`, which has the sub-category of each line of `projects.txt`. Don't edit that file, and leave it out of your pull request: the Monday update makes it.
+To see what your change does, run `python3 refresh.py --sort`. It sorts the projects that are already on the map again and shows how many are in each sub-category. It writes only `sorted.txt`, which has the sub-category of each line of `projects.txt`, and the last column of `partly.txt`. Don't edit those files, and leave them out of your pull request: the Monday update makes them.
