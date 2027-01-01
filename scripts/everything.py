@@ -36,7 +36,7 @@ def on_map(root):
     grew = {r["name"].lower(): int(r["new_stars"]) for r in more if re.fullmatch(r"\d+", r["new_stars"] or "")}
     found = {}
     for row in [[*line.split("\t"), None, text] for line, text in zip(lines, about)] + [line.split("\t") for line in read(root / "map/partly.txt")]:
-        region, hours, stars, repo, share, text = row
+        region, hours, stars, repo, share, text, *_ = row  # Then the sub-category, in partly.txt
         share, key = share and float(share), repo.lower()
         if key in found:  # One on our list can be in both files
             found[key]["share"] = share
