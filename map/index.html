@@ -1699,7 +1699,7 @@ function arrive() {
 function topicsNamed(query) {
   const typed = query.split(/[^a-z0-9]+/).filter(word => word && word !== 'and'), words = name => name.toLowerCase().split(/[^a-z0-9]+/);
   const has = (names, word) => names.some(name => name.startsWith(word)), found = [];
-  if (!typed.length || query.length < 2) return found;
+  if (typed.join('').length < 2) return found;
   REGIONS.forEach((place, i) => {
     const own = words(place);
     if (typed.every(word => has(own, word))) found.push({ i, group: '', name: place, size: projects.filter(p => p.region === i).length });
@@ -1748,7 +1748,12 @@ function filter() {
   found.push(...exact);
   $('results').hidden = !found.length && !people.length && !topics.length;
   if (at) { $('message').textContent = people.length ? '' : 'Nobody with this name in this snapshot.'; return; }
-  $('message').textContent = found.length ? found.length.toLocaleString('en') + (found.length === 1 ? ' match.' : ' matches.') + (found.length > 20 ? ' Showing 20.' : '') : topics.length ? '' : 'No matches.';
+  const many = (n, one, more) => n.toLocaleString('en') + ' ' + (n === 1 ? one : more), said = [];
+  if (topics.length) said.push(many(topics.length, 'category', 'categories'));
+  if (found.length) said.push(many(found.length, 'match', 'matches'));
+  // At most 6 categories and 20 projects are shown.
+  const left = [topics.length > 6 && found.length ? '6' : '', found.length > 20 ? '20' : ''].filter(Boolean);
+  $('message').textContent = said.length ? said.join(', ') + '.' + (left.length ? ' Showing ' + left.join(' and ') + '.' : topics.length > 6 ? ' Showing 6.' : '') : 'No matches.';
 }
 $('search').addEventListener('input', () => { asked++; filter(); });
 $('search').addEventListener('focus', () => { if (whale) filled(); });
