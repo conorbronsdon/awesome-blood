@@ -3,6 +3,7 @@
 import contextlib
 import datetime
 import email.message
+import http.client
 import io
 import re
 import tempfile
@@ -104,9 +105,57 @@ class Find(unittest.TestCase):
             github = Fake()
             github.manifests = {f"a/p{i}#": i % 700 for i in range(6000)} | {f"b/p{i}#": 42 for i in range(900)} | {"c/last": find.BIGGEST}
             with contextlib.redirect_stdout(io.StringIO()):
-                names, pages = find.walk(find.GitHub(github, wait=lambda s: None), start)
-            self.assertEqual(len(names), 6901, start)
-            self.assertLess(pages, 130)
+                names, missed = find.walk(find.GitHub(github, wait=lambda s: None), start)
+            self.assertEqual((len(names), missed), (6901, 0), start)
+            self.assertLess(len(github.asked), 160)
+
+    def test_a_token_that_may_not_search_code(self):
+        """It's the same every week, so it's said in the log and isn't a question without an answer."""
+        for refusal in (lambda: error(401), lambda: error(403, x_ratelimit_remaining="9")):
+            github = Fake(repo("a/x", other=0))
+
+            def send(url, data=None):
+                if "/search/code" in url:
+                    raise refusal()
+                return github(url, data)
+            found, said = run(send)
+            self.assertEqual(set(found), {"a/x"})
+            self.assertIn("isn't open to this token", said)
+            self.assertNotIn("without an answer", said)
+
+    def test_a_code_search_that_fails_is_counted(self):
+        for refusal in (lambda: error(502), lambda: error(403, retry_after="5"), lambda: error(403, x_ratelimit_remaining="0")):
+            github = Fake(repo("a/x", other=0))
+
+            def send(url, data=None):
+                if "/search/code" in url:
+                    raise refusal()
+                return github(url, data)
+            found, said = run(send)
+            self.assertEqual(set(found), {"a/x"})
+            self.assertIn("1 questions without an answer", said)
+
+    def test_a_dropped_connection_is_asked_again(self):
+        github, dropped = Fake(repo("a/x"), trees={"a/x": files(("a.blood", 300))}), set()
+
+        def send(url, data=None):
+            # Each question fails once
+            key = (url, str(data))
+            if key not in dropped:
+                dropped.add(key)
+                raise http.client.IncompleteRead(b"half")
+            return github(url, data)
+        found, said = run(send)
+        self.assertEqual(found["a/x"]["share"], 0.75)
+        self.assertNotIn("without an answer", said)
+
+    def test_a_size_with_too_many_files_is_counted(self):
+        github = Fake()
+        github.manifests = {f"a/p{i}": 42 for i in range(1100)}
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            names, missed = find.walk(find.GitHub(github, wait=lambda s: None))
+        self.assertEqual((len(names), missed), (1000, 1))
+        self.assertIn("not all package.blood files of 42 to 42 bytes", said.getvalue())
 
     def test_four_weeks_get_to_every_size(self):
         """Each run has 18 minutes for a part of it. The sizes are spread as on GitHub."""

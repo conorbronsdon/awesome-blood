@@ -16,6 +16,7 @@ so that a run doesn't grow until GitHub stops it.
 import concurrent.futures
 import csv
 import datetime
+import http.client
 import io
 import json
 import re
@@ -57,6 +58,10 @@ class Silent(Exception):
     """GitHub gave no usable answer, even after some more tries."""
 
 
+class Closed(Silent):
+    """GitHub doesn't let us ask this."""
+
+
 class GitHub:
     """Asks GitHub, waits when it says so, and gives up when the time is over. `send` takes an address and data, and returns the answer."""
 
@@ -68,10 +73,11 @@ class GitHub:
         self.reserve = 20
 
     def ask(self, url, data=None, tries=5):
+        refused = False
         for n in range(tries):
             if self.spent.is_set() or self.clock() > self.end:
                 break
-            pause = 2 ** n
+            pause, refused = 2 ** n, False
             try:
                 answer = self.send(url, data)
                 if data is None:
@@ -88,19 +94,23 @@ class GitHub:
             except urllib.error.HTTPError as error:
                 if error.code in (404, 409, 422, 451):
                     return None
+                if error.code == 401:
+                    raise Closed(url)
                 if error.code in (403, 429):
                     after, reset = error.headers.get("retry-after") or "", error.headers.get("x-ratelimit-reset") or ""
                     pause = min(int(after), 120) if after.isdecimal() else 30 * (n + 1)
+                    # Without a word about a limit, every time, it's not about a limit
+                    refused = error.code == 403 and not after and error.headers.get("x-ratelimit-remaining") != "0"
                     if error.headers.get("x-ratelimit-remaining") == "0":
                         pause = int(reset) - time.time() + 2 if reset.isdecimal() else 3600
                         if pause > 90:
                             self.spent.set()
                             break
                         pause = max(pause, 1)
-            except (OSError, ValueError, AttributeError):
+            except (OSError, http.client.HTTPException, ValueError, AttributeError):
                 pass
             self.wait(pause)
-        raise Silent(url)
+        raise Closed(url) if refused else Silent(url)
 
 
 def stamp(at):
@@ -149,11 +159,11 @@ def search(github, words, start, end):
 
 
 def walk(github, start=0):
-    """The names of repositories with a manifest anywhere, by the size of that file, until the time is over.
+    """The names of repositories with a manifest anywhere, by the size of that file, until the time is over, and how many questions had no full answer.
 
     It begins with package.blood files of `start` bytes and ends with the smaller ones, and workspace.blood files are in between.
     """
-    names, pages = {}, 0
+    names, pages, missed = {}, 0, 0
     for kind, low, last in (("package.blood", start, BIGGEST), ("workspace.blood", 0, BIGGEST), ("package.blood", 0, start - 1)):
         wide = 16
         while low <= last:
@@ -165,10 +175,17 @@ def walk(github, start=0):
                     many, items = answer["total_count"], answer["items"]
                     if many > 1000 and high > low:
                         break
+                    if answer.get("incomplete_results") or many > 1000 and page == 1:
+                        print(f"GitHub's code search: not all {kind} files of {low:,} to {high:,} bytes")
+                        missed += 1
                     names.update((i["repository"]["full_name"].lower(), i["repository"]["full_name"]) for i in items if i["name"] in MANIFESTS and not i["repository"]["fork"])
+                except Closed:
+                    # It's the same every time, so it isn't a question to count
+                    print("GitHub's code search isn't open to this token, so manifests in folders aren't looked for")
+                    return names, missed
                 except (Silent, KeyError, TypeError):
                     print(f"GitHub's code search: stopped at {kind} files of {low:,} bytes")
-                    return names, pages
+                    return names, missed + (not pages)
                 pages += 1
                 page += 1
             if many > 1000 and high > low:
@@ -177,7 +194,7 @@ def walk(github, start=0):
             low = high + 1
             if many < 400:
                 wide *= 2
-    return names, pages
+    return names, missed
 
 
 def each(work, items, workers):
@@ -290,9 +307,9 @@ def find(send, kept, known, now, trees=TREES, wait=time.sleep):
             more += answer[1]
         questions = more
     # Also those of the last time, because one that the search doesn't show any more may have lost its topic, or be gone
-    nested, pages = slow.result()
+    nested, missed = slow.result()
     beside.shutdown()
-    failed += not pages
+    failed += missed
     github.reserve = 20
     github.spent.clear()
     # Those we know and those with a manifest go first, in case GitHub stops answering
