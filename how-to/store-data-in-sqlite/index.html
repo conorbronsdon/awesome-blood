@@ -93,6 +93,9 @@ pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-heigh
 <section class="card">
 <h2>Run it</h2>
 <p>Run these in the folder that has <code>package.blood</code>.</p>
+<p>Do this once first. Blood needs the <code>package.lock</code> it writes:</p>
+<pre class="code" tabindex="0">blood pkg lock</pre>
+<p>Then:</p>
 <pre class="code" tabindex="0">blood run -- &quot;buy milk&quot; &quot;call Ada&quot;</pre>
 <p>It prints:</p>
 <pre class="code" tabindex="0">1 buy milk
@@ -110,7 +113,7 @@ pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-heigh
 <li><code>sql&quot;... $body&quot;</code> sends the value separately from the SQL, so quotes in a note can&#x27;t break the query or change what it does.</li>
 <li><code>@derive(sql.Row)</code> fills the struct from columns with the same names as its fields.</li>
 <li>The test swaps in <code>sql.sqlite.Memory</code>. The functions only ask for <code>sql.Db</code>, so they don&#x27;t know the difference.</li>
-<li>This is a new engine that reads and writes SQLite files, not the original SQLite library. Before other programs use the same file, read &quot;File access and limits&quot; in the README of its <code>bsqlite</code> package.</li>
+<li>This is a new engine that reads and writes SQLite files, not the original SQLite library. Before other programs use the same file, read <a href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/bsqlite/README.md#file-access-and-limits">File access and limits</a> in the README of its <code>bsqlite</code> package.</li>
 </ul>
 </section>
 <section class="card">

@@ -209,7 +209,7 @@
       "`sql\"... $body\"` sends the value separately from the SQL, so quotes in a note can't break the query or change what it does.",
       "`@derive(sql.Row)` fills the struct from columns with the same names as its fields.",
       "The test swaps in `sql.sqlite.Memory`. The functions only ask for `sql.Db`, so they don't know the difference.",
-      "This is a new engine that reads and writes SQLite files, not the original SQLite library. Before other programs use the same file, read \"File access and limits\" in the README of its `bsqlite` package."
+      "This is a new engine that reads and writes SQLite files, not the original SQLite library. Before other programs use the same file, read [File access and limits](https://github.com/anomalyco/blood/blob/v0.0.30/pkg/bsqlite/README.md#file-access-and-limits) in the README of its `bsqlite` package."
     ],
     "more": "A project on our list that uses `sql.sqlite`.",
     "projects": [
@@ -232,6 +232,7 @@
     "says": "It changes the file and prints what it wrote:",
     "output": "{\n  \"name\": \"demo\",\n  \"port\": 8081,\n  \"tags\": [\n    \"a\",\n    \"b\",\n    \"new\"\n  ]\n}",
     "notes": [
+      "Every run changes the file again, so the port goes up by one and `tags` gets another `new` each time.",
       "Anything in the file that isn't in your struct is ignored when you read it, so it's gone once you write the file back.",
       "`port: u64 = 8080` gives a default. A field without one has to be in the file.",
       "Use `std.json.encode` for the same JSON on one line.",

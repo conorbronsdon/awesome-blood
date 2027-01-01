@@ -96,6 +96,7 @@ pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-heigh
 <section class="card">
 <h2>Good to know</h2>
 <ul>
+<li>Every run changes the file again, so the port goes up by one and <code>tags</code> gets another <code>new</code> each time.</li>
 <li>Anything in the file that isn&#x27;t in your struct is ignored when you read it, so it&#x27;s gone once you write the file back.</li>
 <li><code>port: u64 = 8080</code> gives a default. A field without one has to be in the file.</li>
 <li>Use <code>std.json.encode</code> for the same JSON on one line.</li>

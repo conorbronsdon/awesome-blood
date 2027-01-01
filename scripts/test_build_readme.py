@@ -153,6 +153,13 @@ class Test(unittest.TestCase):
         self.assertIn("<code>a&lt;b&gt;</code>", self.read("how-to/one/index.html"))
         self.assertIn("on Blood 0.0.29 on 4 January 2027", self.read("how-to/index.html"))
         self.assertIn("how-to/one/", self.read("sitemap.xml"))
+        self.assertNotIn("blood pkg lock", self.read("how-to/one/index.html"))
+        guide |= {"manifest": "Then run `blood pkg lock`.", "notes": ["Read [the <limits>](https://e.com/a#b) or [not this](javascript:x)."]}
+        (self.root / "how-to/guides.json").write_text(json.dumps([guide]), encoding="utf-8")
+        self.assertEqual(0, self.build(row).returncode)
+        made = self.read("how-to/one/index.html")
+        self.assertLess(made.index('tabindex="0">blood pkg lock</pre>'), made.index('tabindex="0">blood run</pre>'))
+        self.assertIn('Read <a href="https://e.com/a#b">the &lt;limits&gt;</a> or [not this](javascript:x).', made)
         (self.root / "how-to/guides.json").write_text("[]")
         self.assertEqual(1, self.build(row, check=True).returncode)
         self.assertEqual(0, self.build(row).returncode)
