@@ -29,6 +29,7 @@ class Fake:
     def __init__(self, *repos, trees=None):
         self.repos, self.trees, self.asked, self.lock = {r["nameWithOwner"]: r for r in repos}, trees or {}, [], threading.Lock()
         self.hidden, self.down, self.manifests = set(), False, {}
+        self.missing, self.long, self.most, self.left = set(), set(), 0, None
 
     def __call__(self, url, data=None):
         with self.lock:
@@ -40,17 +41,23 @@ class Fake:
             there = [n for n, size in self.manifests.items() if int(low) <= size <= int(high) and kind == "package.blood"]
             at = int(page) * 100 - 100
             return {"total_count": len(there), "items": [{"name": "package.blood", "repository": {"full_name": re.sub("#.*", "", n), "fork": False}} for n in there[:1000][at:at + 100]]}
+        if data is None and url.split("/git/")[0].split("repos/")[1] in self.missing:
+            raise error(404)
         if data is None:
             name = re.search("repos/([^/]+/[^/]+)/", url)[1]
-            return {"truncated": False, "tree": self.trees.get(name, [])}
+            return {"truncated": name in self.long, "tree": self.trees.get(name, [])}
         if "variables" not in data:
+            if self.most and data["query"].count("repository(") > self.most:
+                raise error(502)
             names = [f"{a}/{b}" for a, b in re.findall(r'owner: "([^"]+)", name: "([^"]+)"', data["query"])]
             there = {f"r{i}": self.repos.get(n) for i, n in enumerate(names)}
             return {"data": {"rateLimit": {"remaining": 900}, **there}, "errors": [{"type": "NOT_FOUND", "path": [k]} for k, v in there.items() if v is None]}
         start, end = re.search(r"created:(\S+)\.\.(\S+)", data["variables"]["q"]).groups()
         found = [r for n, r in sorted(self.repos.items()) if start <= r["createdAt"] <= end and n not in self.hidden]
         at, many = int(data["variables"]["after"] or 0), data["variables"]["many"]
-        return {"data": {"rateLimit": {"remaining": 900}, "search": {"repositoryCount": len(found), "pageInfo": {"hasNextPage": at + many < len(found), "endCursor": str(at + many)}, "nodes": [{"nameWithOwner": r["nameWithOwner"]} for r in found[at:at + many]]}}}
+        if self.left is not None:
+            self.left -= 1
+        return {"data": {"rateLimit": {"remaining": 900 if self.left is None else self.left}, "search": {"repositoryCount": len(found), "pageInfo": {"hasNextPage": at + many < len(found), "endCursor": str(at + many)}, "nodes": [{"nameWithOwner": r["nameWithOwner"]} for r in found[at:at + many]]}}}
 
 
 def repo(name, other=100, commit="a", **more):
@@ -64,7 +71,8 @@ def files(*sizes):
 
 def run(github, kept=None, known=(), **more):
     with contextlib.redirect_stdout(io.StringIO()) as said:
-        found = find.find(github, kept or {}, set(known), NOW, wait=lambda seconds: None, **more)
+        found, failed = find.find(github, kept or {}, set(known), NOW, wait=lambda seconds: None, **more)
+    assert bool(failed) == ("without an answer" in said.getvalue())
     return found, said.getvalue()
 
 
@@ -100,6 +108,22 @@ class Find(unittest.TestCase):
             self.assertEqual(len(names), 6901, start)
             self.assertLess(pages, 130)
 
+    def test_four_weeks_get_to_every_size(self):
+        """Each run has 18 minutes for a part of it. The sizes are spread as on GitHub."""
+        sizes = [(16, 48, 735), (48, 128, 5980), (128, 320, 9800), (320, 768, 9900), (768, 20000, 5300)]
+        manifests = {f"a/p{low}-{i}": low + i % (high - low) for low, high, many in sizes for i in range(many)}
+        seen, spaces = set(), 0
+        for start in find.STARTS:
+            at, github = [0], Fake()
+            github.manifests = manifests
+            def wait(seconds):
+                at[0] += seconds + 0.7
+            with contextlib.redirect_stdout(io.StringIO()):
+                names, _ = find.walk(find.GitHub(github, wait, lambda: at[0], find.WALK), start)
+            seen |= set(names)
+            spaces += any("workspace.blood" in url for url in github.asked)
+        self.assertEqual((len(seen), spaces), (len(manifests), 1))
+
     def test_the_walk_stops_in_time_and_keeps_what_it_has(self):
         at, github = [0], Fake()
         github.manifests = {f"a/p{i}#": i for i in range(5000)}
@@ -124,9 +148,22 @@ class Find(unittest.TestCase):
 
     def test_the_windows_cover_every_second_once(self):
         for words in find.NEW:
-            spans = [(a, b) for w, a, b in find.windows(NOW) if w == words]
+            spans = sorted((a, b) for w, a, b in find.windows(NOW) if w == words)
             self.assertEqual((spans[0][0], spans[-1][1]), (find.FIRST if words in find.OLD else find.SINCE, NOW))
             self.assertTrue(all(b + find.SECOND == c for (_, b), (c, _) in zip(spans, spans[1:])))
+
+    def test_older_days_take_turns(self):
+        for weeks in (6, 30):
+            first = NOW + datetime.timedelta(weeks=weeks)
+            runs = [list(find.windows(first + datetime.timedelta(weeks=w))) for w in range(4)]
+            for run in runs:
+                starts = [a for w, a, _ in run if w == "blood in:name"]
+                # Today is the first, then the two weeks before it, and no day is there twice
+                self.assertEqual([a.date() for a in starts[:15]], [(run[0][2] - datetime.timedelta(days=n)).date() for n in range(15)])
+                self.assertEqual(len(starts), len(set(starts)))
+            days = {a.date() for run in runs for w, a, _ in run if w == "blood in:name"}
+            self.assertTrue(all((find.SINCE + datetime.timedelta(days=n)).date() in days for n in range((first - find.SINCE).days + 1)))
+            self.assertLess(len(runs[0]), 6 * (15 + 2 + weeks * 7 // 4 + 2))
 
     def test_only_what_changed_is_measured_again(self):
         trees = {f"a/{n}": files(("a.blood", 100)) for n in ("same", "near", "far", "new")}
@@ -149,6 +186,44 @@ class Find(unittest.TestCase):
         after, said = run(github, dict(before))
         self.assertEqual(find.text(after), find.text(before))
         self.assertIn("without an answer", said)
+
+    def test_a_list_of_files_that_is_not_there_is_asked_again(self):
+        """A passing 404 must not take a project off the map, or keep a new one off it."""
+        github = Fake(repo("a/x"), trees={"a/x": files(("a.blood", 300))})
+        before, _ = run(github)
+        github.repos["a/x"], github.repos["a/new"] = repo("a/x", commit="b"), repo("a/new")
+        github.trees = {"a/x": files(("a.blood", 100)), "a/new": files(("a.blood", 100))}
+        github.missing = {"a/x", "a/new"}
+        during, said = run(github, before)
+        self.assertEqual({k: (p["share"], p["commit"][0]) for k, p in during.items()}, {"a/x": (0.75, "a")})
+        self.assertIn("2 questions without an answer", said)
+        github.missing = set()
+        after, _ = run(github, during)
+        self.assertEqual({k: (p["share"], p["commit"][0]) for k, p in after.items()}, {"a/x": (0.5, "b"), "a/new": (0.5, "a")})
+
+    def test_too_many_files_keep_the_share(self):
+        github = Fake(repo("a/x"), trees={"a/x": files(("a.blood", 300))})
+        before, _ = run(github)
+        github.repos["a/x"], github.repos["a/new"], github.long = repo("a/x", commit="b"), repo("a/new"), {"a/x", "a/new"}
+        after, _ = run(github, before)
+        self.assertEqual({k: (p["share"], p["commit"][0]) for k, p in after.items()}, {"a/x": (0.75, "b"), "a/new": ("", "a")})
+
+    def test_a_group_that_fails_is_divided(self):
+        github = Fake(*(repo(f"a/p{i}", other=0) for i in range(60)))
+        github.most = 7
+        found, said = run(github)
+        self.assertEqual(len(found), 60)
+        self.assertNotIn("without an answer", said)
+
+    def test_the_budget_ends_in_the_search(self):
+        """The newest days come first, and those we have are still looked up."""
+        github = Fake(repo("a/kept", other=0, stars=1))
+        before, _ = run(github)
+        github.repos = {"a/kept": repo("a/kept", other=0, stargazerCount=9), "a/today": repo("a/today", other=0, createdAt="2026-12-14T01:00:00Z"), "a/old": repo("a/old", other=0, createdAt="2015-01-01T00:00:00Z")}
+        github.hidden, github.left = {"a/kept"}, 311
+        found, said = run(github, before)
+        self.assertIn("without an answer", said)
+        self.assertEqual({k: p["stars"] for k, p in found.items()}, {"a/kept": 9, "a/today": 1})
 
     def test_a_project_the_search_does_not_show(self):
         github = Fake(repo("a/topic", other=0), repo("a/gone", other=0), repo("a/before", other=0), repo("a/left", other=0))

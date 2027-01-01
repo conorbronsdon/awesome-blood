@@ -1348,7 +1348,7 @@ const partly = () => halves ||= get('partly.txt?' + print).then(text => {
   const drawn = new Set(everything().map(p => p.name.toLowerCase()));
   partials = all.filter(p => !drawn.has(p.name.toLowerCase()));
   return all;
-}).catch(() => { halves = null; return []; });
+}).catch(() => { setTimeout(() => { halves = null; }, 30000); return []; });
 const called = (all, name) => all.find(p => p.name.toLowerCase() === name.toLowerCase());
 function card(p) {
   const box = $('detail'), entry = curated.get(p.name.toLowerCase()), actions = make('div', '', 'actions');

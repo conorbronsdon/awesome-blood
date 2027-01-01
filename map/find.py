@@ -8,7 +8,10 @@ does it: the bytes of its .blood files, of those and the bytes of every other la
 
 The sizes of the files take one more request for each project, so found.tsv keeps the share with the commit it's from, and a run
 measures only as many as GitHub allows: first the new ones, then those that changed and are nearest to one of our limits. The rest
-keep the share they had. If GitHub doesn't answer, the projects in found.tsv stay as they are.
+keep the share they had. If GitHub doesn't answer, the projects in found.tsv stay as they are, and the tracker says so.
+
+The days of the last two weeks are searched every time, the newest first. The days before them take turns, a quarter in each week,
+so that a run doesn't grow until GitHub stops it.
 """
 import concurrent.futures
 import csv
@@ -41,8 +44,8 @@ MANIFESTS = {"package.blood", "workspace.blood"}
 PACE, BIGGEST = 6.5, 384 * 1024
 # In seconds, for one run
 WALK = 18 * 60
-# In bytes: about as many files are between each two of these
-STARTS = [0, 150, 300, 600]
+# In bytes. On 1 January 2027, all of it took 58 minutes, and about 15 from each of these to the next.
+STARTS = [0, 160, 336, 768]
 IGNORED = {".blood", ".git", "node_modules", "target", ".cache", ".wrangler"}
 # GitHub lets the weekly job send 1,000 requests of this kind in an hour, and our list needs some of them.
 TREES = 800
@@ -61,6 +64,8 @@ class GitHub:
         self.send, self.wait, self.clock = send, wait, clock
         self.end = clock() + (LONGEST if longest is None else longest)
         self.spent = threading.Event()
+        # How many requests to leave for what comes later
+        self.reserve = 20
 
     def ask(self, url, data=None, tries=5):
         for n in range(tries):
@@ -77,7 +82,7 @@ class GitHub:
                     if isinstance(found, dict) and e.get("type") != "NOT_FOUND":
                         found.pop((e.get("path") or [None])[0], None)
                 if isinstance(found, dict) and set(found) - {"rateLimit"}:
-                    if (found.get("rateLimit") or {}).get("remaining", 1000) < 20:
+                    if (found.get("rateLimit") or {}).get("remaining", 1000) < self.reserve:
                         self.spent.set()
                     return found
             except urllib.error.HTTPError as error:
@@ -104,13 +109,19 @@ def stamp(at):
 
 def windows(now):
     """The questions, each with the first and last second it's about."""
+    day = datetime.timedelta(days=1)
+    today = (now - SINCE).days
+    turn = today // 7 % 4
+    recent, before = range(today, max(today - 15, -1), -1), range(today - 15, -1, -1)
+    for n in recent:
+        for words in NEW:
+            yield words, SINCE + n * day, min(SINCE + (n + 1) * day - SECOND, now)
     for words in OLD:
         yield words, FIRST, SINCE - SECOND
-    for words in NEW:
-        start = SINCE
-        while start <= now:
-            yield words, start, min(start + datetime.timedelta(days=1) - SECOND, now)
-            start += datetime.timedelta(days=1)
+    for n in before:
+        if n % 4 == turn:
+            for words in NEW:
+                yield words, SINCE + n * day, SINCE + (n + 1) * day - SECOND
 
 
 def search(github, words, start, end):
@@ -126,7 +137,7 @@ def search(github, words, start, end):
                 raise
             many = 20
             continue
-        if answer["repositoryCount"] > 1000 and end - start > datetime.timedelta(minutes=10):
+        if answer["repositoryCount"] > 1000 and end > start:
             middle = start + (end - start) // 2
             middle = middle.replace(microsecond=0)
             return [], [(words, start, middle), (words, middle + SECOND, end)]
@@ -138,39 +149,34 @@ def search(github, words, start, end):
 
 
 def walk(github, start=0):
-    """The names of repositories with a manifest anywhere, by the size of that file, from `start` bytes up and then from 0, until the time is over."""
+    """The names of repositories with a manifest anywhere, by the size of that file, until the time is over.
+
+    It begins with package.blood files of `start` bytes and ends with the smaller ones, and workspace.blood files are in between.
+    """
     names, pages = {}, 0
-    for kind in ("package.blood", "workspace.blood"):
-        low, wide, turned = start, 16, start == 0
-        while True:
-            if low > BIGGEST:
-                if turned:
-                    break
-                low, wide, turned = 0, 16, True
-            if turned and start and low >= start:
-                break
-            high = low + wide - 1
-            page = 1
-            while True:
+    for kind, low, last in (("package.blood", start, BIGGEST), ("workspace.blood", 0, BIGGEST), ("package.blood", 0, start - 1)):
+        wide = 16
+        while low <= last:
+            high, page, many = min(low + wide - 1, last), 1, 0
+            while page == 1 or page <= 10 and (page - 1) * 100 < many:
                 github.wait(PACE)
                 try:
                     answer = github.ask(CODE.format(page, urllib.parse.quote(f"filename:{kind} size:{low}..{high}")))
                     many, items = answer["total_count"], answer["items"]
-                    if many > 1000 and wide > 1:
+                    if many > 1000 and high > low:
                         break
                     names.update((i["repository"]["full_name"].lower(), i["repository"]["full_name"]) for i in items if i["name"] in MANIFESTS and not i["repository"]["fork"])
                 except (Silent, KeyError, TypeError):
                     print(f"GitHub's code search: stopped at {kind} files of {low:,} bytes")
                     return names, pages
                 pages += 1
-                if page * 100 >= min(many, 1000) or not items:
-                    break
                 page += 1
-            if many > 1000 and wide > 1:
-                wide = max(1, min(wide // 2, wide * 800 // many))
+            if many > 1000 and high > low:
+                wide = max(1, (high - low + 1) // 2)
                 continue
-            low += wide
-            wide = min(wide * 2, 1 << 18) if many < 400 else wide
+            low = high + 1
+            if many < 400:
+                wide *= 2
     return names, pages
 
 
@@ -222,12 +228,15 @@ def record(repo):
 
 
 def measure(github, found):
-    """The share of Blood in a repository, or "" if its list of files is too long for an answer or isn't there."""
+    """The share of Blood in a repository, or "" if its list of files is too long for an answer."""
     # Its manifest is a .blood file, so if there's no other language, this is all Blood
     if not found["other"] and found["blood"]:
         return 1.0
     tree = github.ask(TREE.format(found["repo"], found["commit"]))
-    if not isinstance(tree, dict) or tree.get("truncated"):
+    if not isinstance(tree, dict):
+        # It isn't there now, which can be a passing problem, so it's asked again the next time
+        raise Silent(found["repo"])
+    if tree.get("truncated"):
         return ""
     blood = 0
     for file in tree["tree"]:
@@ -262,8 +271,12 @@ def text(projects):
 
 
 def find(send, kept, known, now, trees=TREES, wait=time.sleep):
-    """Searches GitHub and returns the projects for found.tsv, by name. `kept` are those of the last time, and `known` the names that Blood Watch has."""
+    """Searches GitHub and returns the projects for found.tsv, by name, and how many questions got no answer.
+
+    `kept` are those of the last time, and `known` the names that Blood Watch has."""
     github, names, failed, questions = GitHub(send, wait), {}, 0, list(windows(now))
+    # Looking up those we have comes after the search, and matters more
+    github.reserve = 300 + len(kept) // 50
     # The slow search goes on beside the others. Each week starts at another size, so all sizes get their turn.
     beside = concurrent.futures.ThreadPoolExecutor(1)
     slow = beside.submit(walk, GitHub(send, wait, longest=WALK), STARTS[(now - SINCE).days // 7 % len(STARTS)])
@@ -277,12 +290,18 @@ def find(send, kept, known, now, trees=TREES, wait=time.sleep):
             more += answer[1]
         questions = more
     # Also those of the last time, because one that the search doesn't show any more may have lost its topic, or be gone
-    nested, _ = slow.result()
+    nested, pages = slow.result()
     beside.shutdown()
+    failed += not pages
+    github.reserve = 20
+    github.spent.clear()
     # Those we know and those with a manifest go first, in case GitHub stops answering
     names = {**{k: p["repo"] for k, p in kept.items()}, **nested, **names}
     kept, seen = dict(kept), {}
-    for name, repo in look_up(github, [n for k, n in names.items() if k not in known]).items():
+    wanted = [n for k, n in names.items() if k not in known]
+    there = look_up(github, wanted)
+    failed += len(wanted) - len(there)
+    for name, repo in there.items():
         seen.setdefault(name.lower(), None)
         try:
             p = record(repo)
@@ -316,16 +335,18 @@ def find(send, kept, known, now, trees=TREES, wait=time.sleep):
     shares = {p["repo"]: share for p, share in zip(free + asked, each(lambda p: measure(github, p), free + asked, 6)) if share is not None}
     for p, commit in changed:
         if p["repo"] in shares:
-            p["share"] = shares[p["repo"]]
+            # If its list of files is too long now, the share it had is the best we know
+            p["share"] = p["share"] if shares[p["repo"]] == "" else shares[p["repo"]]
         else:
             p["commit"] = commit
     for p in new:
         if p["repo"] in shares:
             out[p["repo"].lower()] = {**p, "share": shares[p["repo"]]}
+    failed += len(free) + len(asked) - len(shares)
     waiting = sum(p["repo"] not in shares for p in new)
     print(f"GitHub's search: {len(names):,} names, {len(out):,} projects that Blood Watch doesn't have, {len(shares):,} measured now, {waiting:,} new ones left for the next time"
-          + (f", and {failed} questions without an answer" if failed else ""))
-    return out
+          + (f", and {failed:,} questions without an answer" if failed else ""))
+    return out, failed
 
 
 def as_watch(projects):

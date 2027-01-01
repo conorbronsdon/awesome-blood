@@ -161,6 +161,7 @@ class Refresh(unittest.TestCase):
         self.assertIn("| Learning | 0 | 0 | 0 |", page)
         self.assertIn("## Most new stars since 2026-12-31\n\n| Project | Region | New stars |\n| --- | --- | ---: |\n| [chess](https://github.com/a/chess) | Games | +20 |\n\n", page)
         self.assertIn("Projects created in the last 7 days: 1.", page)
+        self.assertNotIn("GitHub didn't answer", page)
         self.assertEqual(len((self.dir / "history.tsv").read_text(encoding="utf-8").splitlines()), 3)
 
     def history(self):
@@ -361,7 +362,7 @@ class Refresh(unittest.TestCase):
 
         def run_at(now):
             with mock.patch.object(refresh, "download", side_effect=lambda url, data=None: watch if url == refresh.WATCH else CATALOG), \
-                 mock.patch.object(refresh.find, "find", side_effect=lambda send, kept, known, now: kept), \
+                 mock.patch.object(refresh.find, "find", side_effect=lambda send, kept, known, now: (kept, 3)), \
                  mock.patch.object(refresh, "clock", return_value=now), mock.patch.object(sys, "argv", ["refresh.py"]), \
                  contextlib.redirect_stdout(io.StringIO()):
                 refresh.main()
@@ -374,6 +375,8 @@ class Refresh(unittest.TestCase):
         self.assertFalse((self.dir / "history.tsv").exists())
         run_at(limit)
         self.assertEqual([r[3] for r in self.rows()], ["a/chess"])
+        # The search above left questions open, and the page says so
+        self.assertIn("GitHub didn't answer all of our questions", (self.dir / "TRACKER.md").read_text(encoding="utf-8"))
 
     def test_refuses_a_bad_download_a_second_run_and_older_data(self):
         self.run_it([repo(f"a/p{i}") for i in range(10)])

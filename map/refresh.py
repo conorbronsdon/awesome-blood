@@ -339,8 +339,8 @@ def percent(share):
     return f"{int(share * 100 + 1e-6)}" if share >= PARTLY else f"{max(1, int(share * 1000 + 1e-6)) / 10:g}"
 
 
-def tracker(rows, day, old, before, partly, little):
-    """`before` is the day of the last snapshot and its hours, or None."""
+def tracker(rows, day, old, before, partly, little, missed=0):
+    """`before` is the day of the last snapshot and its hours, or None. `missed` is how many questions GitHub didn't answer."""
     counts = collections.Counter(r["region"] for r in rows)
     since = f" since {before[0]}" if before else ""
     born, met = (collections.Counter(r["region"] for r in rows if r["news"] == kind) for kind in ("created", "found"))
@@ -349,6 +349,8 @@ def tracker(rows, day, old, before, partly, little):
            "Looking for something that builds today? The [main list](../README.md) checks its projects against the current Blood release. This page doesn't.\n\n"]
     if before:
         out.append(f"{sum(born.values()):,} of them were created{since}. We also found {sum(met.values()):,} older ones that weren't on the map. Those aren't growth: most of them come from a wider search, or passed half Blood.\n\n")
+    if missed:
+        out.append("GitHub didn't answer all of our questions this time, so some projects can be missing or have older numbers. The next update asks again.\n\n")
     out.append("## By region\n\n| Region | Projects |" + (f" Created{since} | Older, found{since} |" if before else "") + "\n| --- | ---: |" + (" ---: | ---: |" if before else "") + "\n")
     for k in sorted(range(len(REGIONS)), key=lambda k: -counts[k]):
         out.append(f"| {REGIONS[k]} | {counts[k]:,} |" + (f" {born[k]:,} | {met[k]:,} |" if before else "") + "\n")
@@ -410,8 +412,11 @@ def main():
     ours = on_our_list()
     # Our list goes first, because it can't do without an answer, and the search can
     there = ask(ours, given[2] if given else None)
+    missed = 0
     if not given:
-        more = find.find(download, more, known, clock())
+        more, missed = find.find(download, more, known, clock())
+        if missed:
+            print(f"::warning::GitHub left {missed:,} questions of the search without an answer. The tracker says so.")
     # Blood Watch comes first: of two records of a project, the first is used
     repos = [*watch["repos"], *find.as_watch(more)]
     known = {k: r for k, r in records(repos).items() if k != "anomalyco/blood" and r["created"] <= now}
@@ -461,7 +466,7 @@ def main():
     apart, little = (sum(r["name"].lower() not in counted and (r["share"] >= PARTLY) is most for r in partly) for most in (True, False))
     counts = collections.Counter(r["region"] for r in rows)
     news = collections.Counter(r["news"] for r in rows)
-    (HERE / "TRACKER.md").write_text(tracker(rows, now, old, before, apart, little), encoding="utf-8", newline="\n")
+    (HERE / "TRACKER.md").write_text(tracker(rows, now, old, before, apart, little, missed), encoding="utf-8", newline="\n")
     hours = int((now - START).total_seconds() // 36)  # Rounded down, so the map can't show the next day
     history.append([today, len(rows), *(counts[k] for k in range(len(REGIONS))), hours, *([news["created"], news["found"]] if before else ["", ""]), apart, little])
     (HERE / "history.tsv").write_text("".join("\t".join(map(str, line)) + "\n" for line in [head, *history]), encoding="utf-8", newline="\n")
