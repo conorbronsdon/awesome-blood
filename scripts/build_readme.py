@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the results in README.md, a badge and a page for each Blood project, a page for each
 release, the home page, the files for coding agents and sitemap.xml, from projects.tsv,
-checked.json and releases/.
+checked.json, popular.json, releases/ and the data in map/.
 
 --check fails if they differ or a row is malformed.
 """
@@ -223,7 +223,7 @@ def pages(items):
                 body += f'<li>{tube(result(r, info))}<div><a href="{html.escape(r["repo"])}/">{html.escape(r["repo"].split("/")[1])}</a>: {ANSWERS[result(r, info)][0].lower()}. <span class="soft">{prose(r["description"])}</span></div></li>\n'
         body += "</ul>\n</section>\n"
     out[ROOT / "projects/index.html"] = page("projects/", f"Which Blood projects pass on {blood}?", f"Compile results for {len(items)} projects written in the Blood programming language, tried again every week on the current release.", body)
-    out |= site_pages.pages(ROOT, items, lambda r: result(r, info), info, day, report, page, prose, ANSWERS, SITE)
+    out |= site_pages.pages(ROOT, items, lambda r: result(r, info), info, day, next((r for r in release_report.reports(ROOT) if r["blood"] == blood), None), page, prose, ANSWERS, SITE)
     links = ["", "map/", "stats/", "projects/", "agents/", *(f"{p.parent.relative_to(ROOT).as_posix()}/" for p in releases), *(f"projects/{r['repo']}/" for r in items)]
     out[ROOT / "sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                  + "".join(f"  <url><loc>{SITE}{link}</loc></url>\n" for link in links) + "</urlset>\n")
