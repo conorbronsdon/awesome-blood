@@ -129,7 +129,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <picture><source media="(max-width: 44rem)" srcset="art/whale-dark-phone.webp"><img src="art/whale-dark-1600.webp" srcset="art/whale-dark-1600.webp 1600w, art/whale-dark-2560.webp 2560w" sizes="max(100vw, 110rem)" width="1600" height="900" alt="" fetchpriority="high"></picture>
 <div class="in top">
 <h1><strong>56</strong> <span>Blood projects pass today</span></h1>
-<div><p>Every week we run <code>blood check</code> on 124 projects with the newest Blood release. On 0.0.29, 56 on our list pass as published, and 30 more pass after an update. We read the code. We don't run it.</p>
+<div><p>Every week we try <code>blood check</code> on 124 projects with the newest Blood release. On 0.0.29, 56 on our list pass as published, and 30 more pass after an update. We read the code. We don't run it.</p>
 <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name or what it does" aria-label="Search Blood projects"></div>
 </div>
 <p class="in open"><a id="explore" class="button" href="map/">Explore the live whale map</a></p>
@@ -454,9 +454,11 @@ function pick(row, open) {
   const link = make('a', 'Open the full result'), close = make('button', '\u00d7');
   link.href = row.link.href; close.type = 'button'; close.setAttribute('aria-label', 'Close');
   close.addEventListener('click', () => { row.tube.focus({ preventScroll: true }); $('slip').classList.remove('open-slip'); });
+  const focused = $('slip').contains(document.activeElement);
   $('slip').replaceChildren(make('p', row.querySelector('.mark').textContent, 'said'), make('h3', row.link.textContent), row.querySelector('p').cloneNode(true), make('p', row.querySelector('.stars').textContent, 'soft'), link, close);
   $('slip').hidden = false;
   $('slip').classList.toggle('open-slip', open);
+  if (focused) link.focus({ preventScroll: true }); // The old link is gone.
 }
 // One stop for the Tab key, then the arrow keys.
 function stop(tube) { for (const t of tubes) t.tabIndex = t === tube ? 0 : -1; }

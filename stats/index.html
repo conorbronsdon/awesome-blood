@@ -135,9 +135,8 @@ function chart(box, name, days, most, mark, tell) {
   for (let d = 0; d < days; d += every) draw(svg, 'text', { x: x(d + middle), y: h - 6, 'text-anchor': d || middle ? 'middle' : 'start' }, date(ofDay(d)));
   if (days > RELEASE) {
     const at = x(RELEASE + (mark.middle ? 0 : mark.release));
-    draw(svg, 'line', { x1: at, x2: at, y1: 4, y2: floor, stroke: '#d3b3aa', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' });
-    const before = at > 165; // Is there room for the words on the left?
-    draw(svg, 'text', { x: at + (before ? -6 : 6), y: 14, 'text-anchor': before ? 'end' : 'start' }, 'First release, 22 Dec 2026');
+    draw(svg, 'line', { x1: at, x2: at, y1: 19, y2: floor, stroke: '#d3b3aa', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' });
+    draw(svg, 'text', { x: Math.max(78, Math.min(w - 78, at)), y: 13, 'text-anchor': 'middle' }, 'First release, 22 Dec 2026');
   }
   mark.draw(svg, x, y, floor);
   const tip = make('div', '', 'tip'), cross = draw(svg, 'line', { y1: top, y2: floor, stroke: '#f6ece2', visibility: 'hidden' });
