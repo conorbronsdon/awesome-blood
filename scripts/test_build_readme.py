@@ -87,18 +87,18 @@ class Test(unittest.TestCase):
         self.assertNotIn("a/other", self.read("llms.txt") + self.read("index.html"))
 
     def test_projects_with_one_name_show_their_owners(self):
-        rows = [("S", repo, ".", "pass", "a" * 12, "See [docs](https://x.example) for items[0].") for repo in ("a/Same", "b/same", "c/other")]
+        rows = [("S", repo, ".", "pass", "a" * 12, "See [docs](https://x.example) for items[0] and <https://x.example>.") for repo in ("a/Same", "b/same", "c/other")]
         self.assertEqual(0, self.build(*rows).returncode)
         labels = [a["aria-label"] for t, a in Tags(self.read("index.html")).tags if a.get("class", "").startswith("t ") and "aria-label" in a]
         self.assertEqual(["a/Same: Passes", "b/same: Passes", "other: Passes"], labels)
-        self.assertIn("See [docs] (https://x.example) for items[0].", self.read("llms.txt"))
+        self.assertIn("See [docs] (https://x.example) for items[0] and < https://x.example>.", self.read("llms.txt"))
 
     def test_the_home_page_counts_what_it_shows(self):
         rows = [("S", f"a/{n}", p, s, "a" * 12, "Does it.") for n, p, s in (("one", ".", "pass"), ("two", "x", "update"), ("three", ".", "older"), ("four", "-", "untested"), ("five", ".", "pass"), ("six", ".", "pass"))]
         self.assertEqual(0, self.build(*rows, unanswered=["a/five", "a/six"]).returncode)
         home = self.read("index.html")
         self.assertIn("on 5 projects with the newest Blood release", home)
-        self.assertIn("<strong>1</strong> <span>Blood project passes today</span>", home)
+        self.assertIn("<strong>1</strong> <span>Blood project passes on 0.0.29</span>", home)
         self.assertIn("2 of these have no result for 0.0.29 yet. Not checked: 1 more on the list.", home)
         self.assertIn("On 0.0.29, 1 on our list pass as published, and 1 more pass after an update", home)
         self.assertEqual(["pass", "update", "older", *["untested"] * 3], [a["data-result"] for t, a in Tags(home).tags if "data-result" in a])

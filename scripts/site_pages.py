@@ -29,7 +29,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .hero::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 24%; background: linear-gradient(#0000, var(--bg)); }
 @keyframes swim { to { transform: scale(1.045) translate(-.5%, -.7%) rotate(.35deg); } }
 .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 27rem); gap: 1.4rem 3rem; align-items: end; }
-.top h1 { display: flex; align-items: flex-end; gap: .14em; font-size: clamp(4rem, 7.9vw, 8.2rem); line-height: .86; overflow-wrap: normal; }
+.top h1 { display: flex; align-items: flex-end; gap: .14em; font-size: clamp(4rem, 7.9vw, 7.4rem); line-height: .86; overflow-wrap: normal; }
 .top strong { flex: none; color: var(--hot); font-size: 2.36em; font-weight: 900; line-height: .76; letter-spacing: -.035em; }
 .top p { margin: 0 0 1rem; font-size: 1.1rem; line-height: 1.45; text-shadow: 0 0 .6rem #261016; }
 #q { width: 100%; height: 4rem; padding: 0 1.3rem; border: 0; border-radius: .6rem; background: var(--ink); color: #240d12; font-weight: 600; font-size: 1.2rem; }
@@ -54,7 +54,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .pick select { max-width: 100%; padding-inline: .7rem; }
 .lab { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 2.5rem; align-items: start; }
 .rack { display: flex; flex-wrap: wrap; gap: 1.8rem 2.2rem; }
-.rack h3 { margin-bottom: .55rem; font-size: 1.05rem; font-weight: 750; }
+.rack h2 { margin-bottom: .55rem; font-size: 1.05rem; font-weight: 750; font-stretch: 100%; word-spacing: 0; }
 .rack div { display: flex; flex-wrap: wrap; gap: .9rem .5rem; }
 .rack .t { scroll-margin-top: 2rem; transition: transform .18s, opacity .2s; }
 .rack .t::after { content: ""; position: absolute; inset: -.3rem -.25rem; } /* More room for a finger. */
@@ -173,8 +173,10 @@ function show(keep) {
   for (const group of document.querySelectorAll('.rack section')) group.classList.toggle('none', !group.querySelector('.t:not(.off)'));
   for (const key of keys) key.setAttribute('aria-pressed', String(key.value === result));
   document.body.classList.toggle('searching', searching);
-  const others = searching ? map.filter(project => has(project.repo.toLowerCase())) : [];
-  $('count').textContent = (hits.length === rows.length ? `All ${rows.length} projects on our list` : hits.length ? `${hits.length} of ${rows.length} projects on our list` : 'Nothing on our list matches.') + (others.length ? `, and ${number(others.length)} more on the map`.replace(/^, and/, hits.length ? ', and' : ' There are') : '');
+  // Nobody has tried these, so they have no result or kind to filter by.
+  const others = searching && !result && !kind ? map.filter(project => has(project.repo.toLowerCase())) : [];
+  $('count').textContent = (hits.length === rows.length ? `All ${rows.length} projects on our list` : hits.length ? `${hits.length} of ${rows.length} projects on our list` : 'Nothing on our list matches')
+    + (!others.length ? '' : hits.length ? `, and ${number(others.length)} more on the map` : `, but ${number(others.length)} on the map ${others.length === 1 ? 'does' : 'do'}`);
   $('all').hidden = shown.size === hits.length;
   $('all').textContent = `Show all ${hits.length}`;
   $('slip').hidden = !hits.length;
@@ -220,7 +222,7 @@ fetch('map/projects.txt').then(r => r.ok ? r.text() : '').then(text => {
 
 def plain(text):
     """A description without the marks that projects.tsv uses, and with no working Markdown link."""
-    return re.sub("[*`]", "", text).replace("](", "] (")
+    return re.sub(r"<(?=\w+:)", "< ", re.sub("[*`]", "", text).replace("](", "] ("))
 
 
 def tried(r):
@@ -250,7 +252,7 @@ def home(items, state, blood, day, report, prose, answers):
     beside = min(shelves, key=size.get, default="")  # Small groups go next to the shortest other one, where there's room.
     for section in [x for s in shelves for x in ([s] + small if s == beside else [s])] or sections:
         cap = CAPS[sections.index(section) % len(CAPS)]
-        rack += f'<section><h3>{html.escape(section)}</h3><div>\n'
+        rack += f'<section><h2>{html.escape(section)}</h2><div>\n'
         for r in ranked:
             if r["section"] == section:
                 rack += f'<a class="t {state(r)}" style="--cap:{cap}" href="projects/{html.escape(r["repo"])}/" aria-label="{html.escape(title(r))}: {answers[state(r)][0]}"><i></i></a>\n'
@@ -261,9 +263,9 @@ def home(items, state, blood, day, report, prose, answers):
     changed = f'<div><h2><a href="releases/{blood}/">What changed with Blood {blood}</a></h2><p class="soft">The projects that stopped passing, the ones that only need an update, and the ones that were fixed.</p></div>\n' if report else ""
     return f"""<noscript><style>#q, .pick, #slip {{ display: none; }}</style></noscript>
 <section class="hero">
-<picture><source media="(max-width: 44rem)" srcset="art/whale-dark-phone.webp"><img src="art/whale-dark-1600.webp" srcset="art/whale-dark-1600.webp 1600w, art/whale-dark-2560.webp 2560w" sizes="max(100vw, 110rem)" width="1600" height="900" alt="" fetchpriority="high"></picture>
+<picture><source media="(max-width: 44rem)" srcset="art/whale-dark-phone.webp"><img src="art/whale-dark-1600.webp" srcset="art/whale-dark-1600.webp 1600w, art/whale-dark-2560.webp 2560w" sizes="max(100vw, min(176vh, 110rem))" width="1600" height="900" alt="" fetchpriority="high"></picture>
 <div class="in top">
-<h1><strong>{passing}</strong> <span>Blood {"project passes" if passing == 1 else "projects pass"} today</span></h1>
+<h1><strong>{passing}</strong> <span>Blood {"project passes" if passing == 1 else "projects pass"} on {blood}</span></h1>
 <div><p>Every week we try <code>blood check</code> on {weekly} projects with the newest Blood release. On {blood}, {passing} on our list pass as published, and {states.count("update")} more pass after an update. We read the code. We don't run it.</p>
 <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name or what it does" aria-label="Search Blood projects"></div>
 </div>
