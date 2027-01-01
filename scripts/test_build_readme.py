@@ -137,7 +137,7 @@ class Test(unittest.TestCase):
             self.assertNotIn("releases/what-breaks/", (self.root / name).read_text(encoding="utf-8"))
 
     def test_a_how_to_page_shows_the_files_as_they_are(self):
-        code = 'let a: Vec<str> = ["<b>", "a \\" b"] // in & out'
+        code = 'let a: Vec<str> = ["<b>", "a \\" b", r#"{"c": 1}"#] // in & out'
         folder = self.root / "how-to/one"
         (folder / "src").mkdir(parents=True)
         (folder / "src/one.blood").write_text(code + "\n", encoding="utf-8")
@@ -149,7 +149,7 @@ class Test(unittest.TestCase):
         row = ("S", "a/b", ".", "pass", "a" * 12, "One.")
         self.assertEqual(0, self.build(row).returncode)
         shown = re.search(r'<pre class="code" id="c2"[^>]*>(.*?)</pre>', self.read("how-to/one/index.html"), re.S)[1]
-        self.assertEqual(code, html.unescape(re.sub(r"</?[biq]>", "", shown)))
+        self.assertEqual(code, html.unescape(re.sub(r"</?(b|i|span)[^>]*>", "", shown)))
         self.assertIn("<code>a&lt;b&gt;</code>", self.read("how-to/one/index.html"))
         self.assertIn("on Blood 0.0.29 on 4 January 2027", self.read("how-to/index.html"))
         self.assertIn("how-to/one/", self.read("sitemap.xml"))

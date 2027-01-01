@@ -75,7 +75,7 @@
     "output": "anomalyco/blood has 35085 stars",
     "notes": [
       "HTTPS needs the `tls.awslc` package, which uses a C library. Blood downloads it the first time you build.",
-      "`filter_status_ok` turns an answer such as 404 into a failure. Without it, you'd try to read the error page as your struct.",
+      "`filter_status_ok` turns an answer such as 404 into a failure. Without it, you'd try to read GitHub's error message as your struct.",
       "The test swaps in `http.Client.Stub`, so it gives the same result with no network.",
       "GitHub refuses requests without a `user-agent`, so `main` adds one to every request."
     ],

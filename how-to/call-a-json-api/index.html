@@ -22,7 +22,8 @@ code, pre { font-family: ui-monospace, Consolas, Menlo, monospace, monospace; }
 pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-height: 1.55; tab-size: 4; }
 .file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; }
 .step { font-weight: 650; }
-.code b { color: #ff8d80; font-weight: 600; } .code i { color: #b79a92; font-style: normal; } .code q { color: #f0cf85; quotes: none; }
+.code b { color: #ff8d80; font-weight: 600; } .code i { color: #b79a92; font-style: normal; } .code .str { color: #f0cf85; }
+#said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 </style>
 </head>
 <body>
@@ -36,16 +37,16 @@ pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-heigh
 <p>The <code>http</code> package uses files, the network and the clock, and Blood wants you to allow each of those. This is the whole <code>package.blood</code>. After writing it, run <code>blood pkg lock</code>.</p>
 <div class="file"><code>package.blood</code><button data-copy="c1" aria-label="Copy package.blood" hidden>Copy</button></div>
 <pre class="code" id="c1" tabindex="0">Package {
-    name: <q>&quot;stars&quot;</q>
-    entry: <q>&quot;stars.main&quot;</q>
+    name: <span class="str">&quot;stars&quot;</span>
+    entry: <span class="str">&quot;stars.main&quot;</span>
     deps: [
-        Dep { name: <q>&quot;http&quot;</q>, source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-        Dep { name: <q>&quot;tls.awslc&quot;</q>, source: .Blood, caps: [.Fs, .Random], allow_ffi: <b>true</b> }
+        Dep { name: <span class="str">&quot;http&quot;</span>, source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: <span class="str">&quot;tls.awslc&quot;</span>, source: .Blood, caps: [.Fs, .Random], allow_ffi: <b>true</b> }
     ]
     grants: [
-        Grant { via: [<q>&quot;http&quot;</q>, <q>&quot;schedule&quot;</q>], source: .Blood, caps: [.Clock] }
-        Grant { via: [<q>&quot;http&quot;</q>, <q>&quot;tls&quot;</q>], source: .Blood, caps: [.Fs] }
-        Grant { via: [<q>&quot;http&quot;</q>, <q>&quot;tls.io&quot;</q>], source: .Blood, caps: [.Fs, .Net] }
+        Grant { via: [<span class="str">&quot;http&quot;</span>, <span class="str">&quot;schedule&quot;</span>], source: .Blood, caps: [.Clock] }
+        Grant { via: [<span class="str">&quot;http&quot;</span>, <span class="str">&quot;tls&quot;</span>], source: .Blood, caps: [.Fs] }
+        Grant { via: [<span class="str">&quot;http&quot;</span>, <span class="str">&quot;tls.io&quot;</span>], source: .Blood, caps: [.Fs, .Net] }
     ]
 }</pre>
 <div class="file"><code>src/stars.blood</code><button data-copy="c2" aria-label="Copy src/stars.blood" hidden>Copy</button></div>
@@ -59,26 +60,26 @@ pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-heigh
 }
 
 <b>pub</b> <b>fn</b> fetch(name: str) -&gt; Repo <b>needs</b> { http.Client } <b>fails</b> { http.ClientError } {
-    http.Client.get(<q>&quot;https://api.github.com/repos/$name&quot;</q>)?.filter_status_ok()?.json&lt;Repo&gt;()?
+    http.Client.get(<span class="str">&quot;https://api.github.com/repos/$name&quot;</span>)?.filter_status_ok()?.json&lt;Repo&gt;()?
 }
 
 <b>pub</b> <b>fn</b> main() <b>fails</b> { http.ClientError, std.sys.IoError } {
     <b>provide</b> {
         http.Client.Host, tls.awslc.Sys, tls.awslc.Live,
-        http.Client.DefaultHeader(<q>&quot;user-agent&quot;</q>, <q>&quot;stars-example&quot;</q>)
+        http.Client.DefaultHeader(<span class="str">&quot;user-agent&quot;</span>, <span class="str">&quot;stars-example&quot;</span>)
     } {
         <b>let</b> args = std.os.args()
         <b>let</b> repo = fetch(args[0])?
-        std.sys.Stdio.write_out(<q>&quot;${repo.full_name} has ${repo.stargazers_count} stars\n&quot;</q>)?
+        std.sys.Stdio.write_out(<span class="str">&quot;${repo.full_name} has ${repo.stargazers_count} stars\n&quot;</span>)?
     }
 }
 
-<b>test</b> <q>&quot;reads the two fields it needs&quot;</q> {
+<b>test</b> <span class="str">&quot;reads the two fields it needs&quot;</span> {
     <b>provide</b> { http.Client.Stub(http.ClientStubConfig.empty()) } {
-        <b>let</b> answer = r#<q>&quot;{&quot;</q>full_name<q>&quot;: &quot;</q>anomalyco/blood<q>&quot;, &quot;</q>private<q>&quot;: false, &quot;</q>stargazers_count<q>&quot;: 7}&quot;</q>#
-        http.ClientStubCtrl.on_get(<q>&quot;/repos/anomalyco/blood&quot;</q>, 200, answer)
-        <b>let</b> repo = fetch(<q>&quot;anomalyco/blood&quot;</q>)?
-        <b>assert</b> repo.full_name == <q>&quot;anomalyco/blood&quot;</q>
+        <b>let</b> answer = <span class="str">r#&quot;{&quot;full_name&quot;: &quot;anomalyco/blood&quot;, &quot;private&quot;: false, &quot;stargazers_count&quot;: 7}&quot;#</span>
+        http.ClientStubCtrl.on_get(<span class="str">&quot;/repos/anomalyco/blood&quot;</span>, 200, answer)
+        <b>let</b> repo = fetch(<span class="str">&quot;anomalyco/blood&quot;</span>)?
+        <b>assert</b> repo.full_name == <span class="str">&quot;anomalyco/blood&quot;</span>
         <b>assert</b> repo.stargazers_count == 7
     }
 }</pre>
@@ -86,7 +87,8 @@ pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-heigh
 </section>
 <section class="card">
 <h2>Run it</h2>
-<pre>blood run -- anomalyco/blood</pre>
+<p>Run these in the folder that has <code>package.blood</code>.</p>
+<pre class="code" tabindex="0">blood run -- anomalyco/blood</pre>
 <p>It prints today&#x27;s number, such as:</p>
 <pre class="code" tabindex="0">anomalyco/blood has 35085 stars</pre>
 <p><code>blood test</code> runs its tests.</p>
@@ -95,7 +97,7 @@ pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-heigh
 <h2>Good to know</h2>
 <ul>
 <li>HTTPS needs the <code>tls.awslc</code> package, which uses a C library. Blood downloads it the first time you build.</li>
-<li><code>filter_status_ok</code> turns an answer such as 404 into a failure. Without it, you&#x27;d try to read the error page as your struct.</li>
+<li><code>filter_status_ok</code> turns an answer such as 404 into a failure. Without it, you&#x27;d try to read GitHub&#x27;s error message as your struct.</li>
 <li>The test swaps in <code>http.Client.Stub</code>, so it gives the same result with no network.</li>
 <li>GitHub refuses requests without a <code>user-agent</code>, so <code>main</code> adds one to every request.</li>
 </ul>
@@ -109,6 +111,7 @@ pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-heigh
 <li><a href="https://github.com/sithtoast/bloodamp">sithtoast/bloodamp</a>: a media player for the terminal.</li>
 </ul>
 </section>
+<p id="said" role="status"></p>
 <section class="card">
 <h2>More how-tos</h2>
 <ul>
@@ -122,9 +125,10 @@ pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-heigh
 for (const button of document.querySelectorAll('button[data-copy]')) {
   button.hidden = !navigator.clipboard;
   button.onclick = async () => {
-    try { await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent); button.textContent = 'Copied'; }
-    catch { button.textContent = 'Select the code to copy it'; }
-    setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+    const said = document.getElementById('said');
+    try { await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent + '\n'); button.textContent = said.textContent = 'Copied'; }
+    catch { button.textContent = said.textContent = 'Select the code to copy it'; }
+    setTimeout(() => { button.textContent = 'Copy'; said.textContent = ''; }, 2000);
   };
 }
 </script>

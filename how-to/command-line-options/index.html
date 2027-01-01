@@ -22,7 +22,8 @@ code, pre { font-family: ui-monospace, Consolas, Menlo, monospace, monospace; }
 pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-height: 1.55; tab-size: 4; }
 .file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; }
 .step { font-weight: 650; }
-.code b { color: #ff8d80; font-weight: 600; } .code i { color: #b79a92; font-style: normal; } .code q { color: #f0cf85; quotes: none; }
+.code b { color: #ff8d80; font-weight: 600; } .code i { color: #b79a92; font-style: normal; } .code .str { color: #f0cf85; }
+#said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 </style>
 </head>
 <body>
@@ -35,18 +36,18 @@ pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-heigh
 <h2>The program</h2>
 <p>This is the whole <code>package.blood</code>.</p>
 <div class="file"><code>package.blood</code><button data-copy="c1" aria-label="Copy package.blood" hidden>Copy</button></div>
-<pre class="code" id="c1" tabindex="0">Package { name: <q>&quot;tally&quot;</q>, entry: <q>&quot;tally.main&quot;</q> }</pre>
+<pre class="code" id="c1" tabindex="0">Package { name: <span class="str">&quot;tally&quot;</span>, entry: <span class="str">&quot;tally.main&quot;</span> }</pre>
 <div class="file"><code>src/tally.blood</code><button data-copy="c2" aria-label="Copy src/tally.blood" hidden>Copy</button></div>
 <pre class="code" id="c2" tabindex="0"><i>/// Counts lines that contain some text, with an option to ignore case.</i>
 <b>namespace</b> tally
 
 <b>@derive</b>(cli.Command)
 <b>pub</b> <b>struct</b> Tally {
-    <b>@cli.Command</b>(short: <q>&quot;i&quot;</q>, help: <q>&quot;Ignore upper and lower case&quot;</q>)
+    <b>@cli.Command</b>(short: <span class="str">&quot;i&quot;</span>, help: <span class="str">&quot;Ignore upper and lower case&quot;</span>)
     ignore_case: bool,
-    <b>@cli.Command</b>(positional: <b>true</b>, help: <q>&quot;Text to look for&quot;</q>)
+    <b>@cli.Command</b>(positional: <b>true</b>, help: <span class="str">&quot;Text to look for&quot;</span>)
     text: str,
-    <b>@cli.Command</b>(positional: <b>true</b>, help: <q>&quot;Files to read&quot;</q>)
+    <b>@cli.Command</b>(positional: <b>true</b>, help: <span class="str">&quot;Files to read&quot;</span>)
     files: Vec&lt;str&gt;,
 }
 
@@ -65,7 +66,7 @@ pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-heigh
         <b>let</b> args = cli.parse&lt;Tally&gt;(std.os.args())?
         <b>for</b> file <b>in</b> args.files {
             <b>let</b> n = count(std.sys.Fs.read_text(file)?, args.text, args.ignore_case)
-            std.sys.Stdio.write_out(<q>&quot;$n $file\n&quot;</q>)?
+            std.sys.Stdio.write_out(<span class="str">&quot;$n $file\n&quot;</span>)?
         }
         0
     } <b>catch</b> {
@@ -75,29 +76,30 @@ pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-heigh
     }
 }
 
-<b>test</b> <q>&quot;counts lines, not words&quot;</q> {
-    <b>assert</b> count(<q>&quot;red red\nRed\nblue\n&quot;</q>, <q>&quot;red&quot;</q>, <b>false</b>) == 1
-    <b>assert</b> count(<q>&quot;red red\nRed\nblue\n&quot;</q>, <q>&quot;red&quot;</q>, <b>true</b>) == 2
+<b>test</b> <span class="str">&quot;counts lines, not words&quot;</span> {
+    <b>assert</b> count(<span class="str">&quot;red red\nRed\nblue\n&quot;</span>, <span class="str">&quot;red&quot;</span>, <b>false</b>) == 1
+    <b>assert</b> count(<span class="str">&quot;red red\nRed\nblue\n&quot;</span>, <span class="str">&quot;red&quot;</span>, <b>true</b>) == 2
 }
 
-<b>test</b> <q>&quot;reads options and files&quot;</q> {
-    <b>let</b> args = cli.parse&lt;Tally&gt;([<q>&quot;-i&quot;</q>, <q>&quot;red&quot;</q>, <q>&quot;a.txt&quot;</q>, <q>&quot;b.txt&quot;</q>])?
+<b>test</b> <span class="str">&quot;reads options and files&quot;</span> {
+    <b>let</b> args = cli.parse&lt;Tally&gt;([<span class="str">&quot;-i&quot;</span>, <span class="str">&quot;red&quot;</span>, <span class="str">&quot;a.txt&quot;</span>, <span class="str">&quot;b.txt&quot;</span>])?
     <b>assert</b> args.ignore_case
-    <b>assert</b> args.text == <q>&quot;red&quot;</q>
+    <b>assert</b> args.text == <span class="str">&quot;red&quot;</span>
     <b>assert</b> args.files.len() == 2
 }</pre>
 <p><a href="https://github.com/conorbronsdon/awesome-blood/tree/main/how-to/command-line-options">All the files on GitHub</a></p>
 </section>
 <section class="card">
 <h2>Run it</h2>
+<p>Run these in the folder that has <code>package.blood</code>.</p>
 <p>With this <code>app.log</code>:</p>
-<pre>Error: disk full
+<pre class="code" tabindex="0">Error: disk full
 ok
 error: retrying</pre>
-<pre>blood run -- -i error app.log</pre>
+<pre class="code" tabindex="0">blood run -- -i error app.log</pre>
 <p>It prints:</p>
 <pre class="code" tabindex="0">2 app.log</pre>
-<pre>blood run -- --help</pre>
+<pre class="code" tabindex="0">blood run -- --help</pre>
 <p>It prints:</p>
 <pre class="code" tabindex="0">Usage: tally [OPTIONS] &lt;TEXT&gt; [FILES]...
 
@@ -127,6 +129,7 @@ Options:
 <li><a href="https://github.com/lestercrafton/blood-preflight">lestercrafton/blood-preflight</a>: finds code that breaks between Blood releases.</li>
 </ul>
 </section>
+<p id="said" role="status"></p>
 <section class="card">
 <h2>More how-tos</h2>
 <ul>
@@ -140,9 +143,10 @@ Options:
 for (const button of document.querySelectorAll('button[data-copy]')) {
   button.hidden = !navigator.clipboard;
   button.onclick = async () => {
-    try { await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent); button.textContent = 'Copied'; }
-    catch { button.textContent = 'Select the code to copy it'; }
-    setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+    const said = document.getElementById('said');
+    try { await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent + '\n'); button.textContent = said.textContent = 'Copied'; }
+    catch { button.textContent = said.textContent = 'Select the code to copy it'; }
+    setTimeout(() => { button.textContent = 'Copy'; said.textContent = ''; }, 2000);
   };
 }
 </script>

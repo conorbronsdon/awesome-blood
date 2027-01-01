@@ -22,7 +22,8 @@ code, pre { font-family: ui-monospace, Consolas, Menlo, monospace, monospace; }
 pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-height: 1.55; tab-size: 4; }
 .file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; }
 .step { font-weight: 650; }
-.code b { color: #ff8d80; font-weight: 600; } .code i { color: #b79a92; font-style: normal; } .code q { color: #f0cf85; quotes: none; }
+.code b { color: #ff8d80; font-weight: 600; } .code i { color: #b79a92; font-style: normal; } .code .str { color: #f0cf85; }
+#said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 </style>
 </head>
 <body>
@@ -36,9 +37,9 @@ pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-heigh
 <p>This is the whole <code>package.blood</code>. After writing it, run <code>blood pkg lock</code>.</p>
 <div class="file"><code>package.blood</code><button data-copy="c1" aria-label="Copy package.blood" hidden>Copy</button></div>
 <pre class="code" id="c1" tabindex="0">Package {
-    name: <q>&quot;totals&quot;</q>
-    entry: <q>&quot;totals.main&quot;</q>
-    deps: [Dep { name: <q>&quot;csv&quot;</q>, source: .Blood, caps: [] }]
+    name: <span class="str">&quot;totals&quot;</span>
+    entry: <span class="str">&quot;totals.main&quot;</span>
+    deps: [Dep { name: <span class="str">&quot;csv&quot;</span>, source: .Blood, caps: [] }]
 }</pre>
 <div class="file"><code>src/totals.blood</code><button data-copy="c2" aria-label="Copy src/totals.blood" hidden>Copy</button></div>
 <pre class="code" id="c2" tabindex="0"><i>/// Adds up one column of a CSV file for each value in another column.</i>
@@ -82,22 +83,22 @@ pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-heigh
         <b>let</b> totals = sum_by(data, args[1], args[2])?
         <b>for</b> name <b>in</b> totals.keys_view() {
             <b>let</b> total = totals.get(name) ?? 0
-            std.sys.Stdio.write_out(<q>&quot;$name $total\n&quot;</q>)?
+            std.sys.Stdio.write_out(<span class="str">&quot;$name $total\n&quot;</span>)?
         }
     }
 }
 
-<b>test</b> <q>&quot;commas and quotes inside a field&quot;</q> {
-    <b>let</b> data = std.bytes.of_str(<q>&quot;who,amount\n\&quot;Lee, Ann\&quot;,5\nBo,2\n\&quot;Lee, Ann\&quot;,-1\n&quot;</q>)
-    <b>let</b> totals = sum_by(data, <q>&quot;who&quot;</q>, <q>&quot;amount&quot;</q>)?
-    <b>assert</b> totals.get(<q>&quot;Lee, Ann&quot;</q>)? == 4
-    <b>assert</b> totals.get(<q>&quot;Bo&quot;</q>)? == 2
+<b>test</b> <span class="str">&quot;commas and quotes inside a field&quot;</span> {
+    <b>let</b> data = std.bytes.of_str(<span class="str">&quot;who,amount\n\&quot;Lee, Ann\&quot;,5\nBo,2\n\&quot;Lee, Ann\&quot;,-1\n&quot;</span>)
+    <b>let</b> totals = sum_by(data, <span class="str">&quot;who&quot;</span>, <span class="str">&quot;amount&quot;</span>)?
+    <b>assert</b> totals.get(<span class="str">&quot;Lee, Ann&quot;</span>)? == 4
+    <b>assert</b> totals.get(<span class="str">&quot;Bo&quot;</span>)? == 2
 }
 
-<b>test</b> <q>&quot;a column that isn&#x27;t there&quot;</q> {
-    <b>let</b> data = std.bytes.of_str(<q>&quot;who,amount\nBo,2\n&quot;</q>)
+<b>test</b> <span class="str">&quot;a column that isn&#x27;t there&quot;</span> {
+    <b>let</b> data = std.bytes.of_str(<span class="str">&quot;who,amount\nBo,2\n&quot;</span>)
     <b>let</b> missing = <b>try</b> {
-        sum_by(data, <q>&quot;who&quot;</q>, <q>&quot;price&quot;</q>)?
+        sum_by(data, <span class="str">&quot;who&quot;</span>, <span class="str">&quot;price&quot;</span>)?
         <b>false</b>
     } <b>catch</b> {
         NoColumn { .. } =&gt; <b>true</b>,
@@ -109,12 +110,13 @@ pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-heigh
 </section>
 <section class="card">
 <h2>Run it</h2>
+<p>Run these in the folder that has <code>package.blood</code>.</p>
 <p>With this <code>sales.csv</code>:</p>
-<pre>region,item,amount
+<pre class="code" tabindex="0">region,item,amount
 north,&quot;Tea, green&quot;,12
 south,Coffee,30
 north,Coffee,8</pre>
-<pre>blood run -- sales.csv region amount</pre>
+<pre class="code" tabindex="0">blood run -- sales.csv region amount</pre>
 <p>It prints:</p>
 <pre class="code" tabindex="0">north 20
 south 30</pre>
@@ -136,6 +138,7 @@ south 30</pre>
 <li><a href="https://github.com/Zhang-JiahangH/blood-csv-lab">Zhang-JiahangH/blood-csv-lab</a>: turns CSV into JSON in the browser or the terminal.</li>
 </ul>
 </section>
+<p id="said" role="status"></p>
 <section class="card">
 <h2>More how-tos</h2>
 <ul>
@@ -149,9 +152,10 @@ south 30</pre>
 for (const button of document.querySelectorAll('button[data-copy]')) {
   button.hidden = !navigator.clipboard;
   button.onclick = async () => {
-    try { await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent); button.textContent = 'Copied'; }
-    catch { button.textContent = 'Select the code to copy it'; }
-    setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+    const said = document.getElementById('said');
+    try { await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent + '\n'); button.textContent = said.textContent = 'Copied'; }
+    catch { button.textContent = said.textContent = 'Select the code to copy it'; }
+    setTimeout(() => { button.textContent = 'Copy'; said.textContent = ''; }, 2000);
   };
 }
 </script>
