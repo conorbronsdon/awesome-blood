@@ -187,7 +187,7 @@ def pages(items):
 <p>{prose(r["description"])}</p>
 <p class="links"><a href="https://github.com/{repo}">{repo} on GitHub</a><a id="map" href="../../../map/">The whale map</a><span id="stars" class="soft"></span></p>
 <section class="card">
-<h2>Does it work on Blood {blood}?</h2>
+<h2>Does it pass on Blood {blood}?</h2>
 <div class="verdict">{tube(state)}<p class="answer">{short}</p></div>
 <p>{long}{commit}</p>
 <p class="soft">{note} Every project with a result is tried again each week. The last full check was on {day}, and newer entries were checked when they were added.</p>
@@ -204,13 +204,13 @@ def pages(items):
             body += f'<section class="card">\n<h2>More in {html.escape(r["section"])}</h2>\n<ul>\n{others}</ul>\n</section>\n'
         where = f"projects/{r['repo']}/"
         about = f"{re.sub('[*`]', '', r['description'])} Blood {blood}: {BADGES[state][0]}."
-        out[ROOT / where / "index.html"] = page(where, f"{name}: does it work on Blood {blood}?", about, body, STARS, r["repo"])
+        out[ROOT / where / "index.html"] = page(where, f"{name}: does it pass on Blood {blood}?", about, body, STARS, r["repo"])
 
     releases = release_report.pages(ROOT, {r["repo"]: r["package"] for r in items}, page)
     out |= releases
     report = ROOT / f"releases/{blood}/index.html" in releases
     states = [result(r, info) for r in items]
-    body = f"""<h1>Which Blood projects work on {blood}?</h1>
+    body = f"""<h1>Which Blood projects pass on {blood}?</h1>
 <p>{states.count("pass")} of the {len(items)} Blood projects on our list pass <code>blood check</code> as published, and {states.count("update")} more pass after <code>blood pkg update</code>. {states.count("older")} don't pass on Linux, and {states.count("untested")} have no result.</p>
 <p class="soft">Every project with a result is tried again each week. The last full check was on {day}, and newer entries were checked when they were added. The check reads the code for errors. It says nothing about security or quality, and we may not have run a project.</p>
 """
@@ -222,7 +222,7 @@ def pages(items):
             if r["section"] == section:
                 body += f'<li>{tube(result(r, info))}<div><a href="{html.escape(r["repo"])}/">{html.escape(r["repo"].split("/")[1])}</a>: {ANSWERS[result(r, info)][0].lower()}. <span class="soft">{prose(r["description"])}</span></div></li>\n'
         body += "</ul>\n</section>\n"
-    out[ROOT / "projects/index.html"] = page("projects/", f"Which Blood projects work on {blood}?", f"Compile results for {len(items)} projects written in the Blood programming language, tried again every week on the current release.", body)
+    out[ROOT / "projects/index.html"] = page("projects/", f"Which Blood projects pass on {blood}?", f"Compile results for {len(items)} projects written in the Blood programming language, tried again every week on the current release.", body)
     out |= site_pages.pages(ROOT, items, lambda r: result(r, info), info, day, report, page, prose, ANSWERS, SITE)
     links = ["", "map/", "stats/", "projects/", "agents/", *(f"{p.parent.relative_to(ROOT).as_posix()}/" for p in releases), *(f"projects/{r['repo']}/" for r in items)]
     out[ROOT / "sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

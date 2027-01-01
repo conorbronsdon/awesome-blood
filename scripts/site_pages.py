@@ -62,7 +62,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .rack .t:focus-visible { outline-offset: 5px; }
 .rack .off { opacity: .14; }
 .slip { position: sticky; top: 1rem; display: grid; gap: .5rem; padding: 1.3rem 1.4rem 1.4rem; border-radius: .7rem; background: var(--ink); color: #240d12; }
-.slip h3 { font-weight: 880; font-stretch: 66%; font-size: 2.7rem; line-height: .95; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.slip h3 { font-weight: 880; font-stretch: 66%; word-spacing: .1em; font-size: 2.7rem; line-height: .95; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .slip .said { font-weight: 800; font-size: 1.2rem; }
 .slip a { color: #9b0a1d; font-weight: 700; }
 .slip a:hover { color: #240d12; }
@@ -70,7 +70,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .slip button { display: none; }
 
 .names { padding-top: 3.5rem; }
-.names h2, .more h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 880; font-stretch: 66%; line-height: 1; }
+.names h2, .more h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: 1; }
 .names > .soft { max-width: 46rem; margin-top: .7rem; }
 .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.5rem; margin: 1.1rem 0 1.4rem; padding: 0; list-style: none; }
 .list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; padding-block: .8rem; border-top: 1px solid var(--line); }
@@ -226,8 +226,12 @@ def home(items, state, blood, day, report, prose, answers):
         rows += (f'<li data-repo="{repo}" data-result="{s}" data-kind="{html.escape(r["section"])}"><span class="t small {s}" aria-hidden="true"><i></i></span>'
                  f'<a href="projects/{repo}/">{html.escape(r["repo"].split("/")[1])}</a><span class="mark">{answers[s][0]}</span><p class="soft">{prose(r["description"])}</p><span class="stars soft"></span></li>\n')
     sections = list(dict.fromkeys(r["section"] for r in items))
-    for i, section in enumerate(sections):
-        cap = CAPS[i % len(CAPS)]
+    size = {s: sum(r["section"] == s for r in items) for s in sections}
+    small = [s for s in sections if size[s] < 6]
+    shelves = [s for s in sections if s not in small]
+    beside = min(shelves, key=size.get, default="")  # Small groups go next to the shortest other one, where there's room.
+    for section in [x for s in shelves for x in ([s] + small if s == beside else [s])] or sections:
+        cap = CAPS[sections.index(section) % len(CAPS)]
         rack += f'<section><h3>{html.escape(section)}</h3><div>\n'
         for r in ranked:
             if r["section"] == section:

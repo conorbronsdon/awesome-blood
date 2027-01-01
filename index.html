@@ -61,7 +61,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .rack .t:focus-visible { outline-offset: 5px; }
 .rack .off { opacity: .14; }
 .slip { position: sticky; top: 1rem; display: grid; gap: .5rem; padding: 1.3rem 1.4rem 1.4rem; border-radius: .7rem; background: var(--ink); color: #240d12; }
-.slip h3 { font-weight: 880; font-stretch: 66%; font-size: 2.7rem; line-height: .95; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.slip h3 { font-weight: 880; font-stretch: 66%; word-spacing: .1em; font-size: 2.7rem; line-height: .95; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .slip .said { font-weight: 800; font-size: 1.2rem; }
 .slip a { color: #9b0a1d; font-weight: 700; }
 .slip a:hover { color: #240d12; }
@@ -69,7 +69,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .slip button { display: none; }
 
 .names { padding-top: 3.5rem; }
-.names h2, .more h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 880; font-stretch: 66%; line-height: 1; }
+.names h2, .more h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: 1; }
 .names > .soft { max-width: 46rem; margin-top: .7rem; }
 .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.5rem; margin: 1.1rem 0 1.4rem; padding: 0; list-style: none; }
 .list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; padding-block: .8rem; border-top: 1px solid var(--line); }
@@ -231,6 +231,10 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <a class="t older" style="--cap:#3aa56c" href="projects/m7b-io/snav/" aria-label="snav: Doesn't pass"><i></i></a>
 <a class="t untested" style="--cap:#3aa56c" href="projects/anomalyco/blood-benchmarks/" aria-label="blood-benchmarks: Not checked"><i></i></a>
 </div></section>
+<section><h3>Learning</h3><div>
+<a class="t pass" style="--cap:#e27aa0" href="projects/vixhal-baraiya/microgpt-blood/" aria-label="microgpt-blood: Passes"><i></i></a>
+<a class="t older" style="--cap:#e27aa0" href="projects/quiet-ghost/learn-blood/" aria-label="learn-blood: Doesn't pass"><i></i></a>
+</div></section>
 <section><h3>Libraries and apps</h3><div>
 <a class="t pass" style="--cap:#8d9299" href="projects/orhun/batatui/" aria-label="batatui: Passes"><i></i></a>
 <a class="t pass" style="--cap:#8d9299" href="projects/anomalyco/blood-web/" aria-label="blood-web: Passes"><i></i></a>
@@ -279,10 +283,6 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <a class="t older" style="--cap:#8d9299" href="projects/culpritsql/blood-mssql/" aria-label="blood-mssql: Doesn't pass"><i></i></a>
 <a class="t older" style="--cap:#8d9299" href="projects/sogik/blodo/" aria-label="blodo: Doesn't pass"><i></i></a>
 <a class="t untested" style="--cap:#8d9299" href="projects/anomalyco/switchblade/" aria-label="switchblade: Not checked"><i></i></a>
-</div></section>
-<section><h3>Learning</h3><div>
-<a class="t pass" style="--cap:#e27aa0" href="projects/vixhal-baraiya/microgpt-blood/" aria-label="microgpt-blood: Passes"><i></i></a>
-<a class="t older" style="--cap:#e27aa0" href="projects/quiet-ghost/learn-blood/" aria-label="learn-blood: Doesn't pass"><i></i></a>
 </div></section>
 </div><aside id="slip" class="slip" aria-label="The project you picked" hidden></aside></div>
 </section>

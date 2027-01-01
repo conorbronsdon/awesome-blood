@@ -64,7 +64,7 @@ class Test(unittest.TestCase):
         for repo, answer, badge in (("a/pass", "Passes", "passes check"), ("a/update", "Passes after an update", "passes after update"), ("a/older", "Doesn't pass", "doesn't pass"),
                                     ("a/untested", "Not checked", "not checked"), ("a/silent", "Not checked", "not checked")):
             self.assertIn(f'<p class="answer">{answer}</p>', self.page(repo))
-            self.assertIn("Does it work on Blood 0.0.29?", self.page(repo))
+            self.assertIn("Does it pass on Blood 0.0.29?", self.page(repo))
             self.assertIn(f"Blood 0.0.29: {badge}", (self.root / f"badges/{repo}.svg").read_text(encoding="utf-8"))
         self.assertNotIn("We checked", self.page("a/silent"))
         self.assertIn("The package we check is in <code>cmd/tool</code>.", self.page("a/silent"))

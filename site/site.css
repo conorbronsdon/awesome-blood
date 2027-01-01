@@ -12,8 +12,8 @@ body { margin: 0; line-height: 1.5; overflow-x: clip; background: radial-gradien
 nav, main, footer { width: min(100% - 2.5rem, 60rem); margin-inline: auto; }
 main { padding-bottom: 4rem; }
 h1, h2, h3, p, ul { margin: 0; }
-h1 { font-weight: 900; font-stretch: 62%; font-size: clamp(2.9rem, 8vw, 5.4rem); letter-spacing: -.02em; line-height: .92; overflow-wrap: anywhere; text-wrap: balance; }
-h2 { font-weight: 800; font-stretch: 75%; font-size: 1.55rem; line-height: 1.15; }
+h1 { font-weight: 900; font-stretch: 62%; font-size: clamp(2.9rem, 8vw, 5.4rem); letter-spacing: -.02em; word-spacing: .12em; line-height: .92; overflow-wrap: anywhere; text-wrap: balance; }
+h2 { font-weight: 800; font-stretch: 75%; word-spacing: .06em; font-size: 1.55rem; line-height: 1.15; }
 a { color: var(--link); text-underline-offset: .18em; }
 a:hover { color: var(--ink); }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: .2rem; }
@@ -34,7 +34,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 h1 + p { font-size: 1.15rem; max-width: 46rem; margin-top: .4rem; }
 .card { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; padding: 1.4rem 1.5rem 1.5rem; border-radius: .7rem; background: var(--card); min-width: 0; }
 .soft { color: var(--soft); font-size: .95rem; }
-.answer { font-weight: 850; font-stretch: 70%; font-size: clamp(2rem, 6vw, 3rem); line-height: 1; letter-spacing: -.01em; }
+.answer { font-weight: 850; font-stretch: 70%; font-size: clamp(2rem, 6vw, 3rem); line-height: 1; letter-spacing: -.01em; word-spacing: .1em; }
 .verdict { display: flex; align-items: center; gap: 1.1rem; }
 pre { margin: 0; padding: .9rem 1rem; border-radius: .5rem; background: var(--deep); white-space: pre-wrap; overflow-wrap: anywhere; font-size: .88rem; }
 ul { padding-left: 1.2rem; }
