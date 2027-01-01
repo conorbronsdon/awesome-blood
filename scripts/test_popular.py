@@ -72,7 +72,7 @@ class Popular(unittest.TestCase):
             path.write_text(path.read_text() + (line and line + "\n"))
         for name, text in (errors or {}).items():
             self.put(f"checked/{name}", text)
-        args = self.put("chosen", "".join("\t".join([*c, str([r for r, _ in results].index(c[0]) % 3) if c[0] in dict(results) else "0"]) + "\n" for c in chosen)), self.tmp / "checked", self.put("listed", ours + "\n"), version, "2027-01-04"
+        args = self.put("chosen", "".join("\t".join([*c, str([r for r, _ in results].index(c[0]) % 3) if c[0] in dict(results) else "0"]) + "\n" for c in chosen)), self.tmp / "checked", self.put("listed", ours + "\n"), self.tmp / "checked/checked-list", version, "2027-01-04"
         out, self.said = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(self.said):
             popular.apply(*map(str, args))
@@ -94,7 +94,8 @@ class Popular(unittest.TestCase):
         self.assertEqual([("untested", None, None), ("fork", None, None), ("list", None, None)], [self.rows[r] for r in ("b/slow", "c/fork", "c/list")])
         self.assertIn("8 pass, 0 pass after a package update, 1 don't pass, 3 have no package to check and 1 gave no answer", said)
         self.assertNotIn("b/old", said)
-        self.assertEqual("", self.apply(self.good(), [(r, "check") for r in self.rows if r[0] == "a"]) and "")
+        self.assertIn("8 pass", self.apply(self.good()))
+        self.assertEqual({f"a/p{n}" for n in range(8)}, set(self.rows))
 
     def test_the_same_results_change_nothing(self):
         self.apply(self.good())
@@ -123,8 +124,33 @@ class Popular(unittest.TestCase):
             self.assertIn("checked-0: unexpected result line", self.said.getvalue())
 
     def test_one_that_joined_our_list_is_left_out(self):
-        self.apply(self.good(), [(r, "check") for r, _ in self.good()] + [("our/One", "check")])
-        self.assertNotIn("our/One", self.rows)
+        self.apply([("our/One", f"our/One {NEW} pass .")] + self.good())
+        self.assertEqual({f"a/p{n}" for n in range(8)}, set(self.rows))
+        self.assertEqual({("pass", NEW, ".")}, set(self.rows.values()))
+
+    def test_the_results_of_a_single_job_have_no_folder_of_their_own(self):
+        with mock.patch.object(shutil, "rmtree"):
+            self.put("checked/results", "".join(line + "\n" for _, line in self.good(("b/old", f"b/old {NEW} older ."))))
+            self.put("checked/errors/b__old.txt", "text")
+            self.apply([], [(r, "check") for r, _ in self.good()] + [("b/old", "check")])
+        self.assertEqual(("pass", NEW, "."), self.rows["a/p7"])
+        self.assertEqual("text", self.errors["b/old"]["message"])
+
+    def test_forks_alone_are_recorded(self):
+        self.apply([], [("c/fork", "fork")])
+        self.assertEqual({"c/fork": ("fork", None, None)}, self.rows)
+
+    def test_it_reads_no_links_from_a_job(self):
+        place = self.tmp / "job"
+        self.put("job/results", f"a/p0 {NEW} pass .\n")
+        self.put("job/errors/a__p0.txt", "text")
+        try:
+            (self.tmp / "other").symlink_to(place, target_is_directory=True)
+            (self.tmp / "link").symlink_to(place / "results")
+        except OSError:
+            self.skipTest("no links here")
+        self.assertEqual(({"a/p0"}, "text"), (set(popular.read_results(place / "results", {"a/p0"})), popular.message(place / "errors/a__p0.txt")))
+        self.assertEqual(({}, {}, ""), (popular.read_results(self.tmp / "other/results", {"a/p0"}), popular.read_results(self.tmp / "link", {"a/p0"}), popular.message(self.tmp / "other/errors/a__p0.txt")))
 
     def test_messages_are_kept_for_failures_and_cleaned(self):
         nasty = "\x1b[31mapp.blood(3:4)\x1b[0m Error: no \u202ename\u200b\x07 @someone\r\n\x1b]8;;https://x.example\x07link\x1b]8;;\x07\n/tmp/tmp.Ab12/b__old/src/x.blood bad\n"

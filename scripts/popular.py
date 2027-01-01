@@ -7,10 +7,11 @@ out of projects.tsv, and get no badge and no page.
 Usage: popular.py due VERSION                                say if VERSION is newer than our results, and not waiting for a person
        popular.py select                                     print each project, what to do with it and in which job (needs GH_TOKEN)
        popular.py folder DIR                                 print the folder of DIR to check, or nothing if it has no package
-       popular.py apply CHOSEN CHECKED LISTED VERSION DATE   record the results, and print a summary if they changed
+       popular.py apply CHOSEN CHECKED LISTED MESSAGES VERSION DATE
+                                                             record the results, and print a summary if they changed
 
-CHOSEN is the output of select. CHECKED has a folder for each job that ran check.sh: checked-list for our list, and checked-0,
-checked-1 and so on for the rest, each with an errors folder and, except for our list, its results. LISTED is the results of our list.
+CHOSEN is the output of select. CHECKED has a folder for each job that ran check.sh: checked-0, checked-1 and so on, each with
+its results and an errors folder. LISTED is the results of our own list, and MESSAGES has the errors folder that came with them.
 It writes:
   popular.json                     the newest result of each project
   popular/releases/VERSION.json    what each did on that release and the one before, as release_report.py does for our list
@@ -103,10 +104,15 @@ def folder(top):
     return min(found)[-1] if found else None
 
 
+def plain(path):
+    """Whether it's a file, without a link anywhere on the way. What we read came from another job."""
+    return path.is_file() and path.resolve() == path.absolute()
+
+
 def read_results(path, expected):
     """What a job found for its projects. A file with any line that doesn't belong there isn't used at all."""
     found = {}
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > 1 << 20:
+    if not plain(path) or path.stat().st_size > 1 << 20:
         return found
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         match = re.fullmatch(r"(\S+) ([0-9a-f]{12}|-) ([a-z-]+)(?: (\S+))?", line, re.ASCII)
@@ -121,7 +127,7 @@ def read_results(path, expected):
 
 def message(path):
     """The start of a compiler message as plain text, without colors, invisible characters or the folder it ran in."""
-    if path.is_symlink() or not path.is_file():
+    if not plain(path):
         return ""
     with path.open("rb") as file:
         text = file.read(20000).decode("utf-8", "replace")
@@ -149,18 +155,20 @@ def write(name, head, key, rows):
     return changed
 
 
-def apply(chosen, checked, results, version, date):
+def apply(chosen, checked, results, messages, version, date):
     chosen = [line.split("\t") for line in Path(chosen).read_text(encoding="utf-8").splitlines()]
-    checked, ours = Path(checked), listed()
+    checked, messages, ours = Path(checked).resolve(), Path(messages).resolve(), listed()
     jobs_of = {repo: job for repo, what, job in chosen if what == "check"}
+    joined = {repo for repo, _, _ in chosen if repo.lower() in ours}
     chosen = [(repo, what) for repo, what, _ in chosen if repo.lower() not in ours]  # It can have joined our list since
     before = load("popular.json", {"blood": None, "projects": []})
     had = {r["repo"]: r for r in before["projects"]} if before["blood"] == version else {}
     found, jobs = {}, {}
     for job in sorted(set(jobs_of.values())):
-        place = checked / f"checked-{job}"
-        new = read_results(place / "results", {repo for repo, what in chosen if jobs_of.get(repo) == job})
-        found.update(new)
+        # actions/download-artifact leaves out the folder if only one job sent something
+        place = checked / f"checked-{job}" if not (checked / "results").exists() else checked
+        new = read_results(place / "results", {repo for repo in jobs_of if jobs_of[repo] == job})
+        found.update((repo, got) for repo, got in new.items() if repo not in joined)
         jobs.update(dict.fromkeys(new, place))
     rows, silent = [], 0
     for repo, what in sorted(chosen, key=lambda c: c[0].lower()):
@@ -170,7 +178,7 @@ def apply(chosen, checked, results, version, date):
             got = had[repo] if had.get(repo, {}).get("result") in FOUND else {"result": "untested", "commit": None, "package": None}
         rows.append({"repo": repo, "result": got["result"], "commit": got["commit"], "package": got["package"]})
     tried = sum(what == "check" for _, what in chosen)
-    fresh = bool(tried) and silent * 4 <= tried
+    fresh = bool(chosen) and silent * 4 <= tried
     if not fresh:
         print(f"{silent} of {tried} popular projects gave no answer, so their results stay as they were", file=sys.stderr)
         rows = before["projects"]
@@ -180,7 +188,7 @@ def apply(chosen, checked, results, version, date):
     for line in Path(results).read_text(encoding="utf-8").splitlines():
         repo, commit, status = line.split(" ")
         if repo.lower() in ours and status == "older":
-            found[repo], jobs[repo] = {"result": status, "commit": commit}, checked / "checked-list"
+            found[repo], jobs[repo] = {"result": status, "commit": commit}, messages
     name = f"errors/{version}.json"
     failing = {r["repo"] for r in rows if r["result"] == "older"} | {r[1] for r in ours.values() if r[3] == "older"}
     errors = {r["repo"]: r for r in load(name, {"projects": []})["projects"] if r["repo"] in failing}
