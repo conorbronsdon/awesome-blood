@@ -132,3 +132,4 @@ Learning	quiet-ghost/learn-blood	runner	older	a424ced415d7	Learn Blood by fixing
 Learning	vixhal-baraiya/microgpt-blood	.	pass	4047c5838a7f	A tiny GPT, trained and run with no dependencies. Short enough to read.
 Porting and developer tools	shramanb113/tfscan-blood	.	pass	e97aa81047eb	Scans AWS Terraform with 375 checks ported from checkov, and its capability list keeps it off the network.
 Porting and developer tools	wes/bloodbank	crawler	update	76de34b47ea6	Indexes every public Blood package manifest on GitHub and serves a searchable site with capability badges and generated API docs.
+Agents and browsers	Archee-Studio/cadaver	app	untested	-	Headless CAD CLI for agents that reads, edits, converts and renders DWG and DXF files.
