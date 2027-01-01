@@ -207,7 +207,7 @@ function line(p) {
 // `keep` leaves the chosen project in place, for changes that the reader didn't ask for.
 function show(keep) {
   const words = $('q').value.toLowerCase().split(/\\s+/).filter(Boolean), kind = $('kind').value, shares = new Set(boxes.filter(box => box.checked).map(box => box.value));
-  const near = projects.filter(p => (!boxes.length || shares.has(amount(p.share))) && (!$('listed').checked || p.listed) && (!$('new').checked || p.new) && (!kind || p.kind === kind) && words.every(word => p.words.includes(word)));
+  const near = projects.filter(p => (!boxes.length || shares.has(amount(p.share)) || (p.listed && shares.has('most'))) && (!$('listed').checked || p.listed) && (!$('new').checked || p.new) && (!kind || p.kind === kind) && words.every(word => p.words.includes(word)));
   const hits = result ? near.filter(p => p.result === result) : near, found = new Set(hits);
   for (const key of keys) {
     key.setAttribute('aria-pressed', String(key.value === result));
@@ -244,9 +244,7 @@ const rest = Promise.all([get('projects.txt'), boxes.length ? get('partly.txt') 
     const kind = regions[region];
     projects.push({ n, repo, kind, stars: Number(stars), share, result: 'untested', listed: '', new: Number(hours) > Number(list.dataset.since) ? '1' : '', about, words: `${repo} ${about}`.toLowerCase() });
   });
-  // Those with a tube come first already, in the same order.
-  const tubed = known.size, others = projects.splice(tubed).sort((a, b) => b.stars - a.stars);
-  for (const p of others) projects.push(p);
+  projects.sort((a, b) => b.stars - a.stars);
   loaded = true;
   show(true);
   return lines.length;
@@ -341,12 +339,12 @@ def home(items, world, blood, day, report, answers):
     shelves = {kind: "" for kind in everything.REGIONS}
     for n, p in enumerate(rows):
         s, stars = p["result"], "" if p["stars"] is None else count(p["stars"], "star", "stars")
-        lines += (f'<li data-repo="{html.escape(p["repo"])}" data-result="{s}" data-kind="{p["kind"]}" data-share="{"" if p["share"] is None else p["share"]}" data-listed="{"1" if p["listed"] else ""}" data-new="{"1" if p["new"] else ""}">'
+        lines += (f'<li data-repo="{html.escape(p["repo"])}" data-result="{s}" data-kind="{p["kind"]}" data-share="{"" if p["share"] is None else p["share"]}" data-listed="{"1" if p["listed"] else ""}" data-new="{"1" if p["new"] else ""}" data-stars="{-1 if p["stars"] is None else p["stars"]}">'
                   f'<span class="t small {s}" aria-hidden="true"><i></i></span><a href="{address(p)}">{title(p)}</a><span class="mark">{said(p)}</span><p class="soft">{p["about"]}</p><span class="stars soft">{stars}</span></li>\n')
         shelves[p["kind"]] += f'<a class="t {s}" data-n="{n}" href="{address(p)}" aria-label="{title(p)}: {said(p)}"><i></i></a>\n'
     rack = "".join(f'<section style="--cap:{CAPS[i]}"><h2>{kind}</h2><div>\n{tubes}</div></section>\n' for i, (kind, tubes) in enumerate(shelves.items()) if tubes)
     kinds = "".join(f'<option value="{kind}">{kind}</option>' for kind in everything.REGIONS)
-    near = [p for p in every if everything.amount(p["share"]) == "most"]
+    near = [p for p in every if p["listed"] or everything.amount(p["share"]) == "most"]  # As many as the headline says, and ours that the map lacks
     labels = [answers[s][0] for s in ORDER[:3]] + ["No result yet"]
     key = "".join(f'<button type="button" value="{s}" aria-pressed="false"><span class="t small {s}" aria-hidden="true"><i></i></span><span><strong>{sum(p["result"] == s for p in near):,}</strong> {label}</span></button>\n' for s, label in zip(ORDER, labels))
     shares = "".join(f'<label><input type="checkbox" name="share" value="{k}"{" checked" if k == "most" else ""}> {name} <span class="soft">{what}</span></label>' for k, name, what, _ in everything.SHARES)

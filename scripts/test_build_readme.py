@@ -189,7 +189,7 @@ class Test(unittest.TestCase):
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
         self.assertIn("<strong>1</strong> <span>Blood projects", self.read("index.html"))
         self.assertEqual(["30.0"], [a["data-share"] for t, a in Tags(self.read("index.html")).tags if "data-share" in a])
-        self.assertEqual("0", self.key()["pass"])  # Only what's mostly Blood at first
+        self.assertEqual("1", self.key()["pass"])  # Our list shows from the start, however much is Blood
 
     def test_the_map_job_publishes_every_file_this_writes(self):
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
