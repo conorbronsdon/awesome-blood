@@ -14,28 +14,12 @@
 <meta property="og:image" content="https://conorbronsdon.github.io/awesome-blood/art/card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../map/icon.svg">
-<style>
-:root { color-scheme: light; --soft: #5d4644; --line: #d9ccc0; font-family: Inter, system-ui, sans-serif; color: #14090b; background: #efe6d6; }
-* { box-sizing: border-box; }
-body { margin: 0 auto; max-width: 52rem; padding: 1.5rem 1rem 3rem; line-height: 1.5; }
-h1, h2, p, ul { margin: 0; }
-h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); letter-spacing: -.025em; line-height: 1.1; overflow-wrap: anywhere; }
-h2 { font-size: 1.1rem; }
-a { color: #85091a; text-underline-offset: .15em; }
-:focus-visible { outline: 3px solid #9b0a1d; outline-offset: 2px; }
-nav, .links { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
-nav { margin-bottom: 1.4rem; }
-main, .card { display: grid; gap: .8rem; }
-.card { background: #fbf7f0; border-radius: .75rem; padding: 1.1rem 1.2rem; gap: .5rem; min-width: 0; }
-.soft { color: var(--soft); font-size: .92rem; }
-.answer { font-size: 1.6rem; font-weight: 650; letter-spacing: -.02em; }
-pre { margin: 0; padding: .7rem .8rem; border-radius: .5rem; background: #efe6d6; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
-ul { padding-left: 1.2rem; }
-li { overflow-wrap: anywhere; }
-</style>
+<meta name="theme-color" content="#261016">
+<link rel="preload" href="../site/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site/site.css">
 </head>
 <body>
-<nav aria-label="Site"><a href="../">Home</a><a href="../projects/">All results</a><a href="../map/">The whale map</a><a href="../stats/">Stats</a><a href="../agents/">For agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add your project</a></nav>
+<nav aria-label="Site"><a class="home" href="../" aria-label="Awesome Blood, home">Awesome Blood</a><a href="../projects/" aria-current=page>Results</a><a href="../map/">Map</a><a href="../stats/">Stats</a><a href="../agents/">Agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>
 <main>
 <h1>Which Blood projects work on 0.0.29?</h1>
 <p>56 of the 130 Blood projects on our list pass <code>blood check</code> as published, and 30 more pass after <code>blood pkg update</code>. 36 don't pass on Linux, and 8 have no result.</p>
@@ -43,162 +27,162 @@ li { overflow-wrap: anywhere; }
 <p><a href="../releases/0.0.29/">What changed with Blood 0.0.29</a>: the projects that stopped passing, the ones that only need an update, and the ones that were fixed.</p>
 <section class="card">
 <h2>Video and motion</h2>
-<ul>
-<li><a href="anomalyco/bloodshot/">bloodshot</a>: not checked. <span class="soft">Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound.</span></li>
-<li><a href="tuancookiez-hub/bloodyframes/">bloodyframes</a>: passes after an update. <span class="soft">Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows.</span></li>
-<li><a href="bikinmotion/bloodmotion/">bloodmotion</a>: not checked. <span class="soft">Renders HTML, CSS and GSAP animation to video without a browser.</span></li>
-<li><a href="regueiroangel/arteria/">arteria</a>: passes after an update. <span class="soft">Motion graphics from one JSON file, with a layout check for agents.</span></li>
-<li><a href="tripplyons/meshframe/">meshframe</a>: passes after an update. <span class="soft">Command-line editor for video and vector animation.</span></li>
-<li><a href="BenGFly/retina/">retina</a>: passes after an update. <span class="soft">GPU path tracer for animated films, using Vulkan.</span></li>
-<li><a href="isthisben/clot/">clot</a>: passes. <span class="soft">Screen recorder for macOS with an MCP server. Builds from source on Windows.</span></li>
-<li><a href="alexeira/bloodcast/">bloodcast</a>: doesn't pass. <span class="soft">Screen recorder for macOS and Windows that zooms to follow clicks.</span></li>
-<li><a href="mneves75/bloodcut/">bloodcut</a>: doesn't pass. <span class="soft">Video clipper for macOS.</span></li>
-<li><a href="nuggocto/bobine/">bobine</a>: passes after an update. <span class="soft">Media player.</span></li>
-<li><a href="alex-hjkl/blood-mpv/">blood-mpv</a>: doesn't pass. <span class="soft">Bindings for libmpv: playback, gapless audio queues and video rendering.</span></li>
-<li><a href="rvben/h264.blood/">h264.blood</a>: passes. <span class="soft">H.264 decoder for progressive 8-bit 4:2:0 video, with no native libraries.</span></li>
-<li><a href="conorbronsdon/blood-cut-clock/">blood-cut-clock</a>: passes. <span class="soft">Checks a video edit plan for misplaced audio samples and split captions. <em>By the maintainer of this list.</em></span></li>
-<li><a href="conorbronsdon/blood-video-diff/">blood-video-diff</a>: passes. <span class="soft">Lists what was cut, added or changed between two versions of a video. Pictures only, and needs FFmpeg. Very early. <em>By the maintainer of this list.</em></span></li>
-<li><a href="sithtoast/angiogram/">angiogram</a>: passes. <span class="soft">Decodes, deinterlaces and encodes video without FFmpeg. Built mainly for Macs with Apple silicon.</span></li>
-<li><a href="sithtoast/bloodamp/">bloodamp</a>: doesn't pass. <span class="soft">Media player for music in the terminal, and for music and video in a window.</span></li>
-<li><a href="tuancookiez-hub/bloodscreen/">bloodscreen</a>: passes. <span class="soft">Screen recorder and demo editor for Windows 11, with zooms, captions and MP4 or GIF export.</span></li>
-<li><a href="Illyism/bloodtorrent/">bloodtorrent</a>: doesn't pass. <span class="soft">BitTorrent client that streams video and audio to players and TVs, with a terminal interface and an MCP tool.</span></li>
-<li><a href="rvben/vision.blood/">vision.blood</a>: passes. <span class="soft">Library for processing images, detecting motion and tracking objects.</span></li>
-<li><a href="osfv/basalt/">basalt</a>: passes. <span class="soft">3D terrain engine that renders on the CPU. Downloads are for Windows.</span></li>
-<li><a href="bjarneo/b2d/">b2d</a>: passes after an update. <span class="soft">2D and 3D game engine for Linux, Windows, Android and the web.</span></li>
-<li><a href="Skeegan123/bloodspatial/">bloodspatial</a>: doesn't pass. <span class="soft">Rebuilds a 3D scene from photos or 360-degree video, with Gaussian splats. Very early.</span></li>
-<li><a href="spinualexandru/raylib-blood/">raylib-blood</a>: passes. <span class="soft">The raylib game library for Linux desktops, over its C backend.</span></li>
-<li><a href="gensprite-org/systole/">systole</a>: doesn't pass. <span class="soft">Small 2D and 3D game engine for coding agents, with scenes in JSON. Experimental.</span></li>
-<li><a href="NovusEdge/serum/">serum</a>: passes after an update. <span class="soft">Looping shaders for Blood&#x27;s shader package, with labelled controls.</span></li>
-<li><a href="alecharmon/smear/">smear</a>: doesn't pass. <span class="soft">Media toolkit for Linux and macOS that takes FFmpeg&#x27;s arguments and hands FFmpeg what it can&#x27;t do itself.</span></li>
-<li><a href="withabdul/bloodframes/">bloodframes</a>: passes after an update. <span class="soft">Turns a film written as one HTML file into video without a browser. Uses FFmpeg to read and write files.</span></li>
-<li><a href="OxFrancesco/scar/">scar</a>: not checked. <span class="soft">Videos from code or one JSON file, after Remotion but unofficial. Was called Blotion.</span></li>
-<li><a href="mubarakmarafa/vessel/">vessel</a>: doesn't pass. <span class="soft">Node-based motion graphics editor for Macs with Apple silicon that can react to audio.</span></li>
-<li><a href="eSaadster/blood-drop/">blood-drop</a>: passes after an update. <span class="soft">Small framework for drawing a film frame by frame, with lettering, a 3D camera and sound.</span></li>
+<ul class="results">
+<li><span class="t small untested" aria-hidden="true"><i></i></span><div><a href="anomalyco/bloodshot/">bloodshot</a>: not checked. <span class="soft">Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="tuancookiez-hub/bloodyframes/">bloodyframes</a>: passes after an update. <span class="soft">Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows.</span></div></li>
+<li><span class="t small untested" aria-hidden="true"><i></i></span><div><a href="bikinmotion/bloodmotion/">bloodmotion</a>: not checked. <span class="soft">Renders HTML, CSS and GSAP animation to video without a browser.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="regueiroangel/arteria/">arteria</a>: passes after an update. <span class="soft">Motion graphics from one JSON file, with a layout check for agents.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="tripplyons/meshframe/">meshframe</a>: passes after an update. <span class="soft">Command-line editor for video and vector animation.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="BenGFly/retina/">retina</a>: passes after an update. <span class="soft">GPU path tracer for animated films, using Vulkan.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="isthisben/clot/">clot</a>: passes. <span class="soft">Screen recorder for macOS with an MCP server. Builds from source on Windows.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="alexeira/bloodcast/">bloodcast</a>: doesn't pass. <span class="soft">Screen recorder for macOS and Windows that zooms to follow clicks.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="mneves75/bloodcut/">bloodcut</a>: doesn't pass. <span class="soft">Video clipper for macOS.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="nuggocto/bobine/">bobine</a>: passes after an update. <span class="soft">Media player.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="alex-hjkl/blood-mpv/">blood-mpv</a>: doesn't pass. <span class="soft">Bindings for libmpv: playback, gapless audio queues and video rendering.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="rvben/h264.blood/">h264.blood</a>: passes. <span class="soft">H.264 decoder for progressive 8-bit 4:2:0 video, with no native libraries.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="conorbronsdon/blood-cut-clock/">blood-cut-clock</a>: passes. <span class="soft">Checks a video edit plan for misplaced audio samples and split captions. <em>By the maintainer of this list.</em></span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="conorbronsdon/blood-video-diff/">blood-video-diff</a>: passes. <span class="soft">Lists what was cut, added or changed between two versions of a video. Pictures only, and needs FFmpeg. Very early. <em>By the maintainer of this list.</em></span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="sithtoast/angiogram/">angiogram</a>: passes. <span class="soft">Decodes, deinterlaces and encodes video without FFmpeg. Built mainly for Macs with Apple silicon.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="sithtoast/bloodamp/">bloodamp</a>: doesn't pass. <span class="soft">Media player for music in the terminal, and for music and video in a window.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="tuancookiez-hub/bloodscreen/">bloodscreen</a>: passes. <span class="soft">Screen recorder and demo editor for Windows 11, with zooms, captions and MP4 or GIF export.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="Illyism/bloodtorrent/">bloodtorrent</a>: doesn't pass. <span class="soft">BitTorrent client that streams video and audio to players and TVs, with a terminal interface and an MCP tool.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="rvben/vision.blood/">vision.blood</a>: passes. <span class="soft">Library for processing images, detecting motion and tracking objects.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="osfv/basalt/">basalt</a>: passes. <span class="soft">3D terrain engine that renders on the CPU. Downloads are for Windows.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="bjarneo/b2d/">b2d</a>: passes after an update. <span class="soft">2D and 3D game engine for Linux, Windows, Android and the web.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="Skeegan123/bloodspatial/">bloodspatial</a>: doesn't pass. <span class="soft">Rebuilds a 3D scene from photos or 360-degree video, with Gaussian splats. Very early.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="spinualexandru/raylib-blood/">raylib-blood</a>: passes. <span class="soft">The raylib game library for Linux desktops, over its C backend.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="gensprite-org/systole/">systole</a>: doesn't pass. <span class="soft">Small 2D and 3D game engine for coding agents, with scenes in JSON. Experimental.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="NovusEdge/serum/">serum</a>: passes after an update. <span class="soft">Looping shaders for Blood&#x27;s shader package, with labelled controls.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="alecharmon/smear/">smear</a>: doesn't pass. <span class="soft">Media toolkit for Linux and macOS that takes FFmpeg&#x27;s arguments and hands FFmpeg what it can&#x27;t do itself.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="withabdul/bloodframes/">bloodframes</a>: passes after an update. <span class="soft">Turns a film written as one HTML file into video without a browser. Uses FFmpeg to read and write files.</span></div></li>
+<li><span class="t small untested" aria-hidden="true"><i></i></span><div><a href="OxFrancesco/scar/">scar</a>: not checked. <span class="soft">Videos from code or one JSON file, after Remotion but unofficial. Was called Blotion.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="mubarakmarafa/vessel/">vessel</a>: doesn't pass. <span class="soft">Node-based motion graphics editor for Macs with Apple silicon that can react to audio.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="eSaadster/blood-drop/">blood-drop</a>: passes after an update. <span class="soft">Small framework for drawing a film frame by frame, with lettering, a 3D camera and sound.</span></div></li>
 </ul>
 </section>
 <section class="card">
 <h2>Audio and speech</h2>
-<ul>
-<li><a href="forktheseguys/blood-stt/">blood-stt</a>: passes. <span class="soft">Runs five speech-to-text model families, Whisper and Parakeet among them, on your own machine. GPL-3.0.</span></li>
-<li><a href="AidenGeunGeun/Vein/">Vein</a>: passes. <span class="soft">Mac app that turns recordings into timestamped Markdown transcripts.</span></li>
-<li><a href="mattmartinez/Murmur/">Murmur</a>: passes after an update. <span class="soft">Hold-to-talk dictation for Linux desktops.</span></li>
-<li><a href="machillef/blood-audio/">blood-audio</a>: passes after an update. <span class="soft">Sound effects, layering, arranging and mixing for agents, from the command line or MCP.</span></li>
-<li><a href="ibraschwan/blood-av/">blood-av</a>: passes. <span class="soft">Converts WAV, FLAC and Y4M using ffmpeg&#x27;s command line.</span></li>
-<li><a href="ibraschwan/blood-wave/">blood-wave</a>: passes. <span class="soft">Waveform peaks from WAV files as JSON, <code>.dat</code> or SVG.</span></li>
-<li><a href="Bloodstride-Labs/peakstride/">peakstride</a>: passes. <span class="soft">Multichannel waveform summaries for editors, with C and WebAssembly interfaces.</span></li>
-<li><a href="milesegan/blood-audio-metadata/">blood-audio-metadata</a>: passes after an update. <span class="soft">Reads and writes tags in MP3, FLAC, WAV, MP4 and other audio files, ported from the Rust library lofty.</span></li>
-<li><a href="yuki-uchida/aorta/">aorta</a>: passes after an update. <span class="soft">Parts for a voice agent: WebRTC, audio processing, turn-taking and a visual builder.</span></li>
-<li><a href="danjdewhurst/ytlines/">ytlines</a>: doesn't pass. <span class="soft">Prints the transcript of a YouTube video from its ID, without an API key.</span></li>
-<li><a href="FireS0ldier/snipsilence/">snipsilence</a>: passes after an update. <span class="soft">Cuts the pauses from speech recordings and videos, and sets their loudness. Can write a cut list for an editor instead.</span></li>
-<li><a href="y0u-0/blood-vad/">blood-vad</a>: passes. <span class="soft">Detects when someone is speaking, in browsers and on servers, with the Silero model.</span></li>
-<li><a href="Heman10x-NGU/whisper.blood/">whisper.blood</a>: doesn't pass. <span class="soft">English speech-to-text with the Whisper models, for Macs with Apple silicon.</span></li>
-<li><a href="mahimairaja/tinyasr.blood/">tinyasr.blood</a>: passes. <span class="soft">Speech-to-text with the TinyASR model, for Macs with Apple silicon.</span></li>
-<li><a href="nirtamir2/glance/">glance</a>: passes. <span class="soft">Live English and Hebrew captions for whatever a Mac is playing, made on the device.</span></li>
-<li><a href="LordEmonad/bloodsynth/">bloodsynth</a>: not checked. <span class="soft">Sound design studio for Macs with Apple silicon that turns a written brief into sound you can edit. Early work.</span></li>
-<li><a href="JalopyMusic/blood-orng/">blood-orng</a>: passes. <span class="soft">Framework for making VST3 audio plug-ins on Mac, Windows and Linux.</span></li>
-<li><a href="ThatOrJohn/osso/">osso</a>: passes. <span class="soft">Music workstation for Macs with Apple silicon, with instruments, effects and a piano roll. GPL-3.0.</span></li>
-<li><a href="DuoSRX/artery/">artery</a>: passes. <span class="soft">Menu bar mixer for Mac that balances game sound against voice chat.</span></li>
-<li><a href="gusquadri/bloodym/">bloodym</a>: passes. <span class="soft">Unofficial YouTube Music player for Mac and Linux, with its own audio engine and a terminal interface.</span></li>
-<li><a href="kriai/drip/">drip</a>: passes after an update. <span class="soft">Hold-to-talk dictation for the Mac that types at the cursor and hears you through the separate blood-stt program.</span></li>
-<li><a href="mkecasewire/bloodline-daw/">bloodline-daw</a>: not checked. <span class="soft">Digital audio workstation for the browser, with recording, a note editor, effects, a loop launcher and Ableton Live import.</span></li>
+<ul class="results">
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="forktheseguys/blood-stt/">blood-stt</a>: passes. <span class="soft">Runs five speech-to-text model families, Whisper and Parakeet among them, on your own machine. GPL-3.0.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="AidenGeunGeun/Vein/">Vein</a>: passes. <span class="soft">Mac app that turns recordings into timestamped Markdown transcripts.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="mattmartinez/Murmur/">Murmur</a>: passes after an update. <span class="soft">Hold-to-talk dictation for Linux desktops.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="machillef/blood-audio/">blood-audio</a>: passes after an update. <span class="soft">Sound effects, layering, arranging and mixing for agents, from the command line or MCP.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="ibraschwan/blood-av/">blood-av</a>: passes. <span class="soft">Converts WAV, FLAC and Y4M using ffmpeg&#x27;s command line.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="ibraschwan/blood-wave/">blood-wave</a>: passes. <span class="soft">Waveform peaks from WAV files as JSON, <code>.dat</code> or SVG.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="Bloodstride-Labs/peakstride/">peakstride</a>: passes. <span class="soft">Multichannel waveform summaries for editors, with C and WebAssembly interfaces.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="milesegan/blood-audio-metadata/">blood-audio-metadata</a>: passes after an update. <span class="soft">Reads and writes tags in MP3, FLAC, WAV, MP4 and other audio files, ported from the Rust library lofty.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="yuki-uchida/aorta/">aorta</a>: passes after an update. <span class="soft">Parts for a voice agent: WebRTC, audio processing, turn-taking and a visual builder.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="danjdewhurst/ytlines/">ytlines</a>: doesn't pass. <span class="soft">Prints the transcript of a YouTube video from its ID, without an API key.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="FireS0ldier/snipsilence/">snipsilence</a>: passes after an update. <span class="soft">Cuts the pauses from speech recordings and videos, and sets their loudness. Can write a cut list for an editor instead.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="y0u-0/blood-vad/">blood-vad</a>: passes. <span class="soft">Detects when someone is speaking, in browsers and on servers, with the Silero model.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="Heman10x-NGU/whisper.blood/">whisper.blood</a>: doesn't pass. <span class="soft">English speech-to-text with the Whisper models, for Macs with Apple silicon.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="mahimairaja/tinyasr.blood/">tinyasr.blood</a>: passes. <span class="soft">Speech-to-text with the TinyASR model, for Macs with Apple silicon.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="nirtamir2/glance/">glance</a>: passes. <span class="soft">Live English and Hebrew captions for whatever a Mac is playing, made on the device.</span></div></li>
+<li><span class="t small untested" aria-hidden="true"><i></i></span><div><a href="LordEmonad/bloodsynth/">bloodsynth</a>: not checked. <span class="soft">Sound design studio for Macs with Apple silicon that turns a written brief into sound you can edit. Early work.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="JalopyMusic/blood-orng/">blood-orng</a>: passes. <span class="soft">Framework for making VST3 audio plug-ins on Mac, Windows and Linux.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="ThatOrJohn/osso/">osso</a>: passes. <span class="soft">Music workstation for Macs with Apple silicon, with instruments, effects and a piano roll. GPL-3.0.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="DuoSRX/artery/">artery</a>: passes. <span class="soft">Menu bar mixer for Mac that balances game sound against voice chat.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="gusquadri/bloodym/">bloodym</a>: passes. <span class="soft">Unofficial YouTube Music player for Mac and Linux, with its own audio engine and a terminal interface.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="kriai/drip/">drip</a>: passes after an update. <span class="soft">Hold-to-talk dictation for the Mac that types at the cursor and hears you through the separate blood-stt program.</span></div></li>
+<li><span class="t small untested" aria-hidden="true"><i></i></span><div><a href="mkecasewire/bloodline-daw/">bloodline-daw</a>: not checked. <span class="soft">Digital audio workstation for the browser, with recording, a note editor, effects, a loop launcher and Ableton Live import.</span></div></li>
 </ul>
 </section>
 <section class="card">
 <h2>Agents and browsers</h2>
-<ul>
-<li><a href="context-dot-dev/blood-browser/">blood-browser</a>: not checked. <span class="soft">Headless browser that works with Playwright, Puppeteer, Selenium and MCP.</span></li>
-<li><a href="raihankhan-rk/bloodwright/">bloodwright</a>: passes. <span class="soft">Playwright-compatible browser driver, test runner and MCP server.</span></li>
-<li><a href="robzilla1738/blood-computer-use/">blood-computer-use</a>: passes after an update. <span class="soft">Lets an agent use Mac apps in the background.</span></li>
-<li><a href="kllymx/firecrawl-blood/">firecrawl-blood</a>: doesn't pass. <span class="soft">Scrape, crawl and map websites locally, after Firecrawl. AGPL-3.0.</span></li>
-<li><a href="corasan/platelet/">platelet</a>: passes after an update. <span class="soft">Pixel art from a text file, for agents, with an MCP server.</span></li>
-<li><a href="G-man3207/oh-my-blood/">oh-my-blood</a>: doesn't pass. <span class="soft">Coding agent for the terminal.</span></li>
-<li><a href="AndreaGriffiths11/blood-mcp/">blood-mcp</a>: passes. <span class="soft">Gives agents that write Blood the compiler&#x27;s errors, signatures, guide and test results.</span></li>
-<li><a href="yanstd888/bloodwall/">bloodwall</a>: passes. <span class="soft">Firewall for Claude Code hooks that hides secrets and checks MCP servers.</span></li>
-<li><a href="morluto/smokinggun/">smokinggun</a>: passes. <span class="soft">Finds complexity hotspots in code and helps agents test whether a change is worth making.</span></li>
-<li><a href="sn41lz/bpdf/">bpdf</a>: passes. <span class="soft">Turns PDFs into Markdown and searches their text, from the command line or as an MCP server.</span></li>
-<li><a href="0xkernveil/BloodDB/">BloodDB</a>: passes after an update. <span class="soft">Embedded database with branches, diffs, three-way merges and vector search in one file.</span></li>
-<li><a href="Thimorrow/bloodwright/">bloodwright</a>: passes. <span class="soft">Browser driver and test runner for agents and TypeScript tests, for Chromium, Firefox and WebKit. Alpha.</span></li>
-<li><a href="galfrevn/typ0/">typ0</a>: passes. <span class="soft">Coding agent for the terminal that can try fixes in parallel and shows changes before you commit.</span></li>
-<li><a href="olostep-api/blood-sandbox/">blood-sandbox</a>: passes. <span class="soft">Disposable local Linux machine where an agent can write code, run tests and render web pages.</span></li>
-<li><a href="lusor-ai/blood-phone/">blood-phone</a>: passes. <span class="soft">Command line and MCP server for controlling mobile phones.</span></li>
-<li><a href="letstri/chat-title/">chat-title</a>: passes. <span class="soft">Tiny model that names a chat from its first message, on the CPU and without a network.</span></li>
-<li><a href="jamesward/blood-mcp/">blood-mcp</a>: doesn't pass. <span class="soft">Server and client library for the Model Context Protocol. Early, like Blood itself.</span></li>
-<li><a href="Heman10x-NGU/llama.blood/">llama.blood</a>: doesn't pass. <span class="soft">Runs language models on your own machine with Apple Metal or NVIDIA CUDA, after llama.cpp.</span></li>
+<ul class="results">
+<li><span class="t small untested" aria-hidden="true"><i></i></span><div><a href="context-dot-dev/blood-browser/">blood-browser</a>: not checked. <span class="soft">Headless browser that works with Playwright, Puppeteer, Selenium and MCP.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="raihankhan-rk/bloodwright/">bloodwright</a>: passes. <span class="soft">Playwright-compatible browser driver, test runner and MCP server.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="robzilla1738/blood-computer-use/">blood-computer-use</a>: passes after an update. <span class="soft">Lets an agent use Mac apps in the background.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="kllymx/firecrawl-blood/">firecrawl-blood</a>: doesn't pass. <span class="soft">Scrape, crawl and map websites locally, after Firecrawl. AGPL-3.0.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="corasan/platelet/">platelet</a>: passes after an update. <span class="soft">Pixel art from a text file, for agents, with an MCP server.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="G-man3207/oh-my-blood/">oh-my-blood</a>: doesn't pass. <span class="soft">Coding agent for the terminal.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="AndreaGriffiths11/blood-mcp/">blood-mcp</a>: passes. <span class="soft">Gives agents that write Blood the compiler&#x27;s errors, signatures, guide and test results.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="yanstd888/bloodwall/">bloodwall</a>: passes. <span class="soft">Firewall for Claude Code hooks that hides secrets and checks MCP servers.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="morluto/smokinggun/">smokinggun</a>: passes. <span class="soft">Finds complexity hotspots in code and helps agents test whether a change is worth making.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="sn41lz/bpdf/">bpdf</a>: passes. <span class="soft">Turns PDFs into Markdown and searches their text, from the command line or as an MCP server.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="0xkernveil/BloodDB/">BloodDB</a>: passes after an update. <span class="soft">Embedded database with branches, diffs, three-way merges and vector search in one file.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="Thimorrow/bloodwright/">bloodwright</a>: passes. <span class="soft">Browser driver and test runner for agents and TypeScript tests, for Chromium, Firefox and WebKit. Alpha.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="galfrevn/typ0/">typ0</a>: passes. <span class="soft">Coding agent for the terminal that can try fixes in parallel and shows changes before you commit.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="olostep-api/blood-sandbox/">blood-sandbox</a>: passes. <span class="soft">Disposable local Linux machine where an agent can write code, run tests and render web pages.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="lusor-ai/blood-phone/">blood-phone</a>: passes. <span class="soft">Command line and MCP server for controlling mobile phones.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="letstri/chat-title/">chat-title</a>: passes. <span class="soft">Tiny model that names a chat from its first message, on the CPU and without a network.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="jamesward/blood-mcp/">blood-mcp</a>: doesn't pass. <span class="soft">Server and client library for the Model Context Protocol. Early, like Blood itself.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="Heman10x-NGU/llama.blood/">llama.blood</a>: doesn't pass. <span class="soft">Runs language models on your own machine with Apple Metal or NVIDIA CUDA, after llama.cpp.</span></div></li>
 </ul>
 </section>
 <section class="card">
 <h2>Porting and developer tools</h2>
-<ul>
-<li><a href="haalp/paint2blood/">paint2blood</a>: passes. <span class="soft">Ports Python, Go, TypeScript and Rust functions and keeps the ones that match the original.</span></li>
-<li><a href="lestercrafton/blood-preflight/">blood-preflight</a>: passes. <span class="soft">Finds code that breaks between Blood releases.</span></li>
-<li><a href="hashgraph-online/blood-scanner/">blood-scanner</a>: doesn't pass. <span class="soft">Security scanner and linter for Blood projects.</span></li>
-<li><a href="anomalyco/blood-benchmarks/">blood-benchmarks</a>: not checked. <span class="soft">Official benchmarks against Rust, C, C++, Go and Zig.</span></li>
-<li><a href="anomalyco/blood-watch/">blood-watch</a>: doesn't pass. <span class="soft">Tracks public Blood repositories on GitHub and builds a site with counts, charts and downloads.</span></li>
-<li><a href="m7b-io/snav/">snav</a>: doesn't pass. <span class="soft">Finds and opens any symbol in a codebase from the terminal.</span></li>
-<li><a href="smolcars/bloody-tsc/">bloody-tsc</a>: passes. <span class="soft">Experimental port of the TypeScript 7 compiler.</span></li>
-<li><a href="anveld-dev/bandage/">bandage</a>: passes. <span class="soft">Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don&#x27;t compile.</span></li>
-<li><a href="Artemis-Development-Group/slice/">slice</a>: passes. <span class="soft">Rewrite of Soong, the Android build system, that writes Ninja build files.</span></li>
-<li><a href="shramanb113/tfscan-blood/">tfscan-blood</a>: passes. <span class="soft">Scans AWS Terraform with 375 checks ported from checkov, and its capability list keeps it off the network.</span></li>
-<li><a href="wes/bloodbank/">bloodbank</a>: passes after an update. <span class="soft">Indexes every public Blood package manifest on GitHub and serves a searchable site with capability badges and generated API docs.</span></li>
+<ul class="results">
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="haalp/paint2blood/">paint2blood</a>: passes. <span class="soft">Ports Python, Go, TypeScript and Rust functions and keeps the ones that match the original.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="lestercrafton/blood-preflight/">blood-preflight</a>: passes. <span class="soft">Finds code that breaks between Blood releases.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="hashgraph-online/blood-scanner/">blood-scanner</a>: doesn't pass. <span class="soft">Security scanner and linter for Blood projects.</span></div></li>
+<li><span class="t small untested" aria-hidden="true"><i></i></span><div><a href="anomalyco/blood-benchmarks/">blood-benchmarks</a>: not checked. <span class="soft">Official benchmarks against Rust, C, C++, Go and Zig.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="anomalyco/blood-watch/">blood-watch</a>: doesn't pass. <span class="soft">Tracks public Blood repositories on GitHub and builds a site with counts, charts and downloads.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="m7b-io/snav/">snav</a>: doesn't pass. <span class="soft">Finds and opens any symbol in a codebase from the terminal.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="smolcars/bloody-tsc/">bloody-tsc</a>: passes. <span class="soft">Experimental port of the TypeScript 7 compiler.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="anveld-dev/bandage/">bandage</a>: passes. <span class="soft">Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don&#x27;t compile.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="Artemis-Development-Group/slice/">slice</a>: passes. <span class="soft">Rewrite of Soong, the Android build system, that writes Ninja build files.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="shramanb113/tfscan-blood/">tfscan-blood</a>: passes. <span class="soft">Scans AWS Terraform with 375 checks ported from checkov, and its capability list keeps it off the network.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="wes/bloodbank/">bloodbank</a>: passes after an update. <span class="soft">Indexes every public Blood package manifest on GitHub and serves a searchable site with capability badges and generated API docs.</span></div></li>
 </ul>
 </section>
 <section class="card">
 <h2>Libraries and apps</h2>
-<ul>
-<li><a href="orhun/batatui/">batatui</a>: passes. <span class="soft">Terminal interfaces, rewritten from Ratatui.</span></li>
-<li><a href="anomalyco/blood-web/">blood-web</a>: passes. <span class="soft">Official web framework.</span></li>
-<li><a href="tunnckoCoreHQ/hyper-blood/">hyper-blood</a>: passes. <span class="soft">Web framework that also generates OpenAPI, an MCP server and typed clients.</span></li>
-<li><a href="rvcas/spatter/">spatter</a>: doesn't pass. <span class="soft">Typed SQL query builder.</span></li>
-<li><a href="infinitytmbots/mongo.blood/">mongo.blood</a>: doesn't pass. <span class="soft">MongoDB client.</span></li>
-<li><a href="ohernandezdev/pdfblood/">pdfblood</a>: doesn't pass. <span class="soft">Reads, edits and fills PDFs, with Markdown and table output.</span></li>
-<li><a href="ilyasakin/bloodpdf/">bloodpdf</a>: passes. <span class="soft">Turns HTML and CSS into PDF.</span></li>
-<li><a href="arxhr007/blood-bank/">blood-bank</a>: doesn't pass. <span class="soft">More than 200 command-line tools for Linux and Windows.</span></li>
-<li><a href="minpeter/batuin/">batuin</a>: doesn't pass. <span class="soft">Shell history search compatible with Atuin.</span></li>
-<li><a href="isturiz/zoxblood/">zoxblood</a>: passes. <span class="soft">Port of zoxide, the <code>cd</code> command that learns your folders. Shares zoxide&#x27;s database.</span></li>
-<li><a href="anomalyco/switchblade/">switchblade</a>: not checked. <span class="soft">Keyboard launcher for macOS, Windows and Linux from the makers of Blood.</span></li>
-<li><a href="kaumnen/uq/">uq</a>: passes. <span class="soft">Queries, edits and converts YAML, JSON, XML, TOML and more from the command line.</span></li>
-<li><a href="thevilledev/BloodMagick/">BloodMagick</a>: passes after an update. <span class="soft">Runs everyday ImageMagick commands, or embeds in other programs as a C library.</span></li>
-<li><a href="luisfelipeluis49/blood-pdf/">blood-pdf</a>: passes. <span class="soft">Turns HTML and CSS into PDF without a browser, as WebAssembly for servers and web pages.</span></li>
-<li><a href="Joseluk/bbox3d/">bbox3d</a>: passes. <span class="soft">Physics engine for 3D games, reworked from Box3D without calling C code.</span></li>
-<li><a href="y0u-0/blood-supercluster/">blood-supercluster</a>: passes. <span class="soft">Groups nearby points on a map into clusters, as a Blood version of Supercluster.</span></li>
-<li><a href="sauryagur/bloodtop/">bloodtop</a>: doesn't pass. <span class="soft">Terminal monitor for Linux with processor, memory, disk and network use and a process tree.</span></li>
-<li><a href="saboorsarem/Blood-Office/">Blood-Office</a>: passes. <span class="soft">Desktop office suite with a word processor, spreadsheet and slides.</span></li>
-<li><a href="tuancookiez-hub/bone-native/">bone-native</a>: passes after an update. <span class="soft">Builds iPhone and Android apps with the phone&#x27;s own views. Early work.</span></li>
-<li><a href="atresnjo/vein/">vein</a>: doesn't pass. <span class="soft">Builds iPhone and Mac apps with native UIKit and AppKit views.</span></li>
-<li><a href="Ennyw/bloodrawr/">bloodrawr</a>: passes after an update. <span class="soft">Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR.</span></li>
-<li><a href="gl00mt1t4n/bloodspark/">bloodspark</a>: passes after an update. <span class="soft">Tensor, autograd and neural network library. Work in progress.</span></li>
-<li><a href="matthewp/artery/">artery</a>: passes. <span class="soft">Framework for writing Cloudflare Workers, with templates checked when you compile.</span></li>
-<li><a href="rishabhx29/serumui/">serumui</a>: passes. <span class="soft">Copy-and-paste components for Blood&#x27;s native UI package.</span></li>
-<li><a href="jamesward/blood-html/">blood-html</a>: passes after an update. <span class="soft">Reads and writes HTML, and checks templates when you compile.</span></li>
-<li><a href="dl-alexandre/bloom/">bloom</a>: passes after an update. <span class="soft">Actor runtime modeled on the one under Erlang and Elixir. Not yet a replacement for it.</span></li>
-<li><a href="Psycarlo/hematite/">hematite</a>: doesn't pass. <span class="soft">Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental.</span></li>
-<li><a href="stolinski/blsd/">blsd</a>: passes. <span class="soft">Lists files in the terminal with colors and icons, like lsd.</span></li>
-<li><a href="mortezaom/bloodfetch/">bloodfetch</a>: passes. <span class="soft">Shows your system&#x27;s details in the terminal, on Windows, macOS and Linux.</span></li>
-<li><a href="consolelabs/hemorrhage/">hemorrhage</a>: passes after an update. <span class="soft">Disk cleaner for the Mac terminal that asks before it deletes anything.</span></li>
-<li><a href="desboisGIT/hematite/">hematite</a>: doesn't pass. <span class="soft">Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.</span></li>
-<li><a href="codepawl/marrow/">marrow</a>: doesn't pass. <span class="soft">Trains and runs models on the CPU, CUDA and Apple Metal.</span></li>
-<li><a href="fcaravaca/hemocharts/">hemocharts</a>: passes after an update. <span class="soft">Library for drawing statistical charts. Still changing before its first stable version.</span></li>
-<li><a href="fahmiirsyadk/devour/">devour</a>: doesn't pass. <span class="soft">Monitoring server for Linux and macOS that collects telemetry and checks uptime, stored in SQLite.</span></li>
-<li><a href="maria-rcks/bernel/">bernel</a>: passes. <span class="soft">Kernel that boots in a virtual machine and runs Linux programs. Early work.</span></li>
-<li><a href="jackoregankenny/mitosis/">mitosis</a>: passes. <span class="soft">Runs and forks small Linux virtual machines. Unaudited, so not for untrusted code.</span></li>
-<li><a href="obselate/vkblood/">vkblood</a>: passes. <span class="soft">Vulkan loader for Linux, with a Blood wrapper. Covers part of the API.</span></li>
-<li><a href="tuancookiez-hub/blood-bar/">blood-bar</a>: passes. <span class="soft">Taskbar for Windows 11 made of liquid blood, or clear glass if you prefer.</span></li>
-<li><a href="nexxeln/btorrent/">btorrent</a>: doesn't pass. <span class="soft">BitTorrent library modeled on libtorrent, with C and Python interfaces.</span></li>
-<li><a href="afomera/fullbleed/">fullbleed</a>: doesn't pass. <span class="soft">Markdown editor and viewer for macOS and Linux.</span></li>
-<li><a href="amragaey/blust/">blust</a>: passes after an update. <span class="soft">Small web framework for HTTP and JSON APIs, with add-ons for auth, sessions and TLS.</span></li>
-<li><a href="sdairs/bloodhouse/">bloodhouse</a>: doesn't pass. <span class="soft">Experiment in having agents port the ClickHouse database. Not for production.</span></li>
-<li><a href="SnaetWarre/Pulse/">Pulse</a>: doesn't pass. <span class="soft">Small in-memory data store that speaks the Redis protocol. Not for data you can&#x27;t lose.</span></li>
-<li><a href="infinitytmbots/discord.blood/">discord.blood</a>: passes after an update. <span class="soft">Library for writing Discord bots, where each command is a struct.</span></li>
-<li><a href="culpritsql/blood-mssql/">blood-mssql</a>: doesn't pass. <span class="soft">SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0.</span></li>
-<li><a href="0mar089/Bloodycord/">Bloodycord</a>: passes after an update. <span class="soft">Unofficial Discord client with messages and profiles. Discord may close accounts that use one.</span></li>
-<li><a href="sogik/blodo/">blodo</a>: doesn't pass. <span class="soft">File explorer written in Blood.</span></li>
+<ul class="results">
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="orhun/batatui/">batatui</a>: passes. <span class="soft">Terminal interfaces, rewritten from Ratatui.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="anomalyco/blood-web/">blood-web</a>: passes. <span class="soft">Official web framework.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="tunnckoCoreHQ/hyper-blood/">hyper-blood</a>: passes. <span class="soft">Web framework that also generates OpenAPI, an MCP server and typed clients.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="rvcas/spatter/">spatter</a>: doesn't pass. <span class="soft">Typed SQL query builder.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="infinitytmbots/mongo.blood/">mongo.blood</a>: doesn't pass. <span class="soft">MongoDB client.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="ohernandezdev/pdfblood/">pdfblood</a>: doesn't pass. <span class="soft">Reads, edits and fills PDFs, with Markdown and table output.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="ilyasakin/bloodpdf/">bloodpdf</a>: passes. <span class="soft">Turns HTML and CSS into PDF.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="arxhr007/blood-bank/">blood-bank</a>: doesn't pass. <span class="soft">More than 200 command-line tools for Linux and Windows.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="minpeter/batuin/">batuin</a>: doesn't pass. <span class="soft">Shell history search compatible with Atuin.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="isturiz/zoxblood/">zoxblood</a>: passes. <span class="soft">Port of zoxide, the <code>cd</code> command that learns your folders. Shares zoxide&#x27;s database.</span></div></li>
+<li><span class="t small untested" aria-hidden="true"><i></i></span><div><a href="anomalyco/switchblade/">switchblade</a>: not checked. <span class="soft">Keyboard launcher for macOS, Windows and Linux from the makers of Blood.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="kaumnen/uq/">uq</a>: passes. <span class="soft">Queries, edits and converts YAML, JSON, XML, TOML and more from the command line.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="thevilledev/BloodMagick/">BloodMagick</a>: passes after an update. <span class="soft">Runs everyday ImageMagick commands, or embeds in other programs as a C library.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="luisfelipeluis49/blood-pdf/">blood-pdf</a>: passes. <span class="soft">Turns HTML and CSS into PDF without a browser, as WebAssembly for servers and web pages.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="Joseluk/bbox3d/">bbox3d</a>: passes. <span class="soft">Physics engine for 3D games, reworked from Box3D without calling C code.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="y0u-0/blood-supercluster/">blood-supercluster</a>: passes. <span class="soft">Groups nearby points on a map into clusters, as a Blood version of Supercluster.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="sauryagur/bloodtop/">bloodtop</a>: doesn't pass. <span class="soft">Terminal monitor for Linux with processor, memory, disk and network use and a process tree.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="saboorsarem/Blood-Office/">Blood-Office</a>: passes. <span class="soft">Desktop office suite with a word processor, spreadsheet and slides.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="tuancookiez-hub/bone-native/">bone-native</a>: passes after an update. <span class="soft">Builds iPhone and Android apps with the phone&#x27;s own views. Early work.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="atresnjo/vein/">vein</a>: doesn't pass. <span class="soft">Builds iPhone and Mac apps with native UIKit and AppKit views.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="Ennyw/bloodrawr/">bloodrawr</a>: passes after an update. <span class="soft">Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="gl00mt1t4n/bloodspark/">bloodspark</a>: passes after an update. <span class="soft">Tensor, autograd and neural network library. Work in progress.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="matthewp/artery/">artery</a>: passes. <span class="soft">Framework for writing Cloudflare Workers, with templates checked when you compile.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="rishabhx29/serumui/">serumui</a>: passes. <span class="soft">Copy-and-paste components for Blood&#x27;s native UI package.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="jamesward/blood-html/">blood-html</a>: passes after an update. <span class="soft">Reads and writes HTML, and checks templates when you compile.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="dl-alexandre/bloom/">bloom</a>: passes after an update. <span class="soft">Actor runtime modeled on the one under Erlang and Elixir. Not yet a replacement for it.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="Psycarlo/hematite/">hematite</a>: doesn't pass. <span class="soft">Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="stolinski/blsd/">blsd</a>: passes. <span class="soft">Lists files in the terminal with colors and icons, like lsd.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="mortezaom/bloodfetch/">bloodfetch</a>: passes. <span class="soft">Shows your system&#x27;s details in the terminal, on Windows, macOS and Linux.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="consolelabs/hemorrhage/">hemorrhage</a>: passes after an update. <span class="soft">Disk cleaner for the Mac terminal that asks before it deletes anything.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="desboisGIT/hematite/">hematite</a>: doesn't pass. <span class="soft">Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="codepawl/marrow/">marrow</a>: doesn't pass. <span class="soft">Trains and runs models on the CPU, CUDA and Apple Metal.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="fcaravaca/hemocharts/">hemocharts</a>: passes after an update. <span class="soft">Library for drawing statistical charts. Still changing before its first stable version.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="fahmiirsyadk/devour/">devour</a>: doesn't pass. <span class="soft">Monitoring server for Linux and macOS that collects telemetry and checks uptime, stored in SQLite.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="maria-rcks/bernel/">bernel</a>: passes. <span class="soft">Kernel that boots in a virtual machine and runs Linux programs. Early work.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="jackoregankenny/mitosis/">mitosis</a>: passes. <span class="soft">Runs and forks small Linux virtual machines. Unaudited, so not for untrusted code.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="obselate/vkblood/">vkblood</a>: passes. <span class="soft">Vulkan loader for Linux, with a Blood wrapper. Covers part of the API.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="tuancookiez-hub/blood-bar/">blood-bar</a>: passes. <span class="soft">Taskbar for Windows 11 made of liquid blood, or clear glass if you prefer.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="nexxeln/btorrent/">btorrent</a>: doesn't pass. <span class="soft">BitTorrent library modeled on libtorrent, with C and Python interfaces.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="afomera/fullbleed/">fullbleed</a>: doesn't pass. <span class="soft">Markdown editor and viewer for macOS and Linux.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="amragaey/blust/">blust</a>: passes after an update. <span class="soft">Small web framework for HTTP and JSON APIs, with add-ons for auth, sessions and TLS.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="sdairs/bloodhouse/">bloodhouse</a>: doesn't pass. <span class="soft">Experiment in having agents port the ClickHouse database. Not for production.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="SnaetWarre/Pulse/">Pulse</a>: doesn't pass. <span class="soft">Small in-memory data store that speaks the Redis protocol. Not for data you can&#x27;t lose.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="infinitytmbots/discord.blood/">discord.blood</a>: passes after an update. <span class="soft">Library for writing Discord bots, where each command is a struct.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="culpritsql/blood-mssql/">blood-mssql</a>: doesn't pass. <span class="soft">SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0.</span></div></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><div><a href="0mar089/Bloodycord/">Bloodycord</a>: passes after an update. <span class="soft">Unofficial Discord client with messages and profiles. Discord may close accounts that use one.</span></div></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="sogik/blodo/">blodo</a>: doesn't pass. <span class="soft">File explorer written in Blood.</span></div></li>
 </ul>
 </section>
 <section class="card">
 <h2>Learning</h2>
-<ul>
-<li><a href="quiet-ghost/learn-blood/">learn-blood</a>: doesn't pass. <span class="soft">Learn Blood by fixing 114 small broken programs, in the style of Rustlings.</span></li>
-<li><a href="vixhal-baraiya/microgpt-blood/">microgpt-blood</a>: passes. <span class="soft">A tiny GPT, trained and run with no dependencies. Short enough to read.</span></li>
+<ul class="results">
+<li><span class="t small older" aria-hidden="true"><i></i></span><div><a href="quiet-ghost/learn-blood/">learn-blood</a>: doesn't pass. <span class="soft">Learn Blood by fixing 114 small broken programs, in the style of Rustlings.</span></div></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><div><a href="vixhal-baraiya/microgpt-blood/">microgpt-blood</a>: passes. <span class="soft">A tiny GPT, trained and run with no dependencies. Short enough to read.</span></div></li>
 </ul>
 </section>
 

@@ -91,9 +91,15 @@ class Test(unittest.TestCase):
         self.assertEqual(0, self.build(*rows, unanswered=["a/five", "a/six"]).returncode)
         home = self.read("index.html")
         self.assertIn("on 5 projects with the newest Blood release", home)
+        self.assertIn("<strong>1</strong> <span>Blood project passes today</span>", home)
         self.assertIn("2 of these have no result for 0.0.29 yet. Not checked: 1 more on the list.", home)
-        self.assertIn("On 0.0.29, 1 on our list pass as published, and 1 more pass", home)
+        self.assertIn("On 0.0.29, 1 on our list pass as published, and 1 more pass after an update", home)
         self.assertEqual(["pass", "update", "older", *["untested"] * 3], [a["data-result"] for t, a in Tags(home).tags if "data-result" in a])
+        tubes = {a["aria-label"]: (a["class"], a["href"]) for t, a in Tags(home).tags if t == "a" and a.get("class", "").startswith("t ")}
+        self.assertEqual({"one: Passes": ("t pass", "projects/a/one/"), "two: Passes after an update": ("t update", "projects/a/two/"), "three: Doesn't pass": ("t older", "projects/a/three/"),
+                          **{f"{n}: Not checked": ("t untested", f"projects/a/{n}/") for n in ("four", "five", "six")}}, tubes)
+        for s, n in (("pass", 1), ("update", 1), ("older", 1), ("untested", 3)):
+            self.assertRegex(home, f'value="{s}".*<strong>{n}</strong>')
 
     def test_the_guide_for_this_release_is_used_once_it_exists(self):
         row = ("S", "a/one", ".", "older", "a" * 12, "Does it.")
@@ -128,6 +134,17 @@ class Test(unittest.TestCase):
         self.assertEqual(0, self.build(one).returncode)
         self.assertFalse(path.exists())
         self.assertNotIn("a/two", (self.root / "sitemap.xml").read_text(encoding="utf-8"))
+
+    def test_every_page_has_the_same_menu_and_stylesheet(self):
+        self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
+        shared = SCRIPT.parent.parent / "stats/index.html"
+        for path in (*self.root.rglob("index.html"), shared):
+            text = path.read_text(encoding="utf-8")
+            up = "../" * (len(path.relative_to(shared.parent.parent if path == shared else self.root).parts) - 1)
+            self.assertEqual([up or "./", *(up + to for to in ("projects/", "map/", "stats/", "agents/"))], [a["href"] for t, a in Tags(text.split("<nav")[1].split("</nav>")[0]).tags if t == "a"][:5], path)
+            self.assertIn(f'<link rel="stylesheet" href="{up}site/site.css">', text)
+        for name in ("site.css", "archivo.woff2"):
+            self.assertTrue((SCRIPT.parent.parent / "site" / name).exists())
 
     def test_a_folder_pages_would_skip_is_refused(self):
         for repo in ("a/_one", "a/.one"):

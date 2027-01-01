@@ -57,16 +57,9 @@ To show your own numbers, change `PASSED`, `TIMED_OUT` and `TOTAL` at the top of
 
 ## The whale on the home page
 
-`whale.webp` is the whale from the [map](../map/README.md) on 31 December 2026, without labels and with a see-through background. The weekly map doesn't redraw it.
+`whale-dark-1600.webp`, `whale-dark-2560.webp` and, for phones, `whale-dark-phone.webp` show the whale from the [map](../map/README.md) on 31 December 2026, in the dark and without labels. The weekly map doesn't redraw them.
 
-It's frame 1501 of the map's film, between the labels and the closing words. In `map`, after building `bloodmap`:
-
-```sh
-./bloodmap film frames 2400 6 1501 1 1501
-python3 ../art/cut_whale.py frames/01501.png ../art/whale.webp
-```
-
-With other data or another film, the clean frame has a different number.
+A copy of [the map's program](../map/src/main.blood) drew them, with one more function that leaves out the words and moves the camera closer. That function isn't in this repository.
 
 ## Lettering
 

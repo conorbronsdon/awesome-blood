@@ -17,90 +17,174 @@ MEANS = {
     "untested": "We have no result for this release.",
 }
 
-HOME_STYLE = """body { max-width: none; padding: 0 0 3rem; background: #e7e1d7; }
-nav, main > * { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: 1rem; }
-nav { padding-top: 1.2rem; margin-bottom: 0; }
-main { gap: 0; }
-[hidden] { display: none !important; }
-button, input, select { font: inherit; color: inherit; min-height: 2.75rem; border: 1px solid #b9a79c; border-radius: .5rem; background: #fff; }
-button { cursor: pointer; padding: .5rem 1rem; }
-.top { display: grid; gap: .7rem; padding-top: 2rem; }
-.top h1 { font-size: clamp(2.1rem, 6vw, 3.9rem); font-weight: 750; letter-spacing: -.035em; line-height: 1.02; }
-.top p { max-width: 46rem; }
-#q { width: 100%; max-width: 46rem; min-height: 3.5rem; padding: .7rem 1rem; border: 2px solid #14090b; font-size: 1.15rem; }
-main > .whale { display: block; max-width: 84rem; margin-top: 1rem; }
-.whale img { display: block; width: 100%; height: auto; }
-.open { padding-block: .6rem 2.4rem; }
-.button { display: inline-block; padding: .7rem 1.1rem; border-radius: .5rem; background: #9b0a1d; color: #fff; font-weight: 650; text-decoration: none; }
-.button:hover { background: #7c0615; }
-.find { padding-block: 2rem; background: #fbf7f0; box-shadow: 0 0 0 100vmax #fbf7f0; clip-path: inset(0 -100vmax); }
-.find h2 { margin-bottom: .5rem; }
-.find h2, .more h2 { font-size: 1.6rem; letter-spacing: -.02em; line-height: 1.15; }
-.filters { display: flex; flex-wrap: wrap; gap: .6rem; margin: .9rem 0 .4rem; }
-.filters select { flex: 0 1 auto; max-width: 100%; padding: .4rem .6rem; }
-.list { list-style: none; margin: .6rem 0 1rem; padding: 0; }
-.list li { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr) auto; gap: .2rem 1rem; padding: .8rem 0; border-top: 1px solid var(--line); }
-.list a { font-weight: 650; }
+CAPS = ["#3b9bd1", "#8a63b8", "#e3a21a", "#3aa56c", "#8d9299", "#e27aa0"]  # One color of cap for each kind of project
+
+HOME_STYLE = """nav, main > *, .in { width: min(100% - 2.5rem, 84rem); margin-inline: auto; }
+body { background: none; }
+main { display: block; width: auto; padding: 0; }
+nav { position: absolute; z-index: 1; inset: 0 0 auto; }
+main > .hero { position: relative; isolation: isolate; overflow: hidden; width: auto; min-height: min(100svh, 62rem); display: flex; flex-direction: column; padding-top: 5.2rem; background: radial-gradient(70% 60% at 45% 20%, #4b191f, #261016 90%); }
+.hero picture { position: absolute; z-index: -1; inset: 0; -webkit-mask: linear-gradient(#000 84%, #0000); mask: linear-gradient(#000 84%, #0000); }
+.hero img { width: 100%; height: 100%; object-fit: cover; object-position: 0 100%; transform-origin: 60% 70%; animation: swim 16s ease-in-out infinite alternate; }
+.hero::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 24%; background: linear-gradient(#0000, var(--bg)); }
+@keyframes swim { to { transform: scale(1.045) translate(-.5%, -.7%) rotate(.35deg); } }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 27rem); gap: 1.4rem 3rem; align-items: end; }
+.top h1 { display: flex; align-items: flex-end; gap: .14em; font-size: clamp(4rem, 7.9vw, 8.2rem); line-height: .86; overflow-wrap: normal; }
+.top strong { flex: none; color: var(--hot); font-size: 2.36em; font-weight: 900; line-height: .76; letter-spacing: -.035em; }
+.top p { margin: 0 0 1rem; font-size: 1.1rem; line-height: 1.45; text-shadow: 0 0 .6rem #261016; }
+#q { width: 100%; height: 4rem; padding: 0 1.3rem; border: 0; border-radius: .6rem; background: var(--ink); color: #240d12; font-weight: 600; font-size: 1.2rem; }
+#q::placeholder { color: #7a5550; }
+#q:focus-visible { outline: 4px solid var(--hot); }
+.open { margin-top: auto; padding-block: 2rem 3rem; }
+.button { display: inline-block; padding: 1rem 1.5rem; border-radius: .6rem; background: var(--hot); color: #240d12; font-weight: 750; font-size: 1.1rem; text-decoration: none; }
+.button:hover { background: #ff8a7f; color: #240d12; }
+/* A search brings the tubes up to the search box. */
+.searching .hero { min-height: 0; padding-bottom: 2rem; }
+.searching .open { display: none; }
+.searching .hero picture { opacity: .3; }
+
+.key { display: flex; flex-wrap: wrap; border-block: 3px solid var(--ink); }
+.key button { flex: 1 1 10rem; display: flex; align-items: center; gap: .8rem; padding: .7rem 1rem; border: 0; border-radius: 0; background: none; line-height: 1.15; text-align: left; }
+.key button + button { border-left: 1px solid var(--edge); }
+.key button:hover { background: var(--hover); }
+.key [aria-pressed=true], .key [aria-pressed=true]:hover { background: var(--ink); color: #240d12; }
+.key [aria-pressed=true] .t i { border-color: #5d3237; }
+.key strong { display: block; font-size: 2.1rem; font-weight: 850; font-stretch: 70%; line-height: 1; }
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; margin-block: 1rem 1.6rem; }
+.pick select { max-width: 100%; padding-inline: .7rem; }
+.lab { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 2.5rem; align-items: start; }
+.rack { display: flex; flex-wrap: wrap; gap: 1.8rem 2.2rem; }
+.rack h3 { margin-bottom: .55rem; font-size: 1.05rem; font-weight: 750; }
+.rack div { display: flex; flex-wrap: wrap; gap: .9rem .5rem; }
+.rack .t { transition: transform .18s, opacity .2s; }
+.rack .t::after { content: ""; position: absolute; inset: -.3rem -.25rem; } /* More room for a finger. */
+.rack .t:hover, .rack .t:focus-visible, .rack .on { transform: translateY(-.5rem); }
+.rack .t:focus-visible { outline-offset: 5px; }
+.rack .off { opacity: .14; }
+.slip { position: sticky; top: 1rem; display: grid; gap: .5rem; padding: 1.3rem 1.4rem 1.4rem; border-radius: .7rem; background: var(--ink); color: #240d12; }
+.slip h3 { font-weight: 880; font-stretch: 66%; font-size: 2.7rem; line-height: .95; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.slip .said { font-weight: 800; font-size: 1.2rem; }
+.slip a { color: #9b0a1d; font-weight: 700; }
+.slip a:hover { color: #240d12; }
+.slip .soft { color: #6b4844; }
+.slip button { display: none; }
+
+.names { padding-top: 3.5rem; }
+.names h2, .more h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 880; font-stretch: 66%; line-height: 1; }
+.names > .soft { max-width: 46rem; margin-top: .7rem; }
+.list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.5rem; margin: 1.1rem 0 1.4rem; padding: 0; list-style: none; }
+.list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; padding-block: .8rem; border-top: 1px solid var(--line); }
+.list .t { grid-row: 1 / 3; }
+.list a { font-weight: 750; font-size: 1.15rem; }
+.list .mark { grid-column: 3; grid-row: 1; font-weight: 650; font-size: .95rem; }
 .list p { grid-column: 2; }
-.list .stars { grid-column: 3; grid-row: 1; white-space: nowrap; }
-.mark { font-weight: 600; font-size: .92rem; }
-.mark::before { content: ""; display: inline-block; width: .7rem; height: .7rem; margin-right: .5rem; border: 2px solid currentColor; border-radius: 50%; }
-.pass, .update { color: #176b32; }
-.pass::before { background: currentColor; }
-.update::before { background: linear-gradient(90deg, currentColor 50%, #0000 50%); }
-.older, .untested { color: var(--soft); }
-.more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.8rem 2rem; padding-top: 2.4rem; }
-.more strong { display: block; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; letter-spacing: -.03em; }
-.more h2 { margin-bottom: .3rem; font-size: 1.15rem; }
-#map-hits { margin-top: 1.6rem; }
-/* Under the tail, where the picture is empty. */
-@media (min-width: 44.01rem) { .open { position: relative; margin-top: -6.5rem; text-align: right; } }
+.list .stars { grid-column: 3; white-space: nowrap; align-self: start; }
+.list .mark, .list .stars { text-align: right; }
+.more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.6rem 3rem; padding-block: 4.5rem 5rem; }
+.more strong { display: block; font-weight: 900; font-stretch: 62%; font-size: clamp(4rem, 9vw, 7.5rem); line-height: .9; letter-spacing: -.02em; margin-bottom: .22em; }
+.more #mapped { color: var(--hot); }
+.more h2 { margin-bottom: .4rem; font-size: 1.5rem; font-stretch: 75%; }
+#map-hits { margin-top: 2rem; }
+@media (max-width: 75rem) {
+  .top { grid-template-columns: minmax(0, 1fr); }
+  .top p { max-width: 40rem; }
+}
+@media (max-width: 62rem) {
+  .lab { grid-template-columns: minmax(0, 1fr); }
+  .list { grid-template-columns: minmax(0, 1fr); }
+  .slip { position: fixed; z-index: 5; inset: auto 0 0; gap: .2rem; padding: .9rem 4.5rem 1.1rem 1.25rem; border-radius: 0; max-height: 45vh; overflow: auto; }
+  .slip:not(.open-slip) { display: none; }
+  .slip h3 { font-size: 2rem; }
+  .slip button { display: block; position: absolute; top: .8rem; right: 1rem; width: 2.75rem; padding: 0; border-color: #240d12; background: none; }
+  .rack .off, .rack .none { display: none; }
+}
 @media (max-width: 44rem) {
-  .top { padding-top: 1.4rem; }
-  main > .whale { padding-inline: .4rem; }
-  .list li { grid-template-columns: minmax(0, 1fr) auto; }
-  .list .mark { grid-column: 1 / -1; }
-  .list p { grid-column: 1 / -1; }
-  .list .stars { grid-column: 2; grid-row: 2; }
+  main > .hero { min-height: max(41rem, min(100svh, 54rem)); padding-top: 5rem; }
+  .top { gap: 1rem; }
+  .top p { margin-bottom: .8rem; font-size: 1rem; }
+  #q { height: 3.4rem; padding-inline: 1rem; font-size: 1rem; }
+  .hero picture { inset: auto 0 4rem; height: 56%; -webkit-mask: linear-gradient(#0000, #000 32%, #000 86%, #0000); mask: linear-gradient(#0000, #000 32%, #000 86%, #0000); }
+  .hero img { object-position: 0 100%; }
+  .top h1 { font-size: 13.4vw; }
+  .open { padding-bottom: 1.6rem; }
+  .button { width: 100%; padding-inline: .5rem; font-size: min(1rem, 4.2vw); text-align: center; white-space: nowrap; }
+  .key button { flex-basis: 45%; padding: .6rem .5rem; }
+  .key button:nth-child(3) { border-left: 0; }
+  .key button:nth-child(n+3) { border-top: 1px solid var(--edge); }
+  .rack .t { --w: 1.6rem; --h: 6rem; }
+  .rack { gap: 1.5rem; }
+  .list .mark { grid-column: 2; grid-row: auto; text-align: left; }
+  .list p { grid-column: 2 / 4; }
+  .list .t { grid-row: 1 / 4; align-self: start; margin-top: .3rem; }
+  .list .stars { grid-column: 3; grid-row: 1; }
   .more { grid-template-columns: minmax(0, 1fr); }
 }"""
 
-# The rows are in the page already. This sorts and filters them, and adds what only the weekly map knows.
-HOME_SCRIPT = """const $ = id => document.getElementById(id), list = $('list'), rows = [...list.children], order = ['pass', 'update', 'older', 'untested'];
-const FEW = 12, number = n => Number(n).toLocaleString('en-US');
-let all = false, map = [];
-for (const row of rows) row.words = `${row.dataset.repo} ${row.dataset.kind} ${row.querySelector('p').textContent}`.toLowerCase();
+# The tubes and the names are in the page already. This filters both, shows a tube's details, and adds what only the weekly map knows.
+HOME_SCRIPT = """const $ = id => document.getElementById(id), list = $('list'), rows = [...list.children], tubes = [...document.querySelectorAll('.rack .t')], keys = [...document.querySelectorAll('.key button')];
+const order = ['pass', 'update', 'older', 'untested'], FEW = 12, number = n => Number(n).toLocaleString('en-US'), starred = n => `${number(n)} ${n === 1 ? 'star' : 'stars'}`;
+const make = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+let all = false, map = [], result = '';
+for (const row of rows) {
+  row.link = row.querySelector('a');
+  row.words = `${row.dataset.repo} ${row.dataset.kind} ${row.querySelector('p').textContent}`.toLowerCase();
+  row.tube = tubes.find(tube => tube.getAttribute('href') === row.link.getAttribute('href'));
+  row.tube.row = row;
+}
 const listed = new Set(rows.map(row => row.dataset.repo.toLowerCase()));
+function pick(row, open) {
+  for (const tube of tubes) tube.classList.toggle('on', tube === row.tube);
+  const link = make('a', 'Open the full result'), close = make('button', '\\u00d7');
+  link.href = row.link.href; close.type = 'button'; close.setAttribute('aria-label', 'Close');
+  close.addEventListener('click', () => $('slip').classList.remove('open-slip'));
+  $('slip').replaceChildren(make('p', row.querySelector('.mark').textContent, 'said'), make('h3', row.link.textContent), row.querySelector('p').cloneNode(true), make('p', row.querySelector('.stars').textContent, 'soft'), link, close);
+  $('slip').hidden = false;
+  $('slip').classList.toggle('open-slip', open);
+}
+// One stop for the Tab key, then the arrow keys.
+function stop(tube) { for (const t of tubes) t.tabIndex = t === tube ? 0 : -1; }
+for (const tube of tubes) {
+  tube.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pick(tube.row, true); });
+  tube.addEventListener('focus', () => { stop(tube); pick(tube.row, true); });
+  // A finger can't hover, so a tap shows the details and their link opens the page.
+  tube.addEventListener('click', e => { if (e.pointerType === 'touch') { e.preventDefault(); pick(tube.row, true); } });
+  tube.addEventListener('keydown', e => {
+    const on = tubes.filter(t => !t.inert), at = on.indexOf(tube), to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: on.length - 1 }[e.key];
+    if (to !== undefined) { e.preventDefault(); on[to]?.focus(); }
+  });
+}
 function show() {
-  const words = $('q').value.toLowerCase().split(/\\s+/).filter(Boolean), searching = words.length > 0;
+  const words = $('q').value.toLowerCase().split(/\\s+/).filter(Boolean), searching = words.length > 0, kind = $('kind').value;
   const has = text => words.every(word => text.includes(word));
-  const hits = rows.filter(row => (!$('result').value || row.dataset.result === $('result').value) && (!$('kind').value || row.dataset.kind === $('kind').value)
-    && has(row.words));
-  const shown = new Set(all ? hits : hits.slice(0, FEW));
-  for (const row of rows) row.hidden = !shown.has(row);
-  $('whale').hidden = $('open').hidden = searching;
-  $('count').textContent = hits.length ? `Showing ${shown.size} of ${hits.length} ${hits.length === 1 ? 'project' : 'projects'} on our list` : 'Nothing on our list matches.';
+  const hits = rows.filter(row => (!result || row.dataset.result === result) && (!kind || row.dataset.kind === kind) && has(row.words));
+  const found = new Set(hits), shown = new Set(all ? hits : hits.slice(0, FEW));
+  for (const row of rows) { row.hidden = !shown.has(row); row.tube.inert = !found.has(row); row.tube.classList.toggle('off', !found.has(row)); }
+  for (const group of document.querySelectorAll('.rack section')) group.classList.toggle('none', !group.querySelector('.t:not(.off)'));
+  for (const key of keys) key.setAttribute('aria-pressed', String(key.value === result));
+  document.body.classList.toggle('searching', searching);
+  const others = searching ? map.filter(project => has(project.repo.toLowerCase())) : [];
+  $('count').textContent = (hits.length === rows.length ? `All ${rows.length} projects on our list` : hits.length ? `${hits.length} of ${rows.length} projects on our list` : 'Nothing on our list matches.') + (others.length ? `, and ${number(others.length)} more on the map`.replace(/^, and/, hits.length ? ', and' : ' There are') : '');
   $('all').hidden = shown.size === hits.length;
   $('all').textContent = `Show all ${hits.length}`;
-  const others = searching ? map.filter(project => has(project.repo.toLowerCase())) : [];
+  $('slip').hidden = !hits.length;
+  if (hits.length) { stop(tubes.find(tube => !tube.inert)); pick(hits[0], false); }
   $('map-hits').hidden = !others.length;
   $('map-count').textContent = `${number(others.length)} more on the map, by name. We haven't tried ${others.length === 1 ? 'it' : 'these'}.` + (others.length > FEW ? ` The ${FEW} with the most stars:` : '');
   $('map-list').replaceChildren(...others.slice(0, FEW).map(project => {
-    const item = document.createElement('li'), mark = document.createElement('span'), link = document.createElement('a'), stars = document.createElement('span');
-    mark.className = 'mark untested'; mark.textContent = 'Not tried';
-    link.href = 'map/#' + project.repo; link.textContent = project.repo;
-    stars.className = 'stars soft'; stars.textContent = starred(project.stars);
-    item.append(mark, link, stars);
+    const item = make('li', ''), tube = make('span', '', 't small untested'), link = make('a', project.repo);
+    link.href = 'map/#' + project.repo; tube.append(make('i', '')); tube.setAttribute('aria-hidden', 'true');
+    item.append(tube, link, make('span', 'Not tried', 'mark'), make('span', starred(project.stars), 'stars soft'));
     return item;
   }));
 }
-const starred = n => `${number(n)} ${n === 1 ? 'star' : 'stars'}`;
-$('q').addEventListener('input', () => { all = false; show(); });
-for (const id of ['result', 'kind']) $(id).addEventListener('change', () => { all = false; show(); });
+const again = () => { all = false; show(); };
+$('q').addEventListener('input', again);
+$('kind').addEventListener('change', again);
+for (const key of keys) key.addEventListener('click', () => { result = result === key.value ? '' : key.value; again(); });
 $('all').addEventListener('click', () => {
   const next = rows.filter(row => !row.hidden).length;
   all = true; show();
-  rows.filter(row => !row.hidden)[next]?.querySelector('a').focus();
+  rows.filter(row => !row.hidden)[next]?.link.focus();
 });
 show();
 fetch('map/projects.txt').then(r => r.ok ? r.text() : '').then(text => {
@@ -135,27 +219,44 @@ def home(items, state, blood, day, report, prose, answers):
     weekly = sum(map(tried, items))
     quiet = sum(tried(r) and state(r) == "untested" for r in items)
     silent = f"{quiet} of these {'has' if quiet == 1 else 'have'} no result for {blood} yet. " if quiet else ""
-    rows = ""
-    for r in sorted(items, key=lambda r: ORDER.index(state(r))):
+    ranked = sorted(items, key=lambda r: ORDER.index(state(r)))
+    rows = rack = ""
+    for r in ranked:
         repo, s = html.escape(r["repo"]), state(r)
-        rows += (f'<li data-repo="{repo}" data-result="{s}" data-kind="{html.escape(r["section"])}"><span class="mark {s}">{answers[s][0]}</span>'
-                 f'<a href="projects/{repo}/">{html.escape(r["repo"].split("/")[1])}</a><span class="stars soft"></span><p class="soft">{prose(r["description"])}</p></li>\n')
-    kinds = "".join(f"<option>{html.escape(s)}</option>" for s in dict.fromkeys(r["section"] for r in items))
-    results = "".join(f'<option value="{s}">{answers[s][0]} ({states.count(s)})</option>' for s in ORDER if s in states)
+        rows += (f'<li data-repo="{repo}" data-result="{s}" data-kind="{html.escape(r["section"])}"><span class="t small {s}" aria-hidden="true"><i></i></span>'
+                 f'<a href="projects/{repo}/">{html.escape(r["repo"].split("/")[1])}</a><span class="mark">{answers[s][0]}</span><p class="soft">{prose(r["description"])}</p><span class="stars soft"></span></li>\n')
+    sections = list(dict.fromkeys(r["section"] for r in items))
+    for i, section in enumerate(sections):
+        cap = CAPS[i % len(CAPS)]
+        rack += f'<section><h3>{html.escape(section)}</h3><div>\n'
+        for r in ranked:
+            if r["section"] == section:
+                rack += f'<a class="t {state(r)}" style="--cap:{cap}" href="projects/{html.escape(r["repo"])}/" aria-label="{html.escape(r["repo"].split("/")[1])}: {answers[state(r)][0]}"><i></i></a>\n'
+        rack += "</div></section>\n"
+    kinds = "".join(f"<option>{html.escape(s)}</option>" for s in sections)
+    key = "".join(f'<button type="button" value="{s}" aria-pressed="false"><span class="t small {s}" aria-hidden="true"><i></i></span><span><strong>{states.count(s)}</strong> {answers[s][0]}</span></button>\n' for s in ORDER)
+    passing = states.count("pass")
     changed = f'<div><h2><a href="releases/{blood}/">What changed with Blood {blood}</a></h2><p class="soft">The projects that stopped passing, the ones that only need an update, and the ones that were fixed.</p></div>\n' if report else ""
-    return f"""<noscript><style>#q, .filters {{ display: none; }}</style></noscript>
-<section class="top">
-<h1>Find Blood projects that work today</h1>
-<p>Every week we run <code>blood check</code> on {weekly} projects with the newest Blood release. On {blood}, {states.count("pass")} on our list pass as published, and {states.count("update")} more pass after <code>blood pkg update</code>. The check reads the code but doesn't run the project.</p>
-<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name or what it does" aria-label="Search Blood projects">
+    return f"""<noscript><style>#q, .pick, #slip {{ display: none; }}</style></noscript>
+<section class="hero">
+<picture><source media="(max-width: 44rem)" srcset="art/whale-dark-phone.webp"><img src="art/whale-dark-1600.webp" srcset="art/whale-dark-1600.webp 1600w, art/whale-dark-2560.webp 2560w" sizes="max(100vw, 110rem)" width="1600" height="900" alt="" fetchpriority="high"></picture>
+<div class="in top">
+<h1><strong>{passing}</strong> <span>Blood {"project passes" if passing == 1 else "projects pass"} today</span></h1>
+<div><p>Every week we run <code>blood check</code> on {weekly} projects with the newest Blood release. On {blood}, {passing} on our list pass as published, and {states.count("update")} more pass after an update. We read the code. We don't run it.</p>
+<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name or what it does" aria-label="Search Blood projects"></div>
+</div>
+<p class="in open"><a id="explore" class="button" href="map/">Explore the live whale map</a></p>
 </section>
-<a id="whale" class="whale" href="map/"><img src="art/whale.webp" width="1600" height="726" alt="The Blood ecosystem drawn as the blood vessels of a humpback whale. Open the live map."></a>
-<p id="open" class="open"><a id="explore" class="button" href="map/">Explore the live whale map</a></p>
-<section class="find" aria-labelledby="results">
-<h2 id="results">Results on Blood {blood}</h2>
-<p class="soft">The check reads the code for type and ownership errors, on Linux. We don't run the projects or review their security. Last full check: {day}. Newer entries were checked when they were added.</p>
-<div class="filters"><select id="result" aria-label="Result"><option value="">Any result</option>{results}</select><select id="kind" aria-label="Kind of project"><option value="">Every kind</option>{kinds}</select></div>
-<p id="count" class="soft" role="status"></p>
+<section class="tested" aria-label="Results on Blood {blood}">
+<div class="key" role="group" aria-label="Show one result">
+{key}</div>
+<div class="pick"><select id="kind" aria-label="Kind of project"><option value="">Every kind</option>{kinds}</select><p id="count" role="status"></p></div>
+<div class="lab"><div class="rack">
+{rack}</div><aside id="slip" class="slip" aria-label="The project you picked" hidden></aside></div>
+</section>
+<section class="names" aria-labelledby="names">
+<h2 id="names">By name</h2>
+<p class="soft">The check looks for type and ownership errors, on Linux. It says nothing about security or quality. Last full check: {day}. Newer entries were checked when they were added.</p>
 <ul id="list" class="list">
 {rows}</ul>
 <button id="all" type="button" hidden>Show all</button>
@@ -272,7 +373,7 @@ def pages(root, items, state, info, day, report, page, prose, answers, site):
     about = f"Search projects written in the Blood programming language, and see which ones pass blood check on Blood {blood}. Results are updated every week."
     body = home(items, state, blood, day, report, prose, answers)
     return {
-        root / "index.html": page("", "Awesome Blood: find Blood projects that work today", about, body, HOME_SCRIPT, style=HOME_STYLE),
+        root / "index.html": page("", f"Awesome Blood: which projects pass on Blood {blood}", about, body, HOME_SCRIPT, style=HOME_STYLE),
         root / "agents/index.html": page("agents/", "Blood project results for coding agents", f"Which Blood projects pass blood check on {blood}, as JSON and plain text, with the commit we tried and what to run next.",
                                          agents(items, state, blood, day, guide, site, answers)),
         root / "agents/projects.json": data(items, state, blood, info["date"], guide, site),
