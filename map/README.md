@@ -4,7 +4,7 @@
 
 [![The Blood ecosystem drawn as the blood vessels of a humpback whale, with nine labeled regions](map.webp)](https://conorbronsdon.github.io/awesome-blood/map/)
 
-A Blood program draws the public projects written mostly in Blood, as found by [Blood Watch](https://blood-watch.kit-langton.workers.dev), and the projects on [our list](../README.md) as the blood vessels of a whale. The heart is the compiler. Each vessel ends in one project, and is thicker the more projects and stars it feeds.
+A Blood program draws the public projects written mostly in Blood, as found by [Blood Watch](https://blood-watch.kit-langton.workers.dev) and our own search of GitHub, and the projects on [our list](../README.md) as the blood vessels of a whale. The heart is the compiler. Each vessel ends in one project, and is thicker the more projects and stars it feeds.
 
 The [tracker](TRACKER.md) has the same data as tables: what's new, what's gaining stars and how each region is growing. The [stats page](https://conorbronsdon.github.io/awesome-blood/stats/) has charts and a table of every project. All of them update every Monday.
 
@@ -56,7 +56,13 @@ GH_TOKEN=$(gh auth token) python3 refresh.py
 
 It asks GitHub about every project on our list, which is more than it allows without a token.
 
-It downloads [Blood Watch](https://blood-watch.kit-langton.workers.dev), which finds the projects, and the [ExtraBinoss catalog](https://github.com/ExtraBinoss/awesome-blood), which sorts many of them. A project that isn't in the catalog gets a region from its name and description. In a test on projects from the catalog, 60% of guesses matched it.
+It downloads [Blood Watch](https://blood-watch.kit-langton.workers.dev), which finds most of the projects, and the [ExtraBinoss catalog](https://github.com/ExtraBinoss/awesome-blood), which sorts many of them. Then [find.py](find.py) searches GitHub for projects that Blood Watch doesn't have: those with one of the topics `blood-lang`, `blood-language`, `bloodlang` or `blood`, or with "blood" in the name or description, that have a `package.blood` or `workspace.blood` at the top and aren't forks. That takes some minutes. What it finds is in [found.tsv](found.tsv), so that the next run only measures what changed. A project that isn't in the catalog gets a region from its name and description. In a test on projects from the catalog, 60% of guesses matched it.
+
+What counts:
+
+- **On the map:** projects that are at least half Blood, by the size of their files, and the projects on our list. One that is older than Blood, and was rewritten in it, is there from the start of the clock.
+- **Partly Blood:** projects that are 10% to 50% Blood. They aren't counted and have no vessel. The map's search finds them, and the [stats page](https://conorbronsdon.github.io/awesome-blood/stats/) lists them. They are in [partly.txt](partly.txt).
+- **Created or found:** a project that we see for the first time can be weeks old. [history.tsv](history.tsv), the tracker and the stats page count the projects created since the last update apart from the older ones we found since then.
 
 Is your project in the wrong place? Add a line to [regions.tsv](regions.tsv) and open a pull request.
 

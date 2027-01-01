@@ -13,7 +13,7 @@ jobs:
   draw:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
@@ -39,6 +39,8 @@ jobs:
           name: map
           path: |
             map/projects.txt
+            map/partly.txt
+            map/found.tsv
             map/sorted.txt
             map/about.txt
             map/hours.txt
@@ -67,13 +69,13 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add map/projects.txt map/sorted.txt map/about.txt map/hours.txt map/details.tsv map/stars.txt map/history.tsv map/TRACKER.md map/map.webp map/tips.txt map/vessels.txt
+          git add map/projects.txt map/partly.txt map/found.tsv map/sorted.txt map/about.txt map/hours.txt map/details.tsv map/stars.txt map/history.tsv map/TRACKER.md map/map.webp map/tips.txt map/vessels.txt
           git commit -q -m "Update the ecosystem map"
           # A submission or the weekly check can land first. Neither touches these files.
           for _ in 1 2 3; do
             git pull -q --rebase origin main
             # A correction that landed while the map was being drawn isn't in it. Run the job again instead.
-            git diff --exit-code --stat "$GITHUB_SHA" origin/main -- map/regions.tsv map/subcategories.tsv map/stars.txt map/refresh.py map/src art/glyphs.txt
+            git diff --exit-code --stat "$GITHUB_SHA" origin/main -- map/regions.tsv map/subcategories.tsv map/stars.txt map/refresh.py map/find.py map/src art/glyphs.txt
             if git push origin HEAD:main; then exit 0; fi
           done
           exit 1

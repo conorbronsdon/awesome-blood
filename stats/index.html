@@ -60,6 +60,7 @@ th, td { padding: .5rem .6rem; text-align: right; border-top: 1px solid var(--li
 th { border-top: 0; font-weight: 600; }
 th:first-child, td:first-child, .words { text-align: left; }
 #rows td:first-child { white-space: normal; overflow-wrap: anywhere; min-width: 13rem; }
+#rows small { color: var(--soft); white-space: nowrap; }
 #rows tr:hover { background: var(--hover); }
 th button { border: 0; background: none; padding: 0; font-weight: 600; }
 th button:hover { text-decoration: underline; }
@@ -87,7 +88,7 @@ footer { margin-top: 1.4rem; display: grid; gap: .5rem; }
     <section class="card" id="languageCard"><h2>Stars on Blood itself</h2><p class="soft">github.com/anomalyco/blood, since its repository went up. The line is straight between counts.</p><div class="plot" id="language"></div><details><summary>Show as a table</summary><div id="languageTable"></div></details></section>
     <section class="card wide"><h2>Projects by category</h2><p class="soft"><span id="since"></span>Pick one to filter the table. Many categories are a guess from the project's name and description.</p><div id="regions" style="margin-top:.7rem"></div></section>
     <section class="card wide" id="projects"><h2>Every project</h2>
-      <div class="filters"><input id="find" type="search" placeholder="Find a project or owner" aria-label="Find a project or owner"><select id="region" aria-label="Category"></select></div>
+      <div class="filters"><input id="find" type="search" placeholder="Find a project or owner" aria-label="Find a project or owner"><select id="region" aria-label="Category"></select><select id="share" aria-label="Share of Blood" hidden><option value="">At least half Blood</option><option value="partly">Partly Blood, 10% to 50%</option></select></div>
       <p id="shown" class="soft" role="status"></p>
       <div class="scroll" tabindex="0" role="region" aria-label="Projects table"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
       <button id="more" type="button">Show 100 more</button>
@@ -96,10 +97,10 @@ footer { margin-top: 1.4rem; display: grid; gap: .5rem; }
 </div>
 </main>
 <footer class="soft">
-  <p>Counts public GitHub repositories that are at least half Blood and were created since 12 December 2026, when Blood's own repository went up, and the projects on our list. The first release came on 22 December. We haven't tried or reviewed most of these projects, and stars don't show how much a project is used.</p>
+  <p>Counts public GitHub repositories that are at least half Blood, and the projects on our list. Some are older than Blood, whose own repository went up on 12 December 2026, and were rewritten in it. The first release came on 22 December. We haven't tried or reviewed most of these projects, and stars don't show how much a project is used.</p>
   <p id="starNote" hidden></p>
   <p id="lineNote" hidden>Files and lines include tests and code copied from other projects.</p>
-  <p>Data: <a href="https://blood-watch.kit-langton.workers.dev">Blood Watch</a>, GitHub and the <a href="https://github.com/ExtraBinoss/awesome-blood">ExtraBinoss catalog</a>. The files are <a href="https://github.com/conorbronsdon/awesome-blood/tree/main/map">in our repository</a>.</p>
+  <p>Data: <a href="https://blood-watch.kit-langton.workers.dev">Blood Watch</a>, GitHub's search and the <a href="https://github.com/ExtraBinoss/awesome-blood">ExtraBinoss catalog</a>. The files are <a href="https://github.com/conorbronsdon/awesome-blood/tree/main/map">in our repository</a>.</p>
 </footer>
 <script>
 'use strict';
@@ -165,8 +166,8 @@ function chart(box, name, days, most, mark, tell) {
 }
 
 async function start() {
-  const [projectText, hoursText, historyText, starText, listText, checkedText, detailText] = await Promise.all([
-    get('../map/projects.txt', true), get('../map/hours.txt', true), get('../map/history.tsv'), get('../map/stars.txt'), get('../projects.tsv'), get('../checked.json'), get('../map/details.tsv')]);
+  const [projectText, hoursText, historyText, starText, listText, checkedText, detailText, partlyText] = await Promise.all([
+    get('../map/projects.txt', true), get('../map/hours.txt', true), get('../map/history.tsv'), get('../map/stars.txt'), get('../projects.tsv'), get('../checked.json'), get('../map/details.tsv'), get('../map/partly.txt')]);
   const end = Number(hoursText) * 36000 + START, whole = (end - START) / 864e5;
   if (!(whole > 0)) throw new Error('hours.txt');
   const details = new Map(lines(detailText).slice(1).map(r => [r[0].toLowerCase(), r.slice(1)]));
@@ -176,13 +177,21 @@ async function start() {
     return { name, region: Number(region), stars: Number(stars), hours: Number(hours), files: cell(files), lines: cell(count), forks: cell(forks), pushed: pushed || '', gained: cell(gained) };
   }).filter(p => VALID.test(p.name || '') && REGIONS[p.region] && p.stars >= 0 && p.hours >= 0);
   if (!projects.length) throw new Error('projects.txt');
+  // Between a tenth and half Blood. They are only in the table, and not in any count. One on our list is on the map too.
+  const halves = lines(partlyText).map(([region, hours, stars, name, share]) => ({ name, region: Number(region), stars: Number(stars), hours: Number(hours), share: Number(share), files: null, lines: null, forks: null, pushed: '', gained: null }))
+    .filter(p => VALID.test(p.name || '') && REGIONS[p.region] && p.stars >= 0 && p.hours >= 0 && p.share >= 0), shares = new Map(halves.map(p => [p.name.toLowerCase(), p.share]));
+  projects.forEach(p => { p.share = shares.get(p.name.toLowerCase()); });
+  const names = new Set(projects.map(p => p.name.toLowerCase())), apart = halves.filter(p => !names.has(p.name.toLowerCase())).length;
+  const [titles = [], ...past] = lines(historyText), before = past.length > 1 ? past[past.length - 2] : null;
+  const noted = (row, title) => row && row[titles.indexOf(title)] ? Number(row[titles.indexOf(title)]) : null;
+  const sinceHours = before ? noted(before, 'hours') ?? (Date.parse(before[0]) - START) / 36000 : 0, met = before ? noted(past[past.length - 1], 'found') : null;
 
   $('when').textContent = `${date(end, true)}. Updated every Monday.`;
   const list = lines(listText).slice(1).filter(r => r[3] !== 'other'), pass = list.filter(r => r[3] === 'pass' && !silent(checkedText).includes(r[1])).length, blood = version(checkedText);
   const lately = projects.filter(p => p.hours * 36000 + START > end - 7 * 864e5).length, sum = projects.reduce((n, p) => n + p.stars, 0);
   const tile = (label, value, note) => { const c = make('div', undefined, 'card'); c.append(make('p', label, 'label'), make('p', value, 'value'), make('p', note, 'soft')); $('tiles').append(c); };
-  tile('Projects', num(projects.length), 'not counting Blood itself');
-  tile('New in the last 7 days', num(lately), `${Math.round(lately / projects.length * 100)}% of all projects`);
+  tile('Projects', num(projects.length), apart ? `and ${num(apart)} that are partly Blood` : 'not counting Blood itself');
+  tile('Created in the last 7 days', num(lately), `${Math.round(lately / projects.length * 100)}% of all projects`);
   tile('Stars on all of them', num(sum), `${num(projects.filter(p => p.stars === 0).length)} projects have none yet`);
   if (list.length && blood) tile(`Pass blood check on ${blood}`, `${pass} of ${list.length}`, 'Blood projects on our list, as published');
 
@@ -218,15 +227,14 @@ async function start() {
   };
 
   const counts = REGIONS.map((_, i) => projects.filter(p => p.region === i).length), most = Math.max(...counts);
-  const past = lines(historyText), before = past.length > 2 ? past[past.length - 2] : null;
-  if (before) $('since').textContent = `The small numbers are the change since ${date(Date.parse(before[0]), true)}. `;
+  if (before) $('since').textContent = `The small numbers are the projects created since ${date(Date.parse(before[0]), true)}. ${met ? `We also found ${num(met)} older ones since then. That isn't growth: most come from a wider search, or passed half Blood. ` : ''}`;
   $('region').append(new Option('Every category', ''), ...REGIONS.map((r, i) => new Option(r, i)));
   const bars = REGIONS.map((name, i) => i).sort((a, b) => counts[b] - counts[a]).map(i => {
     const b = make('button', undefined, 'bar'), track = make('span', undefined, 'track'), fill = make('i');
     b.type = 'button'; b.dataset.region = i; b.setAttribute('aria-pressed', 'false');
     fill.style.width = `calc((100% - 9rem) * ${counts[i] / most})`;
     track.append(fill, make('b', num(counts[i])));
-    if (before && Number.isFinite(Number(before[i + 2]))) { const change = counts[i] - Number(before[i + 2]); track.append(make('span', `${change < 0 ? '−' : '+'}${num(Math.abs(change))}`, 'soft')); }
+    if (before) track.append(make('span', `+${num(projects.filter(p => p.region === i && p.hours > sinceHours).length)}`, 'soft'));
     b.append(make('span', REGIONS[i]), track);
     b.addEventListener('click', () => { $('region').value = $('region').value === String(i) ? '' : i; refill(); });
     return b;
@@ -250,7 +258,7 @@ async function start() {
   function refill(keep) {
     if (!keep) many = 100;
     const q = $('find').value.trim().toLowerCase(), region = $('region').value;
-    const found = projects.filter(p => (region === '' || p.region === Number(region)) && p.name.toLowerCase().includes(q)).sort((a, b) => {
+    const found = ($('share').value ? halves : projects).filter(p => (region === '' || p.region === Number(region)) && p.name.toLowerCase().includes(q)).sort((a, b) => {
       const x = value(a, sort), y = value(b, sort), none = v => v === null || v === '';
       if (none(x) || none(y)) return none(x) - none(y);
       return (x < y ? -way : x > y ? way : 0) || b.stars - a.stars || (a.name < b.name ? -1 : 1);
@@ -259,7 +267,7 @@ async function start() {
       const tr = make('tr');
       columns.forEach(([key]) => {
         const td = make('td', undefined, key === 'region' ? 'words' : '');
-        if (key === 'name') td.append(Object.assign(make('a', p.name), { href: 'https://github.com/' + p.name }));
+        if (key === 'name') { td.append(Object.assign(make('a', p.name), { href: 'https://github.com/' + p.name })); if (p.share !== undefined) td.append(make('small', ` ${p.share}% Blood`)); }
         else if (key === 'region') td.textContent = REGIONS[p.region];
         else if (key === 'hours') td.textContent = p.hours > 0 ? full(p.hours * 36000 + START) : 'By 12 Dec 2026';
         else if (key === 'pushed') td.textContent = p.pushed ? full(Date.parse(p.pushed)) : '';
@@ -274,7 +282,8 @@ async function start() {
     document.querySelectorAll('#head th[data-key]').forEach(th => th.dataset.key === sort ? th.setAttribute('aria-sort', way > 0 ? 'ascending' : 'descending') : th.removeAttribute('aria-sort'));
     bars.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.region === region)));
   }
-  $('find').addEventListener('input', () => refill()); $('region').addEventListener('change', () => refill());
+  $('find').addEventListener('input', () => refill()); $('region').addEventListener('change', () => refill()); $('share').addEventListener('change', () => refill());
+  $('share').hidden = !halves.length;
   $('more').addEventListener('click', () => { many += 100; refill(true); });
   $('all').hidden = false;
   charts(); refill();

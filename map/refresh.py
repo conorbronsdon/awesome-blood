@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Rebuild the ecosystem snapshot: projects.txt, sorted.txt, about.txt, hours.txt and stars.txt for the map, history.tsv, and TRACKER.md to read.
+"""Rebuild the ecosystem snapshot: projects.txt, partly.txt, sorted.txt, about.txt, hours.txt and stars.txt for the map, history.tsv, and TRACKER.md to read.
 
 Usage: refresh.py [--sort | --about] [WATCH.json CATALOG.json GITHUB.json]   (default: download them, with GH_TOKEN set for GitHub)
+
+With files, it doesn't ask GitHub, and uses the projects in found.tsv as they are.
 
 --sort only sorts the projects that are already in projects.txt into sub-categories again, and writes sorted.txt. It doesn't ask GitHub.
 --about does the same for the descriptions of those projects, in about.txt.
 
-Counts public GitHub repositories that are at least half Blood and were created since Blood's own repository was, and the projects on
-our own list (../projects.tsv), whatever their share or age.
+Counts public GitHub repositories that are at least half Blood, and the projects on our own list (../projects.tsv), whatever their
+share. They come from Blood Watch, and from our own search for what it doesn't have (find.py, which keeps them in found.tsv).
+Those that are 10% to 50% Blood go to partly.txt, and aren't counted or drawn. A project on our list can be in both files.
 A project keeps its region from one snapshot to the next, unless regions.tsv, our list's section or the catalog names another.
 Names, descriptions and categories come from strangers, so names are checked before use, and descriptions are
 cleaned, go only into about.txt and are never printed. The page shows them as plain text.
@@ -20,10 +23,11 @@ import math
 import os
 import re
 import sys
-import unicodedata
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+import find
 
 HERE = Path(__file__).resolve().parent
 WATCH = "https://blood-watch.kit-langton.workers.dev/data/latest.json"
@@ -43,6 +47,9 @@ COMMON = set("a an the and or for of in to with on by is it from your you that t
 OTHER = "Other"
 # GitHub allows 350 letters in a description. Anything far longer is not one, and would only slow the sorting down.
 LONGEST = 1000
+# A project with more lines than this in each of its files is a joke about size, and its lines would drown those of all the others
+DENSEST = 100_000
+HALF, PARTLY = 0.5, 0.1
 NAME = re.compile(r"[A-Za-z0-9-]{1,39}/[\w.-]{1,100}", re.ASCII)
 
 
@@ -60,8 +67,8 @@ class Redirect(urllib.request.HTTPRedirectHandler):
         return request and sign(request)
 
 
-def download(url):
-    request = sign(urllib.request.Request(url, headers={"User-Agent": "awesome-blood"}))
+def download(url, data=None):
+    request = sign(urllib.request.Request(url, None if data is None else json.dumps(data).encode(), {"User-Agent": "awesome-blood"}))
     with urllib.request.build_opener(Redirect).open(request, timeout=60) as answer:
         data = answer.read(64 << 20)
     return json.loads(data)
@@ -266,18 +273,10 @@ def sorted_text(projects, rows, known, listed, groups):
     return "\n".join(out) + "\n"
 
 
-def one_line(text):
-    """A description as plain text on one line, without characters that are invisible or turn the text around, and at most as long as GitHub allows."""
-    # The joiner between two emoji or letters stays: without it, one emoji falls apart into several
-    text = "".join(c if c == "\u200d" or unicodedata.category(c)[0] != "C" else " " if c.isspace() else "" for c in text[:LONGEST])
-    text = " ".join(text.split())
-    return text if len(text) <= 350 else text[:349].rstrip() + "\u2026"
-
-
 def about_text(projects, names, known):
     """The sum of projects.txt, then the description of each of its lines, which can be empty."""
     known = {**on_our_list(), **known}
-    return "\n".join([str(checksum(projects)), *(one_line(text_or_empty(known.get(name.lower(), {}).get("description"))) for name in names)]) + "\n"
+    return "\n".join([str(checksum(projects)), *(find.one_line(text_or_empty(known.get(name.lower(), {}).get("description"))) for name in names)]) + "\n"
 
 
 def describe_again(watch):
@@ -288,12 +287,23 @@ def describe_again(watch):
     print(f"{sum(map(bool, text.split(chr(10))[1:])):,} projects have a description")
 
 
-def load_old():
-    path = HERE / "projects.txt"
+def load_old(file="projects.txt"):
+    path = HERE / file
     if not path.exists():
         return {}
-    rows = (line.split("\t") for line in path.read_text(encoding="utf-8").splitlines())
-    return {name.lower(): (int(region), int(stars)) for region, _, stars, name in rows}
+    rows = (line.split("\t") for line in path.read_text(encoding="utf-8").split("\n")[:-1])
+    return {name.lower(): (int(region), int(stars)) for region, _, stars, name, *_ in rows}
+
+
+def load_history():
+    """The head of history.tsv and its rows, with empty fields for what an older row doesn't have."""
+    path, head = HERE / "history.tsv", ["date", "projects", *REGIONS, "hours", "created", "found", "partly"]
+    rows = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()[1:]] if path.exists() else []
+    rows = [row + [""] * (len(head) - len(row)) for row in rows]
+    # The first snapshot was made before this column
+    if rows and not rows[-1][head.index("hours")] and (HERE / "hours.txt").exists():
+        rows[-1][head.index("hours")] = (HERE / "hours.txt").read_text(encoding="utf-8").strip()
+    return head, rows
 
 
 def link(name):
@@ -313,22 +323,27 @@ def details(rows, repos, old):
         key = r["name"].lower()
         info = more.get(key, {})
         counts = [info[k] if type(info.get(k)) is int and info[k] >= 0 else "" for k in ("files", "lines", "forks")]
+        if counts[1] != "" and counts[1] > DENSEST * (counts[0] or 1):
+            counts[1] = ""
         pushed = text_or_empty(info.get("pushedAt"))[:10]
         out.append("\t".join(map(str, [r["name"], *counts, pushed if re.fullmatch(r"\d{4}-\d\d-\d\d", pushed, re.ASCII) else "",
                                        r["stars"] - old[key][1] if key in old else ""])) + "\n")
     return "".join(out)
 
 
-def tracker(rows, day, old, before):
+def tracker(rows, day, old, before, partly):
+    """`before` is the day of the last snapshot and its hours, or None."""
     counts = collections.Counter(r["region"] for r in rows)
-    then = {int(k): int(v) for k, v in zip(range(len(REGIONS)), before[2:])} if before else {}
     since = f" since {before[0]}" if before else ""
+    born, met = (collections.Counter(r["region"] for r in rows if r["news"] == kind) for kind in ("created", "found"))
     out = [f"# Blood ecosystem tracker\n\n**{len(rows):,} projects on {day.day} {day:%B %Y}.** ",
            "Updated every Monday from public data. The [stats page](https://conorbronsdon.github.io/awesome-blood/stats/) has charts and every project.\n\n[![The Blood ecosystem drawn as the blood vessels of a whale](map.webp)](https://conorbronsdon.github.io/awesome-blood/map/)\n\n",
-           "Looking for something that builds today? The [main list](../README.md) checks its projects against the current Blood release. This page doesn't.\n\n",
-           "## By region\n\n| Region | Projects |" + (f" Change{since} |" if then else "") + "\n| --- | ---: |" + (" ---: |" if then else "") + "\n"]
+           "Looking for something that builds today? The [main list](../README.md) checks its projects against the current Blood release. This page doesn't.\n\n"]
+    if before:
+        out.append(f"{sum(born.values()):,} of them were created{since}. We also found {sum(met.values()):,} older ones that weren't on the map. Those aren't growth: most of them come from a wider search, or passed half Blood.\n\n")
+    out.append("## By region\n\n| Region | Projects |" + (f" Created{since} | Older, found{since} |" if before else "") + "\n| --- | ---: |" + (" ---: | ---: |" if before else "") + "\n")
     for k in sorted(range(len(REGIONS)), key=lambda k: -counts[k]):
-        out.append(f"| {REGIONS[k]} | {counts[k]:,} |" + (f" {counts[k] - then.get(k, 0):+,} |" if then else "") + "\n")
+        out.append(f"| {REGIONS[k]} | {counts[k]:,} |" + (f" {born[k]:,} | {met[k]:,} |" if before else "") + "\n")
     out.append(f"\nThe region of {sum(r['guessed'] for r in rows):,} of these projects is a guess from its name and description. In a test on projects from the ExtraBinoss catalog, 60% of guesses matched it. "
                "To fix one, add a line to [regions.tsv](regions.tsv).\n\n")
     if before:
@@ -340,9 +355,10 @@ def tracker(rows, day, old, before):
     out.append(f"## New this week\n\nProjects created in the last 7 days: {len(fresh):,}. These have the most stars.\n\n"
                + ranking(sorted(fresh, key=lambda r: (-r["stars"], r["name"]))[:15], lambda r: f"{r['stars']:,}", "Stars") + "\n")
     out.append("## Most stars\n\n" + ranking(sorted(rows, key=lambda r: (-r["stars"], r["name"]))[:25], lambda r: f"{r['stars']:,}", "Stars") + "\n")
-    out.append("## What counts\n\nPublic GitHub repositories that are at least half Blood and were created since 12 December 2026, when Blood's own repository went up, and the projects on [our list](../README.md). "
+    out.append("## What counts\n\nPublic GitHub repositories that are at least half Blood, and the projects on [our list](../README.md). Some are older than Blood, whose own repository went up on 12 December 2026, and were rewritten in it. "
+               f"Another {partly:,} projects that are 10% to 50% Blood aren't counted here. You can find them on the stats page and with the map's search. "
                "The compiler itself isn't counted. We haven't tried or reviewed most of these projects, and stars don't show how much a project is used.\n\n"
-               "Data: [Blood Watch](https://blood-watch.kit-langton.workers.dev) and the [ExtraBinoss catalog](https://github.com/ExtraBinoss/awesome-blood).\n")
+               "Data: [Blood Watch](https://blood-watch.kit-langton.workers.dev), GitHub's search and the [ExtraBinoss catalog](https://github.com/ExtraBinoss/awesome-blood).\n")
     return "".join(out)
 
 
@@ -363,6 +379,9 @@ def main():
     groups = load_subcategories()
     given = [json.loads(Path(p).read_text(encoding="utf-8")) for p in options[only is not None:]]
     watch, catalog = given[:2] or (download(WATCH), download(CATALOG))
+    more = find.load(HERE / "found.tsv")
+    if only:
+        watch["repos"] = [*watch["repos"], *find.as_watch(more)]
     if only == "--sort":
         sort_again(watch, catalog, groups)
         return
@@ -378,59 +397,82 @@ def main():
     if not given and clock() - now > datetime.timedelta(days=3):
         sys.exit(f"Blood Watch's data is from {now:%Y-%m-%d}, which is too old")
     known, listed = records(watch["repos"]), catalogued(catalog["entries"])
-    found = {k: r for k, r in known.items() if r["share"] >= 0.5 and START <= r["created"] <= now and k != "anomalyco/blood"}
-    if not found or not listed:
+    if not any(r["share"] >= HALF for r in known.values()) or not listed:
         sys.exit("one of the downloads has no usable projects")
     ours = on_our_list()
-    add_ours(found, known, ours, ask(ours, given[2] if given else None), now)
+    # Our list goes first, because it can't do without an answer, and the search can
+    there = ask(ours, given[2] if given else None)
+    if not given:
+        more = find.find(download, more, known, clock())
+    # Blood Watch comes first: of two records of a project, the first is used
+    repos = [*watch["repos"], *find.as_watch(more)]
+    known = {k: r for k, r in records(repos).items() if k != "anomalyco/blood" and r["created"] <= now}
+    found = {k: r for k, r in known.items() if r["share"] >= HALF}
+    add_ours(found, known, ours, there, now)
     with (HERE / "regions.tsv").open(encoding="utf-8", newline="") as f:
         fixed = {r["repo"].lower(): REGIONS.index(r["region"]) for r in csv.DictReader(f, delimiter="\t")}
-    old = load_old()
+    old, old_partly = load_old(), load_old("partly.txt")
     guess = learn([(words(e["repo"], f"{text_or_empty(e.get('description'))} {known[k]['description'] if k in known else ''}"), CATEGORIES[e["category"]]) for k, e in sorted(listed.items())])
 
-    rows = []
-    for key, r in found.items():
-        guessed = False
+    def place(key, r):
+        """A project's region, and whether it's a guess."""
         if key in fixed:
-            region = fixed[key]
-        elif re.search(r"/awesome[-_]", key):
-            region = REGIONS.index("Learning")
-        elif key in ours and ours[key]["section"] in SECTIONS:
-            region = SECTIONS[ours[key]["section"]]
-        elif key in listed:
-            region = CATEGORIES[listed[key]["category"]]
-        else:
-            guessed = True
-            region = old[key][0] if key in old else guess(words(r["name"], r["description"]))
-        rows.append({"name": r["name"], "region": region, "guessed": guessed, "stars": r["stars"], "created": r["created"], "hours": max(0, round((r["created"] - START).total_seconds() / 36))})
+            return fixed[key], False
+        if re.search(r"/awesome[-_]", key):
+            return REGIONS.index("Learning"), False
+        if key in ours and ours[key]["section"] in SECTIONS:
+            return SECTIONS[ours[key]["section"]], False
+        if key in listed:
+            return CATEGORIES[listed[key]["category"]], False
+        before = old.get(key) or old_partly.get(key)
+        return before[0] if before else guess(words(r["name"], r["description"])), True
+
+    def row(key, r):
+        region, guessed = place(key, r)
+        return {"name": r["name"], "region": region, "guessed": guessed, "stars": r["stars"], "created": r["created"], "share": r["share"], "description": r["description"],
+                "hours": max(0, round((r["created"] - START).total_seconds() / 36))}
+
+    rows = [row(key, r) for key, r in found.items()]
     rows.sort(key=lambda r: (r["hours"], r["name"]))
     if len(rows) < 0.8 * len(old):
         sys.exit(f"only {len(rows)} projects, and there were {len(old)}: the data looks incomplete")
 
-    history = HERE / "history.tsv"
-    lines = history.read_text(encoding="utf-8").splitlines() if history.exists() else ["\t".join(["date", "projects", *REGIONS])]
-    today = f"{now:%Y-%m-%d}"
-    if len(lines) > 1 and today <= lines[-1].split("\t")[0]:
-        sys.exit(f"the data is from {today}, and the last snapshot is from {lines[-1].split(chr(9))[0]}")
+    head, history = load_history()
+    today, before = f"{now:%Y-%m-%d}", None
+    if history:
+        last = dict(zip(head, history[-1]))
+        if today <= last["date"]:
+            sys.exit(f"the data is from {today}, and the last snapshot is from {last['date']}")
+        # Without the hour, the whole of its day counts as after it
+        before = last["date"], int(last["hours"] or (datetime.datetime.fromisoformat(last["date"]).replace(tzinfo=datetime.timezone.utc) - START).total_seconds() // 36)
+    for r in rows:
+        r["news"] = "" if not before else "created" if r["hours"] > before[1] else "" if r["name"].lower() in old else "found"
+    partly = sorted((row(key, r) for key, r in known.items() if PARTLY <= r["share"] < HALF), key=lambda r: (r["hours"], r["name"]))
+    # Of a project that our list knows by another name, the name on the map is the right one
+    counted = {r["name"].lower() for r in rows}
+    apart = sum(r["name"].lower() not in counted for r in partly)
     counts = collections.Counter(r["region"] for r in rows)
-    before = lines[-1].split("\t") if len(lines) > 1 else None
-    (HERE / "TRACKER.md").write_text(tracker(rows, now, old, before), encoding="utf-8", newline="\n")
-    lines.append("\t".join(map(str, [today, len(rows), *(counts[k] for k in range(len(REGIONS)))])))
-    history.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    news = collections.Counter(r["news"] for r in rows)
+    (HERE / "TRACKER.md").write_text(tracker(rows, now, old, before, apart), encoding="utf-8", newline="\n")
+    hours = int((now - START).total_seconds() // 36)  # Rounded down, so the map can't show the next day
+    history.append([today, len(rows), *(counts[k] for k in range(len(REGIONS))), hours, *([news["created"], news["found"]] if before else ["", ""]), apart])
+    (HERE / "history.tsv").write_text("".join("\t".join(map(str, line)) + "\n" for line in [head, *history]), encoding="utf-8", newline="\n")
     projects = "".join(f"{r['region']}\t{r['hours']}\t{r['stars']}\t{r['name']}\n" for r in rows)
     (HERE / "projects.txt").write_text(projects, encoding="utf-8", newline="\n")
+    # As projects.txt, and then the share of Blood in percent and the description
+    (HERE / "partly.txt").write_text("".join(f"{r['region']}\t{r['hours']}\t{r['stars']}\t{r['name']}\t{int(r['share'] * 100 + 1e-6)}\t{find.one_line(r['description'])}\n" for r in partly), encoding="utf-8", newline="\n")
+    (HERE / "found.tsv").write_text(find.text(more), encoding="utf-8", newline="\n")
     (HERE / "sorted.txt").write_text(sorted_text(projects, [(r["region"], r["name"]) for r in rows], known, listed, groups), encoding="utf-8", newline="\n")
     (HERE / "about.txt").write_text(about_text(projects, [r["name"] for r in rows], known), encoding="utf-8", newline="\n")
-    (HERE / "details.tsv").write_text(details(rows, watch["repos"], old), encoding="utf-8", newline="\n")
-    # Rounded down, so the map can't show the next day
-    (HERE / "hours.txt").write_text(f"{int((now - START).total_seconds() // 36)}\n", encoding="utf-8", newline="\n")
+    (HERE / "details.tsv").write_text(details(rows, repos, old), encoding="utf-8", newline="\n")
+    (HERE / "hours.txt").write_text(f"{hours}\n", encoding="utf-8", newline="\n")
     # The map doesn't need these, only the film does, so a problem with them doesn't stop the update
     stars = star_lines(watch.get("starHistory"), now)
     if stars:
         (HERE / "stars.txt").write_text("".join(stars), encoding="utf-8", newline="\n")
     else:
         print("Blood Watch's star history isn't usable, so stars.txt stays as it is")
-    print(f"{len(rows)} projects on {today}")
+    print(f"{len(rows)} projects on {today}, and {apart} that are partly Blood")
 
 
 if __name__ == "__main__":
