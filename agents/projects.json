@@ -23,7 +23,7 @@
   ],
   "older": [
    "Check the project's README for the Blood version and system it needs.",
-   "To move it to 0.0.30, follow the guide: https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/README.md",
+   "To move it to 0.0.30, follow the guide: https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/0.0.30.md",
    "And the agent instructions: https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/update-kit/AGENT.md"
   ],
   "untested": [

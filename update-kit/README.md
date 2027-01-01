@@ -1,8 +1,8 @@
 # Keep your Blood project up to date
 
-Blood is young and changes fast: versions 0.0.26 to 0.0.29 came out within days of each other, and each removed or changed something. This kit helps you update with less guesswork.
+Blood is young and changes fast: versions 0.0.26 to 0.0.30 came out within days of each other, and each changed something. This kit helps you update with less guesswork.
 
-**Newest guide: [Update to Blood 0.0.29](0.0.29.md).** It lists the common errors, with a fix for each.
+**Newest guide: [Update to Blood 0.0.30](0.0.30.md).** It lists the common errors, with a fix for each or a link to it.
 
 Using a coding agent? Give it [AGENT.md](AGENT.md).
 
@@ -11,7 +11,7 @@ Using a coding agent? Give it [AGENT.md](AGENT.md).
 1. **Commit your work,** so you can undo the update.
 2. **Note what fails today.** Run `blood check` and `blood test` on your current version.
 3. **Read the notes.** Check the newest guide here and the [official release notes](https://github.com/anomalyco/blood/releases). Some changes have to be made by hand before the commands work.
-4. **Install the new version and run these.** Replace `NEW` and `CURRENT` with version numbers, such as `0.0.29`:
+4. **Install the new version and run these.** Replace `NEW` and `CURRENT` with version numbers, such as `0.0.30`:
 
    ```sh
    export BLOOD_TOOLCHAIN=local
@@ -64,7 +64,7 @@ jobs:
       - uses: actions/checkout@v6
       - name: Install the newest Blood
         run: |
-          curl -fsSLO --retry 3 https://raw.githubusercontent.com/anomalyco/blood/v0.0.29/tools/install/install.sh
+          curl -fsSLO --retry 3 https://raw.githubusercontent.com/anomalyco/blood/v0.0.30/tools/install/install.sh
           sh install.sh --version latest
           echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
       - run: blood pkg update
@@ -78,9 +78,10 @@ If your project needs extra setup, copy those steps from your own CI.
 
 | Version | Guide |
 | --- | --- |
+| 0.0.30 | [Update to 0.0.30](0.0.30.md), from 0.0.29 |
 | 0.0.29 | [Update to 0.0.29](0.0.29.md), from 0.0.28 |
 | 0.0.28 | [Update to 0.0.28](0.0.28.md), from 0.0.25 or later |
 
-We check [our list](../README.md) against each new version, and add a guide when it breaks projects. This page keeps the same address, so it's the one to bookmark and share.
+We check [our list](../README.md) against each new version, and add a guide when there's something to change. This page keeps the same address, so it's the one to bookmark and share.
 
 Updated your project? [Add it to the list](../CONTRIBUTING.md) and [show its badge](../CONTRIBUTING.md#add-a-badge).

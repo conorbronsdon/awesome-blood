@@ -152,7 +152,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <div class="whale" id="whale"><picture><source media="(max-width: 44rem)" srcset="art/whale-dark-phone.webp"><img src="art/whale-dark-1600.webp" srcset="art/whale-dark-1600.webp 1600w, art/whale-dark-2560.webp 2560w" sizes="max(100vw, min(176vh, 110rem))" width="1600" height="900" alt="" fetchpriority="high"></picture></div>
 <div class="in top">
 <h1><span>Explore</span> <strong>4,389</strong> <span>Blood projects</span></h1>
-<div><p>See which ones pass <code>blood check</code> on the newest release. We try the popular ones and everything on our list each time Blood has a new version. We read the code. We don't run it.</p>
+<div><p>See which ones pass <code>blood check</code> on the newest release. We try our list and many popular projects each time Blood has a new version. We read the code. We don't run it.</p>
 <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name or what it does" aria-label="Search Blood projects"></div>
 </div>
 <p class="in open"><a class="button" href="map/">See them on the whale map</a><button id="still" type="button" hidden>Pause the whale</button></p>
@@ -1082,7 +1082,7 @@ const rest = Promise.all([get('projects.txt'), boxes.length ? get('partly.txt') 
   loaded = true;
   show(true);
   return lines.length;
-}).catch(() => { $('rest').hidden = false; });
+}).catch(() => { $('rest').hidden = false; loaded = true; show(true); });
 // Descriptions are only needed for a search.
 let asked = false;
 function about() {
