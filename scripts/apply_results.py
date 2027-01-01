@@ -4,7 +4,8 @@
 Usage: apply_results.py RESULTS VERSION DATE CHECKED
 CHECKED is the projects.tsv that check.sh read. The list may have changed since: a line that was added or given another
 package folder in the meantime keeps its result, and counts as not checked if that came from an older release.
-Prints a summary, or nothing if no result changed and the Blood version is the same.
+Adds what it found to the report on this release in releases/.
+Prints a summary, or nothing if the Blood version is the same and neither a result nor the report changed.
 The summary says "Needs a review" when more than a quarter of the passing projects stopped passing.
 The results come from a job that compiled other people's code, so every value is checked before use.
 """
@@ -13,6 +14,8 @@ import json
 import re
 import sys
 from pathlib import Path
+
+import release_report
 
 ROOT = Path(__file__).resolve().parent.parent
 FOUND = {"pass", "update", "older"}
@@ -54,6 +57,7 @@ def main():
     listed = packages(lines)
     late = {repo for repo, package in listed.items() if expected.get(repo) != package}
     results = {repo: found for repo, found in results.items() if repo in listed and repo not in late}
+    old = [list(r) for r in lines]
     changes, passing, stopped = [], 0, 0
     for r in lines[1:]:
         commit, status = results.get(r[1], (None, None))
@@ -68,7 +72,8 @@ def main():
     before, unanswered = last["blood"], sorted(last.get("unanswered", []))
     # Projects whose result is from an older release, because they gave no answer on this one or weren't tried.
     waiting = sorted(repo for repo in late | (set(silent) & set(results)) if version != before or repo in unanswered)
-    if not changes and version == before and waiting == unanswered:
+    news = release_report.record(ROOT, version, date, old, last, results)
+    if not news and not changes and version == before and waiting == unanswered:
         return
     table.write_text("".join("\t".join(r) + "\n" for r in lines), encoding="utf-8")
     info.write_text(json.dumps({"blood": version, "date": date} | ({"unanswered": waiting} if waiting else {})) + "\n", encoding="utf-8")

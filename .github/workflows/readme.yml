@@ -17,4 +17,5 @@ jobs:
       - run: python3 scripts/test_build_readme.py
       - run: python3 scripts/test_submission.py
       - run: python3 scripts/test_apply_results.py
+      - run: python3 scripts/test_release_report.py
       - run: python3 map/test_refresh.py

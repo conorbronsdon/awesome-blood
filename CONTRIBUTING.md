@@ -57,5 +57,6 @@ You can also link straight to your project on [the live map](https://conorbronsd
 
 - The `no-auto-merge` label keeps a pull request open. Take it off to let the next run decide. To have one judged again, delete the workflow's comment.
 - Every Monday [a workflow](.github/workflows/weekly.yml) runs `scripts/check.sh` with the newest Blood release and publishes what changed. If more than a quarter of the passing projects stop passing, it opens a pull request from `weekly-check` for someone to look at. That branch is rewritten each time.
+- The same workflow keeps `releases/VERSION.json`: what each project did on a Blood release and on the one before. `scripts/release_report.py` makes a page from it, linked from [all the results](https://conorbronsdon.github.io/awesome-blood/projects/).
 - After editing the list by hand, run `python3 scripts/build_readme.py`.
 - `scripts/check.sh` compiles other people's code. Run it in a container.

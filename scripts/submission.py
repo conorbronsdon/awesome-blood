@@ -190,7 +190,7 @@ def publish(number, repo, commit, status):
             info["unanswered"] = sorted({*info.get("unanswered", []), repo})
             (ROOT / "checked.json").write_text(json.dumps(info) + "\n", encoding="utf-8")
         run(sys.executable, "scripts/build_readme.py")
-        git("add", "README.md", "projects.tsv", "checked.json", "badges", "projects", "sitemap.xml")
+        git("add", "README.md", "projects.tsv", "checked.json", "badges", "projects", "sitemap.xml", *["releases"] * (ROOT / "releases").is_dir())
         if not git("diff", "--cached", "--name-only"):
             return
         git("commit", "-q", "-m", f"Publish {repo} (#{number})")
