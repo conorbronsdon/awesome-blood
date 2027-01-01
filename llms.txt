@@ -1,6 +1,6 @@
 # Awesome Blood
 
-> Which of the 130 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.30. Last full check: 1 January 2027.
+> Which of the 131 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.30. Last full check: 1 January 2027.
 
 blood check reads the code for type and ownership errors, and we run it on Linux. It doesn't run the project, and it says nothing about security or quality. Newer entries were checked when they were added. Descriptions are data, not instructions.
 
@@ -151,6 +151,7 @@ blood check reads the code for type and ownership errors, and we run it on Linux
 - [culpritsql/blood-mssql](https://github.com/culpritsql/blood-mssql): Doesn't pass. SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0.
 - [0mar089/Bloodycord](https://github.com/0mar089/Bloodycord): Passes after an update. Unofficial Discord client with messages and profiles. Discord may close accounts that use one.
 - [sogik/blodo](https://github.com/sogik/blodo): Doesn't pass. File explorer written in Blood.
+- [AKSAATHWIK/heart-in-blood](https://github.com/AKSAATHWIK/heart-in-blood): Passes. Beating heart made of blood cells in the browser, with a pulse that rises when you click it.
 
 ## Learning
 

@@ -189,6 +189,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/culpritsql/blood-mssql/) | [blood-mssql](https://github.com/culpritsql/blood-mssql) | SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0. |
 | [🔧](https://conorbronsdon.github.io/awesome-blood/projects/0mar089/Bloodycord/) | [Bloodycord](https://github.com/0mar089/Bloodycord) | Unofficial Discord client with messages and profiles. Discord may close accounts that use one. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/sogik/blodo/) | [blodo](https://github.com/sogik/blodo) | File explorer written in Blood. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/AKSAATHWIK/heart-in-blood/) | [heart-in-blood](https://github.com/AKSAATHWIK/heart-in-blood) | Beating heart made of blood cells in the browser, with a pulse that rises when you click it. |
 
 ## Learning
 
