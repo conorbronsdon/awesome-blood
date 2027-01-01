@@ -48,13 +48,13 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/isthisben/clot/) | [clot](https://github.com/isthisben/clot) | Screen recorder for macOS with an MCP server. Builds from source on Windows. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/alexeira/bloodcast/) | [bloodcast](https://github.com/alexeira/bloodcast) | Screen recorder for macOS and Windows that zooms to follow clicks. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/mneves75/bloodcut/) | [bloodcut](https://github.com/mneves75/bloodcut) | Video clipper for macOS. |
-| [🔧](https://conorbronsdon.github.io/awesome-blood/projects/nuggocto/bobine/) | [bobine](https://github.com/nuggocto/bobine) | Media player. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/nuggocto/bobine/) | [bobine](https://github.com/nuggocto/bobine) | Media player. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/alex-hjkl/blood-mpv/) | [blood-mpv](https://github.com/alex-hjkl/blood-mpv) | Bindings for libmpv: playback, gapless audio queues and video rendering. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/rvben/h264.blood/) | [h264.blood](https://github.com/rvben/h264.blood) | H.264 decoder for progressive 8-bit 4:2:0 video, with no native libraries. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/conorbronsdon/blood-cut-clock/) | [blood-cut-clock](https://github.com/conorbronsdon/blood-cut-clock) | Checks a video edit plan for misplaced audio samples and split captions. *By the maintainer of this list.* |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/conorbronsdon/blood-video-diff/) | [blood-video-diff](https://github.com/conorbronsdon/blood-video-diff) | Lists what was cut, added or changed between two versions of a video. Pictures only, and needs FFmpeg. Very early. *By the maintainer of this list.* |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/sithtoast/angiogram/) | [angiogram](https://github.com/sithtoast/angiogram) | Decodes, deinterlaces and encodes video without FFmpeg. Built mainly for Macs with Apple silicon. |
-| [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/sithtoast/bloodamp/) | [bloodamp](https://github.com/sithtoast/bloodamp) | Media player for music in the terminal, and for music and video in a window. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/sithtoast/bloodamp/) | [bloodamp](https://github.com/sithtoast/bloodamp) | Media player for music in the terminal, and for music and video in a window. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/tuancookiez-hub/bloodscreen/) | [bloodscreen](https://github.com/tuancookiez-hub/bloodscreen) | Screen recorder and demo editor for Windows 11, with zooms, captions and MP4 or GIF export. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/Illyism/bloodtorrent/) | [bloodtorrent](https://github.com/Illyism/bloodtorrent) | BitTorrent client that streams video and audio to players and TVs, with a terminal interface and an MCP tool. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/rvben/vision.blood/) | [vision.blood](https://github.com/rvben/vision.blood) | Library for processing images, detecting motion and tracking objects. |
@@ -76,7 +76,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | :-: | --- | --- |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/forktheseguys/blood-stt/) | [blood-stt](https://github.com/forktheseguys/blood-stt) | Runs five speech-to-text model families, Whisper and Parakeet among them, on your own machine. GPL-3.0. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/AidenGeunGeun/Vein/) | [Vein](https://github.com/AidenGeunGeun/Vein) | Mac app that turns recordings into timestamped Markdown transcripts. |
-| [🔧](https://conorbronsdon.github.io/awesome-blood/projects/mattmartinez/Murmur/) | [Murmur](https://github.com/mattmartinez/Murmur) | Hold-to-talk dictation for Linux desktops. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/mattmartinez/Murmur/) | [Murmur](https://github.com/mattmartinez/Murmur) | Hold-to-talk dictation for Linux desktops. |
 | [🔧](https://conorbronsdon.github.io/awesome-blood/projects/machillef/blood-audio/) | [blood-audio](https://github.com/machillef/blood-audio) | Sound effects, layering, arranging and mixing for agents, from the command line or MCP. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/ibraschwan/blood-av/) | [blood-av](https://github.com/ibraschwan/blood-av) | Converts WAV, FLAC and Y4M using ffmpeg's command line. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/ibraschwan/blood-wave/) | [blood-wave](https://github.com/ibraschwan/blood-wave) | Waveform peaks from WAV files as JSON, `.dat` or SVG. |
@@ -93,7 +93,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/JalopyMusic/blood-orng/) | [blood-orng](https://github.com/JalopyMusic/blood-orng) | Framework for making VST3 audio plug-ins on Mac, Windows and Linux. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/ThatOrJohn/osso/) | [osso](https://github.com/ThatOrJohn/osso) | Music workstation for Macs with Apple silicon, with instruments, effects and a piano roll. GPL-3.0. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/DuoSRX/artery/) | [artery](https://github.com/DuoSRX/artery) | Menu bar mixer for Mac that balances game sound against voice chat. |
-| [🔧](https://conorbronsdon.github.io/awesome-blood/projects/gusquadri/bloodym/) | [bloodym](https://github.com/gusquadri/bloodym) | Unofficial YouTube Music player for Mac and Linux, with its own audio engine and a terminal interface. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/gusquadri/bloodym/) | [bloodym](https://github.com/gusquadri/bloodym) | Unofficial YouTube Music player for Mac and Linux, with its own audio engine and a terminal interface. |
 | [🔧](https://conorbronsdon.github.io/awesome-blood/projects/kriai/drip/) | [drip](https://github.com/kriai/drip) | Hold-to-talk dictation for the Mac that types at the cursor and hears you through the separate blood-stt program. |
 | [➖](https://conorbronsdon.github.io/awesome-blood/projects/mkecasewire/bloodline-daw/) | [bloodline-daw](https://github.com/mkecasewire/bloodline-daw) | Digital audio workstation for the browser, with recording, a note editor, effects, a loop launcher and Ableton Live import. |
 
@@ -117,8 +117,9 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/olostep-api/blood-sandbox/) | [blood-sandbox](https://github.com/olostep-api/blood-sandbox) | Disposable local Linux machine where an agent can write code, run tests and render web pages. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/lusor-ai/blood-phone/) | [blood-phone](https://github.com/lusor-ai/blood-phone) | Command line and MCP server for controlling mobile phones. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/letstri/chat-title/) | [chat-title](https://github.com/letstri/chat-title) | Tiny model that names a chat from its first message, on the CPU and without a network. |
-| [🔧](https://conorbronsdon.github.io/awesome-blood/projects/jamesward/blood-mcp/) | [blood-mcp](https://github.com/jamesward/blood-mcp) | Server and client library for the Model Context Protocol. Early, like Blood itself. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/jamesward/blood-mcp/) | [blood-mcp](https://github.com/jamesward/blood-mcp) | Server and client library for the Model Context Protocol. Early, like Blood itself. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/Heman10x-NGU/llama.blood/) | [llama.blood](https://github.com/Heman10x-NGU/llama.blood) | Runs language models on your own machine with Apple Metal or NVIDIA CUDA, after llama.cpp. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/Archee-Studio/cadaver/) | [cadaver](https://github.com/Archee-Studio/cadaver) | Headless CAD CLI for agents that reads, edits, converts and renders DWG and DXF files. |
 
 ## Porting and developer tools
 
@@ -144,10 +145,10 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | :-: | --- | --- |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/orhun/batatui/) | [batatui](https://github.com/orhun/batatui) | Terminal interfaces, rewritten from Ratatui. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/anomalyco/blood-web/) | [blood-web](https://github.com/anomalyco/blood-web) | Official web framework. |
-| [🔧](https://conorbronsdon.github.io/awesome-blood/projects/tunnckoCoreHQ/hyper-blood/) | [hyper-blood](https://github.com/tunnckoCoreHQ/hyper-blood) | Web framework that also generates OpenAPI, an MCP server and typed clients. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/tunnckoCoreHQ/hyper-blood/) | [hyper-blood](https://github.com/tunnckoCoreHQ/hyper-blood) | Web framework that also generates OpenAPI, an MCP server and typed clients. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/rvcas/spatter/) | [spatter](https://github.com/rvcas/spatter) | Typed SQL query builder. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/infinitytmbots/mongo.blood/) | [mongo.blood](https://github.com/infinitytmbots/mongo.blood) | MongoDB client. |
-| [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/ohernandezdev/pdfblood/) | [pdfblood](https://github.com/ohernandezdev/pdfblood) | Reads, edits and fills PDFs, with Markdown and table output. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/ohernandezdev/pdfblood/) | [pdfblood](https://github.com/ohernandezdev/pdfblood) | Reads, edits and fills PDFs, with Markdown and table output. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/ilyasakin/bloodpdf/) | [bloodpdf](https://github.com/ilyasakin/bloodpdf) | Turns HTML and CSS into PDF. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/arxhr007/blood-bank/) | [blood-bank](https://github.com/arxhr007/blood-bank) | More than 200 command-line tools for Linux and Windows. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/minpeter/batuin/) | [batuin](https://github.com/minpeter/batuin) | Shell history search compatible with Atuin. |
@@ -165,16 +166,16 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [🔧](https://conorbronsdon.github.io/awesome-blood/projects/Ennyw/bloodrawr/) | [bloodrawr](https://github.com/Ennyw/bloodrawr) | Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR. |
 | [🔧](https://conorbronsdon.github.io/awesome-blood/projects/gl00mt1t4n/bloodspark/) | [bloodspark](https://github.com/gl00mt1t4n/bloodspark) | Tensor, autograd and neural network library. Work in progress. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/matthewp/artery/) | [artery](https://github.com/matthewp/artery) | Framework for writing Cloudflare Workers, with templates checked when you compile. |
-| [🔧](https://conorbronsdon.github.io/awesome-blood/projects/rishabhx29/serumui/) | [serumui](https://github.com/rishabhx29/serumui) | Copy-and-paste components for Blood's native UI package. |
-| [🔧](https://conorbronsdon.github.io/awesome-blood/projects/jamesward/blood-html/) | [blood-html](https://github.com/jamesward/blood-html) | Reads and writes HTML, and checks templates when you compile. |
-| [🔧](https://conorbronsdon.github.io/awesome-blood/projects/dl-alexandre/bloom/) | [bloom](https://github.com/dl-alexandre/bloom) | Actor runtime modeled on the one under Erlang and Elixir. Not yet a replacement for it. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/rishabhx29/serumui/) | [serumui](https://github.com/rishabhx29/serumui) | Copy-and-paste components for Blood's native UI package. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/jamesward/blood-html/) | [blood-html](https://github.com/jamesward/blood-html) | Reads and writes HTML, and checks templates when you compile. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/dl-alexandre/bloom/) | [bloom](https://github.com/dl-alexandre/bloom) | Actor runtime modeled on the one under Erlang and Elixir. Not yet a replacement for it. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/Psycarlo/hematite/) | [hematite](https://github.com/Psycarlo/hematite) | Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/stolinski/blsd/) | [blsd](https://github.com/stolinski/blsd) | Lists files in the terminal with colors and icons, like lsd. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/mortezaom/bloodfetch/) | [bloodfetch](https://github.com/mortezaom/bloodfetch) | Shows your system's details in the terminal, on Windows, macOS and Linux. |
 | [🔧](https://conorbronsdon.github.io/awesome-blood/projects/consolelabs/hemorrhage/) | [hemorrhage](https://github.com/consolelabs/hemorrhage) | Disk cleaner for the Mac terminal that asks before it deletes anything. |
-| [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/desboisGIT/hematite/) | [hematite](https://github.com/desboisGIT/hematite) | Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products. |
-| [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/codepawl/marrow/) | [marrow](https://github.com/codepawl/marrow) | Trains and runs models on the CPU, CUDA and Apple Metal. |
-| [🔧](https://conorbronsdon.github.io/awesome-blood/projects/fcaravaca/hemocharts/) | [hemocharts](https://github.com/fcaravaca/hemocharts) | Library for drawing statistical charts. Still changing before its first stable version. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/desboisGIT/hematite/) | [hematite](https://github.com/desboisGIT/hematite) | Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/codepawl/marrow/) | [marrow](https://github.com/codepawl/marrow) | Trains and runs models on the CPU, CUDA and Apple Metal. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/fcaravaca/hemocharts/) | [hemocharts](https://github.com/fcaravaca/hemocharts) | Library for drawing statistical charts. Still changing before its first stable version. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/fahmiirsyadk/devour/) | [devour](https://github.com/fahmiirsyadk/devour) | Monitoring server for Linux and macOS that collects telemetry and checks uptime, stored in SQLite. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/maria-rcks/bernel/) | [bernel](https://github.com/maria-rcks/bernel) | Kernel that boots in a virtual machine and runs Linux programs. Early work. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/jackoregankenny/mitosis/) | [mitosis](https://github.com/jackoregankenny/mitosis) | Runs and forks small Linux virtual machines. Unaudited, so not for untrusted code. |
@@ -182,8 +183,8 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/tuancookiez-hub/blood-bar/) | [blood-bar](https://github.com/tuancookiez-hub/blood-bar) | Taskbar for Windows 11 made of liquid blood, or clear glass if you prefer. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/nexxeln/btorrent/) | [btorrent](https://github.com/nexxeln/btorrent) | BitTorrent library modeled on libtorrent, with C and Python interfaces. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/afomera/fullbleed/) | [fullbleed](https://github.com/afomera/fullbleed) | Markdown editor and viewer for macOS and Linux. |
-| [🔧](https://conorbronsdon.github.io/awesome-blood/projects/amragaey/blust/) | [blust](https://github.com/amragaey/blust) | Small web framework for HTTP and JSON APIs, with add-ons for auth, sessions and TLS. |
-| [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/sdairs/bloodhouse/) | [bloodhouse](https://github.com/sdairs/bloodhouse) | Experiment in having agents port the ClickHouse database. Not for production. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/amragaey/blust/) | [blust](https://github.com/amragaey/blust) | Small web framework for HTTP and JSON APIs, with add-ons for auth, sessions and TLS. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/sdairs/bloodhouse/) | [bloodhouse](https://github.com/sdairs/bloodhouse) | Experiment in having agents port the ClickHouse database. Not for production. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/SnaetWarre/Pulse/) | [Pulse](https://github.com/SnaetWarre/Pulse) | Small in-memory data store that speaks the Redis protocol. Not for data you can't lose. |
 | [🔧](https://conorbronsdon.github.io/awesome-blood/projects/infinitytmbots/discord.blood/) | [discord.blood](https://github.com/infinitytmbots/discord.blood) | Library for writing Discord bots, where each command is a struct. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/culpritsql/blood-mssql/) | [blood-mssql](https://github.com/culpritsql/blood-mssql) | SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0. |
