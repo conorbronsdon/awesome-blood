@@ -28,7 +28,7 @@ class Test(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
         (self.root / "scripts").mkdir()
-        for script in (SCRIPT, SCRIPT.with_name("release_report.py")):
+        for script in (SCRIPT, SCRIPT.with_name("release_report.py"), SCRIPT.with_name("site_pages.py")):
             shutil.copy(script, self.root / "scripts")
         (self.root / "README.md").write_text("<!-- checked:start -->\n<!-- checked:end -->\n<!-- projects:start -->\n<!-- projects:end -->\n")
 
@@ -38,19 +38,25 @@ class Test(unittest.TestCase):
             (self.root / "checked.json").write_text(json.dumps({"blood": "0.0.29", "date": "2027-01-04", **info}))
         return subprocess.run([sys.executable, "scripts/build_readme.py", *["--check"] * check], cwd=self.root, capture_output=True, text=True)
 
+    def read(self, path):
+        return (self.root / path).read_text(encoding="utf-8")
+
     def page(self, repo):
         return (self.root / "projects" / repo / "index.html").read_text(encoding="utf-8")
 
     def test_a_description_cannot_add_html(self):
         bad = """<script>alert(1)</script><img src=x onerror="x()"> "quoted" & 'more'."""
         self.assertEqual(0, self.build(("A & <b>", "a/one", ".", "pass", "a" * 12, bad)).returncode)
-        for text in (self.page("a/one"), (self.root / "projects/index.html").read_text(encoding="utf-8")):
+        for text in (self.page("a/one"), *(self.read(p) for p in ("projects/index.html", "index.html"))):
             tags = Tags(text).tags
             self.assertNotIn("b", [t for t, _ in tags])
             self.assertFalse([a for _, a in tags if "onerror" in a])
             self.assertNotIn("alert(1)</script>", text)
             self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", text)
-        self.assertEqual([t for t, _ in Tags(self.page("a/one")).tags].count("script"), 1)
+        for text in (self.page("a/one"), self.read("index.html")):
+            self.assertEqual([t for t, _ in Tags(text).tags].count("script"), 1)
+        self.assertNotIn("script", [t for t, _ in Tags(self.read("agents/index.html")).tags])
+        self.assertEqual(bad, json.loads(self.read("agents/projects.json"))["projects"][0]["description"])
 
     def test_each_result_has_its_answer(self):
         rows = [("S", f"a/{s}", ".", s, "a" * 12, "Does it.") for s in ("pass", "update", "older", "untested", "other")] + [("S", "a/silent", "cmd/tool", "pass", "a" * 12, "Does it.")]
@@ -65,6 +71,47 @@ class Test(unittest.TestCase):
         self.assertIn("[➖](https://conorbronsdon.github.io/awesome-blood/projects/a/silent/)", (self.root / "README.md").read_text(encoding="utf-8"))
         self.assertFalse((self.root / "projects/a/other").exists())
         self.assertIn("1 of the 5 Blood projects on our list pass", (self.root / "projects/index.html").read_text(encoding="utf-8"))
+
+    def test_agents_get_the_result_to_show_and_what_to_do(self):
+        rows = [("S", f"a/{s}", ".", s, "a" * 12, "Does *it*.") for s in ("pass", "update", "older", "other")] + [
+            ("S", "a/silent", "cmd/tool", "pass", "b" * 12, "Does it."), ("S", "a/never", "-", "untested", "-", "Does it.")]
+        self.assertEqual(0, self.build(*rows, unanswered=["a/silent"]).returncode)
+        data = json.loads(self.read("agents/projects.json"))
+        self.assertEqual(("0.0.29", "2027-01-04"), (data["blood"], data["last_full_check"]))
+        found = {p["repo"]: (p["result"], p["commit"], p["package"]) for p in data["projects"]}
+        self.assertEqual({"a/pass": ("pass", "a" * 12, "."), "a/update": ("update", "a" * 12, "."), "a/older": ("older", "a" * 12, "."),
+                          "a/silent": ("untested", None, "cmd/tool"), "a/never": ("untested", None, None)}, found)
+        self.assertEqual("Does it.", data["projects"][0]["description"])
+        self.assertEqual(set(data["results"]), set(data["next"]))
+        self.assertIn("- [a/silent](https://github.com/a/silent): Not checked. Does it.\n", self.read("llms.txt"))
+        self.assertNotIn("a/other", self.read("llms.txt") + self.read("index.html"))
+
+    def test_the_home_page_counts_what_it_shows(self):
+        rows = [("S", f"a/{n}", p, s, "a" * 12, "Does it.") for n, p, s in (("one", ".", "pass"), ("two", "x", "update"), ("three", ".", "older"), ("four", "-", "untested"))]
+        self.assertEqual(0, self.build(*rows).returncode)
+        home = self.read("index.html")
+        self.assertIn("Every week we try 3 projects", home)
+        self.assertIn("On 0.0.29, 1 on our list pass <code>blood check</code> as published, and 1 more pass", home)
+        self.assertEqual(["pass", "update", "older", "untested"], [a["data-result"] for t, a in Tags(home).tags if "data-result" in a])
+
+    def test_the_guide_for_this_release_is_used_once_it_exists(self):
+        row = ("S", "a/one", ".", "older", "a" * 12, "Does it.")
+        self.build(row)
+        self.assertIn("update-kit/README.md", self.read("agents/projects.json"))
+        (self.root / "update-kit").mkdir()
+        (self.root / "update-kit/0.0.29.md").write_text("x")
+        self.assertNotEqual(0, self.build(check=True).returncode)
+        self.build(row)
+        self.assertIn("update-kit/0.0.29.md", self.read("agents/projects.json"))
+
+    def test_the_weekly_job_publishes_every_file_this_writes(self):
+        self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
+        jobs = (SCRIPT.parent.parent / ".github/workflows/weekly.yml").read_text(encoding="utf-8")
+        added = next(line for line in jobs.splitlines() if "git add README.md" in line).split()
+        for path in self.root.rglob("*"):
+            name = path.relative_to(self.root).as_posix()
+            if path.is_file() and not name.startswith("scripts/"):
+                self.assertTrue(any(name == a or name.startswith(a + "/") for a in added), name)
 
     def test_check_notices_an_old_edited_or_missing_page(self):
         one, two = (("S", f"a/{n}", ".", "pass", "a" * 12, "Does it.") for n in ("one", "two"))

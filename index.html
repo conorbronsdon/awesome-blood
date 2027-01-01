@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Awesome Blood: find Blood projects that work today</title>
+<meta name="description" content="Search projects written in the Blood programming language, and see which ones pass blood check on Blood 0.0.29. Tried again every week.">
+<link rel="canonical" href="https://conorbronsdon.github.io/awesome-blood/">
+<meta property="og:title" content="Awesome Blood: find Blood projects that work today">
+<meta property="og:description" content="Search projects written in the Blood programming language, and see which ones pass blood check on Blood 0.0.29. Tried again every week.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://conorbronsdon.github.io/awesome-blood/">
+<meta property="og:image" content="https://conorbronsdon.github.io/awesome-blood/art/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="map/icon.svg">
+<style>
+:root { color-scheme: light; --soft: #5d4644; --line: #d9ccc0; font-family: Inter, system-ui, sans-serif; color: #14090b; background: #efe6d6; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 52rem; padding: 1.5rem 1rem 3rem; line-height: 1.5; }
+h1, h2, p, ul { margin: 0; }
+h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); letter-spacing: -.025em; line-height: 1.1; overflow-wrap: anywhere; }
+h2 { font-size: 1.1rem; }
+a { color: #85091a; text-underline-offset: .15em; }
+:focus-visible { outline: 3px solid #9b0a1d; outline-offset: 2px; }
+nav, .links { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+nav { margin-bottom: 1.4rem; }
+main, .card { display: grid; gap: .8rem; }
+.card { background: #fbf7f0; border-radius: .75rem; padding: 1.1rem 1.2rem; gap: .5rem; min-width: 0; }
+.soft { color: var(--soft); font-size: .92rem; }
+.answer { font-size: 1.6rem; font-weight: 650; letter-spacing: -.02em; }
+pre { margin: 0; padding: .7rem .8rem; border-radius: .5rem; background: #efe6d6; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
+ul { padding-left: 1.2rem; }
+li { overflow-wrap: anywhere; }
+body { max-width: none; padding: 0 0 3rem; background: #e7e1d7; }
+nav, main > * { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: 1rem; }
+nav { padding-top: 1.2rem; margin-bottom: 0; }
+main { gap: 0; }
+[hidden] { display: none !important; }
+button, input, select { font: inherit; color: inherit; min-height: 2.75rem; border: 1px solid #b9a79c; border-radius: .5rem; background: #fff; }
+button { cursor: pointer; padding: .5rem 1rem; }
+.top { display: grid; gap: .7rem; padding-top: 2rem; }
+.top h1 { font-size: clamp(2.1rem, 6vw, 3.9rem); font-weight: 750; letter-spacing: -.035em; line-height: 1.02; }
+.top p { max-width: 46rem; }
+#q { width: 100%; max-width: 46rem; min-height: 3.5rem; padding: .7rem 1rem; border: 2px solid #14090b; font-size: 1.15rem; }
+/* The picture's title is above this crop and its caption is below it. */
+main > .whale { position: relative; display: block; max-width: 100rem; margin-top: .6rem; padding: 0; overflow: hidden; aspect-ratio: 1920 / 745;
+  -webkit-mask: linear-gradient(90deg, #0000, #000 9% 91%, #0000), linear-gradient(#0000, #000 9% 93%, #0000); -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, #0000, #000 9% 91%, #0000), linear-gradient(#0000, #000 9% 93%, #0000); mask-composite: intersect; }
+.whale img { position: absolute; left: 0; bottom: -12.7%; width: 100%; height: auto; }
+.open { padding-block: .6rem 2.4rem; }
+.button { display: inline-block; padding: .7rem 1.1rem; border-radius: .5rem; background: #9b0a1d; color: #fff; font-weight: 650; text-decoration: none; }
+.button:hover { background: #7c0615; }
+.find { padding-block: 2rem; background: #fbf7f0; box-shadow: 0 0 0 100vmax #fbf7f0; clip-path: inset(0 -100vmax); }
+.find h2 { margin-bottom: .5rem; }
+.find h2, .more h2 { font-size: 1.6rem; letter-spacing: -.02em; line-height: 1.15; }
+.filters { display: flex; flex-wrap: wrap; gap: .6rem; margin: .9rem 0 .4rem; }
+.filters select { flex: 0 1 auto; max-width: 100%; padding: .4rem .6rem; }
+.list { list-style: none; margin: .6rem 0 1rem; padding: 0; }
+.list li { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr) auto; gap: .2rem 1rem; padding: .8rem 0; border-top: 1px solid var(--line); }
+.list a { font-weight: 650; }
+.list p { grid-column: 2; }
+.list .stars { grid-column: 3; grid-row: 1; white-space: nowrap; }
+.mark { font-weight: 600; font-size: .92rem; }
+.mark::before { content: ""; display: inline-block; width: .7rem; height: .7rem; margin-right: .5rem; border: 2px solid currentColor; border-radius: 50%; }
+.pass, .update { color: #176b32; }
+.pass::before { background: currentColor; }
+.update::before { background: linear-gradient(90deg, currentColor 50%, #0000 50%); }
+.older, .untested { color: var(--soft); }
+.more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.8rem 2rem; padding-top: 2.4rem; }
+.more strong { display: block; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; letter-spacing: -.03em; }
+.more h2 { margin-bottom: .3rem; font-size: 1.15rem; }
+#map-hits { margin-top: 1.6rem; }
+@media (max-width: 44rem) {
+  .top { padding-top: 1.4rem; }
+  main > .whale { aspect-ratio: 1536 / 745; }
+  .whale img { width: 125%; left: -3.9%; }
+  .list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .list .mark { grid-column: 1 / -1; }
+  .list p { grid-column: 1 / -1; }
+  .list .stars { grid-column: 2; grid-row: 2; }
+  .more { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<nav aria-label="Site"><a href="./">Home</a><a href="projects/">All results</a><a href="map/">The whale map</a><a href="stats/">Stats</a><a href="agents/">For agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add your project</a></nav>
+<main>
+<noscript><style>#q, .filters { display: none; }</style></noscript>
+<section class="top">
+<h1>Find Blood projects that work today</h1>
+<p>Every week we try 124 projects on the newest Blood release. On 0.0.29, 56 on our list pass <code>blood check</code> as published, and 30 more pass after <code>blood pkg update</code>.</p>
+<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name or what it does" aria-label="Search Blood projects">
+</section>
+<a id="whale" class="whale" href="map/"><img src="map/map.webp" width="1920" height="1080" alt="The Blood ecosystem drawn as the blood vessels of a humpback whale, with a label for each kind of project. Open the live map."></a>
+<p id="open" class="open"><a class="button" href="map/">Explore the live whale map</a></p>
+<section class="find" aria-labelledby="results">
+<h2 id="results">Results on Blood 0.0.29</h2>
+<p class="soft">The check reads the code for type and ownership errors, on Linux. We don't run the projects or review their security. Last full check: 1 January 2027. Newer entries were checked when they were added.</p>
+<div class="filters"><select id="result" aria-label="Result"><option value="">Any result</option><option value="pass">Passes (56)</option><option value="update">Passes after an update (30)</option><option value="older">Doesn't pass (36)</option><option value="untested">Not checked (8)</option></select><select id="kind" aria-label="Kind of project"><option value="">Every kind</option><option>Video and motion</option><option>Audio and speech</option><option>Agents and browsers</option><option>Porting and developer tools</option><option>Libraries and apps</option><option>Learning</option></select></div>
+<p id="count" class="soft" role="status"></p>
+<ul id="list" class="list">
+<li data-repo="isthisben/clot" data-result="pass" data-kind="Video and motion"><span class="mark pass">Passes</span><a href="projects/isthisben/clot/">clot</a><span class="stars soft"></span><p class="soft">Screen recorder for macOS with an MCP server. Builds from source on Windows.</p></li>
+<li data-repo="rvben/h264.blood" data-result="pass" data-kind="Video and motion"><span class="mark pass">Passes</span><a href="projects/rvben/h264.blood/">h264.blood</a><span class="stars soft"></span><p class="soft">H.264 decoder for progressive 8-bit 4:2:0 video, with no native libraries.</p></li>
+<li data-repo="conorbronsdon/blood-cut-clock" data-result="pass" data-kind="Video and motion"><span class="mark pass">Passes</span><a href="projects/conorbronsdon/blood-cut-clock/">blood-cut-clock</a><span class="stars soft"></span><p class="soft">Checks a video edit plan for misplaced audio samples and split captions. <em>By the maintainer of this list.</em></p></li>
+<li data-repo="conorbronsdon/blood-video-diff" data-result="pass" data-kind="Video and motion"><span class="mark pass">Passes</span><a href="projects/conorbronsdon/blood-video-diff/">blood-video-diff</a><span class="stars soft"></span><p class="soft">Lists what was cut, added or changed between two versions of a video. Pictures only, and needs FFmpeg. Very early. <em>By the maintainer of this list.</em></p></li>
+<li data-repo="sithtoast/angiogram" data-result="pass" data-kind="Video and motion"><span class="mark pass">Passes</span><a href="projects/sithtoast/angiogram/">angiogram</a><span class="stars soft"></span><p class="soft">Decodes, deinterlaces and encodes video without FFmpeg. Built mainly for Macs with Apple silicon.</p></li>
+<li data-repo="tuancookiez-hub/bloodscreen" data-result="pass" data-kind="Video and motion"><span class="mark pass">Passes</span><a href="projects/tuancookiez-hub/bloodscreen/">bloodscreen</a><span class="stars soft"></span><p class="soft">Screen recorder and demo editor for Windows 11, with zooms, captions and MP4 or GIF export.</p></li>
+<li data-repo="rvben/vision.blood" data-result="pass" data-kind="Video and motion"><span class="mark pass">Passes</span><a href="projects/rvben/vision.blood/">vision.blood</a><span class="stars soft"></span><p class="soft">Library for processing images, detecting motion and tracking objects.</p></li>
+<li data-repo="osfv/basalt" data-result="pass" data-kind="Video and motion"><span class="mark pass">Passes</span><a href="projects/osfv/basalt/">basalt</a><span class="stars soft"></span><p class="soft">3D terrain engine that renders on the CPU. Downloads are for Windows.</p></li>
+<li data-repo="spinualexandru/raylib-blood" data-result="pass" data-kind="Video and motion"><span class="mark pass">Passes</span><a href="projects/spinualexandru/raylib-blood/">raylib-blood</a><span class="stars soft"></span><p class="soft">The raylib game library for Linux desktops, over its C backend.</p></li>
+<li data-repo="forktheseguys/blood-stt" data-result="pass" data-kind="Audio and speech"><span class="mark pass">Passes</span><a href="projects/forktheseguys/blood-stt/">blood-stt</a><span class="stars soft"></span><p class="soft">Runs five speech-to-text model families, Whisper and Parakeet among them, on your own machine. GPL-3.0.</p></li>
+<li data-repo="AidenGeunGeun/Vein" data-result="pass" data-kind="Audio and speech"><span class="mark pass">Passes</span><a href="projects/AidenGeunGeun/Vein/">Vein</a><span class="stars soft"></span><p class="soft">Mac app that turns recordings into timestamped Markdown transcripts.</p></li>
+<li data-repo="ibraschwan/blood-av" data-result="pass" data-kind="Audio and speech"><span class="mark pass">Passes</span><a href="projects/ibraschwan/blood-av/">blood-av</a><span class="stars soft"></span><p class="soft">Converts WAV, FLAC and Y4M using ffmpeg&#x27;s command line.</p></li>
+<li data-repo="ibraschwan/blood-wave" data-result="pass" data-kind="Audio and speech"><span class="mark pass">Passes</span><a href="projects/ibraschwan/blood-wave/">blood-wave</a><span class="stars soft"></span><p class="soft">Waveform peaks from WAV files as JSON, <code>.dat</code> or SVG.</p></li>
+<li data-repo="Bloodstride-Labs/peakstride" data-result="pass" data-kind="Audio and speech"><span class="mark pass">Passes</span><a href="projects/Bloodstride-Labs/peakstride/">peakstride</a><span class="stars soft"></span><p class="soft">Multichannel waveform summaries for editors, with C and WebAssembly interfaces.</p></li>
+<li data-repo="y0u-0/blood-vad" data-result="pass" data-kind="Audio and speech"><span class="mark pass">Passes</span><a href="projects/y0u-0/blood-vad/">blood-vad</a><span class="stars soft"></span><p class="soft">Detects when someone is speaking, in browsers and on servers, with the Silero model.</p></li>
+<li data-repo="mahimairaja/tinyasr.blood" data-result="pass" data-kind="Audio and speech"><span class="mark pass">Passes</span><a href="projects/mahimairaja/tinyasr.blood/">tinyasr.blood</a><span class="stars soft"></span><p class="soft">Speech-to-text with the TinyASR model, for Macs with Apple silicon.</p></li>
+<li data-repo="nirtamir2/glance" data-result="pass" data-kind="Audio and speech"><span class="mark pass">Passes</span><a href="projects/nirtamir2/glance/">glance</a><span class="stars soft"></span><p class="soft">Live English and Hebrew captions for whatever a Mac is playing, made on the device.</p></li>
+<li data-repo="JalopyMusic/blood-orng" data-result="pass" data-kind="Audio and speech"><span class="mark pass">Passes</span><a href="projects/JalopyMusic/blood-orng/">blood-orng</a><span class="stars soft"></span><p class="soft">Framework for making VST3 audio plug-ins on Mac, Windows and Linux.</p></li>
+<li data-repo="ThatOrJohn/osso" data-result="pass" data-kind="Audio and speech"><span class="mark pass">Passes</span><a href="projects/ThatOrJohn/osso/">osso</a><span class="stars soft"></span><p class="soft">Music workstation for Macs with Apple silicon, with instruments, effects and a piano roll. GPL-3.0.</p></li>
+<li data-repo="DuoSRX/artery" data-result="pass" data-kind="Audio and speech"><span class="mark pass">Passes</span><a href="projects/DuoSRX/artery/">artery</a><span class="stars soft"></span><p class="soft">Menu bar mixer for Mac that balances game sound against voice chat.</p></li>
+<li data-repo="gusquadri/bloodym" data-result="pass" data-kind="Audio and speech"><span class="mark pass">Passes</span><a href="projects/gusquadri/bloodym/">bloodym</a><span class="stars soft"></span><p class="soft">Unofficial YouTube Music player for Mac and Linux, with its own audio engine and a terminal interface.</p></li>
+<li data-repo="raihankhan-rk/bloodwright" data-result="pass" data-kind="Agents and browsers"><span class="mark pass">Passes</span><a href="projects/raihankhan-rk/bloodwright/">bloodwright</a><span class="stars soft"></span><p class="soft">Playwright-compatible browser driver, test runner and MCP server.</p></li>
+<li data-repo="AndreaGriffiths11/blood-mcp" data-result="pass" data-kind="Agents and browsers"><span class="mark pass">Passes</span><a href="projects/AndreaGriffiths11/blood-mcp/">blood-mcp</a><span class="stars soft"></span><p class="soft">Gives agents that write Blood the compiler&#x27;s errors, signatures, guide and test results.</p></li>
+<li data-repo="yanstd888/bloodwall" data-result="pass" data-kind="Agents and browsers"><span class="mark pass">Passes</span><a href="projects/yanstd888/bloodwall/">bloodwall</a><span class="stars soft"></span><p class="soft">Firewall for Claude Code hooks that hides secrets and checks MCP servers.</p></li>
+<li data-repo="morluto/smokinggun" data-result="pass" data-kind="Agents and browsers"><span class="mark pass">Passes</span><a href="projects/morluto/smokinggun/">smokinggun</a><span class="stars soft"></span><p class="soft">Finds complexity hotspots in code and helps agents test whether a change is worth making.</p></li>
+<li data-repo="sn41lz/bpdf" data-result="pass" data-kind="Agents and browsers"><span class="mark pass">Passes</span><a href="projects/sn41lz/bpdf/">bpdf</a><span class="stars soft"></span><p class="soft">Turns PDFs into Markdown and searches their text, from the command line or as an MCP server.</p></li>
+<li data-repo="Thimorrow/bloodwright" data-result="pass" data-kind="Agents and browsers"><span class="mark pass">Passes</span><a href="projects/Thimorrow/bloodwright/">bloodwright</a><span class="stars soft"></span><p class="soft">Browser driver and test runner for agents and TypeScript tests, for Chromium, Firefox and WebKit. Alpha.</p></li>
+<li data-repo="galfrevn/typ0" data-result="pass" data-kind="Agents and browsers"><span class="mark pass">Passes</span><a href="projects/galfrevn/typ0/">typ0</a><span class="stars soft"></span><p class="soft">Coding agent for the terminal that can try fixes in parallel and shows changes before you commit.</p></li>
+<li data-repo="olostep-api/blood-sandbox" data-result="pass" data-kind="Agents and browsers"><span class="mark pass">Passes</span><a href="projects/olostep-api/blood-sandbox/">blood-sandbox</a><span class="stars soft"></span><p class="soft">Disposable local Linux machine where an agent can write code, run tests and render web pages.</p></li>
+<li data-repo="lusor-ai/blood-phone" data-result="pass" data-kind="Agents and browsers"><span class="mark pass">Passes</span><a href="projects/lusor-ai/blood-phone/">blood-phone</a><span class="stars soft"></span><p class="soft">Command line and MCP server for controlling mobile phones.</p></li>
+<li data-repo="letstri/chat-title" data-result="pass" data-kind="Agents and browsers"><span class="mark pass">Passes</span><a href="projects/letstri/chat-title/">chat-title</a><span class="stars soft"></span><p class="soft">Tiny model that names a chat from its first message, on the CPU and without a network.</p></li>
+<li data-repo="haalp/paint2blood" data-result="pass" data-kind="Porting and developer tools"><span class="mark pass">Passes</span><a href="projects/haalp/paint2blood/">paint2blood</a><span class="stars soft"></span><p class="soft">Ports Python, Go, TypeScript and Rust functions and keeps the ones that match the original.</p></li>
+<li data-repo="lestercrafton/blood-preflight" data-result="pass" data-kind="Porting and developer tools"><span class="mark pass">Passes</span><a href="projects/lestercrafton/blood-preflight/">blood-preflight</a><span class="stars soft"></span><p class="soft">Finds code that breaks between Blood releases.</p></li>
+<li data-repo="smolcars/bloody-tsc" data-result="pass" data-kind="Porting and developer tools"><span class="mark pass">Passes</span><a href="projects/smolcars/bloody-tsc/">bloody-tsc</a><span class="stars soft"></span><p class="soft">Experimental port of the TypeScript 7 compiler.</p></li>
+<li data-repo="anveld-dev/bandage" data-result="pass" data-kind="Porting and developer tools"><span class="mark pass">Passes</span><a href="projects/anveld-dev/bandage/">bandage</a><span class="stars soft"></span><p class="soft">Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don&#x27;t compile.</p></li>
+<li data-repo="Artemis-Development-Group/slice" data-result="pass" data-kind="Porting and developer tools"><span class="mark pass">Passes</span><a href="projects/Artemis-Development-Group/slice/">slice</a><span class="stars soft"></span><p class="soft">Rewrite of Soong, the Android build system, that writes Ninja build files.</p></li>
+<li data-repo="orhun/batatui" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/orhun/batatui/">batatui</a><span class="stars soft"></span><p class="soft">Terminal interfaces, rewritten from Ratatui.</p></li>
+<li data-repo="anomalyco/blood-web" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/anomalyco/blood-web/">blood-web</a><span class="stars soft"></span><p class="soft">Official web framework.</p></li>
+<li data-repo="tunnckoCoreHQ/hyper-blood" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/tunnckoCoreHQ/hyper-blood/">hyper-blood</a><span class="stars soft"></span><p class="soft">Web framework that also generates OpenAPI, an MCP server and typed clients.</p></li>
+<li data-repo="ilyasakin/bloodpdf" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/ilyasakin/bloodpdf/">bloodpdf</a><span class="stars soft"></span><p class="soft">Turns HTML and CSS into PDF.</p></li>
+<li data-repo="isturiz/zoxblood" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/isturiz/zoxblood/">zoxblood</a><span class="stars soft"></span><p class="soft">Port of zoxide, the <code>cd</code> command that learns your folders. Shares zoxide&#x27;s database.</p></li>
+<li data-repo="kaumnen/uq" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/kaumnen/uq/">uq</a><span class="stars soft"></span><p class="soft">Queries, edits and converts YAML, JSON, XML, TOML and more from the command line.</p></li>
+<li data-repo="luisfelipeluis49/blood-pdf" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/luisfelipeluis49/blood-pdf/">blood-pdf</a><span class="stars soft"></span><p class="soft">Turns HTML and CSS into PDF without a browser, as WebAssembly for servers and web pages.</p></li>
+<li data-repo="Joseluk/bbox3d" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/Joseluk/bbox3d/">bbox3d</a><span class="stars soft"></span><p class="soft">Physics engine for 3D games, reworked from Box3D without calling C code.</p></li>
+<li data-repo="y0u-0/blood-supercluster" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/y0u-0/blood-supercluster/">blood-supercluster</a><span class="stars soft"></span><p class="soft">Groups nearby points on a map into clusters, as a Blood version of Supercluster.</p></li>
+<li data-repo="saboorsarem/Blood-Office" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/saboorsarem/Blood-Office/">Blood-Office</a><span class="stars soft"></span><p class="soft">Desktop office suite with a word processor, spreadsheet and slides.</p></li>
+<li data-repo="matthewp/artery" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/matthewp/artery/">artery</a><span class="stars soft"></span><p class="soft">Framework for writing Cloudflare Workers, with templates checked when you compile.</p></li>
+<li data-repo="rishabhx29/serumui" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/rishabhx29/serumui/">serumui</a><span class="stars soft"></span><p class="soft">Copy-and-paste components for Blood&#x27;s native UI package.</p></li>
+<li data-repo="stolinski/blsd" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/stolinski/blsd/">blsd</a><span class="stars soft"></span><p class="soft">Lists files in the terminal with colors and icons, like lsd.</p></li>
+<li data-repo="mortezaom/bloodfetch" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/mortezaom/bloodfetch/">bloodfetch</a><span class="stars soft"></span><p class="soft">Shows your system&#x27;s details in the terminal, on Windows, macOS and Linux.</p></li>
+<li data-repo="maria-rcks/bernel" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/maria-rcks/bernel/">bernel</a><span class="stars soft"></span><p class="soft">Kernel that boots in a virtual machine and runs Linux programs. Early work.</p></li>
+<li data-repo="jackoregankenny/mitosis" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/jackoregankenny/mitosis/">mitosis</a><span class="stars soft"></span><p class="soft">Runs and forks small Linux virtual machines. Unaudited, so not for untrusted code.</p></li>
+<li data-repo="obselate/vkblood" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/obselate/vkblood/">vkblood</a><span class="stars soft"></span><p class="soft">Vulkan loader for Linux, with a Blood wrapper. Covers part of the API.</p></li>
+<li data-repo="tuancookiez-hub/blood-bar" data-result="pass" data-kind="Libraries and apps"><span class="mark pass">Passes</span><a href="projects/tuancookiez-hub/blood-bar/">blood-bar</a><span class="stars soft"></span><p class="soft">Taskbar for Windows 11 made of liquid blood, or clear glass if you prefer.</p></li>
+<li data-repo="vixhal-baraiya/microgpt-blood" data-result="pass" data-kind="Learning"><span class="mark pass">Passes</span><a href="projects/vixhal-baraiya/microgpt-blood/">microgpt-blood</a><span class="stars soft"></span><p class="soft">A tiny GPT, trained and run with no dependencies. Short enough to read.</p></li>
+<li data-repo="shramanb113/tfscan-blood" data-result="pass" data-kind="Porting and developer tools"><span class="mark pass">Passes</span><a href="projects/shramanb113/tfscan-blood/">tfscan-blood</a><span class="stars soft"></span><p class="soft">Scans AWS Terraform with 375 checks ported from checkov, and its capability list keeps it off the network.</p></li>
+<li data-repo="tuancookiez-hub/bloodyframes" data-result="update" data-kind="Video and motion"><span class="mark update">Passes after an update</span><a href="projects/tuancookiez-hub/bloodyframes/">bloodyframes</a><span class="stars soft"></span><p class="soft">Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows.</p></li>
+<li data-repo="regueiroangel/arteria" data-result="update" data-kind="Video and motion"><span class="mark update">Passes after an update</span><a href="projects/regueiroangel/arteria/">arteria</a><span class="stars soft"></span><p class="soft">Motion graphics from one JSON file, with a layout check for agents.</p></li>
+<li data-repo="tripplyons/meshframe" data-result="update" data-kind="Video and motion"><span class="mark update">Passes after an update</span><a href="projects/tripplyons/meshframe/">meshframe</a><span class="stars soft"></span><p class="soft">Command-line editor for video and vector animation.</p></li>
+<li data-repo="BenGFly/retina" data-result="update" data-kind="Video and motion"><span class="mark update">Passes after an update</span><a href="projects/BenGFly/retina/">retina</a><span class="stars soft"></span><p class="soft">GPU path tracer for animated films, using Vulkan.</p></li>
+<li data-repo="nuggocto/bobine" data-result="update" data-kind="Video and motion"><span class="mark update">Passes after an update</span><a href="projects/nuggocto/bobine/">bobine</a><span class="stars soft"></span><p class="soft">Media player.</p></li>
+<li data-repo="bjarneo/b2d" data-result="update" data-kind="Video and motion"><span class="mark update">Passes after an update</span><a href="projects/bjarneo/b2d/">b2d</a><span class="stars soft"></span><p class="soft">2D and 3D game engine for Linux, Windows, Android and the web.</p></li>
+<li data-repo="NovusEdge/serum" data-result="update" data-kind="Video and motion"><span class="mark update">Passes after an update</span><a href="projects/NovusEdge/serum/">serum</a><span class="stars soft"></span><p class="soft">Looping shaders for Blood&#x27;s shader package, with labelled controls.</p></li>
+<li data-repo="withabdul/bloodframes" data-result="update" data-kind="Video and motion"><span class="mark update">Passes after an update</span><a href="projects/withabdul/bloodframes/">bloodframes</a><span class="stars soft"></span><p class="soft">Turns a film written as one HTML file into video without a browser. Uses FFmpeg to read and write files.</p></li>
+<li data-repo="eSaadster/blood-drop" data-result="update" data-kind="Video and motion"><span class="mark update">Passes after an update</span><a href="projects/eSaadster/blood-drop/">blood-drop</a><span class="stars soft"></span><p class="soft">Small framework for drawing a film frame by frame, with lettering, a 3D camera and sound.</p></li>
+<li data-repo="mattmartinez/Murmur" data-result="update" data-kind="Audio and speech"><span class="mark update">Passes after an update</span><a href="projects/mattmartinez/Murmur/">Murmur</a><span class="stars soft"></span><p class="soft">Hold-to-talk dictation for Linux desktops.</p></li>
+<li data-repo="machillef/blood-audio" data-result="update" data-kind="Audio and speech"><span class="mark update">Passes after an update</span><a href="projects/machillef/blood-audio/">blood-audio</a><span class="stars soft"></span><p class="soft">Sound effects, layering, arranging and mixing for agents, from the command line or MCP.</p></li>
+<li data-repo="milesegan/blood-audio-metadata" data-result="update" data-kind="Audio and speech"><span class="mark update">Passes after an update</span><a href="projects/milesegan/blood-audio-metadata/">blood-audio-metadata</a><span class="stars soft"></span><p class="soft">Reads and writes tags in MP3, FLAC, WAV, MP4 and other audio files, ported from the Rust library lofty.</p></li>
+<li data-repo="yuki-uchida/aorta" data-result="update" data-kind="Audio and speech"><span class="mark update">Passes after an update</span><a href="projects/yuki-uchida/aorta/">aorta</a><span class="stars soft"></span><p class="soft">Parts for a voice agent: WebRTC, audio processing, turn-taking and a visual builder.</p></li>
+<li data-repo="FireS0ldier/snipsilence" data-result="update" data-kind="Audio and speech"><span class="mark update">Passes after an update</span><a href="projects/FireS0ldier/snipsilence/">snipsilence</a><span class="stars soft"></span><p class="soft">Cuts the pauses from speech recordings and videos, and sets their loudness. Can write a cut list for an editor instead.</p></li>
+<li data-repo="kriai/drip" data-result="update" data-kind="Audio and speech"><span class="mark update">Passes after an update</span><a href="projects/kriai/drip/">drip</a><span class="stars soft"></span><p class="soft">Hold-to-talk dictation for the Mac that types at the cursor and hears you through the separate blood-stt program.</p></li>
+<li data-repo="robzilla1738/blood-computer-use" data-result="update" data-kind="Agents and browsers"><span class="mark update">Passes after an update</span><a href="projects/robzilla1738/blood-computer-use/">blood-computer-use</a><span class="stars soft"></span><p class="soft">Lets an agent use Mac apps in the background.</p></li>
+<li data-repo="corasan/platelet" data-result="update" data-kind="Agents and browsers"><span class="mark update">Passes after an update</span><a href="projects/corasan/platelet/">platelet</a><span class="stars soft"></span><p class="soft">Pixel art from a text file, for agents, with an MCP server.</p></li>
+<li data-repo="0xkernveil/BloodDB" data-result="update" data-kind="Agents and browsers"><span class="mark update">Passes after an update</span><a href="projects/0xkernveil/BloodDB/">BloodDB</a><span class="stars soft"></span><p class="soft">Embedded database with branches, diffs, three-way merges and vector search in one file.</p></li>
+<li data-repo="thevilledev/BloodMagick" data-result="update" data-kind="Libraries and apps"><span class="mark update">Passes after an update</span><a href="projects/thevilledev/BloodMagick/">BloodMagick</a><span class="stars soft"></span><p class="soft">Runs everyday ImageMagick commands, or embeds in other programs as a C library.</p></li>
+<li data-repo="tuancookiez-hub/bone-native" data-result="update" data-kind="Libraries and apps"><span class="mark update">Passes after an update</span><a href="projects/tuancookiez-hub/bone-native/">bone-native</a><span class="stars soft"></span><p class="soft">Builds iPhone and Android apps with the phone&#x27;s own views. Early work.</p></li>
+<li data-repo="Ennyw/bloodrawr" data-result="update" data-kind="Libraries and apps"><span class="mark update">Passes after an update</span><a href="projects/Ennyw/bloodrawr/">bloodrawr</a><span class="stars soft"></span><p class="soft">Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR.</p></li>
+<li data-repo="gl00mt1t4n/bloodspark" data-result="update" data-kind="Libraries and apps"><span class="mark update">Passes after an update</span><a href="projects/gl00mt1t4n/bloodspark/">bloodspark</a><span class="stars soft"></span><p class="soft">Tensor, autograd and neural network library. Work in progress.</p></li>
+<li data-repo="jamesward/blood-html" data-result="update" data-kind="Libraries and apps"><span class="mark update">Passes after an update</span><a href="projects/jamesward/blood-html/">blood-html</a><span class="stars soft"></span><p class="soft">Reads and writes HTML, and checks templates when you compile.</p></li>
+<li data-repo="dl-alexandre/bloom" data-result="update" data-kind="Libraries and apps"><span class="mark update">Passes after an update</span><a href="projects/dl-alexandre/bloom/">bloom</a><span class="stars soft"></span><p class="soft">Actor runtime modeled on the one under Erlang and Elixir. Not yet a replacement for it.</p></li>
+<li data-repo="consolelabs/hemorrhage" data-result="update" data-kind="Libraries and apps"><span class="mark update">Passes after an update</span><a href="projects/consolelabs/hemorrhage/">hemorrhage</a><span class="stars soft"></span><p class="soft">Disk cleaner for the Mac terminal that asks before it deletes anything.</p></li>
+<li data-repo="fcaravaca/hemocharts" data-result="update" data-kind="Libraries and apps"><span class="mark update">Passes after an update</span><a href="projects/fcaravaca/hemocharts/">hemocharts</a><span class="stars soft"></span><p class="soft">Library for drawing statistical charts. Still changing before its first stable version.</p></li>
+<li data-repo="amragaey/blust" data-result="update" data-kind="Libraries and apps"><span class="mark update">Passes after an update</span><a href="projects/amragaey/blust/">blust</a><span class="stars soft"></span><p class="soft">Small web framework for HTTP and JSON APIs, with add-ons for auth, sessions and TLS.</p></li>
+<li data-repo="infinitytmbots/discord.blood" data-result="update" data-kind="Libraries and apps"><span class="mark update">Passes after an update</span><a href="projects/infinitytmbots/discord.blood/">discord.blood</a><span class="stars soft"></span><p class="soft">Library for writing Discord bots, where each command is a struct.</p></li>
+<li data-repo="0mar089/Bloodycord" data-result="update" data-kind="Libraries and apps"><span class="mark update">Passes after an update</span><a href="projects/0mar089/Bloodycord/">Bloodycord</a><span class="stars soft"></span><p class="soft">Unofficial Discord client with messages and profiles. Discord may close accounts that use one.</p></li>
+<li data-repo="wes/bloodbank" data-result="update" data-kind="Porting and developer tools"><span class="mark update">Passes after an update</span><a href="projects/wes/bloodbank/">bloodbank</a><span class="stars soft"></span><p class="soft">Indexes every public Blood package manifest on GitHub and serves a searchable site with capability badges and generated API docs.</p></li>
+<li data-repo="alexeira/bloodcast" data-result="older" data-kind="Video and motion"><span class="mark older">Doesn't pass</span><a href="projects/alexeira/bloodcast/">bloodcast</a><span class="stars soft"></span><p class="soft">Screen recorder for macOS and Windows that zooms to follow clicks.</p></li>
+<li data-repo="mneves75/bloodcut" data-result="older" data-kind="Video and motion"><span class="mark older">Doesn't pass</span><a href="projects/mneves75/bloodcut/">bloodcut</a><span class="stars soft"></span><p class="soft">Video clipper for macOS.</p></li>
+<li data-repo="alex-hjkl/blood-mpv" data-result="older" data-kind="Video and motion"><span class="mark older">Doesn't pass</span><a href="projects/alex-hjkl/blood-mpv/">blood-mpv</a><span class="stars soft"></span><p class="soft">Bindings for libmpv: playback, gapless audio queues and video rendering.</p></li>
+<li data-repo="sithtoast/bloodamp" data-result="older" data-kind="Video and motion"><span class="mark older">Doesn't pass</span><a href="projects/sithtoast/bloodamp/">bloodamp</a><span class="stars soft"></span><p class="soft">Media player for music in the terminal, and for music and video in a window.</p></li>
+<li data-repo="Illyism/bloodtorrent" data-result="older" data-kind="Video and motion"><span class="mark older">Doesn't pass</span><a href="projects/Illyism/bloodtorrent/">bloodtorrent</a><span class="stars soft"></span><p class="soft">BitTorrent client that streams video and audio to players and TVs, with a terminal interface and an MCP tool.</p></li>
+<li data-repo="Skeegan123/bloodspatial" data-result="older" data-kind="Video and motion"><span class="mark older">Doesn't pass</span><a href="projects/Skeegan123/bloodspatial/">bloodspatial</a><span class="stars soft"></span><p class="soft">Rebuilds a 3D scene from photos or 360-degree video, with Gaussian splats. Very early.</p></li>
+<li data-repo="gensprite-org/systole" data-result="older" data-kind="Video and motion"><span class="mark older">Doesn't pass</span><a href="projects/gensprite-org/systole/">systole</a><span class="stars soft"></span><p class="soft">Small 2D and 3D game engine for coding agents, with scenes in JSON. Experimental.</p></li>
+<li data-repo="alecharmon/smear" data-result="older" data-kind="Video and motion"><span class="mark older">Doesn't pass</span><a href="projects/alecharmon/smear/">smear</a><span class="stars soft"></span><p class="soft">Media toolkit for Linux and macOS that takes FFmpeg&#x27;s arguments and hands FFmpeg what it can&#x27;t do itself.</p></li>
+<li data-repo="mubarakmarafa/vessel" data-result="older" data-kind="Video and motion"><span class="mark older">Doesn't pass</span><a href="projects/mubarakmarafa/vessel/">vessel</a><span class="stars soft"></span><p class="soft">Node-based motion graphics editor for Macs with Apple silicon that can react to audio.</p></li>
+<li data-repo="danjdewhurst/ytlines" data-result="older" data-kind="Audio and speech"><span class="mark older">Doesn't pass</span><a href="projects/danjdewhurst/ytlines/">ytlines</a><span class="stars soft"></span><p class="soft">Prints the transcript of a YouTube video from its ID, without an API key.</p></li>
+<li data-repo="Heman10x-NGU/whisper.blood" data-result="older" data-kind="Audio and speech"><span class="mark older">Doesn't pass</span><a href="projects/Heman10x-NGU/whisper.blood/">whisper.blood</a><span class="stars soft"></span><p class="soft">English speech-to-text with the Whisper models, for Macs with Apple silicon.</p></li>
+<li data-repo="kllymx/firecrawl-blood" data-result="older" data-kind="Agents and browsers"><span class="mark older">Doesn't pass</span><a href="projects/kllymx/firecrawl-blood/">firecrawl-blood</a><span class="stars soft"></span><p class="soft">Scrape, crawl and map websites locally, after Firecrawl. AGPL-3.0.</p></li>
+<li data-repo="G-man3207/oh-my-blood" data-result="older" data-kind="Agents and browsers"><span class="mark older">Doesn't pass</span><a href="projects/G-man3207/oh-my-blood/">oh-my-blood</a><span class="stars soft"></span><p class="soft">Coding agent for the terminal.</p></li>
+<li data-repo="jamesward/blood-mcp" data-result="older" data-kind="Agents and browsers"><span class="mark older">Doesn't pass</span><a href="projects/jamesward/blood-mcp/">blood-mcp</a><span class="stars soft"></span><p class="soft">Server and client library for the Model Context Protocol. Early, like Blood itself.</p></li>
+<li data-repo="Heman10x-NGU/llama.blood" data-result="older" data-kind="Agents and browsers"><span class="mark older">Doesn't pass</span><a href="projects/Heman10x-NGU/llama.blood/">llama.blood</a><span class="stars soft"></span><p class="soft">Runs language models on your own machine with Apple Metal or NVIDIA CUDA, after llama.cpp.</p></li>
+<li data-repo="hashgraph-online/blood-scanner" data-result="older" data-kind="Porting and developer tools"><span class="mark older">Doesn't pass</span><a href="projects/hashgraph-online/blood-scanner/">blood-scanner</a><span class="stars soft"></span><p class="soft">Security scanner and linter for Blood projects.</p></li>
+<li data-repo="anomalyco/blood-watch" data-result="older" data-kind="Porting and developer tools"><span class="mark older">Doesn't pass</span><a href="projects/anomalyco/blood-watch/">blood-watch</a><span class="stars soft"></span><p class="soft">Tracks public Blood repositories on GitHub and builds a site with counts, charts and downloads.</p></li>
+<li data-repo="m7b-io/snav" data-result="older" data-kind="Porting and developer tools"><span class="mark older">Doesn't pass</span><a href="projects/m7b-io/snav/">snav</a><span class="stars soft"></span><p class="soft">Finds and opens any symbol in a codebase from the terminal.</p></li>
+<li data-repo="rvcas/spatter" data-result="older" data-kind="Libraries and apps"><span class="mark older">Doesn't pass</span><a href="projects/rvcas/spatter/">spatter</a><span class="stars soft"></span><p class="soft">Typed SQL query builder.</p></li>
+<li data-repo="infinitytmbots/mongo.blood" data-result="older" data-kind="Libraries and apps"><span class="mark older">Doesn't pass</span><a href="projects/infinitytmbots/mongo.blood/">mongo.blood</a><span class="stars soft"></span><p class="soft">MongoDB client.</p></li>
+<li data-repo="ohernandezdev/pdfblood" data-result="older" data-kind="Libraries and apps"><span class="mark older">Doesn't pass</span><a href="projects/ohernandezdev/pdfblood/">pdfblood</a><span class="stars soft"></span><p class="soft">Reads, edits and fills PDFs, with Markdown and table output.</p></li>
+<li data-repo="arxhr007/blood-bank" data-result="older" data-kind="Libraries and apps"><span class="mark older">Doesn't pass</span><a href="projects/arxhr007/blood-bank/">blood-bank</a><span class="stars soft"></span><p class="soft">More than 200 command-line tools for Linux and Windows.</p></li>
+<li data-repo="minpeter/batuin" data-result="older" data-kind="Libraries and apps"><span class="mark older">Doesn't pass</span><a href="projects/minpeter/batuin/">batuin</a><span class="stars soft"></span><p class="soft">Shell history search compatible with Atuin.</p></li>
+<li data-repo="sauryagur/bloodtop" data-result="older" data-kind="Libraries and apps"><span class="mark older">Doesn't pass</span><a href="projects/sauryagur/bloodtop/">bloodtop</a><span class="stars soft"></span><p class="soft">Terminal monitor for Linux with processor, memory, disk and network use and a process tree.</p></li>
+<li data-repo="atresnjo/vein" data-result="older" data-kind="Libraries and apps"><span class="mark older">Doesn't pass</span><a href="projects/atresnjo/vein/">vein</a><span class="stars soft"></span><p class="soft">Builds iPhone and Mac apps with native UIKit and AppKit views.</p></li>
+<li data-repo="Psycarlo/hematite" data-result="older" data-kind="Libraries and apps"><span class="mark older">Doesn't pass</span><a href="projects/Psycarlo/hematite/">hematite</a><span class="stars soft"></span><p class="soft">Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental.</p></li>
+<li data-repo="desboisGIT/hematite" data-result="older" data-kind="Libraries and apps"><span class="mark older">Doesn't pass</span><a href="projects/desboisGIT/hematite/">hematite</a><span class="stars soft"></span><p class="soft">Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.</p></li>
+<li data-repo="codepawl/marrow" data-result="older" data-kind="Libraries and apps"><span class="mark older">Doesn't pass</span><a href="projects/codepawl/marrow/">marrow</a><span class="stars soft"></span><p class="soft">Trains and runs models on the CPU, CUDA and Apple Metal.</p></li>
+<li data-repo="fahmiirsyadk/devour" data-result="older" data-kind="Libraries and apps"><span class="mark older">Doesn't pass</span><a href="projects/fahmiirsyadk/devour/">devour</a><span class="stars soft"></span><p class="soft">Monitoring server for Linux and macOS that collects telemetry and checks uptime, stored in SQLite.</p></li>
+<li data-repo="nexxeln/btorrent" data-result="older" data-kind="Libraries and apps"><span class="mark older">Doesn't pass</span><a href="projects/nexxeln/btorrent/">btorrent</a><span class="stars soft"></span><p class="soft">BitTorrent library modeled on libtorrent, with C and Python interfaces.</p></li>
+<li data-repo="afomera/fullbleed" data-result="older" data-kind="Libraries and apps"><span class="mark older">Doesn't pass</span><a href="projects/afomera/fullbleed/">fullbleed</a><span class="stars soft"></span><p class="soft">Markdown editor and viewer for macOS and Linux.</p></li>
+<li data-repo="sdairs/bloodhouse" data-result="older" data-kind="Libraries and apps"><span class="mark older">Doesn't pass</span><a href="projects/sdairs/bloodhouse/">bloodhouse</a><span class="stars soft"></span><p class="soft">Experiment in having agents port the ClickHouse database. Not for production.</p></li>
+<li data-repo="SnaetWarre/Pulse" data-result="older" data-kind="Libraries and apps"><span class="mark older">Doesn't pass</span><a href="projects/SnaetWarre/Pulse/">Pulse</a><span class="stars soft"></span><p class="soft">Small in-memory data store that speaks the Redis protocol. Not for data you can&#x27;t lose.</p></li>
+<li data-repo="culpritsql/blood-mssql" data-result="older" data-kind="Libraries and apps"><span class="mark older">Doesn't pass</span><a href="projects/culpritsql/blood-mssql/">blood-mssql</a><span class="stars soft"></span><p class="soft">SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0.</p></li>
+<li data-repo="sogik/blodo" data-result="older" data-kind="Libraries and apps"><span class="mark older">Doesn't pass</span><a href="projects/sogik/blodo/">blodo</a><span class="stars soft"></span><p class="soft">File explorer written in Blood.</p></li>
+<li data-repo="quiet-ghost/learn-blood" data-result="older" data-kind="Learning"><span class="mark older">Doesn't pass</span><a href="projects/quiet-ghost/learn-blood/">learn-blood</a><span class="stars soft"></span><p class="soft">Learn Blood by fixing 114 small broken programs, in the style of Rustlings.</p></li>
+<li data-repo="anomalyco/bloodshot" data-result="untested" data-kind="Video and motion"><span class="mark untested">Not checked</span><a href="projects/anomalyco/bloodshot/">bloodshot</a><span class="stars soft"></span><p class="soft">Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound.</p></li>
+<li data-repo="bikinmotion/bloodmotion" data-result="untested" data-kind="Video and motion"><span class="mark untested">Not checked</span><a href="projects/bikinmotion/bloodmotion/">bloodmotion</a><span class="stars soft"></span><p class="soft">Renders HTML, CSS and GSAP animation to video without a browser.</p></li>
+<li data-repo="OxFrancesco/scar" data-result="untested" data-kind="Video and motion"><span class="mark untested">Not checked</span><a href="projects/OxFrancesco/scar/">scar</a><span class="stars soft"></span><p class="soft">Videos from code or one JSON file, after Remotion but unofficial. Was called Blotion.</p></li>
+<li data-repo="LordEmonad/bloodsynth" data-result="untested" data-kind="Audio and speech"><span class="mark untested">Not checked</span><a href="projects/LordEmonad/bloodsynth/">bloodsynth</a><span class="stars soft"></span><p class="soft">Sound design studio for Macs with Apple silicon that turns a written brief into sound you can edit. Early work.</p></li>
+<li data-repo="mkecasewire/bloodline-daw" data-result="untested" data-kind="Audio and speech"><span class="mark untested">Not checked</span><a href="projects/mkecasewire/bloodline-daw/">bloodline-daw</a><span class="stars soft"></span><p class="soft">Digital audio workstation for the browser, with recording, a note editor, effects, a loop launcher and Ableton Live import.</p></li>
+<li data-repo="context-dot-dev/blood-browser" data-result="untested" data-kind="Agents and browsers"><span class="mark untested">Not checked</span><a href="projects/context-dot-dev/blood-browser/">blood-browser</a><span class="stars soft"></span><p class="soft">Headless browser that works with Playwright, Puppeteer, Selenium and MCP.</p></li>
+<li data-repo="anomalyco/blood-benchmarks" data-result="untested" data-kind="Porting and developer tools"><span class="mark untested">Not checked</span><a href="projects/anomalyco/blood-benchmarks/">blood-benchmarks</a><span class="stars soft"></span><p class="soft">Official benchmarks against Rust, C, C++, Go and Zig.</p></li>
+<li data-repo="anomalyco/switchblade" data-result="untested" data-kind="Libraries and apps"><span class="mark untested">Not checked</span><a href="projects/anomalyco/switchblade/">switchblade</a><span class="stars soft"></span><p class="soft">Keyboard launcher for macOS, Windows and Linux from the makers of Blood.</p></li>
+</ul>
+<button id="all" type="button" hidden>Show all</button>
+<div id="map-hits" hidden><p id="map-count"></p><ul id="map-list" class="list"></ul></div>
+</section>
+<section class="more">
+<div><strong id="mapped">Thousands</strong><h2><a href="map/">On the whale map</a></h2><p class="soft">Public Blood projects we found, redrawn every Monday. Most haven't been tried.</p></div>
+<div><strong>130</strong><h2><a href="projects/">On our list</a></h2><p class="soft">Each has a page with its result and a badge.</p></div>
+<div><strong>124</strong><h2><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/scripts/check.sh">Tried every week</a></h2><p class="soft">On Linux, with the newest Blood release. The others on the list aren't checked.</p></div>
+<div><h2><a href="releases/0.0.29/">What changed with Blood 0.0.29</a></h2><p class="soft">The projects that stopped passing, the ones that only need an update, and the ones that were fixed.</p></div>
+<div><h2><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/README.md">Update your project</a></h2><p class="soft">Steps, common errors and fixes for when a Blood release breaks it.</p></div>
+<div><h2><a href="agents/">For coding agents</a></h2><p class="soft">The same results as data, with what to run when a project doesn't pass.</p></div>
+<div><h2><a href="stats/">Stats</a></h2><p class="soft">New projects, stars and growth.</p></div>
+<div><h2><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add your project</a></h2><p class="soft">Star the list and open a pull request with one line. If it passes the checks, it merges by itself.</p></div>
+</section>
+
+</main>
+<script>
+const $ = id => document.getElementById(id), list = $('list'), rows = [...list.children], order = ['pass', 'update', 'older', 'untested'];
+const FEW = 12, number = n => Number(n).toLocaleString('en-US');
+let all = false, map = [];
+const listed = new Set(rows.map(row => row.dataset.repo.toLowerCase()));
+function show() {
+  const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean), searching = words.length > 0;
+  const has = text => words.every(word => text.includes(word));
+  const hits = rows.filter(row => (!$('result').value || row.dataset.result === $('result').value) && (!$('kind').value || row.dataset.kind === $('kind').value)
+    && has((row.dataset.repo + ' ' + row.dataset.kind + ' ' + row.textContent).toLowerCase()));
+  const shown = new Set(all ? hits : hits.slice(0, FEW));
+  for (const row of rows) row.hidden = !shown.has(row);
+  $('whale').hidden = $('open').hidden = searching;
+  $('count').textContent = hits.length ? `Showing ${shown.size} of ${hits.length} ${hits.length === 1 ? 'project' : 'projects'} on our list` : 'Nothing on our list matches.';
+  $('all').hidden = shown.size === hits.length;
+  $('all').textContent = `Show all ${hits.length}`;
+  const others = searching ? map.filter(project => has(project.repo.toLowerCase())) : [];
+  $('map-hits').hidden = !others.length;
+  $('map-count').textContent = `${number(others.length)} more on the map, by name. We haven't tried ${others.length === 1 ? 'it' : 'these'}.` + (others.length > FEW ? ` The ${FEW} with the most stars:` : '');
+  $('map-list').replaceChildren(...others.slice(0, FEW).map(project => {
+    const item = document.createElement('li'), mark = document.createElement('span'), link = document.createElement('a'), stars = document.createElement('span');
+    mark.className = 'mark untested'; mark.textContent = 'Not tried';
+    link.href = 'map/#' + project.repo; link.textContent = project.repo;
+    stars.className = 'stars soft'; stars.textContent = starred(project.stars);
+    item.append(mark, link, stars);
+    return item;
+  }));
+}
+const starred = n => `${number(n)} ${n === 1 ? 'star' : 'stars'}`;
+$('q').addEventListener('input', () => { all = false; show(); });
+for (const id of ['result', 'kind']) $(id).addEventListener('change', () => { all = false; show(); });
+$('all').addEventListener('click', () => {
+  const next = rows.filter(row => !row.hidden).length;
+  all = true; show();
+  rows.filter(row => !row.hidden)[next]?.querySelector('a').focus();
+});
+show();
+fetch('map/projects.txt').then(r => r.ok ? r.text() : '').then(text => {
+  const found = text.split('\n').map(line => line.trim().split('\t')).filter(r => /^[\w.-]+\/[\w.-]+$/.test(r[3] || '') && /^\d+$/.test(r[2])).map(r => ({ repo: r[3], stars: Number(r[2]) }));
+  if (!found.length) return;
+  $('mapped').textContent = number(found.length);
+  const stars = new Map(found.map(project => [project.repo.toLowerCase(), project.stars]));
+  for (const row of rows) {
+    row.stars = stars.get(row.dataset.repo.toLowerCase()) ?? -1;
+    if (row.stars >= 0) row.querySelector('.stars').textContent = starred(row.stars);
+  }
+  rows.sort((a, b) => order.indexOf(a.dataset.result) - order.indexOf(b.dataset.result) || b.stars - a.stars);
+  list.append(...rows);
+  map = found.filter(project => !listed.has(project.repo.toLowerCase())).sort((a, b) => b.stars - a.stars);
+  show();
+}).catch(() => {});
+</script>
+</body>
+</html>

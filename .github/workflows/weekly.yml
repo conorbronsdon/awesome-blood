@@ -78,7 +78,7 @@ jobs:
             fi
             python3 scripts/build_readme.py
             python3 scripts/build_readme.py --check
-            git add README.md projects.tsv checked.json badges projects releases sitemap.xml
+            git add README.md projects.tsv checked.json badges projects releases index.html agents llms.txt sitemap.xml
             { printf 'Update results for Blood %s\n\n' "$VERSION"; cat "$RUNNER_TEMP/body.md"; } | git commit -q -F -
             if grep -q '^Needs a review:' "$RUNNER_TEMP/body.md"; then break; fi
             if git push origin HEAD:main; then published=yes; break; fi

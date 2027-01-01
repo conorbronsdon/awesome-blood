@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Write the results in README.md, a badge and a page for each Blood project, a page for each
-release and sitemap.xml, from projects.tsv, checked.json and releases/.
+release, the home page, the files for coding agents and sitemap.xml, from projects.tsv,
+checked.json and releases/.
 
 --check fails if they differ or a row is malformed.
 """
@@ -13,6 +14,7 @@ import sys
 from pathlib import Path
 
 import release_report
+import site_pages
 
 ROOT = Path(__file__).resolve().parent.parent
 MARKS = {"pass": "✅", "update": "🔧", "older": "🕰️", "untested": "➖", "other": "➖"}
@@ -132,8 +134,9 @@ def prose(text):
     return re.sub(r"`([^`]+)`", r"<code>\1</code>", re.sub(r"\*([^*]+)\*", r"<em>\1</em>", text))
 
 
-def page(where, title, about, body, script="", repo=""):
+def page(where, title, about, body, script="", repo="", style=""):
     up = "../" * (where.count("/"))
+    style = STYLE + (f"\n{style}" if style else "")
     title, about, link = html.escape(title), html.escape(about), html.escape(SITE + where)
     return f"""<!doctype html>
 <html lang="en">
@@ -152,11 +155,11 @@ def page(where, title, about, body, script="", repo=""):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{up}map/icon.svg">
 <style>
-{STYLE}
+{style}
 </style>
 </head>
 <body{f' data-repo="{html.escape(repo)}"' if repo else ""}>
-<nav aria-label="Site"><a href="{up}projects/">All results</a><a href="{up}map/">The whale map</a><a href="{up}stats/">Stats</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add your project</a></nav>
+<nav aria-label="Site"><a href="{up or "./"}">Home</a><a href="{up}projects/">All results</a><a href="{up}map/">The whale map</a><a href="{up}stats/">Stats</a><a href="{up}agents/">For agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add your project</a></nav>
 <main>
 {body}
 </main>
@@ -166,7 +169,7 @@ def page(where, title, about, body, script="", repo=""):
 
 
 def pages(items):
-    """The pages, by path: one for each Blood program on the list, one that lists them all, one for each release, and the sitemap."""
+    """The pages, by path: one for each Blood program on the list, one that lists them all, one for each release, the home page, the files for agents, and the sitemap."""
     info, day = last_check()
     blood, items = info["blood"], [r for r in items if r["status"] in BADGES]
     out = {}
@@ -224,7 +227,8 @@ def pages(items):
                 body += f'<li><a href="{html.escape(r["repo"])}/">{html.escape(r["repo"].split("/")[1])}</a>: {ANSWERS[result(r, info)][0].lower()}. <span class="soft">{prose(r["description"])}</span></li>\n'
         body += "</ul>\n</section>\n"
     out[ROOT / "projects/index.html"] = page("projects/", f"Which Blood projects work on {blood}?", f"Compile results for {len(items)} projects written in the Blood programming language, tried again every week on the current release.", body)
-    links = ["", "map/", "stats/", "projects/", *(f"{p.parent.relative_to(ROOT).as_posix()}/" for p in releases), *(f"projects/{r['repo']}/" for r in items)]
+    out |= site_pages.pages(ROOT, items, lambda r: result(r, info), info, day, report, page, prose, ANSWERS, SITE)
+    links = ["", "map/", "stats/", "projects/", "agents/", *(f"{p.parent.relative_to(ROOT).as_posix()}/" for p in releases), *(f"projects/{r['repo']}/" for r in items)]
     out[ROOT / "sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                  + "".join(f"  <url><loc>{SITE}{link}</loc></url>\n" for link in links) + "</urlset>\n")
     return out
@@ -240,7 +244,7 @@ def main():
     old = path.read_text(encoding="utf-8")
     new = put(put(old, CHECKED, checked()), (START, END), "\n" + tables(rows()))
     files = badges(rows()) | pages(rows())
-    there = {p for kind in ("badges/*/*.svg", "projects/*/*/index.html", "projects/index.html", "releases/*/index.html", "sitemap.xml") for p in ROOT.glob(kind)}
+    there = {p for kind in ("badges/*/*.svg", "projects/*/*/index.html", "projects/index.html", "releases/*/index.html", "index.html", "agents/*", "llms.txt", "sitemap.xml") for p in ROOT.glob(kind)}
     if "--check" in sys.argv[1:]:
         if new != old or there != set(files) or any(p.read_text(encoding="utf-8") != text for p, text in files.items()):
             sys.exit("README.md, a badge or a page is out of date: run python3 scripts/build_readme.py")
