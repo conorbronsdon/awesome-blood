@@ -5,8 +5,6 @@ it loses a star. A feed is made from the newest records, so a result that change
 compiler's errors are told in our own words only.
 """
 import csv
-import datetime
-import email.utils
 import html
 import json
 import re
@@ -19,8 +17,8 @@ import release_report
 REPOSITORY = "https://github.com/conorbronsdon/awesome-blood/blob/main/"
 SHARED = "projects/any/"
 NOTE = "The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run the project."
-# Folders that GitHub Pages leaves out, or that Windows can't make, so nobody there could clone this repository
-AWKWARD = re.compile(r"(^|/)[._]|\.$|(^|/)(con|prn|aux|nul|com\d|lpt\d)(\.|/|$)", re.I)
+# Folders that GitHub Pages leaves out, that Windows can't make, so nobody there could clone this repository, or that look like a page
+AWKWARD = re.compile(r"(^|/)[._]|\.$|(^|/)(con|prn|aux|nul|com\d|lpt\d)(\.|/|$)|/index\.html$", re.I)
 SAYS = {"pass": "passes", "update": "passes after an update", "older": "doesn't pass"}
 WHY = {"fork": "It's a fork, and we only try the original.", "list": "It's a list of projects, not a Blood program.", "no-package": "We found no <code>package.blood</code> file in it."}
 
@@ -98,24 +96,23 @@ def history(repo, package, reports):
     found, earlier = [], None
     for report in reports:
         p = report["projects"].get(repo)
-        if p and p["package"] == package and report["blood"] not in (version for version, _, _ in found):
-            found.append((report["blood"], p, report["started"]))
+        if p and p["package"] == package and report["blood"] not in (version for version, _ in found):
+            found.append((report["blood"], p))
             earlier = (report["before"], p["before"]) if p["before"] and report["before"] else None
     return found, earlier
 
 
 def feed(repo, where, past, site):
-    """An RSS feed with a line for each release, and one more if the result changed since we first tried it there."""
+    """An RSS feed with a line for each release, and one more if the result changed since we first tried it there. It has no dates,
+    because the records don't say when we got each answer."""
     name, items = repo.split("/")[1], ""
-    for version, p, started in past:
+    for version, p in past:
         news = [(p["now"][0], "now")] if "now" in p and p["now"][0] != p["first"][0] else []
         for result, when in news + ([(p["first"][0], "first")] if "first" in p else []):
-            # Only the projects that had a result before were tried on the report's first day
-            date = email.utils.format_datetime(datetime.datetime.fromisoformat(started + "T00:00:00+00:00")) if when == "first" and p["before"] else ""
             text = f"{repo} {SAYS[result]} blood check on Blood {version}, on Linux." if result != "update" else f"{repo} passes blood check on Blood {version} after blood pkg update, on Linux."
             title = f"{name} {'now ' if when == 'now' else ''}{SAYS[result]} on Blood {version}"
             items += (f"<item><title>{html.escape(title)}</title><link>{html.escape(site + where)}</link><guid isPermaLink=\"false\">{html.escape(f'{repo}@{version}/{when}/{result}')}</guid>"
-                      f"<description>{html.escape(text)}</description>{f'<pubDate>{date}</pubDate>' if date else ''}</item>\n")
+                      f"<description>{html.escape(text)}</description></item>\n")
     return (f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n<title>{html.escape(name)} on Blood</title>\n<link>{html.escape(site + where)}</link>\n'
             f"<description>Whether {html.escape(repo)} passes blood check on each Blood release.</description>\n{items}</channel></rss>\n")
 
@@ -143,8 +140,8 @@ def pages(root, items, world, info, day, causes, tools):
         package = got["package"] or next((r["projects"][key]["package"] for r in records if key in r["projects"]), None)
         past, earlier = history(key, package, records)
         result, tried = p["result"], past[0][1] if past and past[0][0] == blood else {}
-        left = not listed and key not in tubes and "now" in tried  # We have a result, but don't try it any more
-        if left:
+        left = not listed and key not in tubes  # We tried it once, but don't any more
+        if left and "now" in tried:
             result, got = tried["now"][0], {"result": tried["now"][0], "commit": tried["now"][1], "package": package}
         at = lambda commit: f'<a href="https://github.com/{repo}/tree/{commit}">commit {commit[:7]}</a>'
         folder = f"only the package in <code>{html.escape(package)}</code>, at " if package not in (None, ".", "-") else ""
@@ -152,9 +149,7 @@ def pages(root, items, world, info, day, causes, tools):
         quiet = tried.get("silent")
         if result != "untested":
             long += f" We checked {folder}{at(got['commit'])} on Linux."
-            if left:
-                long += " It's below our limits for popular projects now, so we don't try it any more."
-            elif quiet:
+            if quiet and not left:
                 long += f" Our latest check, on {release_report.day(quiet[2])}, gave no answer: {release_report.REASONS[quiet[0]]}."
         elif got["result"] in WHY:
             long = WHY[got["result"]]
@@ -164,6 +159,8 @@ def pages(root, items, world, info, day, causes, tools):
             long = f"We tried it on {release_report.day(quiet[2])}, but got no answer: {release_report.REASONS[quiet[0]]}."
         elif folder:
             long += f" The package we check is in <code>{html.escape(package)}</code>."
+        if left:
+            long += " It's below our limits for popular projects now, so we don't try it any more."
         about = prose(listed["description"]) if listed else p["about"]
         links = f'<a href="https://github.com/{repo}">{repo} on GitHub</a>' + (f'<a href="../../../map/#{repo}">Find it on the whale map</a>' if key in drawn else "") + '<a href="feed.xml">RSS feed of its results</a>'
         body = f'<h1>{name}</h1>\n<p>{about}</p>\n<p class="links">{links}</p>\n'
@@ -183,7 +180,7 @@ def pages(root, items, world, info, day, causes, tools):
 {why}<p class="soft">{NOTE}{again}</p>
 </section>
 """
-        lines = "".join(f'<li><div>{tube(r["now"][0] if "now" in r else "untested")}</div><div><strong>Blood {version}</strong>: {answers[r["now"][0]][0].lower() + ", at " + at(r["now"][1]) if "now" in r else "no answer"}</div></li>\n' for version, r, _ in past)
+        lines = "".join(f'<li><div>{tube(r["now"][0] if "now" in r else "untested")}</div><div><strong>Blood {version}</strong>: {answers[r["now"][0]][0].lower() + ", at " + at(r["now"][1]) if "now" in r else "no answer"}</div></li>\n' for version, r in past)
         if earlier:
             lines += f'<li><div>{tube(earlier[1][0])}</div><div><strong>Blood {earlier[0]}</strong>: {answers[earlier[1][0]][0].lower()}, at {at(earlier[1][1])}</div></li>\n'
         if lines.count("<li>") > 1 or result == "untested" and lines:  # One line would only repeat the answer above
@@ -230,7 +227,7 @@ def pages(root, items, world, info, day, causes, tools):
 <section class="card">
 <h2>Does it pass on Blood {blood}?</h2>
 <div class="verdict"><span id="tube">{tube("untested")}</span><p id="answer" class="answer">{answers["untested"][0]}</p></div>
-<p id="why">We check the projects on our list, and popular ones with {popular.STARS} or more stars that are at least {popular.LEAST}% Blood. We haven't tried this one.</p>
+<p id="why">We check the projects on our list, and popular ones with {popular.STARS} or more stars that are at least {popular.LEAST}% Blood. This page has no result for this one.</p>
 </section>
 <section class="card">
 <h2>About the project</h2>

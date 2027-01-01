@@ -188,6 +188,8 @@ class Test(unittest.TestCase):
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
         self.assertIn('<p class="answer">Not checked</p>', self.page("m/few"))
         self.assertIn("<strong>Blood 0.0.28</strong>: passes", self.page("m/few"))
+        self.assertIn("so we don't try it any more", self.page("m/few"))
+        self.assertNotIn("tried again each week", self.page("m/few"))
         self.assertFalse((self.root / "projects/m/gone").exists())  # It isn't on the map any more
         self.records("popular/releases", "0.0.29", "0.0.28", m__few={"before": None, "first": ["older", "d" * 12], "now": ["older", "d" * 12]})
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
@@ -197,13 +199,14 @@ class Test(unittest.TestCase):
         self.assertIn("tried again each week", self.page("a/one"))
 
     def test_a_name_that_cannot_be_a_folder_goes_to_the_shared_page(self):
-        names = ["m/..", "m/.dots", "m/_under", "m/end.", "m/CON", "m/nul.txt", "con/one"]
+        names = ["m/..", "m/.dots", "m/_under", "m/end.", "m/CON", "m/nul.txt", "con/one", "m/index.html", "any/index.html"]
         self.map(*((0, 100, 50, name, "", "One.") for name in names))
         self.popular(**{"end.": "pass", "CON": "untested"})
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
         self.assertEqual({f"projects/any/#{name}" for name in names} | {"projects/a/one/"}, {href for _, href in self.tubes().values()})
         self.assertFalse((self.root / "projects/m").exists() or (self.root / "projects/con").exists())
         results = json.loads(re.search(r"results = new Map\((.*)\), untried", self.read("projects/any/index.html"))[1])
+        self.assertEqual(0, self.build(check=True).returncode)
         self.assertEqual([("m/end.", "Passes")], [(name, said[1]) for name, said in results])
         self.assertIn("Which Blood projects pass", self.read("projects/index.html"))
 
@@ -224,10 +227,9 @@ class Test(unittest.TestCase):
         self.assertIn("<strong>Blood 0.0.29</strong>: passes, at", page)
         self.assertIn("<strong>Blood 0.0.28</strong>: doesn't pass, at", page)
         feed = ElementTree.fromstring(self.read("projects/a/one/feed.xml"))
-        found = [(i.findtext("title"), i.findtext("pubDate"), i.findtext("guid")) for i in feed.iter("item")]
-        self.assertEqual([("one now passes on Blood 0.0.29", None, "a/one@0.0.29/now/pass"), ("one doesn't pass on Blood 0.0.29", "Mon, 04 Jan 2027 00:00:00 +0000", "a/one@0.0.29/first/older")], found)
-        late = [i.findtext("pubDate") for i in ElementTree.fromstring(self.read("projects/a/late/feed.xml")).iter("item")]
-        self.assertEqual([None], late)  # We don't know the day it was first tried
+        found = [(i.findtext("title"), i.findtext("guid")) for i in feed.iter("item")]
+        self.assertEqual([("one now passes on Blood 0.0.29", "a/one@0.0.29/now/pass"), ("one doesn't pass on Blood 0.0.29", "a/one@0.0.29/first/older")], found)
+        self.assertNotIn("pubDate", self.read("projects/a/one/feed.xml"))  # We don't know the day of each answer
         self.assertNotIn("Does", self.read("projects/a/one/feed.xml"))
         before = self.read("projects/a/one/feed.xml")
         self.records("releases", "0.0.29", "0.0.28", a__one=one | {"now": ["pass", "4" * 12]})
@@ -360,7 +362,7 @@ class Test(unittest.TestCase):
             self.assertTrue((SCRIPT.parent.parent / "site" / name).exists())
 
     def test_a_folder_pages_would_skip_is_refused(self):
-        for repo in ("a/_one", "a/.one", "a/one.", "a/con", "AUX/one"):
+        for repo in ("a/_one", "a/.one", "a/one.", "a/con", "AUX/one", "a/index.html"):
             self.assertIn("GitHub Pages", self.build(("S", repo, ".", "pass", "a" * 12, "Does it.")).stderr)
 
 
