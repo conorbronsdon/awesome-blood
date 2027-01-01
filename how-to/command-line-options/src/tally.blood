@@ -1,0 +1,49 @@
+/// Counts lines that contain some text, with an option to ignore case.
+namespace tally
+
+@derive(cli.Command)
+pub struct Tally {
+    @cli.Command(short: "i", help: "Ignore upper and lower case")
+    ignore_case: bool,
+    @cli.Command(positional: true, help: "Text to look for")
+    text: str,
+    @cli.Command(positional: true, help: "Files to read")
+    files: Vec<str>,
+}
+
+pub fn count(body: str, text: str, ignore_case: bool) -> u64 {
+    let wanted = if ignore_case { std.text.ascii_lower_str(text) } else { text.clone() }
+    let n: u64 = 0
+    for line in body.lines() {
+        let seen = if ignore_case { std.text.ascii_lower_str(line) } else { line.clone() }
+        if seen.contains(wanted) { n += 1 }
+    }
+    n
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    try {
+        let args = cli.parse<Tally>(std.os.args())?
+        for file in args.files {
+            let n = count(std.sys.Fs.read_text(file)?, args.text, args.ignore_case)
+            std.sys.Stdio.write_out("$n $file\n")?
+        }
+        0
+    } catch {
+        std.sys.IoError { .. } => 1,
+        std.Malformed { .. } => 1,
+        u => cli.report(u),
+    }
+}
+
+test "counts lines, not words" {
+    assert count("red red\nRed\nblue\n", "red", false) == 1
+    assert count("red red\nRed\nblue\n", "red", true) == 2
+}
+
+test "reads options and files" {
+    let args = cli.parse<Tally>(["-i", "red", "a.txt", "b.txt"])?
+    assert args.ignore_case
+    assert args.text == "red"
+    assert args.files.len() == 2
+}
