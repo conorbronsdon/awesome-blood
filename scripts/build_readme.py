@@ -214,7 +214,8 @@ def main():
     old = path.read_text(encoding="utf-8")
     new = put(put(old, CHECKED, checked()), (START, END), "\n" + tables(rows()))
     files = badges(rows()) | pages(rows())
-    there = {p for kind in ("badges/*/*.svg", "projects/*/*/index.html", "projects/*/*/feed.xml", "projects/*/index.html", "projects/index.html", "releases/*/index.html", "index.html", "agents/*", "llms.txt", "sitemap.xml") for p in ROOT.glob(kind)}
+    # Everything in projects/ is ours. A project can have any name, so its path says nothing about what a file is.
+    there = {p for kind in ("badges/*/*.svg", "projects/**/*", "releases/*/index.html", "index.html", "agents/*", "llms.txt", "sitemap.xml") for p in ROOT.glob(kind) if p.is_file()}
     if "--check" in sys.argv[1:]:
         if new != old or there != set(files) or any(p.read_text(encoding="utf-8") != text for p, text in files.items()):
             sys.exit("README.md, a badge or a page is out of date: run python3 scripts/build_readme.py")

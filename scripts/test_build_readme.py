@@ -199,7 +199,7 @@ class Test(unittest.TestCase):
         self.assertIn("tried again each week", self.page("a/one"))
 
     def test_a_name_that_cannot_be_a_folder_goes_to_the_shared_page(self):
-        names = ["m/..", "m/.dots", "m/_under", "m/end.", "m/CON", "m/nul.txt", "con/one", "m/index.html", "any/index.html"]
+        names = ["m/..", "m/.dots", "m/_under", "m/end.", "m/CON", "m/nul.txt", "con/one", "m/index.html", "any/index.html", "m/feed.xml"]
         self.map(*((0, 100, 50, name, "", "One.") for name in names))
         self.popular(**{"end.": "pass", "CON": "untested"})
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
@@ -209,6 +209,30 @@ class Test(unittest.TestCase):
         self.assertEqual(0, self.build(check=True).returncode)
         self.assertEqual([("m/end.", "Passes")], [(name, said[1]) for name, said in results])
         self.assertIn("Which Blood projects pass", self.read("projects/index.html"))
+
+    def test_no_name_can_break_the_build(self):
+        """Each of these gets a page of its own, and the next build and check still agree."""
+        names = ["any/any", "projects/projects", "m/index", "m/index.html.html", "m/feed.xml.xml", "m/sitemap.xml", "m/a.svg", "m/README.md", "m/-", "m/%s" % ("x" * 100)]
+        self.map(*((0, 100, 50, name, "", "One.") for name in names))
+        for _ in range(2):
+            self.assertEqual(0, self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it.")).returncode)
+            self.assertEqual(0, self.build(check=True).returncode)
+        self.assertEqual({"a/one", *names}, {p.parent.relative_to(self.root / "projects").as_posix() for p in self.root.glob("projects/*/*/index.html")})
+        (self.root / "projects/m/stray.txt").write_text("x")
+        self.assertNotEqual(0, self.build(check=True).returncode)
+        details = self.root / "map/details.tsv"
+        details.write_text("name\tfiles\tlines\tforks\tpushed\tnew_stars\tshare\nany/any\t\t\t\t2026-13-45\t\t\n")
+        self.assertEqual(0, self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it.")).returncode)
+
+    def test_a_listed_project_uses_only_the_records_of_our_list(self):
+        self.records("popular/releases", "0.0.29", None, a__one={"before": None, "silent": ["timed-out", "-", "2027-01-05"]})
+        self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
+        self.assertNotIn("no answer", self.page("a/one"))
+
+    def test_an_older_release_shows_when_there_is_no_record_of_this_one(self):
+        self.records("releases", "0.0.28", None, a__one={"before": None, "first": ["older", "b" * 12], "now": ["older", "b" * 12]})
+        self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
+        self.assertIn("<strong>Blood 0.0.28</strong>: doesn't pass", self.page("a/one"))
 
     def test_no_name_can_break_the_shared_page(self):
         names = ["REGIONS/REGIONS", "m/OWN", "m/RESULTS"]
@@ -362,7 +386,7 @@ class Test(unittest.TestCase):
             self.assertTrue((SCRIPT.parent.parent / "site" / name).exists())
 
     def test_a_folder_pages_would_skip_is_refused(self):
-        for repo in ("a/_one", "a/.one", "a/one.", "a/con", "AUX/one", "a/index.html"):
+        for repo in ("a/_one", "a/.one", "a/one.", "a/con", "AUX/one", "a/index.html", "a/feed.xml", "a./one", "index.html/one"):
             self.assertIn("GitHub Pages", self.build(("S", repo, ".", "pass", "a" * 12, "Does it.")).stderr)
 
 

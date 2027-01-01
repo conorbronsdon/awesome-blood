@@ -7,7 +7,7 @@ blood check reads the code for type and ownership errors, and we run it on Linux
 - [All results as JSON](https://conorbronsdon.github.io/awesome-blood/agents/projects.json): each project's result, the commit and package folder we tried, and what to run next
 - [For coding agents](https://conorbronsdon.github.io/awesome-blood/agents/): how to use the results
 - [Update kit for agents](https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/update-kit/AGENT.md): steps for moving a project to a newer Blood release
-- [The projects on the map](https://conorbronsdon.github.io/awesome-blood/map/projects.txt): thousands of public repositories that are at least half Blood, tab-separated, with the stars in column 3 and the name in column 4. Most haven't been tried
+- [The projects on the map](https://conorbronsdon.github.io/awesome-blood/map/projects.txt): thousands of public repositories that are at least half Blood or on our list, tab-separated, with the stars in column 3 and the name in column 4. Most haven't been tried
 
 ## Video and motion
 

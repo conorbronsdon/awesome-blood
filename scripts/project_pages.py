@@ -18,7 +18,7 @@ REPOSITORY = "https://github.com/conorbronsdon/awesome-blood/blob/main/"
 SHARED = "projects/any/"
 NOTE = "The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run the project."
 # Folders that GitHub Pages leaves out, that Windows can't make, so nobody there could clone this repository, or that look like a page
-AWKWARD = re.compile(r"(^|/)[._]|\.$|(^|/)(con|prn|aux|nul|com\d|lpt\d)(\.|/|$)|/index\.html$", re.I)
+AWKWARD = re.compile(r"(^|/)[._]|\.(/|$)|(^|/)(con|prn|aux|nul|com\d|lpt\d)(\.|/|$)|(^|/)(index\.html|feed\.xml)(/|$)", re.I)
 SAYS = {"pass": "passes", "update": "passes after an update", "older": "doesn't pass"}
 WHY = {"fork": "It's a fork, and we only try the original.", "list": "It's a list of projects, not a Blood program.", "no-package": "We found no <code>package.blood</code> file in it."}
 
@@ -79,6 +79,14 @@ def read(path, empty):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else empty
 
 
+def date(text):
+    """A day from the map, which has it from others. A bad one isn't worth a failed build."""
+    try:
+        return release_report.day(text or "")
+    except ValueError:
+        return ""
+
+
 def chosen(root, world):
     """The projects that get a page: every one with a tube, and those we tried once that are still on the map."""
     rows = {p["repo"].lower(): p for p in world["rows"]}
@@ -125,8 +133,7 @@ def pages(root, items, world, info, day, causes, tools):
     found = read(root / "popular.json", {"blood": None, "projects": []})
     others = {r["repo"].lower(): r for r in found["projects"]} if found["blood"] == blood else {}
     errors = {r["repo"].lower(): r for r in read(root / f"errors/{blood}.json", {"projects": []})["projects"]} if causes else {}
-    records = [[r | {"projects": {repo.lower(): p for repo, p in r["projects"].items()}} for r in release_report.reports(root / folder)] for folder in ("", "popular")]
-    records = sorted((r for kind in records for r in kind), key=lambda r: [int(n) for n in r["blood"].split(".")], reverse=True)  # Our list's come first for a release
+    records = [[r | {"projects": {repo.lower(): p for repo, p in r["projects"].items()}} for r in release_report.reports(root / folder)] for folder in ("", "popular")]  # Our list's, then the others'
     details = {r["name"].lower(): r for r in csv.DictReader(everything.read(root / "map/details.tsv"), delimiter="\t", quoting=csv.QUOTE_NONE)}
     drawn = {line.split("\t")[3].lower() for line in everything.read(root / "map/projects.txt")}
     number = lambda text: f"{int(text):,}" if re.fullmatch(r"\d+", text or "") else ""
@@ -137,8 +144,8 @@ def pages(root, items, world, info, day, causes, tools):
         repo, name, more = html.escape(p["repo"]), html.escape(p["repo"].split("/")[1]), details.get(key, {})
         where = f"projects/{p['repo']}/"
         got = {"result": p["result"], "commit": listed["commit"], "package": listed["package"]} if listed else others.get(key, {"result": None, "commit": None, "package": None})
-        package = got["package"] or next((r["projects"][key]["package"] for r in records if key in r["projects"]), None)
-        past, earlier = history(key, package, records)
+        package = got["package"] or next((r["projects"][key]["package"] for r in records[1] if key in r["projects"]), None)
+        past, earlier = history(key, package, records[not listed])
         result, tried = p["result"], past[0][1] if past and past[0][0] == blood else {}
         left = not listed and key not in tubes  # We tried it once, but don't any more
         if left and "now" in tried:
@@ -183,13 +190,13 @@ def pages(root, items, world, info, day, causes, tools):
         lines = "".join(f'<li><div>{tube(r["now"][0] if "now" in r else "untested")}</div><div><strong>Blood {version}</strong>: {answers[r["now"][0]][0].lower() + ", at " + at(r["now"][1]) if "now" in r else "no answer"}</div></li>\n' for version, r in past)
         if earlier:
             lines += f'<li><div>{tube(earlier[1][0])}</div><div><strong>Blood {earlier[0]}</strong>: {answers[earlier[1][0]][0].lower()}, at {at(earlier[1][1])}</div></li>\n'
-        if lines.count("<li>") > 1 or result == "untested" and lines:  # One line would only repeat the answer above
+        if lines.count("<li>") > 1 or lines and not tried:  # One line would only repeat the answer above
             body += f'<section class="card">\n<h2>On each release</h2>\n<p class="soft">The last answer we got on each. The commits can differ, so a change isn\'t always because of Blood.</p>\n<ul class="results">\n{lines}</ul>\n</section>\n'
         size = f"{number(more['files'])} files, {number(more['lines'])} lines" if number(more.get("files")) and number(more.get("lines")) else ""
         share = more.get("share") or ("" if p["share"] is None else f"{p['share']:g}")
         before = world["before"]
         gained = f' <span class="soft">{p["gained"]:+,} since {before.day} {before:%B}</span>' if p["gained"] and before else ""
-        pushed = release_report.day(more["pushed"]) if more.get("pushed") else ""
+        pushed = date(more.get("pushed"))
         facts = [("Stars", "" if p["stars"] is None else f"{p['stars']:,}{gained}"), ("Blood", share and f"{html.escape(share)}% of the code"), ("Kind", p["kind"]), ("Size", size), ("Forks", number(more.get("forks"))), ("Last push", pushed)]
         body += ('<section class="card">\n<h2>About the project</h2>\n<dl class="facts">\n' + "".join(f"<div><dt>{what}</dt><dd>{value}</dd></div>\n" for what, value in facts if value)
                  + '</dl>\n<p class="soft">Numbers from the last map update. The kind is often a guess from the name and description.</p>\n</section>\n')

@@ -489,7 +489,7 @@ def llms(items, state, blood, day, site, answers):
 - [All results as JSON]({site}agents/projects.json): each project's result, the commit and package folder we tried, and what to run next
 - [For coding agents]({site}agents/): how to use the results
 - [Update kit for agents]({RAW}update-kit/AGENT.md): steps for moving a project to a newer Blood release
-- [The projects on the map]({site}map/projects.txt): thousands of public repositories that are at least half Blood, tab-separated, with the stars in column 3 and the name in column 4. Most haven't been tried
+- [The projects on the map]({site}map/projects.txt): thousands of public repositories that are at least half Blood or on our list, tab-separated, with the stars in column 3 and the name in column 4. Most haven't been tried
 """
     for section in dict.fromkeys(r["section"] for r in items):
         out += f"\n## {section}\n\n"
@@ -524,7 +524,7 @@ def agents(items, state, blood, day, guide, site, answers):
 <ul>
 <li><a href="projects.json">{site}agents/projects.json</a>: every result, one project on each line</li>
 <li><a href="../llms.txt">{site}llms.txt</a>: the same list as short text</li>
-<li><a href="../map/projects.txt">{site}map/projects.txt</a>: the projects that are at least half Blood, tab-separated, with the stars in column 3 and the name in column 4. Most haven't been tried</li>
+<li><a href="../map/projects.txt">{site}map/projects.txt</a>: the projects that are at least half Blood or on our list, tab-separated, with the stars in column 3 and the name in column 4. Most haven't been tried</li>
 </ul>
 <p class="soft">No key or account. Last full check: {day}. Every project with a result is tried again each week, and newer entries were checked when they were added.</p>
 </section>
