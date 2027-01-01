@@ -35,7 +35,7 @@ while IFS=$'\t' read -r -u 3 _ repo package _ _ _; do
     commit=$(git -C "$dir" rev-parse --short=12 HEAD)
     place=
     if [ "$package" = "?" ]; then
-        package=$(timeout 60 python3 "$root/scripts/popular.py" folder "$dir")
+        package=$(timeout 60 python3 "$root/scripts/popular.py" folder "$dir") || { echo "$repo $commit timed-out"; continue; }
         [ -n "$package" ] || { echo "$repo $commit no-package"; continue; }
         place=" $package"
     fi
