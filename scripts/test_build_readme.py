@@ -29,7 +29,7 @@ class Test(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
         (self.root / "scripts").mkdir()
-        for script in (SCRIPT, SCRIPT.with_name("release_report.py"), SCRIPT.with_name("site_pages.py"), SCRIPT.with_name("everything.py"), SCRIPT.with_name("popular.py")):
+        for script in (SCRIPT, SCRIPT.with_name("breaks.py"), SCRIPT.with_name("release_report.py"), SCRIPT.with_name("site_pages.py"), SCRIPT.with_name("everything.py"), SCRIPT.with_name("popular.py")):
             shutil.copy(script, self.root / "scripts")
         (self.root / "README.md").write_text("<!-- checked:start -->\n<!-- checked:end -->\n<!-- projects:start -->\n<!-- projects:end -->\n")
 

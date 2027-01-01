@@ -13,6 +13,7 @@ import re
 import sys
 from pathlib import Path
 
+import breaks
 import release_report
 import site_pages
 
@@ -209,6 +210,9 @@ def pages(items):
     releases = release_report.pages(ROOT, {r["repo"]: r["package"] for r in items}, page)
     out |= releases
     report = ROOT / f"releases/{blood}/index.html" in releases
+    causes = breaks.pages(ROOT, blood, page)
+    releases |= causes
+    out |= causes
     states = [result(r, info) for r in items]
     body = f"""<h1>Which Blood projects pass on {blood}?</h1>
 <p>{states.count("pass")} of the {len(items)} Blood projects on our list pass <code>blood check</code> as published, and {states.count("update")} more pass after <code>blood pkg update</code>. {states.count("older")} don't pass on Linux, and {states.count("untested")} have no result.</p>
@@ -216,6 +220,8 @@ def pages(items):
 """
     if report:
         body += f'<p><a href="../releases/{blood}/">What changed with Blood {blood}</a>: the projects that stopped passing, the ones that only need an update, and the ones that were fixed.</p>\n'
+    if causes:
+        body += f'<p><a href="../{breaks.WHERE}">What breaks Blood code on {blood}</a>: the most common errors, and how to fix them.</p>\n'
     for section in dict.fromkeys(r["section"] for r in items):
         body += f'<section class="card">\n<h2>{html.escape(section)}</h2>\n<ul class="results">\n'
         for r in items:

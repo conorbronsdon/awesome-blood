@@ -172,7 +172,7 @@ def body(report, others):
 blood pkg update
 blood check --all-errors</pre>
 <p>If errors are left, read the <a href="https://github.com/anomalyco/blood/releases/tag/v{blood}">release notes for {blood}</a> and the <a href="{KIT}">update kit</a>, which has the steps for any version.</p>
-<p class="soft">We don't list causes yet. Blood may not be the reason every time.</p>
+<p class="soft">We don't say why each project stopped. Blood may not be the reason every time.</p>
 </section>
 <section class="card">
 <h2>Stopped passing: {size["stopped"]}</h2>
