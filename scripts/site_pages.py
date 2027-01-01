@@ -280,13 +280,15 @@ def count(n, one, many):
 
 def release(report, listed):
     """What the newest release did to our list, in a sentence, or nothing if there's no comparison."""
-    kinds = [release_report.kind(p) for repo, p in report["projects"].items() if listed.get(repo) == p["package"]] if report and report["before"] else []
+    known = [p for repo, p in report["projects"].items() if listed.get(repo) == p["package"]] if report and report["before"] else []
+    kinds = [release_report.kind(p) for p in known]
+    already = sum(release_report.kind(p) == "update" and p["before"][0] == "update" for p in known)
     kept, update, stopped = (kinds.count(k) for k in ("kept", "update", "stopped"))
     if not kept + update + stopped:
         return ""
     lost = "none stopped passing" if not stopped else f"{stopped} stopped passing"
     return (f"<p>We compared {count(kept + update + stopped, 'project', 'projects')} on our list that passed on {report['before']} and hadn't changed since. With {report['blood']}, {lost}, "
-            f"{kept} still {'passes' if kept == 1 else 'pass'} as published and {update} {'needs' if update == 1 else 'need'} <code>blood pkg update</code>. "
+            f"{kept} still {'passes' if kept == 1 else 'pass'} as published and {update} {'needs' if update == 1 else 'need'} <code>blood pkg update</code>{f", as {already} already did" if already else ""}. "
             f'<a href="releases/{report["blood"]}/">See what changed</a></p>\n')
 
 

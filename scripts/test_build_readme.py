@@ -162,6 +162,19 @@ class Test(unittest.TestCase):
         self.assertEqual(["last", "fresh"], re.findall(r'<a href="[^"]+">([^<]+)</a>', part))
         self.assertIn("&lt;b&gt;Fresh", part)
 
+    def test_the_home_page_says_what_a_release_did(self):
+        sys.path.insert(0, str(SCRIPT.parent))
+        import site_pages
+        one = lambda before, now: {"package": ".", "before": [before, "a" * 12], "first": [now, "a" * 12], "now": [now, "a" * 12], "same": now}
+        projects = {"a/kept": one("pass", "pass"), "a/new": one("pass", "update"), "a/already": one("update", "update"), "a/old": one("older", "older"), "a/moved": one("pass", "older") | {"package": "x"}, "b/gone": one("pass", "older")}
+        report, listed = {"blood": "0.0.30", "before": "0.0.29", "projects": projects}, {name: "." for name in projects if name != "b/gone"}
+        said = re.sub("<[^>]+>", "", site_pages.release(report, listed))
+        self.assertIn("We compared 3 projects on our list that passed on 0.0.29 and hadn't changed since. With 0.0.30, none stopped passing, 1 still passes as published and 2 need blood pkg update, as 1 already did.", said)
+        projects["a/stopped"], listed["a/stopped"] = one("pass", "older"), "."
+        self.assertIn("1 stopped passing", site_pages.release(report, listed))
+        self.assertEqual("", site_pages.release(report | {"before": None}, listed))
+        self.assertEqual("", site_pages.release(None, listed))
+
     def test_the_boxes_for_shares_wait_for_the_data(self):
         self.map((0, 1, 5, "m/one", "", "One."))
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
