@@ -127,10 +127,9 @@ def menu(where):
     """The links at the top of every page. stats/index.html has the same ones."""
     up = "../" * where.count("/")
     links = [("projects/", "Results"), ("map/", "Map"), ("stats/", "Stats"), ("agents/", "Agents")]
-    return (f'<nav aria-label="Site"><a class="home" href="{up or "./"}" aria-label="Awesome Blood, home"{"" if where else " aria-current=page"}>Awesome Blood</a>'
+    return (f'<nav aria-label="Site"><a class="home" href="{up or "./"}" aria-label="Awesome Blood, home"{"" if where else " aria-current=page"}>Awesome Blood</a>{STAR}'
             + "".join(f'<a href="{up}{to}"{" aria-current=page" if to == where else ""}>{name}</a>' for to, name in links)
-            + '<a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a>'
-            + STAR + "</nav>")
+            + '<a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>')
 
 
 def tube(state):

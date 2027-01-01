@@ -236,14 +236,14 @@ class Test(unittest.TestCase):
 
     def test_every_page_has_the_same_menu_and_stylesheet(self):
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
-        shared = SCRIPT.parent.parent / "stats/index.html"
+        shared, stars = SCRIPT.parent.parent / "stats/index.html", set()
         for path in (*self.root.rglob("index.html"), shared):
             text = path.read_text(encoding="utf-8")
             up = "../" * (len(path.relative_to(shared.parent.parent if path == shared else self.root).parts) - 1)
-            self.assertEqual([up or "./", *(up + to for to in ("projects/", "map/", "stats/", "agents/"))], [a["href"] for t, a in Tags(text.split("<nav")[1].split("</nav>")[0]).tags if t == "a"][:5], path)
-            star = [a for t, a in Tags(text.split("<nav")[1].split("</nav>")[0]).tags if t == "a"][-1]
-            self.assertEqual(("star", "https://github.com/conorbronsdon/awesome-blood"), (star["class"], star["href"]), path)
+            self.assertEqual([up or "./", "https://github.com/conorbronsdon/awesome-blood", *(up + to for to in ("projects/", "map/", "stats/", "agents/"))], [a["href"] for t, a in Tags(text.split("<nav")[1].split("</nav>")[0]).tags if t == "a"][:6], path)
+            stars.add(re.search(r'<a class="star".*?</a>', text)[0])
             self.assertIn(f'<link rel="stylesheet" href="{up}site/site.css">', text)
+        self.assertEqual(1, len(stars), "the star button isn't the same everywhere")
         for name in ("whale-dark-1600.webp", "whale-dark-2560.webp", "whale-dark-phone.webp", "whale-loop.webm", "whale-loop.mp4"):
             self.assertTrue((SCRIPT.parent.parent / "art" / name).exists(), name)
         for name in ("site.css", "archivo.woff2"):
