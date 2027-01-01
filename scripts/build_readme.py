@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Write the results in README.md, a badge and a page for each Blood project, and sitemap.xml, from projects.tsv and checked.json.
+"""Write the results in README.md, a badge and a page for each Blood project, a page for each
+release and sitemap.xml, from projects.tsv, checked.json and releases/.
 
 --check fails if they differ or a row is malformed.
 """
@@ -10,6 +11,8 @@ import json
 import re
 import sys
 from pathlib import Path
+
+import release_report
 
 ROOT = Path(__file__).resolve().parent.parent
 MARKS = {"pass": "✅", "update": "🔧", "older": "🕰️", "untested": "➖", "other": "➖"}
@@ -163,7 +166,7 @@ def page(where, title, about, body, script="", repo=""):
 
 
 def pages(items):
-    """The pages, by path: one for each Blood program on the list, one that lists them all, and the sitemap."""
+    """The pages, by path: one for each Blood program on the list, one that lists them all, one for each release, and the sitemap."""
     info, day = last_check()
     blood, items = info["blood"], [r for r in items if r["status"] in BADGES]
     out = {}
@@ -204,11 +207,16 @@ def pages(items):
         about = f"{re.sub('[*`]', '', r['description'])} Blood {blood}: {BADGES[state][0]}."
         out[ROOT / where / "index.html"] = page(where, f"{name}: does it work on Blood {blood}?", about, body, STARS, r["repo"])
 
+    releases = release_report.pages(ROOT, {r["repo"]: r["package"] for r in items}, page)
+    out |= releases
+    report = ROOT / f"releases/{blood}/index.html" in releases
     states = [result(r, info) for r in items]
     body = f"""<h1>Which Blood projects work on {blood}?</h1>
 <p>{states.count("pass")} of the {len(items)} Blood projects on our list pass <code>blood check</code> as published, and {states.count("update")} more pass after <code>blood pkg update</code>. {states.count("older")} don't pass on Linux, and {states.count("untested")} have no result.</p>
 <p class="soft">Every project with a result is tried again each week. The last full check was on {day}, and newer entries were checked when they were added. The check reads the code for errors. It says nothing about security or quality, and we may not have run a project.</p>
 """
+    if report:
+        body += f'<p><a href="../releases/{blood}/">What changed with Blood {blood}</a>: the projects that stopped passing, the ones that only need an update, and the ones that were fixed.</p>\n'
     for section in dict.fromkeys(r["section"] for r in items):
         body += f'<section class="card">\n<h2>{html.escape(section)}</h2>\n<ul>\n'
         for r in items:
@@ -216,7 +224,7 @@ def pages(items):
                 body += f'<li><a href="{html.escape(r["repo"])}/">{html.escape(r["repo"].split("/")[1])}</a>: {ANSWERS[result(r, info)][0].lower()}. <span class="soft">{prose(r["description"])}</span></li>\n'
         body += "</ul>\n</section>\n"
     out[ROOT / "projects/index.html"] = page("projects/", f"Which Blood projects work on {blood}?", f"Compile results for {len(items)} projects written in the Blood programming language, tried again every week on the current release.", body)
-    links = ["", "map/", "stats/", "projects/", *(f"projects/{r['repo']}/" for r in items)]
+    links = ["", "map/", "stats/", "projects/", *(f"{p.parent.relative_to(ROOT).as_posix()}/" for p in releases), *(f"projects/{r['repo']}/" for r in items)]
     out[ROOT / "sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                  + "".join(f"  <url><loc>{SITE}{link}</loc></url>\n" for link in links) + "</urlset>\n")
     return out
@@ -232,7 +240,7 @@ def main():
     old = path.read_text(encoding="utf-8")
     new = put(put(old, CHECKED, checked()), (START, END), "\n" + tables(rows()))
     files = badges(rows()) | pages(rows())
-    there = {p for kind in ("badges/*/*.svg", "projects/*/*/index.html", "projects/index.html", "sitemap.xml") for p in ROOT.glob(kind)}
+    there = {p for kind in ("badges/*/*.svg", "projects/*/*/index.html", "projects/index.html", "releases/*/index.html", "sitemap.xml") for p in ROOT.glob(kind)}
     if "--check" in sys.argv[1:]:
         if new != old or there != set(files) or any(p.read_text(encoding="utf-8") != text for p, text in files.items()):
             sys.exit("README.md, a badge or a page is out of date: run python3 scripts/build_readme.py")

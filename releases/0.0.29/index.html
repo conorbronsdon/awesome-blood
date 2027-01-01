@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>What changed with Blood 0.0.29?</title>
+<meta name="description" content="Which Blood projects on our list stopped passing on 0.0.29, which only need blood pkg update, and which were fixed. The same commits, tried on 0.0.28 and 0.0.29.">
+<link rel="canonical" href="https://conorbronsdon.github.io/awesome-blood/releases/0.0.29/">
+<meta property="og:title" content="What changed with Blood 0.0.29?">
+<meta property="og:description" content="Which Blood projects on our list stopped passing on 0.0.29, which only need blood pkg update, and which were fixed. The same commits, tried on 0.0.28 and 0.0.29.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://conorbronsdon.github.io/awesome-blood/releases/0.0.29/">
+<meta property="og:image" content="https://conorbronsdon.github.io/awesome-blood/art/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../map/icon.svg">
+<style>
+:root { color-scheme: light; --soft: #5d4644; --line: #d9ccc0; font-family: Inter, system-ui, sans-serif; color: #14090b; background: #efe6d6; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 52rem; padding: 1.5rem 1rem 3rem; line-height: 1.5; }
+h1, h2, p, ul { margin: 0; }
+h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); letter-spacing: -.025em; line-height: 1.1; overflow-wrap: anywhere; }
+h2 { font-size: 1.1rem; }
+a { color: #85091a; text-underline-offset: .15em; }
+:focus-visible { outline: 3px solid #9b0a1d; outline-offset: 2px; }
+nav, .links { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+nav { margin-bottom: 1.4rem; }
+main, .card { display: grid; gap: .8rem; }
+.card { background: #fbf7f0; border-radius: .75rem; padding: 1.1rem 1.2rem; gap: .5rem; min-width: 0; }
+.soft { color: var(--soft); font-size: .92rem; }
+.answer { font-size: 1.6rem; font-weight: 650; letter-spacing: -.02em; }
+pre { margin: 0; padding: .7rem .8rem; border-radius: .5rem; background: #efe6d6; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
+ul { padding-left: 1.2rem; }
+li { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<nav aria-label="Site"><a href="../../projects/">All results</a><a href="../../map/">The whale map</a><a href="../../stats/">Stats</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add your project</a></nav>
+<main>
+<h1>What changed with Blood 0.0.29?</h1>
+<p>We tried the same commit of 65 projects that passed <code>blood check</code> on Blood 0.0.28. On 0.0.29, 30 pass as published, 19 pass after <code>blood pkg update</code>, and 16 don't pass.</p>
+<p class="soft">First tried on 31 December 2026, last changed on 1 January 2027, all on Linux. A result here says nothing about a project's quality. It may work well on the release it was written for.</p>
+<section class="card">
+<h2>Is your project here?</h2>
+<p>In your package's folder, try the update command first. It was enough for 19 of the 35 projects that don't pass as published:</p>
+<pre>export BLOOD_TOOLCHAIN=local
+blood pkg update
+blood check --all-errors</pre>
+<p>If errors are left, read the <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.29">release notes for 0.0.29</a> and the <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/README.md">update kit</a>, which has the steps for any version.</p>
+<p class="soft">We don't list causes yet. The weekly check keeps each result but not the compiler's errors, so we haven't seen why these projects stopped passing. Blood may not be the reason every time.</p>
+</section>
+<section class="card">
+<h2>Stopped passing: 16</h2>
+<p class="soft">These passed on 0.0.28. The same commit doesn't pass on 0.0.29, even after <code>blood pkg update</code> if Blood asked for it. A dependency that couldn't be downloaded would look the same to us.</p>
+<ul>
+<li><a href="../../projects/afomera/fullbleed/">afomera/fullbleed</a>, at commit <a href="https://github.com/afomera/fullbleed/tree/6f2cf0b40ce8">6f2cf0b</a>. On 0.0.28 it needed <code>blood pkg update</code></li>
+<li><a href="../../projects/alex-hjkl/blood-mpv/">alex-hjkl/blood-mpv</a>, at commit <a href="https://github.com/alex-hjkl/blood-mpv/tree/60cc5d701e5b">60cc5d7</a></li>
+<li><a href="../../projects/anveld-dev/bandage/">anveld-dev/bandage</a>, at commit <a href="https://github.com/anveld-dev/bandage/tree/547d8f9ad833">547d8f9</a>. Another commit passes: <a href="https://github.com/anveld-dev/bandage/tree/801ee441f4b6">801ee44</a></li>
+<li><a href="../../projects/atresnjo/vein/">atresnjo/vein</a>, at commit <a href="https://github.com/atresnjo/vein/tree/3fee6eb22f62">3fee6eb</a>. On 0.0.28 it needed <code>blood pkg update</code></li>
+<li><a href="../../projects/gensprite-org/systole/">gensprite-org/systole</a>, at commit <a href="https://github.com/gensprite-org/systole/tree/621523a81e51">621523a</a></li>
+<li><a href="../../projects/Heman10x-NGU/llama.blood/">Heman10x-NGU/llama.blood</a>, at commit <a href="https://github.com/Heman10x-NGU/llama.blood/tree/7accbc030a44">7accbc0</a></li>
+<li><a href="../../projects/Illyism/bloodtorrent/">Illyism/bloodtorrent</a>, at commit <a href="https://github.com/Illyism/bloodtorrent/tree/e6f5c41db02d">e6f5c41</a></li>
+<li><a href="../../projects/infinitytmbots/mongo.blood/">infinitytmbots/mongo.blood</a>, at commit <a href="https://github.com/infinitytmbots/mongo.blood/tree/ecd4fb3fe8d6">ecd4fb3</a></li>
+<li><a href="../../projects/jamesward/blood-mcp/">jamesward/blood-mcp</a>, at commit <a href="https://github.com/jamesward/blood-mcp/tree/2044feb55374">2044feb</a></li>
+<li><a href="../../projects/m7b-io/snav/">m7b-io/snav</a>, at commit <a href="https://github.com/m7b-io/snav/tree/14592013c653">1459201</a></li>
+<li><a href="../../projects/nexxeln/btorrent/">nexxeln/btorrent</a>, at commit <a href="https://github.com/nexxeln/btorrent/tree/d1ee48c1b64d">d1ee48c</a>. On 0.0.28 it needed <code>blood pkg update</code></li>
+<li><a href="../../projects/Psycarlo/hematite/">Psycarlo/hematite</a>, at commit <a href="https://github.com/Psycarlo/hematite/tree/5b65871e4ab5">5b65871</a></li>
+<li><a href="../../projects/quiet-ghost/learn-blood/">quiet-ghost/learn-blood</a>, at commit <a href="https://github.com/quiet-ghost/learn-blood/tree/a424ced415d7">a424ced</a></li>
+<li><a href="../../projects/sauryagur/bloodtop/">sauryagur/bloodtop</a>, at commit <a href="https://github.com/sauryagur/bloodtop/tree/710392e296b2">710392e</a></li>
+<li><a href="../../projects/SnaetWarre/Pulse/">SnaetWarre/Pulse</a>, at commit <a href="https://github.com/SnaetWarre/Pulse/tree/920be4b75075">920be4b</a>. On 0.0.28 it needed <code>blood pkg update</code></li>
+<li><a href="../../projects/sogik/blodo/">sogik/blodo</a>, at commit <a href="https://github.com/sogik/blodo/tree/7a19e39e4a2d">7a19e39</a></li>
+</ul>
+</section>
+<section class="card">
+<h2>Only need <code>blood pkg update</code>: 19</h2>
+<p class="soft">13 of these passed as published on 0.0.28, and 6 already needed the update there.</p>
+<ul>
+<li><a href="../../projects/0mar089/Bloodycord/">0mar089/Bloodycord</a>, at commit <a href="https://github.com/0mar089/Bloodycord/tree/a3bf49c64d11">a3bf49c</a></li>
+<li><a href="../../projects/consolelabs/hemorrhage/">consolelabs/hemorrhage</a>, at commit <a href="https://github.com/consolelabs/hemorrhage/tree/bf4bb943fc38">bf4bb94</a>. It needed this on 0.0.28 too</li>
+<li><a href="../../projects/dl-alexandre/bloom/">dl-alexandre/bloom</a>, at commit <a href="https://github.com/dl-alexandre/bloom/tree/08ecde4d6928">08ecde4</a></li>
+<li><a href="../../projects/Ennyw/bloodrawr/">Ennyw/bloodrawr</a>, at commit <a href="https://github.com/Ennyw/bloodrawr/tree/ef22148cd718">ef22148</a></li>
+<li><a href="../../projects/eSaadster/blood-drop/">eSaadster/blood-drop</a>, at commit <a href="https://github.com/eSaadster/blood-drop/tree/67f48ccf4a4d">67f48cc</a></li>
+<li><a href="../../projects/fcaravaca/hemocharts/">fcaravaca/hemocharts</a>, at commit <a href="https://github.com/fcaravaca/hemocharts/tree/a0dffc960ac8">a0dffc9</a></li>
+<li><a href="../../projects/FireS0ldier/snipsilence/">FireS0ldier/snipsilence</a>, at commit <a href="https://github.com/FireS0ldier/snipsilence/tree/21fcf23c3d35">21fcf23</a>. It needed this on 0.0.28 too</li>
+<li><a href="../../projects/infinitytmbots/discord.blood/">infinitytmbots/discord.blood</a>, at commit <a href="https://github.com/infinitytmbots/discord.blood/tree/537fedcdf1f2">537fedc</a></li>
+<li><a href="../../projects/jamesward/blood-html/">jamesward/blood-html</a>, at commit <a href="https://github.com/jamesward/blood-html/tree/280fd2e9788a">280fd2e</a></li>
+<li><a href="../../projects/kriai/drip/">kriai/drip</a>, at commit <a href="https://github.com/kriai/drip/tree/d1a22249e3c9">d1a2224</a></li>
+<li><a href="../../projects/machillef/blood-audio/">machillef/blood-audio</a>, at commit <a href="https://github.com/machillef/blood-audio/tree/e995948ba2e9">e995948</a></li>
+<li><a href="../../projects/mattmartinez/Murmur/">mattmartinez/Murmur</a>, at commit <a href="https://github.com/mattmartinez/Murmur/tree/f8244ef4b74b">f8244ef</a></li>
+<li><a href="../../projects/milesegan/blood-audio-metadata/">milesegan/blood-audio-metadata</a>, at commit <a href="https://github.com/milesegan/blood-audio-metadata/tree/05d3826b732e">05d3826</a></li>
+<li><a href="../../projects/NovusEdge/serum/">NovusEdge/serum</a>, at commit <a href="https://github.com/NovusEdge/serum/tree/83e8dc17d252">83e8dc1</a>. It needed this on 0.0.28 too</li>
+<li><a href="../../projects/robzilla1738/blood-computer-use/">robzilla1738/blood-computer-use</a>, at commit <a href="https://github.com/robzilla1738/blood-computer-use/tree/235c3af9a2e2">235c3af</a>. It needed this on 0.0.28 too</li>
+<li><a href="../../projects/thevilledev/BloodMagick/">thevilledev/BloodMagick</a>, at commit <a href="https://github.com/thevilledev/BloodMagick/tree/ca8c555d6351">ca8c555</a></li>
+<li><a href="../../projects/tripplyons/meshframe/">tripplyons/meshframe</a>, at commit <a href="https://github.com/tripplyons/meshframe/tree/aefce9f4bb05">aefce9f</a>. It needed this on 0.0.28 too</li>
+<li><a href="../../projects/tuancookiez-hub/bloodyframes/">tuancookiez-hub/bloodyframes</a>, at commit <a href="https://github.com/tuancookiez-hub/bloodyframes/tree/731441ff4bb4">731441f</a></li>
+<li><a href="../../projects/withabdul/bloodframes/">withabdul/bloodframes</a>, at commit <a href="https://github.com/withabdul/bloodframes/tree/8eec22a34e8d">8eec22a</a>. It needed this on 0.0.28 too</li>
+</ul>
+</section>
+<section class="card">
+<h2>Fixed: 3</h2>
+<p class="soft">These didn't pass on 0.0.28, or when we first tried 0.0.29. Another commit passes on 0.0.29.</p>
+<ul>
+<li><a href="../../projects/anveld-dev/bandage/">anveld-dev/bandage</a>, at commit <a href="https://github.com/anveld-dev/bandage/tree/801ee441f4b6">801ee44</a></li>
+<li><a href="../../projects/regueiroangel/arteria/">regueiroangel/arteria</a>, at commit <a href="https://github.com/regueiroangel/arteria/tree/4f8f821b0707">4f8f821</a></li>
+<li><a href="../../projects/rishabhx29/serumui/">rishabhx29/serumui</a>, at commit <a href="https://github.com/rishabhx29/serumui/tree/526260060494">5262600</a></li>
+</ul>
+</section>
+<section class="card">
+<h2>Not compared</h2>
+<p>We can't tell what the release did to these. The counts use the last answer we got:</p>
+<ul>
+<li>46 projects were at another commit by the time we tried 0.0.29. 25 pass, 9 pass after an update and 12 don't pass. 8 of those that don't pass did on 0.0.28, and either the release or the project's own changes could be why.</li>
+<li>10 projects don't pass on either release, at the same commit.</li>
+<li>1 project had no result on 0.0.28 that we can compare, or joined this report after our first check of 0.0.29.</li>
+<li>2 projects haven't given an answer on 0.0.29 yet: 0 ran out of time, 0 couldn't be downloaded, and 2 had another problem.</li>
+</ul>
+<p>No answer yet:</p>
+<ul>
+<li><a href="../../projects/anomalyco/switchblade/">anomalyco/switchblade</a>: <code>blood pkg update</code> failed or ran out of time, on 1 January 2027</li>
+<li><a href="../../projects/mkecasewire/bloodline-daw/">mkecasewire/bloodline-daw</a>: <code>blood pkg update</code> failed or ran out of time, on 1 January 2027</li>
+</ul>
+</section>
+
+</main>
+</body>
+</html>
