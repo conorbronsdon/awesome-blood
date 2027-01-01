@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>batatui on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/orhun/batatui/</link>
+<description>Whether orhun/batatui passes blood check on each Blood release.</description>
+<item><title>batatui passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/orhun/batatui/</link><guid isPermaLink="false">orhun/batatui@0.0.30/first/pass</guid><description>orhun/batatui passes blood check on Blood 0.0.30, on Linux.</description><pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate></item>
+<item><title>batatui passes on Blood 0.0.29</title><link>https://conorbronsdon.github.io/awesome-blood/projects/orhun/batatui/</link><guid isPermaLink="false">orhun/batatui@0.0.29/first/pass</guid><description>orhun/batatui passes blood check on Blood 0.0.29, on Linux.</description><pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate></item>
+</channel></rss>

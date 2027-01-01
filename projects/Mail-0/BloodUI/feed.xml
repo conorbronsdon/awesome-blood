@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>BloodUI on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/Mail-0/BloodUI/</link>
+<description>Whether Mail-0/BloodUI passes blood check on each Blood release.</description>
+<item><title>BloodUI doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/Mail-0/BloodUI/</link><guid isPermaLink="false">Mail-0/BloodUI@0.0.30/first/older</guid><description>Mail-0/BloodUI doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

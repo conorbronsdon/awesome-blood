@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>BloodLog on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/0xkernveil/BloodLog/</link>
+<description>Whether 0xkernveil/BloodLog passes blood check on each Blood release.</description>
+<item><title>BloodLog doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/0xkernveil/BloodLog/</link><guid isPermaLink="false">0xkernveil/BloodLog@0.0.30/first/older</guid><description>0xkernveil/BloodLog doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

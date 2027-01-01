@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>BloodJS on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/s4wave/BloodJS/</link>
+<description>Whether s4wave/BloodJS passes blood check on each Blood release.</description>
+<item><title>BloodJS passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/s4wave/BloodJS/</link><guid isPermaLink="false">s4wave/BloodJS@0.0.30/first/pass</guid><description>s4wave/BloodJS passes blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

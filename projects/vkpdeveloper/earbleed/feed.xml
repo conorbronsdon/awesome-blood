@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>earbleed on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/vkpdeveloper/earbleed/</link>
+<description>Whether vkpdeveloper/earbleed passes blood check on each Blood release.</description>
+<item><title>earbleed passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/vkpdeveloper/earbleed/</link><guid isPermaLink="false">vkpdeveloper/earbleed@0.0.30/first/update</guid><description>vkpdeveloper/earbleed passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+</channel></rss>

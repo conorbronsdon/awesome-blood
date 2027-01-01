@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>bld on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/suwupnil/bld/</link>
+<description>Whether suwupnil/bld passes blood check on each Blood release.</description>
+<item><title>bld doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/suwupnil/bld/</link><guid isPermaLink="false">suwupnil/bld@0.0.30/first/older</guid><description>suwupnil/bld doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

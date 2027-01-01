@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>bones-games-engine on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/spacemandev-git/bones-games-engine/</link>
+<description>Whether spacemandev-git/bones-games-engine passes blood check on each Blood release.</description>
+<item><title>bones-games-engine doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/spacemandev-git/bones-games-engine/</link><guid isPermaLink="false">spacemandev-git/bones-games-engine@0.0.30/first/older</guid><description>spacemandev-git/bones-games-engine doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

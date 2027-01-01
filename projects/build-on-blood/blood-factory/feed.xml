@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>blood-factory on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/build-on-blood/blood-factory/</link>
+<description>Whether build-on-blood/blood-factory passes blood check on each Blood release.</description>
+<item><title>blood-factory passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/build-on-blood/blood-factory/</link><guid isPermaLink="false">build-on-blood/blood-factory@0.0.30/first/pass</guid><description>build-on-blood/blood-factory passes blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

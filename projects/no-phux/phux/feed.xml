@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>phux on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/no-phux/phux/</link>
+<description>Whether no-phux/phux passes blood check on each Blood release.</description>
+<item><title>phux passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/no-phux/phux/</link><guid isPermaLink="false">no-phux/phux@0.0.30/first/pass</guid><description>no-phux/phux passes blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

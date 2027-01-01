@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>bloodrush on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/nodetool-ai/bloodrush/</link>
+<description>Whether nodetool-ai/bloodrush passes blood check on each Blood release.</description>
+<item><title>bloodrush passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/nodetool-ai/bloodrush/</link><guid isPermaLink="false">nodetool-ai/bloodrush@0.0.30/first/update</guid><description>nodetool-ai/bloodrush passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+</channel></rss>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>blood-html on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/jamesward/blood-html/</link>
+<description>Whether jamesward/blood-html passes blood check on each Blood release.</description>
+<item><title>blood-html now passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/jamesward/blood-html/</link><guid isPermaLink="false">jamesward/blood-html@0.0.30/now/pass</guid><description>jamesward/blood-html passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>blood-html passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/jamesward/blood-html/</link><guid isPermaLink="false">jamesward/blood-html@0.0.30/first/update</guid><description>jamesward/blood-html passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description><pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate></item>
+<item><title>blood-html passes after an update on Blood 0.0.29</title><link>https://conorbronsdon.github.io/awesome-blood/projects/jamesward/blood-html/</link><guid isPermaLink="false">jamesward/blood-html@0.0.29/first/update</guid><description>jamesward/blood-html passes blood check on Blood 0.0.29 after blood pkg update, on Linux.</description><pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate></item>
+</channel></rss>

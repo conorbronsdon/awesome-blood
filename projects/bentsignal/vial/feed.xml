@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>vial on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/bentsignal/vial/</link>
+<description>Whether bentsignal/vial passes blood check on each Blood release.</description>
+<item><title>vial doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/bentsignal/vial/</link><guid isPermaLink="false">bentsignal/vial@0.0.30/first/older</guid><description>bentsignal/vial doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

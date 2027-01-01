@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>quorum on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/elianiva/quorum/</link>
+<description>Whether elianiva/quorum passes blood check on each Blood release.</description>
+<item><title>quorum passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/elianiva/quorum/</link><guid isPermaLink="false">elianiva/quorum@0.0.30/first/update</guid><description>elianiva/quorum passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+</channel></rss>

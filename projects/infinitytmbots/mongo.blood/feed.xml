@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>mongo.blood on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/infinitytmbots/mongo.blood/</link>
+<description>Whether infinitytmbots/mongo.blood passes blood check on each Blood release.</description>
+<item><title>mongo.blood doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/infinitytmbots/mongo.blood/</link><guid isPermaLink="false">infinitytmbots/mongo.blood@0.0.30/first/older</guid><description>infinitytmbots/mongo.blood doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description><pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate></item>
+<item><title>mongo.blood doesn&#x27;t pass on Blood 0.0.29</title><link>https://conorbronsdon.github.io/awesome-blood/projects/infinitytmbots/mongo.blood/</link><guid isPermaLink="false">infinitytmbots/mongo.blood@0.0.29/first/older</guid><description>infinitytmbots/mongo.blood doesn&#x27;t pass blood check on Blood 0.0.29, on Linux.</description><pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate></item>
+</channel></rss>

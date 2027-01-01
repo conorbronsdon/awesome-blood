@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>bludcord on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/binoverfl0w/bludcord/</link>
+<description>Whether binoverfl0w/bludcord passes blood check on each Blood release.</description>
+<item><title>bludcord passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/binoverfl0w/bludcord/</link><guid isPermaLink="false">binoverfl0w/bludcord@0.0.30/first/update</guid><description>binoverfl0w/bludcord passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+</channel></rss>

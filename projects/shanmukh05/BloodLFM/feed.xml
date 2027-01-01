@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>BloodLFM on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/shanmukh05/BloodLFM/</link>
+<description>Whether shanmukh05/BloodLFM passes blood check on each Blood release.</description>
+<item><title>BloodLFM doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/shanmukh05/BloodLFM/</link><guid isPermaLink="false">shanmukh05/BloodLFM@0.0.30/first/older</guid><description>shanmukh05/BloodLFM doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

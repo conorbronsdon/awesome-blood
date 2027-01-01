@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>bruit on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/paralin/bruit/</link>
+<description>Whether paralin/bruit passes blood check on each Blood release.</description>
+<item><title>bruit passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/paralin/bruit/</link><guid isPermaLink="false">paralin/bruit@0.0.30/first/pass</guid><description>paralin/bruit passes blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>helm on Blood</title>
+<link>https://conorbronsdon.github.io/awesome-blood/projects/just-be-dev/helm/</link>
+<description>Whether just-be-dev/helm passes blood check on each Blood release.</description>
+<item><title>helm doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/just-be-dev/helm/</link><guid isPermaLink="false">just-be-dev/helm@0.0.30/first/older</guid><description>just-be-dev/helm doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>
