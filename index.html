@@ -567,7 +567,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <a class="t untested" data-n="281" href="https://github.com/akshat-OwO/bloodbath" aria-label="bloodbath: Not tried yet"><i></i></a>
 <a class="t older" data-n="345" href="projects/quiet-ghost/learn-blood/" aria-label="learn-blood: Doesn't pass"><i></i></a>
 </div></section>
-<p class="soft">A tube is a project with 5 or more stars, or one on our list. Stars show what's popular. They aren't a recommendation, and nobody submitted or vetted the projects that aren't on our list.</p>
+<p class="soft">A tube is a project with 5 or more stars that is at least 10% Blood, or one on our list. Stars show what's popular. They aren't a recommendation, and nobody submitted or vetted the projects that aren't on our list.</p>
 </div><aside id="slip" class="slip" aria-label="The project you picked" hidden></aside></div>
 </section>
 <div class="short">
@@ -1062,12 +1062,13 @@ for (const key of keys) key.addEventListener('click', () => { result = result ==
 $('more').addEventListener('click', () => { const next = list.children.length; limit += MORE; show(true); list.children[next]?.querySelector('a').focus(); });
 const get = name => fetch('map/' + name).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(text => text.split('\n').slice(0, -1));
 const known = new Set(projects.map(p => p.repo.toLowerCase()));
-const rest = get('projects.txt').then(lines => {
-  lines.forEach((text, n) => {
-    const [region, hours, stars, repo, share = ''] = text.split('\t');
+// Those that are less than half Blood have a file of their own, with their share and description.
+const rest = Promise.all([get('projects.txt'), boxes.length ? get('partly.txt') : []]).then(([lines, partly]) => {
+  [...lines, ...partly].forEach((text, i) => {
+    const [region, hours, stars, repo, share = '', about = ''] = text.split('\t'), n = i < lines.length ? i : undefined;
     if (!/^[\w.-]+\/[\w.-]+$/.test(repo || '') || known.has(repo.toLowerCase())) return;
     const kind = regions[region];
-    projects.push({ n, repo, kind, stars: Number(stars), share, result: 'untested', listed: '', new: Number(hours) > Number(list.dataset.since) ? '1' : '', about: '', words: repo.toLowerCase() });
+    projects.push({ n, repo, kind, stars: Number(stars), share, result: 'untested', listed: '', new: Number(hours) > Number(list.dataset.since) ? '1' : '', about, words: `${repo} ${about}`.toLowerCase() });
   });
   // Those with a tube come first already, in the same order.
   const tubed = known.size, others = projects.splice(tubed).sort((a, b) => b.stars - a.stars);

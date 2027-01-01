@@ -2,6 +2,7 @@
 
 The names and descriptions from the map were written by strangers. map/refresh.py cleans them, and they're escaped before they go in a page.
 """
+import csv
 import datetime
 import html
 import json
@@ -22,27 +23,31 @@ def read(path):
 
 
 def amount(share):
-    """Which box a share belongs to. One we don't know counts as mostly Blood, because that's what the map was made of before it had shares."""
+    """Which box a share belongs to. One we don't know counts as mostly Blood, because map/projects.txt has only those and our list."""
     return next(key for key, _, _, least in SHARES if share is None or share >= least)
 
 
 def on_map(root):
-    """The projects of the map, by lowercase name."""
+    """The projects of the map, by lowercase name, then those that are less than half Blood."""
     lines, about = read(root / "map/projects.txt"), read(root / "map/about.txt")[1:]
     about = about if len(about) == len(lines) else [""] * len(lines)
-    now = int((read(root / "map/hours.txt") or ["0"])[0])
-    grew = {r[0].lower(): int(r[5]) for r in (line.split("\t") for line in read(root / "map/details.tsv")[1:]) if len(r) > 5 and re.fullmatch(r"\d+", r[5])}
+    since = int((read(root / "map/hours.txt") or ["0"])[0]) - WEEK
+    more = list(csv.DictReader(read(root / "map/details.tsv"), delimiter="\t", quoting=csv.QUOTE_NONE))
+    grew = {r["name"].lower(): int(r["new_stars"]) for r in more if re.fullmatch(r"\d+", r["new_stars"] or "")}
     found = {}
-    for line, text in zip(lines, about):
-        region, hours, stars, repo, *more = line.split("\t")
-        found[repo.lower()] = {"repo": repo, "kind": REGIONS[int(region)], "stars": int(stars), "new": int(hours) > now - WEEK, "about": html.escape(text),
-                               "share": int(more[0]) if more and more[0] else None, "gained": grew.get(repo.lower())}
-    return found, now - WEEK
+    for row in [[*line.split("\t"), None, text] for line, text in zip(lines, about)] + [line.split("\t") for line in read(root / "map/partly.txt")]:
+        region, hours, stars, repo, share, text = row
+        share, key = share and float(share), repo.lower()
+        if key in found:  # One on our list can be in both files
+            found[key]["share"] = share
+            continue
+        found[key] = {"repo": repo, "kind": REGIONS[int(region)], "stars": int(stars), "new": int(hours) > since, "about": html.escape(text), "share": share, "gained": grew.get(key)}
+    return found, len(lines), since
 
 
 def load(root, items, state, blood, prose):
     """The whole set. ROWS are the projects with a tube, most stars first: those with enough stars, and all of our list."""
-    known, since = on_map(root)
+    known, total, since = on_map(root)
     file = root / "popular.json"
     tried = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {"blood": None, "projects": []}
     results = {r["repo"].lower(): r["result"] for r in tried["projects"]} if tried["blood"] == blood else {}
@@ -66,5 +71,5 @@ def load(root, items, state, blood, prose):
     mostly = [p for p in everyone if amount(p["share"]) == "most"]
     gaining = sorted((p for p in mostly if p["gained"]), key=lambda p: (-p["gained"], p["repo"].lower()))
     fresh = sorted((p for p in mostly if p["new"]), key=lambda p: (-p["stars"], p["repo"].lower()))
-    return {"total": len(known), "rows": rows, "all": everyone, "since": since, "shares": any(p["share"] is not None for p in everyone),
+    return {"total": total, "rows": rows, "all": everyone, "since": since, "shares": any(p["share"] is not None for p in everyone),
             "gaining": gaining if len(days) > 1 else [], "before": datetime.date.fromisoformat(days[-2]) if len(days) > 1 else None, "fresh": fresh}

@@ -95,11 +95,13 @@ class Test(unittest.TestCase):
         self.assertIn("See [docs] (https://x.example) for items[0] and < https://x.example>.", self.read("llms.txt"))
 
     def map(self, *rows, days=("2026-12-28", "2027-01-04"), grew=()):
-        """A map with one line for each (kind, hours, stars, repo, share, description)."""
+        """A map with one line for each (kind, hours, stars, repo, share, description). A share under 50 puts it in partly.txt."""
+        most, partly = [r for r in rows if r[4] == "" or r[4] >= 50], [r for r in rows if r[4] != "" and r[4] < 50]
         (self.root / "map").mkdir(exist_ok=True)
-        for name, text in (("projects.txt", "".join("\t".join(map(str, r[:5])).rstrip("\t") + "\n" for r in rows)), ("about.txt", "0\n" + "".join(r[5] + "\n" for r in rows)),
+        for name, text in (("projects.txt", "".join("\t".join(map(str, r[:4])) + "\n" for r in most)), ("about.txt", "0\n" + "".join(r[5] + "\n" for r in most)),
+                           ("partly.txt", "".join("\t".join(map(str, r)) + "\n" for r in partly)),
                            ("hours.txt", "20000\n"), ("history.tsv", "date\tprojects\n" + "".join(f"{d}\t1\n" for d in days)),
-                           ("details.tsv", "name\tfiles\tlines\tforks\tpushed\tnew_stars\n" + "".join(f"{repo}\t\t\t\t\t{n}\n" for repo, n in grew))):
+                           ("details.tsv", "name\tfiles\tlines\tforks\tpushed\tnew_stars\tshare\n" + "".join(f"{repo}\t\t\t\t\t{n}\t\n" for repo, n in grew))):
             (self.root / "map" / name).write_text(text, encoding="utf-8")
 
     def popular(self, blood="0.0.29", **results):
@@ -113,14 +115,14 @@ class Test(unittest.TestCase):
         return dict(re.findall(r'<button type="button" value="(\w+)".*?<strong>([\d,]+)</strong>', self.read("index.html")))
 
     MAP = [(0, 100, 900, "m/good", 90, "Good."), (1, 19000, 50, "m/bad", "", "Bad."), (2, 100, 5, "M/Both", 80, "From the map."), (3, 100, 4, "m/few", 100, "Few."),
-           (4, 19000, 800, "m/part", 12, "Part."), (5, 100, 9000, "m/little", 9, "Little."), (6, 100, 7, "m/fork", 90, "Fork."), (7, 100, 6, "m/new", 90, "New.")]
+           (4, 19000, 800, "m/part", 12, "Part."), (5, 100, 9000, "m/little", 9.9, "Little."), (6, 100, 7, "m/fork", 90, "Fork."), (7, 100, 6, "m/new", 90, "New.")]
 
     def test_the_home_page_has_popular_projects_and_our_list(self):
         self.map(*self.MAP)
         self.popular(good="pass", bad="older", Both="older", part="update", fork="fork")
         self.assertEqual(0, self.build(("S", "m/both", ".", "pass", "a" * 12, "From *us*."), ("Learning", "z/off", "-", "untested", "-", "Off the map.")).returncode)
         home = self.read("index.html")
-        self.assertIn("<strong>8</strong> <span>Blood projects</span>", home)
+        self.assertIn("<strong>6</strong> <span>Blood projects</span>", home)
         # Most stars first. Our own result counts for a project that's on our list, and the others link to GitHub.
         self.assertEqual({"good: Passes": ("t pass", "https://github.com/m/good"), "part: Passes after an update": ("t update", "https://github.com/m/part"), "bad: Doesn't pass": ("t older", "https://github.com/m/bad"),
                           "fork: No package to check": ("t untested", "https://github.com/m/fork"), "new: Not tried yet": ("t untested", "https://github.com/m/new"),
@@ -164,10 +166,17 @@ class Test(unittest.TestCase):
         self.map((0, 1, 5, "m/one", "", "One."))
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
         self.assertNotIn('name="share"', self.read("index.html").split("<script>")[0])
-        self.map((0, 1, 5, "m/one", 50, "One."))
+        self.map((0, 1, 5, "m/one", "", "One."), (0, 1, 5, "m/two", 49, "Two."))
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
         boxes = [(a["value"], "checked" in a) for t, a in Tags(self.read("index.html")).tags if a.get("name") == "share"]
         self.assertEqual([("most", True), ("part", False), ("little", False)], boxes)
+
+    def test_one_on_our_list_can_be_in_both_files(self):
+        self.map((0, 1, 9, "a/one", "", "One."), (0, 1, 9, "A/One", 30, "One."))
+        self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
+        self.assertIn("<strong>1</strong> <span>Blood projects", self.read("index.html"))
+        self.assertEqual(["30.0"], [a["data-share"] for t, a in Tags(self.read("index.html")).tags if "data-share" in a])
+        self.assertEqual("0", self.key()["pass"])  # Only what's mostly Blood at first
 
     def test_the_map_job_publishes_every_file_this_writes(self):
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))

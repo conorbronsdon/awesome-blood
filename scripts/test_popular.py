@@ -37,7 +37,8 @@ class Popular(unittest.TestCase):
 
     def test_it_chooses_by_stars_and_leaves_out_our_list(self):
         self.put("map/projects.txt", "0\t1\t5\ta/five\n0\t1\t4\ta/four\n0\t1\t90\tour/one\n0\t1\t70\tb/Awesome-Blood\n0\t1\t60\tc/fork\n"
-                 "0\t1\t50\td/gone\n0\t1\t40\te/renamed\n0\t1\t30\tf/old\n0\t1\t20\tg/new\n0\t1\t9\tg/awesome-tool\n0\t1\t99\th/little\t9\n0\t1\t8\th/awesome-bloody\t10\n")
+                 "0\t1\t50\td/gone\n0\t1\t40\te/renamed\n0\t1\t30\tf/old\n0\t1\t20\tg/new\n0\t1\t9\tg/awesome-tool\n")
+        self.put("map/partly.txt", "0\t1\t99\th/little\t9.9\tLittle.\n0\t1\t8\th/awesome-bloody\t10\tPart.\n")
         now = {"d/gone": None, "e/renamed": "our/one", "f/old": "g/New"}
         with mock.patch.object(popular, "PER_JOB", 2), mock.patch.object(popular, "ask", lambda repos: {r: now.get(r, r) and {"nameWithOwner": now.get(r, r), "isFork": r == "c/fork"} for r in repos}):
             self.assertEqual([("b/Awesome-Blood", "list", "-"), ("c/fork", "fork", "-"), ("f/old", "check", "0"), ("g/awesome-tool", "check", "1"), ("h/awesome-bloody", "check", "0"), ("a/five", "check", "1")], list(popular.select()))

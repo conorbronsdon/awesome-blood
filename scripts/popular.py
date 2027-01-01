@@ -74,8 +74,9 @@ def ask(repos):
 def select():
     """The projects on the map with enough stars and enough Blood that aren't on our list, most stars first, with the jobs that check
     them. There's only time for so many, and the list of them has to fit in one variable of a job."""
-    ours, rows = listed(), (line.split("\t") for line in (ROOT / "map/projects.txt").read_text(encoding="utf-8").splitlines())
-    enough = lambda r: int(r[2]) >= STARS and (len(r) < 5 or not r[4] or int(r[4]) >= LEAST)
+    files = [ROOT / "map" / name for name in ("projects.txt", "partly.txt")]  # The second has the share of Blood as its fifth column
+    ours, rows = listed(), [line.split("\t") for file in files if file.exists() for line in file.read_text(encoding="utf-8").split("\n")[:-1]]
+    enough = lambda r: int(r[2]) >= STARS and (len(r) < 5 or float(r[4]) >= LEAST)
     repos = [r[3] for r in sorted(rows, key=lambda r: (-int(r[2]), r[3].lower())) if enough(r) and r[3].lower() not in ours and REPO.fullmatch(r[3])][:MOST_JOBS * PER_JOB]
     seen, chosen = set(), []
     for start in range(0, len(repos), 100):
