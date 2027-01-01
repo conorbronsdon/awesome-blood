@@ -1,0 +1,64 @@
+/// Adds up one column of a CSV file for each value in another column.
+namespace totals
+
+pub struct NoColumn {
+    name: str,
+}
+
+/// The position of `name` in the header row.
+pub fn column(header: csv.OwnedRecord, name: str) -> u64 fails { NoColumn } {
+    for i in 0..header.len() {
+        if header.field(i) == std.bytes.of_str(name) { return i }
+    }
+    fail NoColumn { name: name.clone() }
+}
+
+/// Totals `value` for each different `key`, in the order the keys first appear.
+pub fn sum_by(data: [u8], key: str, value: str) -> Map<str, i64>
+    fails { NoColumn, csv.Error, std.Malformed, std.Overflow } {
+    let opts = csv.Options.rfc4180()
+    let cursor = csv.Cursor.new(csv.bom_len(data), 1)
+    let row = csv.OwnedRecord.new()
+    let totals = Map.new<str, i64>()
+    if cursor.next_record(data, opts, mut row)? is .None { return totals }
+    let k = column(row, key)?
+    let v = column(row, value)?
+    while cursor.next_record(data, opts, mut row)? is .Some(_) {
+        let name = std.text.from_utf8_slice(row.field(k))?
+        let amount = std.num.parse_i64(std.text.from_utf8_slice(row.field(v))?)?
+        let before = totals.get(name) ?? 0
+        totals.insert(move name, before + amount)
+    }
+    totals
+}
+
+pub fn main() fails { NoColumn, csv.Error, std.Malformed, std.Overflow, std.sys.IoError } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let data = std.sys.Fs.read(args[0])?
+        let totals = sum_by(data, args[1], args[2])?
+        for name in totals.keys_view() {
+            let total = totals.get(name) ?? 0
+            std.sys.Stdio.write_out("$name $total\n")?
+        }
+    }
+}
+
+test "commas and quotes inside a field" {
+    let data = std.bytes.of_str("who,amount\n\"Lee, Ann\",5\nBo,2\n\"Lee, Ann\",-1\n")
+    let totals = sum_by(data, "who", "amount")?
+    assert totals.get("Lee, Ann")? == 4
+    assert totals.get("Bo")? == 2
+}
+
+test "a column that isn't there" {
+    let data = std.bytes.of_str("who,amount\nBo,2\n")
+    let missing = try {
+        sum_by(data, "who", "price")?
+        false
+    } catch {
+        NoColumn { .. } => true,
+        _ => false,
+    }
+    assert missing
+}

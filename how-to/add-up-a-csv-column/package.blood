@@ -1,0 +1,5 @@
+Package {
+    name: "totals"
+    entry: "totals.main"
+    deps: [Dep { name: "csv", source: .Blood, caps: [] }]
+}

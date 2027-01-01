@@ -1,0 +1,99 @@
+[
+  {
+    "folder": "add-up-a-csv-column",
+    "title": "How do I add up a CSV column in Blood?",
+    "short": "Add up a CSV column",
+    "about": "A small Blood program that reads a CSV file with Blood's csv package and totals one column for each value in another.",
+    "intro": "Use Blood's own `csv` package. It handles commas and quotes inside a field, which splitting each line on commas gets wrong.",
+    "file": "src/totals.blood",
+    "input": "sales.csv",
+    "run": "blood run -- sales.csv region amount",
+    "output": "north 20\nsouth 30",
+    "notes": [
+      "`next_record` reuses one record for every row, so a large file doesn't fill memory with copies of its rows. The file itself is read in one go; for one too big for that, look at `csv.StreamReader`.",
+      "`parse_i64` fails on anything that isn't a whole number. Use `parse_f64` for decimals, or keep money in cents.",
+      "`bom_len` skips the invisible mark that some spreadsheet programs put at the start of a file. Without it, the first column's name never matches."
+    ],
+    "more": "Larger CSV projects to read. Both have their own parser and passed `blood check` on Blood 0.0.30.",
+    "projects": [
+      [
+        "nfsprogramming/csvguard-by-BLOOD",
+        "checks and cleans CSV files for machine learning."
+      ],
+      [
+        "Zhang-JiahangH/blood-csv-lab",
+        "turns CSV into JSON in the browser or the terminal."
+      ]
+    ],
+    "manifest": "This is the whole `package.blood`. After writing it, run `blood pkg lock`."
+  },
+  {
+    "folder": "command-line-options",
+    "title": "How do I read command-line options in Blood?",
+    "short": "Read command-line options",
+    "about": "A small Blood program that gets its options, help text and error messages from one struct with @derive(cli.Command).",
+    "intro": "Describe the options as a struct and add `@derive(cli.Command)`. Blood writes the parser, the `--help` text and the error messages. There's no package to add.",
+    "file": "src/tally.blood",
+    "input": "app.log",
+    "run": "blood run -- -i error app.log",
+    "output": "2 app.log",
+    "extra": [
+      "blood run -- --help",
+      "Usage: tally [OPTIONS] <TEXT> [FILES]...\n\nArguments:\n  <TEXT>      Text to look for\n  [FILES]...  Files to read\n\nOptions:\n  -i, --ignore-case  Ignore upper and lower case\n  -h, --help         Print help"
+    ],
+    "notes": [
+      "The name of a field becomes its long option, so `ignore_case` is `--ignore-case`.",
+      "`cli.report` prints the help or the mistake and gives back the exit code for it.",
+      "The `--` after `blood run` separates Blood's options from your program's. A program made with `blood build` doesn't need it."
+    ],
+    "more": "Command-line tools on our list. These read their options by hand, so compare the two ways.",
+    "projects": [
+      [
+        "kaumnen/uq",
+        "queries and edits YAML, JSON, XML and TOML."
+      ],
+      [
+        "sn41lz/bpdf",
+        "turns PDFs into Markdown."
+      ],
+      [
+        "lestercrafton/blood-preflight",
+        "finds code that breaks between Blood releases."
+      ]
+    ],
+    "manifest": "This is the whole `package.blood`."
+  },
+  {
+    "folder": "call-a-json-api",
+    "title": "How do I call a JSON API in Blood?",
+    "short": "Call a JSON API",
+    "about": "A small Blood program that calls a web API over HTTPS, reads the JSON answer into a struct, and has a test that doesn't use the network.",
+    "intro": "Use Blood's `http` package and a struct with `@derive(std.Json)`. Name only the fields you want, and the rest of the answer is ignored.",
+    "file": "src/stars.blood",
+    "manifest": "The `http` package uses files, the network and the clock, and Blood wants you to allow each of those. This is the whole `package.blood`. After writing it, run `blood pkg lock`.",
+    "run": "blood run -- anomalyco/blood",
+    "output": "anomalyco/blood has 35085 stars",
+    "notes": [
+      "HTTPS needs the `tls.awslc` package, which uses a C library. Blood downloads it the first time you build.",
+      "`filter_status_ok` turns an answer such as 404 into a failure. Without it, you'd try to read GitHub's error message as your struct.",
+      "The test swaps in `http.Client.Stub`, so it gives the same result with no network.",
+      "GitHub refuses requests without a `user-agent`, so `main` adds one to every request."
+    ],
+    "more": "Projects on our list that use `http.Client`.",
+    "projects": [
+      [
+        "mattmartinez/Murmur",
+        "dictation for Linux desktops."
+      ],
+      [
+        "gusquadri/bloodym",
+        "a YouTube Music player for Mac and Linux."
+      ],
+      [
+        "sithtoast/bloodamp",
+        "a media player for the terminal."
+      ]
+    ],
+    "says": "It prints today's number, such as:"
+  }
+]

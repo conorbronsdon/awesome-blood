@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>How do I call a JSON API in Blood?</title>
+<meta name="description" content="A small Blood program that calls a web API over HTTPS, reads the JSON answer into a struct, and has a test that doesn&#x27;t use the network.">
+<link rel="canonical" href="https://conorbronsdon.github.io/awesome-blood/how-to/call-a-json-api/">
+<meta property="og:title" content="How do I call a JSON API in Blood?">
+<meta property="og:description" content="A small Blood program that calls a web API over HTTPS, reads the JSON answer into a struct, and has a test that doesn&#x27;t use the network.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://conorbronsdon.github.io/awesome-blood/how-to/call-a-json-api/">
+<meta property="og:image" content="https://conorbronsdon.github.io/awesome-blood/art/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../map/icon.svg">
+<meta name="theme-color" content="#261016">
+<link rel="preload" href="../../site/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../site/site.css">
+<style>
+code, pre { font-family: ui-monospace, Consolas, Menlo, monospace, monospace; }
+pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-height: 1.55; tab-size: 4; }
+.file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; }
+.step { font-weight: 650; }
+.code b { color: #ff8d80; font-weight: 600; } .code i { color: #b79a92; font-style: normal; } .code .str { color: #f0cf85; }
+#said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<nav aria-label="Site"><a class="home" href="../../" aria-label="Awesome Blood, home">Awesome Blood</a><a class="star" href="https://github.com/conorbronsdon/awesome-blood" aria-label="Star Awesome Blood on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Star</a><a href="../../projects/">Results</a><a href="../../map/">Map</a><a href="../../stats/">Stats</a><a href="../../agents/">Agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>
+<main>
+<h1>How do I call a JSON API in Blood?</h1>
+<p>Use Blood&#x27;s <code>http</code> package and a struct with <code>@derive(std.Json)</code>. Name only the fields you want, and the rest of the answer is ignored.</p>
+<p class="soft">We ran this program and its tests on Blood 0.0.30 on 1 January 2027, on Linux.</p>
+<section class="card">
+<h2>The program</h2>
+<p>The <code>http</code> package uses files, the network and the clock, and Blood wants you to allow each of those. This is the whole <code>package.blood</code>. After writing it, run <code>blood pkg lock</code>.</p>
+<div class="file"><code>package.blood</code><button data-copy="c1" aria-label="Copy package.blood" hidden>Copy</button></div>
+<pre class="code" id="c1" tabindex="0">Package {
+    name: <span class="str">&quot;stars&quot;</span>
+    entry: <span class="str">&quot;stars.main&quot;</span>
+    deps: [
+        Dep { name: <span class="str">&quot;http&quot;</span>, source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: <span class="str">&quot;tls.awslc&quot;</span>, source: .Blood, caps: [.Fs, .Random], allow_ffi: <b>true</b> }
+    ]
+    grants: [
+        Grant { via: [<span class="str">&quot;http&quot;</span>, <span class="str">&quot;schedule&quot;</span>], source: .Blood, caps: [.Clock] }
+        Grant { via: [<span class="str">&quot;http&quot;</span>, <span class="str">&quot;tls&quot;</span>], source: .Blood, caps: [.Fs] }
+        Grant { via: [<span class="str">&quot;http&quot;</span>, <span class="str">&quot;tls.io&quot;</span>], source: .Blood, caps: [.Fs, .Net] }
+    ]
+}</pre>
+<div class="file"><code>src/stars.blood</code><button data-copy="c2" aria-label="Copy src/stars.blood" hidden>Copy</button></div>
+<pre class="code" id="c2" tabindex="0"><i>/// Asks a JSON API one question and reads the answer into a struct.</i>
+<b>namespace</b> stars
+
+<b>@derive</b>(std.Json)
+<b>pub</b> <b>struct</b> Repo {
+    full_name: str,
+    stargazers_count: u64,
+}
+
+<b>pub</b> <b>fn</b> fetch(name: str) -&gt; Repo <b>needs</b> { http.Client } <b>fails</b> { http.ClientError } {
+    http.Client.get(<span class="str">&quot;https://api.github.com/repos/$name&quot;</span>)?.filter_status_ok()?.json&lt;Repo&gt;()?
+}
+
+<b>pub</b> <b>fn</b> main() <b>fails</b> { http.ClientError, std.sys.IoError } {
+    <b>provide</b> {
+        http.Client.Host, tls.awslc.Sys, tls.awslc.Live,
+        http.Client.DefaultHeader(<span class="str">&quot;user-agent&quot;</span>, <span class="str">&quot;stars-example&quot;</span>)
+    } {
+        <b>let</b> args = std.os.args()
+        <b>let</b> repo = fetch(args[0])?
+        std.sys.Stdio.write_out(<span class="str">&quot;${repo.full_name} has ${repo.stargazers_count} stars\n&quot;</span>)?
+    }
+}
+
+<b>test</b> <span class="str">&quot;reads the two fields it needs&quot;</span> {
+    <b>provide</b> { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        <b>let</b> answer = <span class="str">r#&quot;{&quot;full_name&quot;: &quot;anomalyco/blood&quot;, &quot;private&quot;: false, &quot;stargazers_count&quot;: 7}&quot;#</span>
+        http.ClientStubCtrl.on_get(<span class="str">&quot;/repos/anomalyco/blood&quot;</span>, 200, answer)
+        <b>let</b> repo = fetch(<span class="str">&quot;anomalyco/blood&quot;</span>)?
+        <b>assert</b> repo.full_name == <span class="str">&quot;anomalyco/blood&quot;</span>
+        <b>assert</b> repo.stargazers_count == 7
+    }
+}</pre>
+<p><a href="https://github.com/conorbronsdon/awesome-blood/tree/main/how-to/call-a-json-api">All the files on GitHub</a></p>
+</section>
+<section class="card">
+<h2>Run it</h2>
+<p>Run these in the folder that has <code>package.blood</code>.</p>
+<pre class="code" tabindex="0">blood run -- anomalyco/blood</pre>
+<p>It prints today&#x27;s number, such as:</p>
+<pre class="code" tabindex="0">anomalyco/blood has 35085 stars</pre>
+<p><code>blood test</code> runs its tests.</p>
+</section>
+<section class="card">
+<h2>Good to know</h2>
+<ul>
+<li>HTTPS needs the <code>tls.awslc</code> package, which uses a C library. Blood downloads it the first time you build.</li>
+<li><code>filter_status_ok</code> turns an answer such as 404 into a failure. Without it, you&#x27;d try to read GitHub&#x27;s error message as your struct.</li>
+<li>The test swaps in <code>http.Client.Stub</code>, so it gives the same result with no network.</li>
+<li>GitHub refuses requests without a <code>user-agent</code>, so <code>main</code> adds one to every request.</li>
+</ul>
+</section>
+<section class="card">
+<h2>See it in larger projects</h2>
+<p>Projects on our list that use <code>http.Client</code>.</p>
+<ul>
+<li><a href="https://github.com/mattmartinez/Murmur">mattmartinez/Murmur</a>: dictation for Linux desktops.</li>
+<li><a href="https://github.com/gusquadri/bloodym">gusquadri/bloodym</a>: a YouTube Music player for Mac and Linux.</li>
+<li><a href="https://github.com/sithtoast/bloodamp">sithtoast/bloodamp</a>: a media player for the terminal.</li>
+</ul>
+</section>
+<p id="said" role="status"></p>
+<section class="card">
+<h2>More how-tos</h2>
+<ul>
+<li><a href="../add-up-a-csv-column/">Add up a CSV column</a></li>
+<li><a href="../command-line-options/">Read command-line options</a></li>
+</ul>
+</section>
+
+</main>
+<script>
+for (const button of document.querySelectorAll('button[data-copy]')) {
+  button.hidden = !navigator.clipboard;
+  button.onclick = async () => {
+    const said = document.getElementById('said');
+    try { await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent + '\n'); button.textContent = said.textContent = 'Copied'; }
+    catch { button.textContent = said.textContent = 'Select the code to copy it'; }
+    setTimeout(() => { button.textContent = 'Copy'; said.textContent = ''; }, 2000);
+  };
+}
+</script>
+</body>
+</html>
