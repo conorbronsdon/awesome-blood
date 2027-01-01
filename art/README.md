@@ -1,6 +1,6 @@
 # The pictures
 
-Two Blood programs draw most of the pictures for this list, and a Python script draws the cover. The Blood programs use only Blood's standard library, and work out the 3D shapes, the lighting, the lettering and the PNG files themselves.
+Three Blood programs draw most of the pictures for this list, and a Python script draws the cover. The Blood programs use only Blood's standard library, and work out the 3D shapes, the lighting, the lettering and the PNG files themselves.
 
 ## The glossy lettering
 
@@ -54,6 +54,21 @@ ffmpeg -framerate 30 -i frames/%05d.png -frames:v 240 -c:v libx264 -crf 16 -pix_
 ```
 
 To show your own numbers, change `PASSED`, `TIMED_OUT` and `TOTAL` at the top of [the program](src/bloodcells.blood), and the words in `frame`.
+
+## The release clip
+
+![70 projects, 0.0.29 to 0.0.30: 41 pass with no changes, 29 pass after one command and 0 broke, in dripping red numbers](release.png)
+
+[src/release.blood](src/release.blood) draws an 8-second clip for a new Blood release: what happened to the projects on our list that passed on the version before it. To draw the one for 0.0.30:
+
+```sh
+blood build src/release.blood --release -o release
+mkdir -p frames
+./release frames 1920 0 1 254 0.0.30 0.0.29 41 29 0
+ffmpeg -framerate 30 -i frames/%05d.png -c:v libx264 -crf 16 -pix_fmt yuv420p release.mp4
+```
+
+The numbers are the width, the first frame, the step and the last frame. Then come the two versions, and how many projects pass with no changes, pass after `blood pkg update` and don't pass. These are from [our 0.0.30 report](https://conorbronsdon.github.io/awesome-blood/releases/0.0.30/). One run draws one frame at a time, so start several with different first frames and a bigger step to use more of your processor.
 
 ## The whale on the home page
 
