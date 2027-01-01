@@ -1,9 +1,10 @@
 """Finds Blood projects that Blood Watch doesn't have, with GitHub's own search. refresh.py uses it.
 
 It asks for the topics people give their Blood projects, and for "blood" in the name or description, in slices of time, because
-GitHub shows only the first 1,000 answers to a question. A project counts if it isn't a fork and has a package.blood or
-workspace.blood at its top. Its share of Blood is measured as Blood Watch does it: the bytes of its .blood files, of those and the
-bytes of every other language GitHub sees.
+GitHub shows only the first 1,000 answers to a question. It also looks for package.blood and workspace.blood files anywhere in a
+repository, because a project with a little Blood often has it in a folder, and doesn't say so. That search is slow, so a run does
+a part of it. A project counts if it isn't a fork and has one of those two files. Its share of Blood is measured as Blood Watch
+does it: the bytes of its .blood files, of those and the bytes of every other language GitHub sees.
 
 The sizes of the files take one more request for each project, so found.tsv keeps the share with the commit it's from, and a run
 measures only as many as GitHub allows: first the new ones, then those that changed and are nearest to one of our limits. The rest
@@ -19,6 +20,7 @@ import threading
 import time
 import unicodedata
 import urllib.error
+import urllib.parse
 
 GRAPHQL = "https://api.github.com/graphql"
 TREE = "https://api.github.com/repos/{}/git/trees/{}?recursive=1"
@@ -33,11 +35,19 @@ FIELDS = ("nameWithOwner isFork isPrivate createdAt pushedAt stargazerCount fork
           'package: object(expression: "HEAD:package.blood") { __typename } workspace: object(expression: "HEAD:workspace.blood") { __typename }')
 SEARCH = ("query($q: String!, $many: Int!, $after: String) { rateLimit { remaining } search(type: REPOSITORY, query: $q, first: $many, after: $after) "
           "{ repositoryCount pageInfo { hasNextPage endCursor } nodes { ... on Repository { nameWithOwner } } } }")
+CODE = "https://api.github.com/search/code?per_page=100&page={}&q={}"
+MANIFESTS = {"package.blood", "workspace.blood"}
+# GitHub allows 10 of these a minute. Its search leaves out files over 384 KB.
+PACE, BIGGEST = 6.5, 384 * 1024
+# In seconds, for one run
+WALK = 18 * 60
+# In bytes: about as many files are between each two of these
+STARTS = [0, 150, 300, 600]
 IGNORED = {".blood", ".git", "node_modules", "target", ".cache", ".wrangler"}
 # GitHub lets the weekly job send 1,000 requests of this kind in an hour, and our list needs some of them.
 TREES = 800
 # In seconds, for all of it
-LONGEST = 20 * 60
+LONGEST = 35 * 60
 
 
 class Silent(Exception):
@@ -47,9 +57,9 @@ class Silent(Exception):
 class GitHub:
     """Asks GitHub, waits when it says so, and gives up when the time is over. `send` takes an address and data, and returns the answer."""
 
-    def __init__(self, send, wait=time.sleep, clock=time.monotonic):
+    def __init__(self, send, wait=time.sleep, clock=time.monotonic, longest=None):
         self.send, self.wait, self.clock = send, wait, clock
-        self.end = clock() + LONGEST
+        self.end = clock() + (LONGEST if longest is None else longest)
         self.spent = threading.Event()
 
     def ask(self, url, data=None, tries=5):
@@ -74,11 +84,14 @@ class GitHub:
                 if error.code in (404, 409, 422, 451):
                     return None
                 if error.code in (403, 429):
-                    if error.headers.get("x-ratelimit-remaining") == "0":
-                        self.spent.set()
-                        break
-                    after = error.headers.get("retry-after") or ""
+                    after, reset = error.headers.get("retry-after") or "", error.headers.get("x-ratelimit-reset") or ""
                     pause = min(int(after), 120) if after.isdecimal() else 30 * (n + 1)
+                    if error.headers.get("x-ratelimit-remaining") == "0":
+                        pause = int(reset) - time.time() + 2 if reset.isdecimal() else 3600
+                        if pause > 90:
+                            self.spent.set()
+                            break
+                        pause = max(pause, 1)
             except (OSError, ValueError, AttributeError):
                 pass
             self.wait(pause)
@@ -124,6 +137,43 @@ def search(github, words, start, end):
         after = answer["pageInfo"]["endCursor"]
 
 
+def walk(github, start=0):
+    """The names of repositories with a manifest anywhere, by the size of that file, from `start` bytes up and then from 0, until the time is over."""
+    names, pages = {}, 0
+    for kind in ("package.blood", "workspace.blood"):
+        low, wide, turned = start, 16, start == 0
+        while True:
+            if low > BIGGEST:
+                if turned:
+                    break
+                low, wide, turned = 0, 16, True
+            if turned and start and low >= start:
+                break
+            high = low + wide - 1
+            page = 1
+            while True:
+                github.wait(PACE)
+                try:
+                    answer = github.ask(CODE.format(page, urllib.parse.quote(f"filename:{kind} size:{low}..{high}")))
+                    many, items = answer["total_count"], answer["items"]
+                    if many > 1000 and wide > 1:
+                        break
+                    names.update((i["repository"]["full_name"].lower(), i["repository"]["full_name"]) for i in items if i["name"] in MANIFESTS and not i["repository"]["fork"])
+                except (Silent, KeyError, TypeError):
+                    print(f"GitHub's code search: stopped at {kind} files of {low:,} bytes")
+                    return names, pages
+                pages += 1
+                if page * 100 >= min(many, 1000) or not items:
+                    break
+                page += 1
+            if many > 1000 and wide > 1:
+                wide = max(1, min(wide // 2, wide * 800 // many))
+                continue
+            low += wide
+            wide = min(wide * 2, 1 << 18) if many < 400 else wide
+    return names, pages
+
+
 def each(work, items, workers):
     """Runs `work` on all items, a few at a time, and returns the answers with None for those that failed."""
     def one(item):
@@ -164,16 +214,17 @@ def one_line(text):
 
 def record(repo):
     """A repository as we keep it, with what is needed to measure it, or None if it can't count."""
-    if not isinstance(repo, dict) or repo["isFork"] or repo["isPrivate"] or not (repo["package"] or repo["workspace"]) or not repo["defaultBranchRef"]:
+    if not isinstance(repo, dict) or repo["isFork"] or repo["isPrivate"] or not repo["defaultBranchRef"]:
         return None
     return {"repo": repo["nameWithOwner"], "commit": repo["defaultBranchRef"]["target"]["oid"], "share": None, "stars": repo["stargazerCount"], "forks": repo["forkCount"],
-            "created": repo["createdAt"], "pushed": repo["pushedAt"] or "", "description": one_line(repo["description"] or ""), "other": repo["languages"]["totalSize"]}
+            "created": repo["createdAt"], "pushed": repo["pushedAt"] or "", "description": one_line(repo["description"] or ""), "other": repo["languages"]["totalSize"],
+            "blood": bool(repo["package"] or repo["workspace"])}
 
 
 def measure(github, found):
     """The share of Blood in a repository, or "" if its list of files is too long for an answer or isn't there."""
     # Its manifest is a .blood file, so if there's no other language, this is all Blood
-    if not found["other"]:
+    if not found["other"] and found["blood"]:
         return 1.0
     tree = github.ask(TREE.format(found["repo"], found["commit"]))
     if not isinstance(tree, dict) or tree.get("truncated"):
@@ -183,7 +234,7 @@ def measure(github, found):
         *folders, name = file["path"].split("/")
         if file["type"] == "blob" and file.get("mode") != "120000" and name.endswith(".blood") and name != ".blood" and not IGNORED & {f.lower() for f in folders}:
             blood += file.get("size") or 0
-    return round(blood / (blood + found["other"]), 3)
+    return max(0.001, round(blood / (blood + found["other"]), 3)) if blood else 0.0
 
 
 def load(path):
@@ -213,6 +264,9 @@ def text(projects):
 def find(send, kept, known, now, trees=TREES, wait=time.sleep):
     """Searches GitHub and returns the projects for found.tsv, by name. `kept` are those of the last time, and `known` the names that Blood Watch has."""
     github, names, failed, questions = GitHub(send, wait), {}, 0, list(windows(now))
+    # The slow search goes on beside the others. Each week starts at another size, so all sizes get their turn.
+    beside = concurrent.futures.ThreadPoolExecutor(1)
+    slow = beside.submit(walk, GitHub(send, wait, longest=WALK), STARTS[(now - SINCE).days // 7 % len(STARTS)])
     while questions:
         more = []
         for answer in each(lambda q: search(github, *q), questions, 4):
@@ -223,15 +277,20 @@ def find(send, kept, known, now, trees=TREES, wait=time.sleep):
             more += answer[1]
         questions = more
     # Also those of the last time, because one that the search doesn't show any more may have lost its topic, or be gone
-    names = {**{k: p["repo"] for k, p in kept.items()}, **names}
+    nested, _ = slow.result()
+    beside.shutdown()
+    # Those we know and those with a manifest go first, in case GitHub stops answering
+    names = {**{k: p["repo"] for k, p in kept.items()}, **nested, **names}
     kept, seen = dict(kept), {}
-    for name, repo in look_up(github, [n for k, n in sorted(names.items()) if k not in known]).items():
+    for name, repo in look_up(github, [n for k, n in names.items() if k not in known]).items():
         seen.setdefault(name.lower(), None)
         try:
             p = record(repo)
         except (KeyError, TypeError):
             continue
-        if p:
+        # Without a manifest at the top or in a folder, only the name or the description says blood
+        if p and (p["blood"] or name.lower() in nested or name.lower() in kept):
+            p["blood"] = p["blood"] or name.lower() in nested
             # It can have another name now
             seen[p["repo"].lower()] = p
             if name.lower() in kept:
@@ -250,10 +309,10 @@ def find(send, kept, known, now, trees=TREES, wait=time.sleep):
         else:
             new.append(p)
     new.sort(key=lambda p: (-p["stars"], p["repo"]))
-    changed.sort(key=lambda c: (min(abs(c[0]["share"] - limit) for limit in (0.5, 0.1)) if c[0]["share"] != "" else 1, c[0]["repo"]))
+    changed.sort(key=lambda c: (min(abs(c[0]["share"] - limit) for limit in (0.5, 0.1)) if c[0]["share"] else 1, c[0]["repo"]))
     # One with no other language needs no request
-    free = [p for p in [*new, *(p for p, _ in changed)] if not p["other"]]
-    asked = [p for p in [*new, *(p for p, _ in changed)] if p["other"]][:trees]
+    free = [p for p in [*new, *(p for p, _ in changed)] if not p["other"] and p["blood"]]
+    asked = [p for p in [*new, *(p for p, _ in changed)] if p["other"] or not p["blood"]][:trees]
     shares = {p["repo"]: share for p, share in zip(free + asked, each(lambda p: measure(github, p), free + asked, 6)) if share is not None}
     for p, commit in changed:
         if p["repo"] in shares:

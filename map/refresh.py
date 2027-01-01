@@ -10,7 +10,7 @@ With files, it doesn't ask GitHub, and uses the projects in found.tsv as they ar
 
 Counts public GitHub repositories that are at least half Blood, and the projects on our own list (../projects.tsv), whatever their
 share. They come from Blood Watch, and from our own search for what it doesn't have (find.py, which keeps them in found.tsv).
-Those that are 10% to 50% Blood go to partly.txt, and aren't counted or drawn. A project on our list can be in both files.
+Those with less Blood go to partly.txt, and aren't counted or drawn. A project on our list can be in both files.
 A project keeps its region from one snapshot to the next, unless regions.tsv, our list's section or the catalog names another.
 Names, descriptions and categories come from strangers, so names are checked before use, and descriptions are
 cleaned, go only into about.txt and are never printed. The page shows them as plain text.
@@ -109,6 +109,9 @@ def records(repos):
         try:
             name, share, stars = r["name"], r["bloodShare"], r["stars"]
             created = datetime.datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00"))
+            # Too little Blood for Blood Watch's three decimals is still some
+            if share == 0 and type(r.get("bloodBytes")) is int and r["bloodBytes"] > 0:
+                share = 0.001
             # The renderer takes a square root of the stars
             if is_name(name) and type(share) in (int, float) and 0 <= share <= 1 and type(stars) is int and 0 <= stars <= 10_000_000 and created.tzinfo:
                 found.setdefault(name.lower(), {"name": name, "share": share, "stars": stars, "created": created, "description": text_or_empty(r.get("description"))})
@@ -297,7 +300,7 @@ def load_old(file="projects.txt"):
 
 def load_history():
     """The head of history.tsv and its rows, with empty fields for what an older row doesn't have."""
-    path, head = HERE / "history.tsv", ["date", "projects", *REGIONS, "hours", "created", "found", "partly"]
+    path, head = HERE / "history.tsv", ["date", "projects", *REGIONS, "hours", "created", "found", "partly", "little"]
     rows = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()[1:]] if path.exists() else []
     rows = [row + [""] * (len(head) - len(row)) for row in rows]
     # The first snapshot was made before this column
@@ -318,7 +321,7 @@ def ranking(rows, value, heading):
 def details(rows, repos, old):
     """More about each project, for the stats page. A field is empty when Blood Watch doesn't have it."""
     more = {text_or_empty(r.get("name")).lower(): r for r in repos if isinstance(r, dict)}
-    out = ["name\tfiles\tlines\tforks\tpushed\tnew_stars\n"]
+    out = ["name\tfiles\tlines\tforks\tpushed\tnew_stars\tshare\n"]
     for r in rows:
         key = r["name"].lower()
         info = more.get(key, {})
@@ -327,11 +330,16 @@ def details(rows, repos, old):
             counts[1] = ""
         pushed = text_or_empty(info.get("pushedAt"))[:10]
         out.append("\t".join(map(str, [r["name"], *counts, pushed if re.fullmatch(r"\d{4}-\d\d-\d\d", pushed, re.ASCII) else "",
-                                       r["stars"] - old[key][1] if key in old else ""])) + "\n")
+                                       r["stars"] - old[key][1] if key in old else "", percent(r["share"]) if r["share"] else ""])) + "\n")
     return "".join(out)
 
 
-def tracker(rows, day, old, before, partly):
+def percent(share):
+    """A share as the pages show it. It's rounded down, so that it stays on its own side of 50% and 10%."""
+    return f"{int(share * 100 + 1e-6)}" if share >= PARTLY else f"{max(1, int(share * 1000 + 1e-6)) / 10:g}"
+
+
+def tracker(rows, day, old, before, partly, little):
     """`before` is the day of the last snapshot and its hours, or None."""
     counts = collections.Counter(r["region"] for r in rows)
     since = f" since {before[0]}" if before else ""
@@ -356,7 +364,7 @@ def tracker(rows, day, old, before, partly):
                + ranking(sorted(fresh, key=lambda r: (-r["stars"], r["name"]))[:15], lambda r: f"{r['stars']:,}", "Stars") + "\n")
     out.append("## Most stars\n\n" + ranking(sorted(rows, key=lambda r: (-r["stars"], r["name"]))[:25], lambda r: f"{r['stars']:,}", "Stars") + "\n")
     out.append("## What counts\n\nPublic GitHub repositories that are at least half Blood, and the projects on [our list](../README.md). Some are older than Blood, whose own repository went up on 12 December 2026, and were rewritten in it. "
-               f"Another {partly:,} projects that are 10% to 50% Blood aren't counted here. You can find them on the stats page and with the map's search. "
+               f"Another {partly:,} projects that are 10% to 50% Blood, and {little:,} with less, aren't counted here. You can find them on the stats page and with the map's search. "
                "The compiler itself isn't counted. We haven't tried or reviewed most of these projects, and stars don't show how much a project is used.\n\n"
                "Data: [Blood Watch](https://blood-watch.kit-langton.workers.dev), GitHub's search and the [ExtraBinoss catalog](https://github.com/ExtraBinoss/awesome-blood).\n")
     return "".join(out)
@@ -447,20 +455,21 @@ def main():
         before = last["date"], int(last["hours"] or (datetime.datetime.fromisoformat(last["date"]).replace(tzinfo=datetime.timezone.utc) - START).total_seconds() // 36)
     for r in rows:
         r["news"] = "" if not before else "created" if r["hours"] > before[1] else "" if r["name"].lower() in old else "found"
-    partly = sorted((row(key, r) for key, r in known.items() if PARTLY <= r["share"] < HALF), key=lambda r: (r["hours"], r["name"]))
+    partly = sorted((row(key, r) for key, r in known.items() if 0 < r["share"] < HALF), key=lambda r: (r["hours"], r["name"]))
     # Of a project that our list knows by another name, the name on the map is the right one
     counted = {r["name"].lower() for r in rows}
-    apart = sum(r["name"].lower() not in counted for r in partly)
+    apart, little = (sum(r["name"].lower() not in counted and (r["share"] >= PARTLY) is most for r in partly) for most in (True, False))
     counts = collections.Counter(r["region"] for r in rows)
     news = collections.Counter(r["news"] for r in rows)
-    (HERE / "TRACKER.md").write_text(tracker(rows, now, old, before, apart), encoding="utf-8", newline="\n")
+    (HERE / "TRACKER.md").write_text(tracker(rows, now, old, before, apart, little), encoding="utf-8", newline="\n")
     hours = int((now - START).total_seconds() // 36)  # Rounded down, so the map can't show the next day
-    history.append([today, len(rows), *(counts[k] for k in range(len(REGIONS))), hours, *([news["created"], news["found"]] if before else ["", ""]), apart])
+    history.append([today, len(rows), *(counts[k] for k in range(len(REGIONS))), hours, *([news["created"], news["found"]] if before else ["", ""]), apart, little])
     (HERE / "history.tsv").write_text("".join("\t".join(map(str, line)) + "\n" for line in [head, *history]), encoding="utf-8", newline="\n")
     projects = "".join(f"{r['region']}\t{r['hours']}\t{r['stars']}\t{r['name']}\n" for r in rows)
     (HERE / "projects.txt").write_text(projects, encoding="utf-8", newline="\n")
-    # As projects.txt, and then the share of Blood in percent and the description
-    (HERE / "partly.txt").write_text("".join(f"{r['region']}\t{r['hours']}\t{r['stars']}\t{r['name']}\t{int(r['share'] * 100 + 1e-6)}\t{find.one_line(r['description'])}\n" for r in partly), encoding="utf-8", newline="\n")
+    # As projects.txt, and then the share of Blood in percent, the description and the sub-category
+    inside = sorted_text("", [(r["region"], r["name"]) for r in partly], known, listed, groups).split("\n")[1:]
+    (HERE / "partly.txt").write_text("".join(f"{r['region']}\t{r['hours']}\t{r['stars']}\t{r['name']}\t{percent(r['share'])}\t{find.one_line(r['description'])}\t{group}\n" for r, group in zip(partly, inside)), encoding="utf-8", newline="\n")
     (HERE / "found.tsv").write_text(find.text(more), encoding="utf-8", newline="\n")
     (HERE / "sorted.txt").write_text(sorted_text(projects, [(r["region"], r["name"]) for r in rows], known, listed, groups), encoding="utf-8", newline="\n")
     (HERE / "about.txt").write_text(about_text(projects, [r["name"] for r in rows], known), encoding="utf-8", newline="\n")
@@ -472,7 +481,7 @@ def main():
         (HERE / "stars.txt").write_text("".join(stars), encoding="utf-8", newline="\n")
     else:
         print("Blood Watch's star history isn't usable, so stars.txt stays as it is")
-    print(f"{len(rows)} projects on {today}, and {apart} that are partly Blood")
+    print(f"{len(rows)} projects on {today}, {apart} that are partly Blood, and {little} with a little")
 
 
 if __name__ == "__main__":

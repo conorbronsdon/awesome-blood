@@ -139,10 +139,10 @@ class Refresh(unittest.TestCase):
         odd = {**repo("a/odd"), "files": True, "lines": -1, "forks": "2\t", "pushedAt": "2026-12-30\t<b>"}
         # A billion lines are a joke, and five million are a copy of the compiler
         joke, copy = {**repo("a/joke"), "files": 1002, "lines": 10**9}, {**repo("a/copy"), "files": 7187, "lines": 5012966}
-        rows = [{"name": "a/chess", "stars": 9}, {"name": "a/odd", "stars": 1}, {"name": "a/unseen", "stars": 3}, {"name": "a/joke", "stars": 1}, {"name": "a/copy", "stars": 1}]
+        rows = [{"name": "a/chess", "stars": 9, "share": 0.999}, {"name": "a/odd", "stars": 1, "share": 0.07}, {"name": "a/unseen", "stars": 3, "share": 0}, {"name": "a/joke", "stars": 1, "share": 1.0}, {"name": "a/copy", "stars": 1, "share": 1}]
         self.assertEqual(refresh.details(rows, [full, odd, None, joke, copy], {"a/chess": (7, 4)}).splitlines(), [
-            "name\tfiles\tlines\tforks\tpushed\tnew_stars", "a/chess\t3\t120\t2\t2026-12-30\t5", "a/odd\t\t\t\t2026-12-30\t", "a/unseen\t\t\t\t\t",
-            "a/joke\t1002\t\t\t\t", "a/copy\t7187\t5012966\t\t\t"])
+            "name\tfiles\tlines\tforks\tpushed\tnew_stars\tshare", "a/chess\t3\t120\t2\t2026-12-30\t5\t99", "a/odd\t\t\t\t2026-12-30\t\t7", "a/unseen\t\t\t\t\t\t",
+            "a/joke\t1002\t\t\t\t\t100", "a/copy\t7187\t5012966\t\t\t\t100"])
 
     def test_unsafe_names_and_text_stay_out(self):
         bad = ["a/b](http://x)", "a/b\tc", "a/b\n# c", "a|b/c", "a/<b>", "no-slash"]
@@ -198,24 +198,26 @@ class Refresh(unittest.TestCase):
         self.assertEqual((second["created"], second["found"]), ("0", "0"))
 
     def test_partly_blood(self):
-        """Between a tenth and half Blood: in a file of their own, and not in the count."""
+        """Less than half Blood: in a file of their own, and not in the count."""
         self.keep(("b/third", {"share": 0.333, "stars": 50, "description": "a chess <b>game</b>"}), ("b/known", {"share": 1.0}), ("b/unusable", {"share": ""}))
         result = self.run_it([repo("a/chess"), repo("a/half", share=0.5), repo("a/almost", share=0.499, created="2020-01-01T00:00:00Z"), repo("a/tenth", share=0.1, description="two\tlines\n"),
-                              repo("a/less", share=0.099), repo("B/Known", share=0.2), repo("a/later", share=0.2, created="2027-01-01T00:00:00Z")])
+                              repo("a/less", share=0.0999), {**repo("a/speck", share=0), "bloodBytes": 7}, {**repo("a/zero", share=0), "bloodBytes": 0}, repo("B/Known", share=0.2), repo("a/later", share=0.2, created="2027-01-01T00:00:00Z")])
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual({r[3] for r in self.rows()}, {"a/chess", "a/half"})
         rows = [line.split("\t") for line in (self.dir / "partly.txt").read_text(encoding="utf-8").splitlines()]
         # Blood Watch's share counts if both have one
-        self.assertEqual([r[1:] for r in rows], [["0", "1", "a/almost", "49", ""], ["19200", "1", "B/Known", "20", ""], ["19200", "1", "a/tenth", "10", "two lines"], ["19200", "50", "b/third", "33", "a chess <b>game</b>"]])
-        self.assertEqual((rows[3][0], self.history()[0]["partly"]), ("7", "4"))
-        self.assertIn("Another 4 projects that are 10% to 50% Blood aren't counted", (self.dir / "TRACKER.md").read_text(encoding="utf-8"))
+        self.assertEqual([r[1:] for r in rows], [["0", "1", "a/almost", "49", "", "Other"], ["19200", "1", "B/Known", "20", "", "Other"], ["19200", "1", "a/less", "9.9", "", "Other"], ["19200", "1", "a/speck", "0.1", "", "Other"],
+                                                   ["19200", "1", "a/tenth", "10", "two lines", "Other"], ["19200", "50", "b/third", "33", "a chess <b>game</b>", rows[5][6]]])
+        last = self.history()[0]
+        self.assertEqual((rows[5][0], last["projects"], last["partly"], last["little"]), ("7", "2", "4", "2"))
+        self.assertIn("Another 4 projects that are 10% to 50% Blood, and 2 with less, aren't counted", (self.dir / "TRACKER.md").read_text(encoding="utf-8"))
 
     def test_a_partly_blood_project_on_our_list_is_counted_once(self):
         rows = self.ours([("Learning", "a/little")], {"a/little": {}}, [repo("a/chess"), repo("a/little", share=0.3)])
         self.assertEqual(set(rows), {"a/chess", "a/little"})
         folder = self.dir / "map"
         self.assertIn("\ta/little\t30\t", (folder / "partly.txt").read_text(encoding="utf-8"))
-        self.assertTrue((folder / "history.tsv").read_text(encoding="utf-8").endswith("\t0\n"))
+        self.assertTrue((folder / "history.tsv").read_text(encoding="utf-8").endswith("\t0\t0\n"))
 
     def test_a_renamed_letter_case_is_the_same_project(self):
         self.run_it([repo("a/New", 5, description="a chess game")])

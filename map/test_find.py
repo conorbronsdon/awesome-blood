@@ -28,13 +28,18 @@ class Fake:
 
     def __init__(self, *repos, trees=None):
         self.repos, self.trees, self.asked, self.lock = {r["nameWithOwner"]: r for r in repos}, trees or {}, [], threading.Lock()
-        self.hidden, self.down = set(), False
+        self.hidden, self.down, self.manifests = set(), False, {}
 
     def __call__(self, url, data=None):
         with self.lock:
             self.asked.append(url if data is None else data.get("variables", {}).get("q", "names"))
         if self.down:
             raise error(502)
+        if "/search/code" in url:
+            page, kind, low, high = re.search(r"&page=(\d+)&q=filename%3A([a-z.]+)%20size%3A(\d+)\.\.(\d+)$", url).groups()
+            there = [n for n, size in self.manifests.items() if int(low) <= size <= int(high) and kind == "package.blood"]
+            at = int(page) * 100 - 100
+            return {"total_count": len(there), "items": [{"name": "package.blood", "repository": {"full_name": re.sub("#.*", "", n), "fork": False}} for n in there[:1000][at:at + 100]]}
         if data is None:
             name = re.search("repos/([^/]+/[^/]+)/", url)[1]
             return {"truncated": False, "tree": self.trees.get(name, [])}
@@ -71,8 +76,39 @@ class Find(unittest.TestCase):
         found, said = run(github, known=["a/watched"])
         self.assertEqual({k: p["share"] for k, p in found.items()}, {"a/half": 0.5, "a/old": 0.75, "a/pure": 1.0, "a/space": 0.2})
         # Blood only needs no list of files, and what Blood Watch has isn't asked about
-        self.assertEqual(sorted(re.search("repos/(.+)/git", u)[1] for u in github.asked if u.startswith("https")), ["a/Half", "a/old", "a/space"])
+        self.assertEqual(sorted(re.search("repos/(.+)/git", u)[1] for u in github.asked if "/git/" in u), ["a/Half", "a/old", "a/space"])
         self.assertIn("4 projects that Blood Watch doesn't have", said)
+
+    def test_a_little_blood_in_a_folder(self):
+        github = Fake(repo("a/big", other=10**6, package=None), repo("a/speck", other=10**9, package=None), repo("a/words", package=None), repo("a/pure", other=0, package=None),
+                      trees={"a/big": files(("tools/x/package.blood", 100), ("tools/x/a.blood", 19900)), "a/speck": files(("x/package.blood", 9))})
+        github.manifests, github.hidden = {"a/big": 100, "a/speck": 9, "a/pure": 300}, {"a/big", "a/speck", "a/pure"}
+        found, _ = run(github)
+        # The smallest share is still some. One with no other language is all Blood.
+        self.assertEqual({k: p["share"] for k, p in found.items()}, {"a/big": 0.02, "a/speck": 0.001, "a/pure": 1.0})
+        # Next time it's known, even if that search doesn't get to it
+        github.manifests = {}
+        again, _ = run(github, kept=found)
+        self.assertEqual(again, {k: {**p, "blood": False} for k, p in found.items()})
+
+    def test_the_walk_finds_every_size_once(self):
+        for start in find.STARTS:
+            github = Fake()
+            github.manifests = {f"a/p{i}#": i % 700 for i in range(6000)} | {f"b/p{i}#": 42 for i in range(900)} | {"c/last": find.BIGGEST}
+            with contextlib.redirect_stdout(io.StringIO()):
+                names, pages = find.walk(find.GitHub(github, wait=lambda s: None), start)
+            self.assertEqual(len(names), 6901, start)
+            self.assertLess(pages, 130)
+
+    def test_the_walk_stops_in_time_and_keeps_what_it_has(self):
+        at, github = [0], Fake()
+        github.manifests = {f"a/p{i}#": i for i in range(5000)}
+        def wait(seconds):
+            at[0] += seconds
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            names, _ = find.walk(find.GitHub(github, wait, lambda: at[0], 60))
+        self.assertTrue(0 < len(names) < 5000)
+        self.assertIn("stopped at package.blood files of", said.getvalue())
 
     def test_the_share_is_measured_as_blood_watch_does(self):
         tree = files(("package.blood", 10), ("src/a.blood", 20), ("vendor/b.blood", 30), ("node_modules/x/c.blood", 1000), ("Target/d.blood", 1000), (".blood/e.blood", 1000), ("x/.blood", 1000), ("blood", 1000), ("f.blood.txt", 1000))
@@ -122,7 +158,7 @@ class Find(unittest.TestCase):
         github.repos["a/left"] = repo("a/left", package=None)
         github.hidden = {"a/topic", "a/before", "A/After", "a/left"}
         after, _ = run(github, before)
-        self.assertEqual({p["repo"] for p in after.values()}, {"a/topic", "A/After"})
+        self.assertEqual({p["repo"] for p in after.values()}, {"a/topic", "A/After", "a/left"})
 
     def test_waits_and_gives_up(self):
         waits, answers = [], [error(429, retry_after="7"), error(502), {"data": None}, {"ok": 1}]

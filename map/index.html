@@ -76,6 +76,11 @@ button { cursor: pointer; }
 .sort .plain { padding: .35rem .7rem; font-size: .9rem; }
 .sort .plain[aria-pressed=true] { background: #14090b; border-color: #14090b; color: #fff; }
 .groups { flex-wrap: wrap; margin-bottom: .2rem; }
+.less { display: flex; flex-wrap: wrap; gap: .1rem 1rem; margin-bottom: .5rem; }
+.less[hidden] { display: none; }
+.less label { display: flex; align-items: center; gap: .4rem; min-height: 2rem; font-size: .9rem; }
+.less input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--red); }
+.less .count { color: var(--red); }
 .sort .count { margin-left: .15rem; color: var(--red); }
 .sort .plain[aria-pressed=true] .count { color: #ff9c9c; }
 #within { width: 100%; margin-bottom: .4rem; padding: .55rem .7rem; border: 1px solid #b9a79c; border-radius: .5rem; background: #fff; }
@@ -1332,12 +1337,14 @@ const sayings = () => said ||= get('about.txt?' + print).then(text => {
   const written = lines(text);
   return text.endsWith('\n') && written.shift() === String(print) && written.length === rows ? written : [];
 }).catch(() => { said = null; return []; });
-// Projects between a tenth and half Blood, from partly.txt. They aren't counted and have no vessel, so only the search and the address find them.
+// Projects that are less than half Blood, from partly.txt. They aren't counted and have no vessel, so only the search, the lists and the address have them.
 // One that is on our list is on the whale too, and only gets a line on its card.
 let halves = null, partials = [];
+const LESS = [['Partly Blood', p => p.share >= 10], ['A little Blood', p => p.share < 10]], wanted = [false, false];
+const amountOf = p => LESS.find(([, has]) => has(p))[0];
 const partly = () => halves ||= get('partly.txt?' + print).then(text => {
-  const all = lines(text).map(row => row.split('\t')).filter(([region, hours, stars, name, share]) => VALID.test(name || '') && REGIONS[region] && hours >= 0 && stars >= 0 && share >= 0)
-    .map(([region, hours, stars, name, share, about]) => ({ name, short: name.split('/')[1], region: Number(region), hours: Number(hours), stars: Number(stars), share: Number(share), about, index: -2 }));
+  const all = lines(text).map(row => row.split('\t')).filter(([region, hours, stars, name, share]) => VALID.test(name || '') && REGIONS[region] && hours >= 0 && stars >= 0 && share > 0)
+    .map(([region, hours, stars, name, share, about, group]) => ({ group, name, short: name.split('/')[1], region: Number(region), hours: Number(hours), stars: Number(stars), share: Number(share), about, index: -2 }));
   const drawn = new Set(everything().map(p => p.name.toLowerCase()));
   partials = all.filter(p => !drawn.has(p.name.toLowerCase()));
   return all;
@@ -1360,11 +1367,11 @@ function card(p) {
     const words = make('p', '', 'small');
     words.hidden = true;
     box.append(words);
-    partly().then(all => { const same = called(all, p.name); if (same) { words.textContent = 'Partly Blood: ' + same.share + '% of its code.'; words.hidden = false; } });
+    partly().then(all => { const same = called(all, p.name); if (same) { words.textContent = amountOf(same) + ': ' + same.share + '% of its code.'; words.hidden = false; } });
   }
   if (p.share) {
     if (p.about) box.append(make('p', p.about, 'said'));
-    box.append(make('p', 'Partly Blood: ' + p.share + '% of its code. The whale shows projects that are at least half Blood, so this one has no vessel.', 'small'));
+    box.append(make('p', amountOf(p) + ': ' + p.share + '% of its code. The whale shows projects that are at least half Blood, so this one has no vessel.', 'small'));
     box.append(make('p', REGIONS[p.region] + (p.hours > 0 ? ' · created ' + day(p.hours) : ' · created by 12 December 2026'), 'small'));
   }
   if (!entry && !special(p)) {
@@ -1532,6 +1539,7 @@ function enter(i, all, group = '') {
   box.setAttribute('aria-label', 'Selected region');
   box.classList.toggle('long', !!all);
   if (all) {
+    const counted = mine;
     listed = lists[i] = lists[i] || unread();
     if (listed.group !== group) { listed.group = group; listed.top = 0; }
     const count = make('p', '', 'stars'), sort = make('div', '', 'sort'), within = make('input');
@@ -1542,7 +1550,27 @@ function enter(i, all, group = '') {
     within.placeholder = 'Filter this list';
     within.setAttribute('aria-label', 'Filter this list');
     within.value = listed.query;
+    // Those with less Blood, each behind its own box. What was ticked stays for the other lists.
+    const less = make('div', '', 'less'), ours = p => p.region === i;
+    less.setAttribute('role', 'group');
+    less.setAttribute('aria-label', 'Also show projects with less Blood');
+    less.hidden = true;
+    partly().then(() => {
+      LESS.forEach(([name, has], at) => {
+        const many = partials.filter(p => ours(p) && has(p)).length, line = make('label'), tick = make('input');
+        if (!many) return;
+        tick.type = 'checkbox';
+        tick.checked = wanted[at];
+        tick.addEventListener('change', () => { wanted[at] = tick.checked; fill(); });
+        line.append(tick, make('span', name), make('span', many.toLocaleString('en'), 'count'));
+        less.append(line);
+        less.hidden = false;
+      });
+      if (wanted.includes(true)) fill();
+    });
     const fill = () => {
+      const extra = partials.filter(p => ours(p) && LESS.some(([, has], at) => wanted[at] && has(p)));
+      const mine = extra.length ? [...counted, ...extra].sort((a, b) => b.stars - a.stars) : counted;
       const query = listed.query.trim().toLowerCase(), matches = mine.filter(p => p.name.toLowerCase().includes(query));
       const inside = (p, name) => !name || p.group === name, found = matches.filter(p => inside(p, listed.group));
       if (listed.newest) found.sort((a, b) => b.hours - a.hours);
@@ -1574,7 +1602,7 @@ function enter(i, all, group = '') {
     }));
     within.addEventListener('input', () => { listed.query = within.value; fill(); });
     fill();
-    box.replaceChildren(closer(), make('h2', REGIONS[i]), count, groups, sort, within, list);
+    box.replaceChildren(closer(), make('h2', REGIONS[i]), count, groups, sort, less, within, list);
   } else {
     const count = make('p', '', 'stars'), open = make('button', 'See all ' + total, 'link');
     open.type = 'button';
@@ -1674,7 +1702,7 @@ function filter() {
   // People by their whole name, or as it's typed after an @.
   const people = peopleNamed(query).filter(someone => at || someone.key === query).slice(0, at ? 20 : 1);
   if (!halves) partly().then(all => { if (all.length && $('search').value.trim().toLowerCase() === typed) filter(); });
-  const found = at ? [] : [...everything(), ...partials].filter(p => p.name.toLowerCase().includes(query)).sort((a, b) => rank(a) - rank(b) || b.stars - a.stars || a.name.localeCompare(b.name));
+  const found = at ? [] : [...everything(), ...partials].filter(p => p.name.toLowerCase().includes(query)).sort((a, b) => rank(a) - rank(b) || !!a.share - !!b.share || b.stars - a.stars || a.name.localeCompare(b.name));
   for (const someone of people) {
     const li = make('li'), button = make('button', '', 'pick');
     button.type = 'button';

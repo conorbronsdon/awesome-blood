@@ -56,12 +56,15 @@ GH_TOKEN=$(gh auth token) python3 refresh.py
 
 It asks GitHub about every project on our list, which is more than it allows without a token.
 
-It downloads [Blood Watch](https://blood-watch.kit-langton.workers.dev), which finds most of the projects, and the [ExtraBinoss catalog](https://github.com/ExtraBinoss/awesome-blood), which sorts many of them. Then [find.py](find.py) searches GitHub for projects that Blood Watch doesn't have: those with one of the topics `blood-lang`, `blood-language`, `bloodlang` or `blood`, or with "blood" in the name or description, that have a `package.blood` or `workspace.blood` at the top and aren't forks. That takes some minutes. What it finds is in [found.tsv](found.tsv), so that the next run only measures what changed. A project that isn't in the catalog gets a region from its name and description. In a test on projects from the catalog, 60% of guesses matched it.
+It downloads [Blood Watch](https://blood-watch.kit-langton.workers.dev), which finds most of the projects, and the [ExtraBinoss catalog](https://github.com/ExtraBinoss/awesome-blood), which sorts many of them. Then [find.py](find.py) searches GitHub for projects that Blood Watch doesn't have: those with one of the topics `blood-lang`, `blood-language`, `bloodlang` or `blood`, or with "blood" in the name or description. It also looks for `package.blood` and `workspace.blood` files in any folder, because a project with a little Blood often doesn't say so. GitHub allows only 10 of those questions a minute, so each run does a part of them, and in about four weeks it gets through them all. A project counts if it has one of those two files and isn't a fork. All of this takes some minutes. What it finds is in [found.tsv](found.tsv), so that the next run only measures what changed. A project that isn't in the catalog gets a region from its name and description. In a test on projects from the catalog, 60% of guesses matched it.
 
 What counts:
 
 - **On the map:** projects that are at least half Blood, by the size of their files, and the projects on our list. One that is older than Blood, and was rewritten in it, is there from the start of the clock.
-- **Partly Blood:** projects that are 10% to 50% Blood. They aren't counted and have no vessel. The map's search finds them, and the [stats page](https://conorbronsdon.github.io/awesome-blood/stats/) lists them. They are in [partly.txt](partly.txt).
+- **Partly Blood:** projects that are 10% to 50% Blood.
+- **A little Blood:** projects with some Blood, under 10%.
+
+The last two aren't counted and have no vessel. The map's search finds them, its full lists show them if you tick a box, and so does the [stats page](https://conorbronsdon.github.io/awesome-blood/stats/). They are in [partly.txt](partly.txt).
 - **Created or found:** a project that we see for the first time can be weeks old. [history.tsv](history.tsv), the tracker and the stats page count the projects created since the last update apart from the older ones we found since then.
 
 Is your project in the wrong place? Add a line to [regions.tsv](regions.tsv) and open a pull request.
