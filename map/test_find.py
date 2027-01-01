@@ -17,11 +17,11 @@ import find
 NOW = datetime.datetime(2026, 12, 14, 6, tzinfo=datetime.timezone.utc)
 
 
-def error(code, **headers):
+def error(code, text="", **headers):
     message = email.message.Message()
     for name, value in headers.items():
         message[name.replace("_", "-")] = value
-    return urllib.error.HTTPError("https://api.github.com/", code, "no", message, None)
+    return urllib.error.HTTPError("https://api.github.com/", code, "no", message, io.BytesIO(text.encode()))
 
 
 class Fake:
@@ -135,6 +135,49 @@ class Find(unittest.TestCase):
             self.assertEqual(set(found), {"a/x"})
             self.assertIn("1 questions without an answer", said)
 
+    def test_only_a_refusal_every_time_is_closed(self):
+        bare, limit = lambda: error(403, x_ratelimit_remaining="9"), lambda: error(403, "You have exceeded a secondary rate limit.", x_ratelimit_remaining="9")
+        for answers, closed in (([bare] * 3, True), ([lambda: error(401)], True), ([limit] * 3, False), ([lambda: error(502), lambda: error(403, retry_after="5"), bare], False), ([bare, bare, lambda: error(502)], False)):
+            left = [make() for make in answers]
+
+            def send(url, data=None):
+                raise left.pop(0)
+            with self.assertRaises(find.Silent) as caught:
+                find.GitHub(send, lambda seconds: None).ask("x", tries=3)
+            self.assertEqual((type(caught.exception) is find.Closed, left), (closed, []))
+
+    def test_one_refusal_at_the_end_of_the_time_is_not_closed(self):
+        at = [0]
+
+        def send(url, data=None):
+            at[0] += 100
+            raise error(403, x_ratelimit_remaining="9")
+        github = find.GitHub(send, lambda seconds: None, lambda: at[0], 60)
+        for kind in find.Silent, find.Late:
+            with self.assertRaises(find.Silent) as caught:
+                github.ask("x")
+            self.assertIs(type(caught.exception), kind)
+
+    def test_a_code_search_that_stops_halfway_is_counted(self):
+        for refusal in (lambda: error(502), lambda: error(403, x_ratelimit_remaining="9"), lambda: error(422)):
+            github, asked = Fake(), []
+            github.manifests = {f"a/p{i}": i for i in range(5000)}
+
+            def send(url, data=None):
+                asked.append(url)
+                if len(asked) > 4:
+                    raise refusal()
+                return github(url, data)
+            with contextlib.redirect_stdout(io.StringIO()):
+                names, missed = find.walk(find.GitHub(send, lambda seconds: None))
+            self.assertTrue(names)
+            self.assertEqual(missed, 1)
+
+    def test_a_second_with_too_many_is_counted(self):
+        found, said = run(Fake(*(repo(f"a/p{i:04}", other=0) for i in range(1200))))
+        self.assertEqual(len(found), 1000)
+        self.assertIn("without an answer", said)
+
     def test_a_dropped_connection_is_asked_again(self):
         github, dropped = Fake(repo("a/x"), trees={"a/x": files(("a.blood", 300))}), set()
 
@@ -179,9 +222,10 @@ class Find(unittest.TestCase):
         def wait(seconds):
             at[0] += seconds
         with contextlib.redirect_stdout(io.StringIO()) as said:
-            names, _ = find.walk(find.GitHub(github, wait, lambda: at[0], 60))
+            names, missed = find.walk(find.GitHub(github, wait, lambda: at[0], 60))
         self.assertTrue(0 < len(names) < 5000)
-        self.assertIn("stopped at package.blood files of", said.getvalue())
+        self.assertIn("its time was over at package.blood files of", said.getvalue())
+        self.assertEqual(missed, 0)
 
     def test_the_share_is_measured_as_blood_watch_does(self):
         tree = files(("package.blood", 10), ("src/a.blood", 20), ("vendor/b.blood", 30), ("node_modules/x/c.blood", 1000), ("Target/d.blood", 1000), (".blood/e.blood", 1000), ("x/.blood", 1000), ("blood", 1000), ("f.blood.txt", 1000))

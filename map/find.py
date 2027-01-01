@@ -62,6 +62,19 @@ class Closed(Silent):
     """GitHub doesn't let us ask this."""
 
 
+class Late(Silent):
+    """The time was over before this was asked."""
+
+
+def is_limit(error):
+    """Whether a refusal says that we asked too much. Some say it only in their text."""
+    try:
+        said = error.read(4096).decode("utf-8", "replace").lower()
+    except (OSError, http.client.HTTPException, ValueError, AttributeError):
+        said = ""
+    return bool(error.code == 429 or error.headers.get("retry-after") or error.headers.get("x-ratelimit-remaining") == "0" or "rate limit" in said or "abuse" in said)
+
+
 class GitHub:
     """Asks GitHub, waits when it says so, and gives up when the time is over. `send` takes an address and data, and returns the answer."""
 
@@ -73,11 +86,13 @@ class GitHub:
         self.reserve = 20
 
     def ask(self, url, data=None, tries=5):
-        refused = False
+        refused = 0
         for n in range(tries):
             if self.spent.is_set() or self.clock() > self.end:
+                if not n and not self.spent.is_set():
+                    raise Late(url)
                 break
-            pause, refused = 2 ** n, False
+            pause = 2 ** n
             try:
                 answer = self.send(url, data)
                 if data is None:
@@ -99,8 +114,7 @@ class GitHub:
                 if error.code in (403, 429):
                     after, reset = error.headers.get("retry-after") or "", error.headers.get("x-ratelimit-reset") or ""
                     pause = min(int(after), 120) if after.isdecimal() else 30 * (n + 1)
-                    # Without a word about a limit, every time, it's not about a limit
-                    refused = error.code == 403 and not after and error.headers.get("x-ratelimit-remaining") != "0"
+                    refused += not is_limit(error)
                     if error.headers.get("x-ratelimit-remaining") == "0":
                         pause = int(reset) - time.time() + 2 if reset.isdecimal() else 3600
                         if pause > 90:
@@ -110,7 +124,8 @@ class GitHub:
             except (OSError, http.client.HTTPException, ValueError, AttributeError):
                 pass
             self.wait(pause)
-        raise Closed(url) if refused else Silent(url)
+        # Only if every try was refused, and none with a word about a limit, it isn't about a limit
+        raise Closed(url) if refused == tries else Silent(url)
 
 
 def stamp(at):
@@ -135,7 +150,7 @@ def windows(now):
 
 
 def search(github, words, start, end):
-    """The names one question finds, and the smaller questions to ask instead if there are too many."""
+    """The names one question finds, the smaller questions to ask instead if there are too many, and whether some are left out."""
     many, after, found, left = 100, None, [], 1000
     while True:
         variables = {"q": f"{words} is:public fork:false created:{stamp(start)}..{stamp(end)}", "many": many, "after": after}
@@ -150,11 +165,11 @@ def search(github, words, start, end):
         if answer["repositoryCount"] > 1000 and end > start:
             middle = start + (end - start) // 2
             middle = middle.replace(microsecond=0)
-            return [], [(words, start, middle), (words, middle + SECOND, end)]
+            return [], [(words, start, middle), (words, middle + SECOND, end)], False
         found += [r["nameWithOwner"] for r in answer["nodes"] if r]
         left -= many
         if not answer["pageInfo"]["hasNextPage"] or left <= 0:
-            return found, []
+            return found, [], answer["repositoryCount"] > 1000
         after = answer["pageInfo"]["endCursor"]
 
 
@@ -163,7 +178,7 @@ def walk(github, start=0):
 
     It begins with package.blood files of `start` bytes and ends with the smaller ones, and workspace.blood files are in between.
     """
-    names, pages, missed = {}, 0, 0
+    names, missed, open_to_us = {}, 0, False
     for kind, low, last in (("package.blood", start, BIGGEST), ("workspace.blood", 0, BIGGEST), ("package.blood", 0, start - 1)):
         wide = 16
         while low <= last:
@@ -173,20 +188,22 @@ def walk(github, start=0):
                 try:
                     answer = github.ask(CODE.format(page, urllib.parse.quote(f"filename:{kind} size:{low}..{high}")))
                     many, items = answer["total_count"], answer["items"]
+                    open_to_us = True
                     if many > 1000 and high > low:
                         break
                     if answer.get("incomplete_results") or many > 1000 and page == 1:
                         print(f"GitHub's code search: not all {kind} files of {low:,} to {high:,} bytes")
                         missed += 1
                     names.update((i["repository"]["full_name"].lower(), i["repository"]["full_name"]) for i in items if i["name"] in MANIFESTS and not i["repository"]["fork"])
-                except Closed:
-                    # It's the same every time, so it isn't a question to count
-                    print("GitHub's code search isn't open to this token, so manifests in folders aren't looked for")
-                    return names, missed
-                except (Silent, KeyError, TypeError):
-                    print(f"GitHub's code search: stopped at {kind} files of {low:,} bytes")
-                    return names, missed + (not pages)
-                pages += 1
+                except (Silent, KeyError, TypeError) as error:
+                    if isinstance(error, Closed) and not open_to_us:
+                        # It's the same every time, so it isn't a question to count
+                        print("GitHub's code search isn't open to this token, so manifests in folders aren't looked for")
+                        return names, missed
+                    # The end of its time is planned, and another stop isn't
+                    late = isinstance(error, Late)
+                    print(f"GitHub's code search: {'its time was over' if late else 'no answer'} at {kind} files of {low:,} bytes")
+                    return names, missed + (not late)
                 page += 1
             if many > 1000 and high > low:
                 wide = max(1, (high - low + 1) // 2)
@@ -251,7 +268,7 @@ def measure(github, found):
         return 1.0
     tree = github.ask(TREE.format(found["repo"], found["commit"]))
     if not isinstance(tree, dict):
-        # It isn't there now, which can be a passing problem, so it's asked again the next time
+        # It isn't there now, which can be a passing problem, so it's asked again when it's found again
         raise Silent(found["repo"])
     if tree.get("truncated"):
         return ""
@@ -305,6 +322,7 @@ def find(send, kept, known, now, trees=TREES, wait=time.sleep):
                 continue
             names.update((name.lower(), name) for name in answer[0])
             more += answer[1]
+            failed += answer[2]
         questions = more
     # Also those of the last time, because one that the search doesn't show any more may have lost its topic, or be gone
     nested, missed = slow.result()
@@ -361,7 +379,7 @@ def find(send, kept, known, now, trees=TREES, wait=time.sleep):
             out[p["repo"].lower()] = {**p, "share": shares[p["repo"]]}
     failed += len(free) + len(asked) - len(shares)
     waiting = sum(p["repo"] not in shares for p in new)
-    print(f"GitHub's search: {len(names):,} names, {len(out):,} projects that Blood Watch doesn't have, {len(shares):,} measured now, {waiting:,} new ones left for the next time"
+    print(f"GitHub's search: {len(names):,} names, {len(out):,} projects that Blood Watch doesn't have, {len(shares):,} measured now, {waiting:,} new ones left for later"
           + (f", and {failed:,} questions without an answer" if failed else ""))
     return out, failed
 

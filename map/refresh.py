@@ -350,7 +350,7 @@ def tracker(rows, day, old, before, partly, little, missed=0):
     if before:
         out.append(f"{sum(born.values()):,} of them were created{since}. We also found {sum(met.values()):,} older ones that weren't on the map. Those aren't growth: most of them come from a wider search, or passed half Blood.\n\n")
     if missed:
-        out.append("GitHub didn't answer all of our questions this time, so some projects can be missing or have older numbers. The next update asks again.\n\n")
+        out.append("GitHub didn't answer all of our questions this time, so some projects can be missing or have older numbers. A later update asks again.\n\n")
     out.append("## By region\n\n| Region | Projects |" + (f" Created{since} | Older, found{since} |" if before else "") + "\n| --- | ---: |" + (" ---: | ---: |" if before else "") + "\n")
     for k in sorted(range(len(REGIONS)), key=lambda k: -counts[k]):
         out.append(f"| {REGIONS[k]} | {counts[k]:,} |" + (f" {born[k]:,} | {met[k]:,} |" if before else "") + "\n")
