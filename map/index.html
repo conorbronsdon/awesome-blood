@@ -1385,8 +1385,8 @@ const gains = () => growing ||= (async () => {
   if (at < 0 || table.length !== rows || !projects.every(p => table[p.index][0] === p.name)) return null;
   const since = Date.parse(days[days.length - 2].split('\t')[0]);
   return Number.isNaN(since) ? null : { since: (since - START) / 36000, of: new Map(projects.map(p => [p, Number(table[p.index][at]) || 0])) };
-// After a failure, the next visit to the card asks again.
-})().catch(() => { growing = null; return null; });
+// If they can't be used, perhaps because the files are just being updated, the next visit to the card asks again.
+})().catch(() => null).then(found => { if (!found) growing = null; return found; });
 async function news() {
   endTour();
   const mine = asked, grown = await gains();
@@ -1575,10 +1575,10 @@ let why = '';
 function tour(stops, notes) {
   let i = 0;
   const next = () => {
-    if (i === stops.length) { leave(); return; }
-    why = (notes ? notes.get(stops[i]) + ' · ' : '') + (i + 1) + ' of ' + stops.length;
     // What had the focus goes away with the old card.
     const held = document.activeElement, inside = $('detail').contains(held), stopper = held.matches('.why .link');
+    if (i === stops.length) { leave(); if (inside) $('tour').focus({ preventScroll: true }); return; }
+    why = (notes ? notes.get(stops[i]) + ' · ' : '') + (i + 1) + ' of ' + stops.length;
     show(stops[i++]);
     why = '';
     if (inside) (stopper && $('detail').querySelector('.why .link') || $('detail')).focus({ preventScroll: true });
