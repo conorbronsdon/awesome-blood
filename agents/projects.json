@@ -27,6 +27,7 @@
    "And the agent instructions: https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/update-kit/AGENT.md"
   ],
   "untested": [
+   "If package is null, we don't check this project. Look for a folder with a package.blood file first. There may not be one.",
    "Try it yourself: in the package's folder, run export BLOOD_TOOLCHAIN=local && blood check --all-errors"
   ]
  },

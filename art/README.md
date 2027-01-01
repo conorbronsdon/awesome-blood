@@ -55,6 +55,19 @@ ffmpeg -framerate 30 -i frames/%05d.png -frames:v 240 -c:v libx264 -crf 16 -pix_
 
 To show your own numbers, change `PASSED`, `TIMED_OUT` and `TOTAL` at the top of [the program](src/bloodcells.blood), and the words in `frame`.
 
+## The whale on the home page
+
+`whale.webp` is the whale from the [map](../map/README.md) on 31 December 2026, without labels and with a see-through background. The weekly map doesn't redraw it.
+
+It's frame 1501 of the map's film, between the labels and the closing words. In `map`, after building `bloodmap`:
+
+```sh
+./bloodmap film frames 2400 6 1501 1 1501
+python3 ../art/cut_whale.py frames/01501.png ../art/whale.webp
+```
+
+With other data or another film, the clean frame has a different number.
+
 ## Lettering
 
 `glyphs.txt` holds letter shapes from [Inter](https://github.com/rsms/inter), under the [SIL Open Font License](INTER-LICENSE.txt). [make_glyphs.py](make_glyphs.py) made it.

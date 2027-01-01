@@ -28,11 +28,8 @@ button { cursor: pointer; padding: .5rem 1rem; }
 .top h1 { font-size: clamp(2.1rem, 6vw, 3.9rem); font-weight: 750; letter-spacing: -.035em; line-height: 1.02; }
 .top p { max-width: 46rem; }
 #q { width: 100%; max-width: 46rem; min-height: 3.5rem; padding: .7rem 1rem; border: 2px solid #14090b; font-size: 1.15rem; }
-/* The picture's title is above this crop and its caption is below it. */
-main > .whale { position: relative; display: block; max-width: 100rem; margin-top: .6rem; padding: 0; overflow: hidden; aspect-ratio: 1920 / 745;
-  -webkit-mask: linear-gradient(90deg, #0000, #000 9% 91%, #0000), linear-gradient(#0000, #000 9% 93%, #0000); -webkit-mask-composite: source-in;
-  mask: linear-gradient(90deg, #0000, #000 9% 91%, #0000), linear-gradient(#0000, #000 9% 93%, #0000); mask-composite: intersect; }
-.whale img { position: absolute; left: 0; bottom: -12.7%; width: 100%; height: auto; }
+main > .whale { display: block; max-width: 84rem; margin-top: 1rem; }
+.whale img { display: block; width: 100%; height: auto; }
 .open { padding-block: .6rem 2.4rem; }
 .button { display: inline-block; padding: .7rem 1.1rem; border-radius: .5rem; background: #9b0a1d; color: #fff; font-weight: 650; text-decoration: none; }
 .button:hover { background: #7c0615; }
@@ -56,10 +53,11 @@ main > .whale { position: relative; display: block; max-width: 100rem; margin-to
 .more strong { display: block; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; letter-spacing: -.03em; }
 .more h2 { margin-bottom: .3rem; font-size: 1.15rem; }
 #map-hits { margin-top: 1.6rem; }
+/* Under the tail, where the picture is empty. */
+@media (min-width: 44.01rem) { .open { position: relative; margin-top: -6.5rem; text-align: right; } }
 @media (max-width: 44rem) {
   .top { padding-top: 1.4rem; }
-  main > .whale { aspect-ratio: 1536 / 745; }
-  .whale img { width: 125%; left: -3.9%; }
+  main > .whale { padding-inline: .4rem; }
   .list li { grid-template-columns: minmax(0, 1fr) auto; }
   .list .mark { grid-column: 1 / -1; }
   .list p { grid-column: 1 / -1; }
@@ -71,12 +69,13 @@ main > .whale { position: relative; display: block; max-width: 100rem; margin-to
 HOME_SCRIPT = """const $ = id => document.getElementById(id), list = $('list'), rows = [...list.children], order = ['pass', 'update', 'older', 'untested'];
 const FEW = 12, number = n => Number(n).toLocaleString('en-US');
 let all = false, map = [];
+for (const row of rows) row.words = `${row.dataset.repo} ${row.dataset.kind} ${row.querySelector('p').textContent}`.toLowerCase();
 const listed = new Set(rows.map(row => row.dataset.repo.toLowerCase()));
 function show() {
   const words = $('q').value.toLowerCase().split(/\\s+/).filter(Boolean), searching = words.length > 0;
   const has = text => words.every(word => text.includes(word));
   const hits = rows.filter(row => (!$('result').value || row.dataset.result === $('result').value) && (!$('kind').value || row.dataset.kind === $('kind').value)
-    && has((row.dataset.repo + ' ' + row.dataset.kind + ' ' + row.textContent).toLowerCase()));
+    && has(row.words));
   const shown = new Set(all ? hits : hits.slice(0, FEW));
   for (const row of rows) row.hidden = !shown.has(row);
   $('whale').hidden = $('open').hidden = searching;
@@ -108,6 +107,7 @@ fetch('map/projects.txt').then(r => r.ok ? r.text() : '').then(text => {
   const found = text.split('\\n').map(line => line.trim().split('\\t')).filter(r => /^[\\w.-]+\\/[\\w.-]+$/.test(r[3] || '') && /^\\d+$/.test(r[2])).map(r => ({ repo: r[3], stars: Number(r[2]) }));
   if (!found.length) return;
   $('mapped').textContent = number(found.length);
+  $('explore').textContent = `Explore all ${number(found.length)} on the live whale map`;
   const stars = new Map(found.map(project => [project.repo.toLowerCase(), project.stars]));
   for (const row of rows) {
     row.stars = stars.get(row.dataset.repo.toLowerCase()) ?? -1;
@@ -132,6 +132,9 @@ def tried(r):
 
 def home(items, state, blood, day, report, prose, answers):
     states = [state(r) for r in items]
+    weekly = sum(map(tried, items))
+    quiet = sum(tried(r) and state(r) == "untested" for r in items)
+    silent = f"{quiet} of these {'has' if quiet == 1 else 'have'} no result for {blood} yet. " if quiet else ""
     rows = ""
     for r in sorted(items, key=lambda r: ORDER.index(state(r))):
         repo, s = html.escape(r["repo"]), state(r)
@@ -143,11 +146,11 @@ def home(items, state, blood, day, report, prose, answers):
     return f"""<noscript><style>#q, .filters {{ display: none; }}</style></noscript>
 <section class="top">
 <h1>Find Blood projects that work today</h1>
-<p>Every week we try {sum(map(tried, items))} projects on the newest Blood release. On {blood}, {states.count("pass")} on our list pass <code>blood check</code> as published, and {states.count("update")} more pass after <code>blood pkg update</code>.</p>
+<p>Every week we run <code>blood check</code> on {weekly} projects with the newest Blood release. On {blood}, {states.count("pass")} on our list pass as published, and {states.count("update")} more pass after <code>blood pkg update</code>. The check reads the code but doesn't run the project.</p>
 <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name or what it does" aria-label="Search Blood projects">
 </section>
-<a id="whale" class="whale" href="map/"><img src="map/map.webp" width="1920" height="1080" alt="The Blood ecosystem drawn as the blood vessels of a humpback whale, with a label for each kind of project. Open the live map."></a>
-<p id="open" class="open"><a class="button" href="map/">Explore the live whale map</a></p>
+<a id="whale" class="whale" href="map/"><img src="art/whale.webp" width="1600" height="726" alt="The Blood ecosystem drawn as the blood vessels of a humpback whale. Open the live map."></a>
+<p id="open" class="open"><a id="explore" class="button" href="map/">Explore the live whale map</a></p>
 <section class="find" aria-labelledby="results">
 <h2 id="results">Results on Blood {blood}</h2>
 <p class="soft">The check reads the code for type and ownership errors, on Linux. We don't run the projects or review their security. Last full check: {day}. Newer entries were checked when they were added.</p>
@@ -161,7 +164,7 @@ def home(items, state, blood, day, report, prose, answers):
 <section class="more">
 <div><strong id="mapped">Thousands</strong><h2><a href="map/">On the whale map</a></h2><p class="soft">Public Blood projects we found, redrawn every Monday. Most haven't been tried.</p></div>
 <div><strong>{len(items)}</strong><h2><a href="projects/">On our list</a></h2><p class="soft">Each has a page with its result and a badge.</p></div>
-<div><strong>{sum(map(tried, items))}</strong><h2><a href="{BLOB}scripts/check.sh">Tried every week</a></h2><p class="soft">On Linux, with the newest Blood release. The others on the list aren't checked.</p></div>
+<div><strong>{weekly}</strong><h2><a href="{BLOB}scripts/check.sh">Tried every week</a></h2><p class="soft">{silent}Not checked: {len(items) - weekly} more on the list.</p></div>
 {changed}<div><h2><a href="{BLOB}update-kit/README.md">Update your project</a></h2><p class="soft">Steps, common errors and fixes for when a Blood release breaks it.</p></div>
 <div><h2><a href="agents/">For coding agents</a></h2><p class="soft">The same results as data, with what to run when a project doesn't pass.</p></div>
 <div><h2><a href="stats/">Stats</a></h2><p class="soft">New projects, stars and growth.</p></div>
@@ -176,7 +179,8 @@ def steps(blood, guide):
         "pass": ["Use the commit we tried. A newer commit may behave differently, so run blood check on it."],
         "update": ["In the package's folder, run: export BLOOD_TOOLCHAIN=local && blood pkg update && blood check --all-errors", "The update changes files. Review them before you keep them."],
         "older": ["Check the project's README for the Blood version and system it needs.", f"To move it to {blood}, follow the guide: {guide}", f"And the agent instructions: {RAW}update-kit/AGENT.md"],
-        "untested": ["Try it yourself: in the package's folder, run export BLOOD_TOOLCHAIN=local && blood check --all-errors"],
+        "untested": ["If package is null, we don't check this project. Look for a folder with a package.blood file first. There may not be one.",
+                     "Try it yourself: in the package's folder, run export BLOOD_TOOLCHAIN=local && blood check --all-errors"],
     }
 
 
@@ -265,7 +269,7 @@ def pages(root, items, state, info, day, report, page, prose, answers, site):
     blood = info["blood"]
     newest = f"update-kit/{blood}.md"
     guide = BLOB + (newest if (root / newest).exists() else "update-kit/README.md")
-    about = f"Search projects written in the Blood programming language, and see which ones pass blood check on Blood {blood}. Tried again every week."
+    about = f"Search projects written in the Blood programming language, and see which ones pass blood check on Blood {blood}. Results are updated every week."
     body = home(items, state, blood, day, report, prose, answers)
     return {
         root / "index.html": page("", "Awesome Blood: find Blood projects that work today", about, body, HOME_SCRIPT, style=HOME_STYLE),

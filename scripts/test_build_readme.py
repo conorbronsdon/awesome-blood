@@ -87,12 +87,13 @@ class Test(unittest.TestCase):
         self.assertNotIn("a/other", self.read("llms.txt") + self.read("index.html"))
 
     def test_the_home_page_counts_what_it_shows(self):
-        rows = [("S", f"a/{n}", p, s, "a" * 12, "Does it.") for n, p, s in (("one", ".", "pass"), ("two", "x", "update"), ("three", ".", "older"), ("four", "-", "untested"))]
-        self.assertEqual(0, self.build(*rows).returncode)
+        rows = [("S", f"a/{n}", p, s, "a" * 12, "Does it.") for n, p, s in (("one", ".", "pass"), ("two", "x", "update"), ("three", ".", "older"), ("four", "-", "untested"), ("five", ".", "pass"), ("six", ".", "pass"))]
+        self.assertEqual(0, self.build(*rows, unanswered=["a/five", "a/six"]).returncode)
         home = self.read("index.html")
-        self.assertIn("Every week we try 3 projects", home)
-        self.assertIn("On 0.0.29, 1 on our list pass <code>blood check</code> as published, and 1 more pass", home)
-        self.assertEqual(["pass", "update", "older", "untested"], [a["data-result"] for t, a in Tags(home).tags if "data-result" in a])
+        self.assertIn("on 5 projects with the newest Blood release", home)
+        self.assertIn("2 of these have no result for 0.0.29 yet. Not checked: 1 more on the list.", home)
+        self.assertIn("On 0.0.29, 1 on our list pass as published, and 1 more pass", home)
+        self.assertEqual(["pass", "update", "older", *["untested"] * 3], [a["data-result"] for t, a in Tags(home).tags if "data-result" in a])
 
     def test_the_guide_for_this_release_is_used_once_it_exists(self):
         row = ("S", "a/one", ".", "older", "a" * 12, "Does it.")
