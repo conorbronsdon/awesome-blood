@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>How do I use SQLite in Blood?</title>
+<meta name="description" content="A small Blood program that keeps notes in a SQLite file, and a test that uses a database in memory.">
+<link rel="canonical" href="https://conorbronsdon.github.io/awesome-blood/how-to/store-data-in-sqlite/">
+<meta property="og:title" content="How do I use SQLite in Blood?">
+<meta property="og:description" content="A small Blood program that keeps notes in a SQLite file, and a test that uses a database in memory.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://conorbronsdon.github.io/awesome-blood/how-to/store-data-in-sqlite/">
+<meta property="og:image" content="https://conorbronsdon.github.io/awesome-blood/art/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../map/icon.svg">
+<meta name="theme-color" content="#261016">
+<link rel="preload" href="../../site/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../site/site.css">
+<style>
+code, pre { font-family: ui-monospace, Consolas, Menlo, monospace, monospace; }
+pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-height: 1.55; tab-size: 4; }
+.file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; }
+.step { font-weight: 650; }
+.code b { color: #ff8d80; font-weight: 600; } .code i { color: #b79a92; font-style: normal; } .code .str { color: #f0cf85; }
+#said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<nav aria-label="Site"><a class="home" href="../../" aria-label="Awesome Blood, home">Awesome Blood</a><a class="star" href="https://github.com/conorbronsdon/awesome-blood" aria-label="Star Awesome Blood on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Star</a><a href="../../projects/">Results</a><a href="../../map/">Map</a><a href="../../stats/">Stats</a><a href="../../agents/">Agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>
+<main>
+<h1>How do I use SQLite in Blood?</h1>
+<p>Use Blood&#x27;s <code>sql</code> and <code>sql.sqlite</code> packages. They&#x27;re written in Blood, so you don&#x27;t need to install SQLite.</p>
+<p class="soft">We ran this program and its tests on Blood 0.0.30 on 1 January 2027, on Linux.</p>
+<section class="card">
+<h2>The program</h2>
+<p>Blood wants you to allow what each package can use. This is the whole <code>package.blood</code>. After writing it, run <code>blood pkg lock</code>.</p>
+<div class="file"><code>package.blood</code><button data-copy="c1" aria-label="Copy package.blood" hidden>Copy</button></div>
+<pre class="code" id="c1" tabindex="0">Package {
+    name: <span class="str">&quot;notes&quot;</span>
+    entry: <span class="str">&quot;notes.main&quot;</span>
+    deps: [
+        Dep { name: <span class="str">&quot;sql&quot;</span>, source: .Blood, caps: [.Clock] }
+        Dep { name: <span class="str">&quot;sql.sqlite&quot;</span>, source: .Blood, caps: [.Clock, .Fs, .Random, .Stdio] }
+    ]
+    grants: [
+        Grant { via: [<span class="str">&quot;sql.sqlite&quot;</span>, <span class="str">&quot;bsqlite&quot;</span>], source: .Blood, caps: [.Clock, .Fs, .Random, .Stdio] }
+    ]
+}</pre>
+<div class="file"><code>src/notes.blood</code><button data-copy="c2" aria-label="Copy src/notes.blood" hidden>Copy</button></div>
+<pre class="code" id="c2" tabindex="0"><b>namespace</b> notes
+
+<b>@derive</b>(sql.Row)
+<b>struct</b> Note {
+    id: i64,
+    body: str,
+}
+
+<b>fn</b> setup() <b>needs</b> { sql.Db } <b>fails</b> { sql.Error } {
+    sql.exec_script(<span class="str">&quot;CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY, body TEXT NOT NULL)&quot;</span>)?
+}
+
+<b>fn</b> add(body: str) -&gt; Note <b>needs</b> { sql.Db } <b>fails</b> { sql.Error } {
+    sql<span class="str">&quot;INSERT INTO notes (body) VALUES ($body) RETURNING id, body&quot;</span>.returning_one&lt;Note&gt;()?
+}
+
+<b>fn</b> all() -&gt; Vec&lt;Note&gt; <b>needs</b> { sql.Db } <b>fails</b> { sql.Error } {
+    sql<span class="str">&quot;SELECT id, body FROM notes ORDER BY id&quot;</span>.query_as&lt;Note&gt;()?
+}
+
+<b>pub</b> <b>fn</b> main() <b>fails</b> { std.sys.IoError, sql.Error } {
+    <b>provide</b> { std.sys.Host, sql.sqlite.Open(<span class="str">&quot;notes.db&quot;</span>, .{}) } {
+        setup()?
+        <b>for</b> body <b>in</b> std.os.args() { add(body)? }
+        <b>for</b> note <b>in</b> all()? {
+            std.sys.Stdio.write_out(<span class="str">&quot;${note.id} ${note.body}\n&quot;</span>)?
+        }
+    }
+}
+
+<b>test</b> <span class="str">&quot;keeps quotes as they are&quot;</span> {
+    <b>provide</b> { std.sys.Clock.Fixed, std.sys.Random.Fixed, sql.sqlite.Memory } {
+        setup()?
+        <b>assert</b> add(<span class="str">&quot;first&quot;</span>)?.id == 1
+        add(<span class="str">&quot;it&#x27;s Ada&#x27;s&quot;</span>)?
+        <b>let</b> notes = all()?
+        <b>assert</b> notes.len() == 2
+        <b>assert</b> notes[1].body == <span class="str">&quot;it&#x27;s Ada&#x27;s&quot;</span>
+    }
+}</pre>
+<p><a href="https://github.com/conorbronsdon/awesome-blood/tree/main/how-to/store-data-in-sqlite">All the files on GitHub</a></p>
+</section>
+<section class="card">
+<h2>Run it</h2>
+<p>Run these in the folder that has <code>package.blood</code>.</p>
+<pre class="code" tabindex="0">blood run -- &quot;buy milk&quot; &quot;call Ada&quot;</pre>
+<p>It prints:</p>
+<pre class="code" tabindex="0">1 buy milk
+2 call Ada</pre>
+<p>The notes are in <code>notes.db</code> now, so they&#x27;re still there the next time:</p>
+<pre class="code" tabindex="0">blood run</pre>
+<p>It prints:</p>
+<pre class="code" tabindex="0">1 buy milk
+2 call Ada</pre>
+<p><code>blood test</code> runs its tests.</p>
+</section>
+<section class="card">
+<h2>Good to know</h2>
+<ul>
+<li><code>sql&quot;... $body&quot;</code> sends the value separately from the SQL, so quotes in a note can&#x27;t break the query or change what it does.</li>
+<li><code>@derive(sql.Row)</code> fills the struct from columns with the same names as its fields.</li>
+<li>The test swaps in <code>sql.sqlite.Memory</code>. The functions only ask for <code>sql.Db</code>, so they don&#x27;t know the difference.</li>
+<li>This is a new engine that reads and writes SQLite files, not the original SQLite library. Before other programs use the same file, read &quot;File access and limits&quot; in the README of its <code>bsqlite</code> package.</li>
+</ul>
+</section>
+<section class="card">
+<h2>See it in larger projects</h2>
+<p>A project on our list that uses <code>sql.sqlite</code>.</p>
+<ul>
+<li><a href="https://github.com/anomalyco/blood-web">anomalyco/blood-web</a>: the official web framework.</li>
+</ul>
+</section>
+<p id="said" role="status"></p>
+<section class="card">
+<h2>More how-tos</h2>
+<ul>
+<li><a href="../add-up-a-csv-column/">Add up a CSV column</a></li>
+<li><a href="../command-line-options/">Read command-line options</a></li>
+<li><a href="../call-a-json-api/">Call a JSON API</a></li>
+<li><a href="../run-a-web-server/">Run a web server</a></li>
+<li><a href="../read-files-in-parallel/">Read several files at once</a></li>
+<li><a href="../list-files-by-size/">List files by size</a></li>
+<li><a href="../read-and-write-json/">Read and write JSON</a></li>
+<li><a href="../run-another-program/">Run another program</a></li>
+</ul>
+</section>
+
+</main>
+<script>
+for (const button of document.querySelectorAll('button[data-copy]')) {
+  button.hidden = !navigator.clipboard;
+  button.onclick = async () => {
+    const said = document.getElementById('said');
+    try { await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent + '\n'); button.textContent = said.textContent = 'Copied'; }
+    catch { button.textContent = said.textContent = 'Select the code to copy it'; }
+    setTimeout(() => { button.textContent = 'Copy'; said.textContent = ''; }, 2000);
+  };
+}
+</script>
+</body>
+</html>
