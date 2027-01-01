@@ -1,6 +1,6 @@
 section	repo	package	status	commit	description
 Video and motion	anomalyco/bloodshot	-	untested	67cda49874a2	Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound.
-Video and motion	tuancookiez-hub/bloodyframes	.	update	731441ff4bb4	Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows.
+Video and motion	tuancookiez-hub/bloodyframes	.	update	ed49e30a2431	Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows.
 Video and motion	bikinmotion/bloodmotion	-	untested	-	Renders HTML, CSS and GSAP animation to video without a browser.
 Video and motion	regueiroangel/arteria	engine	update	4f8f821b0707	Motion graphics from one JSON file, with a layout check for agents.
 Video and motion	tripplyons/meshframe	.	update	ed75a05972f2	Command-line editor for video and vector animation.
@@ -14,13 +14,13 @@ Video and motion	rvben/h264.blood	.	pass	0bd73ae588e2	H.264 decoder for progress
 Video and motion	conorbronsdon/blood-cut-clock	.	pass	43155565f739	Checks a video edit plan for misplaced audio samples and split captions. *By the maintainer of this list.*
 Video and motion	conorbronsdon/blood-video-diff	.	pass	857cb1c9bc4e	Lists what was cut, added or changed between two versions of a video. Pictures only, and needs FFmpeg. Very early. *By the maintainer of this list.*
 Video and motion	sithtoast/angiogram	.	pass	1e55f325011e	Decodes, deinterlaces and encodes video without FFmpeg. Built mainly for Macs with Apple silicon.
-Video and motion	sithtoast/bloodamp	.	older	ab1c54b6e26a	Media player for music in the terminal, and for music and video in a window.
-Video and motion	tuancookiez-hub/bloodscreen	.	pass	c405533b340d	Screen recorder and demo editor for Windows 11, with zooms, captions and MP4 or GIF export.
+Video and motion	sithtoast/bloodamp	.	older	3ad28b6b8d27	Media player for music in the terminal, and for music and video in a window.
+Video and motion	tuancookiez-hub/bloodscreen	.	pass	2bba7e8588da	Screen recorder and demo editor for Windows 11, with zooms, captions and MP4 or GIF export.
 Video and motion	Illyism/bloodtorrent	.	older	e6f5c41db02d	BitTorrent client that streams video and audio to players and TVs, with a terminal interface and an MCP tool.
 Video and motion	rvben/vision.blood	.	pass	d5bde0fab1b8	Library for processing images, detecting motion and tracking objects.
 Video and motion	osfv/basalt	.	pass	9c9b10488444	3D terrain engine that renders on the CPU. Downloads are for Windows.
 Video and motion	bjarneo/b2d	.	update	5ff17e6708ce	2D and 3D game engine for Linux, Windows, Android and the web.
-Video and motion	Skeegan123/bloodspatial	.	older	46583b43ff8c	Rebuilds a 3D scene from photos or 360-degree video, with Gaussian splats. Very early.
+Video and motion	Skeegan123/bloodspatial	.	older	6d44fd3c6708	Rebuilds a 3D scene from photos or 360-degree video, with Gaussian splats. Very early.
 Video and motion	spinualexandru/raylib-blood	.	pass	37f54aeb91ac	The raylib game library for Linux desktops, over its C backend.
 Video and motion	gensprite-org/systole	.	older	621523a81e51	Small 2D and 3D game engine for coding agents, with scenes in JSON. Experimental.
 Video and motion	NovusEdge/serum	.	update	83e8dc17d252	Looping shaders for Blood's shader package, with labelled controls.
@@ -63,16 +63,16 @@ Agents and browsers	morluto/smokinggun	engine	pass	55ab5e55b01a	Finds complexity
 Agents and browsers	sn41lz/bpdf	.	pass	129f267e6bd2	Turns PDFs into Markdown and searches their text, from the command line or as an MCP server.
 Agents and browsers	0xkernveil/BloodDB	.	update	34a955e233b4	Embedded database with branches, diffs, three-way merges and vector search in one file.
 Agents and browsers	Thimorrow/bloodwright	.	pass	f7c273559341	Browser driver and test runner for agents and TypeScript tests, for Chromium, Firefox and WebKit. Alpha.
-Agents and browsers	galfrevn/typ0	.	pass	5577b1b50ba9	Coding agent for the terminal that can try fixes in parallel and shows changes before you commit.
+Agents and browsers	galfrevn/typ0	.	pass	cf5740c2505f	Coding agent for the terminal that can try fixes in parallel and shows changes before you commit.
 Agents and browsers	olostep-api/blood-sandbox	.	pass	8878de70e452	Disposable local Linux machine where an agent can write code, run tests and render web pages.
 Agents and browsers	lusor-ai/blood-phone	.	pass	6a3968f8fd02	Command line and MCP server for controlling mobile phones.
 Agents and browsers	letstri/chat-title	.	pass	2a4f5bb5f32d	Tiny model that names a chat from its first message, on the CPU and without a network.
-Agents and browsers	jamesward/blood-mcp	.	older	2044feb55374	Server and client library for the Model Context Protocol. Early, like Blood itself.
+Agents and browsers	jamesward/blood-mcp	.	update	f912fa9e1caf	Server and client library for the Model Context Protocol. Early, like Blood itself.
 Agents and browsers	Heman10x-NGU/llama.blood	.	older	7accbc030a44	Runs language models on your own machine with Apple Metal or NVIDIA CUDA, after llama.cpp.
 Porting and developer tools	vincentkoc/blood-anything	-	other	871d667af956	Ports functions from eight languages to Blood and compares both versions on the same inputs. The tool itself runs on Node.js.
 Porting and developer tools	haalp/paint2blood	.	pass	2cca496d90da	Ports Python, Go, TypeScript and Rust functions and keeps the ones that match the original.
 Porting and developer tools	lestercrafton/blood-preflight	cli	pass	b55c02f0807a	Finds code that breaks between Blood releases.
-Porting and developer tools	hashgraph-online/blood-scanner	.	older	ccfd32864e42	Security scanner and linter for Blood projects.
+Porting and developer tools	hashgraph-online/blood-scanner	.	older	526df09f30de	Security scanner and linter for Blood projects.
 Porting and developer tools	anomalyco/tree-sitter-blood	-	other	53868306130c	Official Tree-sitter grammar, for editor highlighting.
 Porting and developer tools	anomalyco/blood-benchmarks	-	untested	0e90979cd3e1	Official benchmarks against Rust, C, C++, Go and Zig.
 Porting and developer tools	anomalyco/blood-watch	cli	older	405932fd8ca8	Tracks public Blood repositories on GitHub and builds a site with counts, charts and downloads.
@@ -81,7 +81,7 @@ Porting and developer tools	smolcars/bloody-tsc	.	pass	a7a0ad381ad7	Experimental
 Porting and developer tools	anveld-dev/bandage	.	update	801ee441f4b6	Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don't compile.
 Porting and developer tools	Artemis-Development-Group/slice	.	pass	91339d14d920	Rewrite of Soong, the Android build system, that writes Ninja build files.
 Libraries and apps	orhun/batatui	.	pass	95bb3ad728cc	Terminal interfaces, rewritten from Ratatui.
-Libraries and apps	anomalyco/blood-web	pkg/web	pass	aaac6b06d773	Official web framework.
+Libraries and apps	anomalyco/blood-web	pkg/web	pass	fb549d55c5bc	Official web framework.
 Libraries and apps	tunnckoCoreHQ/hyper-blood	pkg/hyper	update	8327b8cdfd3a	Web framework that also generates OpenAPI, an MCP server and typed clients.
 Libraries and apps	rvcas/spatter	.	older	7e1a68dfb01d	Typed SQL query builder.
 Libraries and apps	infinitytmbots/mongo.blood	.	older	ecd4fb3fe8d6	MongoDB client.
@@ -98,7 +98,7 @@ Libraries and apps	Joseluk/bbox3d	pkg/bbox3d	pass	16ed1bce7acc	Physics engine fo
 Libraries and apps	y0u-0/blood-supercluster	.	pass	7d6986b2fc48	Groups nearby points on a map into clusters, as a Blood version of Supercluster.
 Libraries and apps	sauryagur/bloodtop	.	older	710392e296b2	Terminal monitor for Linux with processor, memory, disk and network use and a process tree.
 Libraries and apps	saboorsarem/Blood-Office	.	pass	8714de3950aa	Desktop office suite with a word processor, spreadsheet and slides.
-Libraries and apps	tuancookiez-hub/bone-native	.	update	d951de1ee18f	Builds iPhone and Android apps with the phone's own views. Early work.
+Libraries and apps	tuancookiez-hub/bone-native	.	update	3842ba724a5d	Builds iPhone and Android apps with the phone's own views. Early work.
 Libraries and apps	atresnjo/vein	.	older	3fee6eb22f62	Builds iPhone and Mac apps with native UIKit and AppKit views.
 Libraries and apps	Ennyw/bloodrawr	.	update	ef22148cd718	Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR.
 Libraries and apps	gl00mt1t4n/bloodspark	.	update	1893aced0e37	Tensor, autograd and neural network library. Work in progress.
@@ -110,8 +110,8 @@ Libraries and apps	Psycarlo/hematite	.	older	5b65871e4ab5	Bitcoin index server f
 Libraries and apps	stolinski/blsd	.	pass	74ac3e258143	Lists files in the terminal with colors and icons, like lsd.
 Libraries and apps	mortezaom/bloodfetch	.	pass	2be2d76976ed	Shows your system's details in the terminal, on Windows, macOS and Linux.
 Libraries and apps	consolelabs/hemorrhage	.	update	bf4bb943fc38	Disk cleaner for the Mac terminal that asks before it deletes anything.
-Libraries and apps	desboisGIT/hematite	.	older	e56353ba1ce0	Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.
-Libraries and apps	codepawl/marrow	.	older	fd5de2fabb2e	Trains and runs models on the CPU, CUDA and Apple Metal.
+Libraries and apps	desboisGIT/hematite	.	older	d014d68b62d8	Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.
+Libraries and apps	codepawl/marrow	.	older	0d624f4e2f75	Trains and runs models on the CPU, CUDA and Apple Metal.
 Libraries and apps	fcaravaca/hemocharts	.	update	a0dffc960ac8	Library for drawing statistical charts. Still changing before its first stable version.
 Libraries and apps	fahmiirsyadk/devour	blood	older	8dec86cc8a05	Monitoring server for Linux and macOS that collects telemetry and checks uptime, stored in SQLite.
 Libraries and apps	maria-rcks/bernel	.	pass	1c1c1b6e3aaa	Kernel that boots in a virtual machine and runs Linux programs. Early work.

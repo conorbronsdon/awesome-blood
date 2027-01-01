@@ -117,7 +117,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/olostep-api/blood-sandbox/) | [blood-sandbox](https://github.com/olostep-api/blood-sandbox) | Disposable local Linux machine where an agent can write code, run tests and render web pages. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/lusor-ai/blood-phone/) | [blood-phone](https://github.com/lusor-ai/blood-phone) | Command line and MCP server for controlling mobile phones. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/letstri/chat-title/) | [chat-title](https://github.com/letstri/chat-title) | Tiny model that names a chat from its first message, on the CPU and without a network. |
-| [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/jamesward/blood-mcp/) | [blood-mcp](https://github.com/jamesward/blood-mcp) | Server and client library for the Model Context Protocol. Early, like Blood itself. |
+| [🔧](https://conorbronsdon.github.io/awesome-blood/projects/jamesward/blood-mcp/) | [blood-mcp](https://github.com/jamesward/blood-mcp) | Server and client library for the Model Context Protocol. Early, like Blood itself. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/Heman10x-NGU/llama.blood/) | [llama.blood](https://github.com/Heman10x-NGU/llama.blood) | Runs language models on your own machine with Apple Metal or NVIDIA CUDA, after llama.cpp. |
 
 ## Porting and developer tools
