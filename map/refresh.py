@@ -373,11 +373,18 @@ def tracker(rows, day, old, before, partly, little, missed=0):
 
 
 def sort_again(watch, catalog, groups):
-    """Sort the projects of the last snapshot again, and change nothing else."""
+    """Sort the projects of the last snapshot again, also those that are partly Blood, and change nothing else."""
     projects = (HERE / "projects.txt").read_text(encoding="utf-8")
     rows = [(int(line.split("\t")[0]), line.split("\t")[3]) for line in projects.splitlines()]
-    text = sorted_text(projects, rows, records(watch["repos"]), catalogued(catalog["entries"]), groups)
+    known, listed = records(watch["repos"]), catalogued(catalog["entries"])
+    text = sorted_text(projects, rows, known, listed, groups)
     (HERE / "sorted.txt").write_text(text, encoding="utf-8", newline="\n")
+    if (HERE / "partly.txt").exists():
+        partly = [line.split("\t") for line in (HERE / "partly.txt").read_text(encoding="utf-8").split("\n")[:-1]]
+        # The description is in the file, so one that Blood Watch doesn't have now keeps its words
+        known = {**{r[3].lower(): {"description": r[5]} for r in partly}, **known}
+        inside = sorted_text("", [(int(r[0]), r[3]) for r in partly], known, listed, groups).split("\n")[1:]
+        (HERE / "partly.txt").write_text("".join("\t".join([*r[:6], group]) + "\n" for r, group in zip(partly, inside)), encoding="utf-8", newline="\n")
     counts = collections.Counter(zip((region for region, _ in rows), text.splitlines()[1:]))
     for region in sorted(groups):
         print(REGIONS[region] + ": " + ", ".join(f"{name} {n:,}" for (r, name), n in counts.most_common() if r == region))
