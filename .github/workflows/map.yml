@@ -27,12 +27,14 @@ jobs:
       - name: Draw the map
         working-directory: map
         run: |
-          sudo apt-get install -y -q webp
+          sudo apt-get update -q && sudo apt-get install -y -q webp ffmpeg
           for t in main sound cells flesh; do blood test "src/$t.blood"; done
           blood build src/main.blood --release -o "$RUNNER_TEMP/bloodmap"
           mkdir "$RUNNER_TEMP/frames"
           "$RUNNER_TEMP/bloodmap" still "$RUNNER_TEMP/frames" 1920 2
           cwebp -quiet -q 90 "$RUNNER_TEMP/frames/map.png" -o map.webp
+          # The picture that other sites show with a link to our pages. It's wider than the map, so the edges go on at the sides.
+          ffmpeg -v error -y -i "$RUNNER_TEMP/frames/map.png" -vf "scale=1120:630:flags=lanczos,pad=1200:630:40:0,fillborders=40:40:0:0:smear" -q:v 3 ../art/card.jpg
           cp "$RUNNER_TEMP/frames/tips.txt" "$RUNNER_TEMP/frames/vessels.txt" .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -51,6 +53,7 @@ jobs:
             map/map.webp
             map/tips.txt
             map/vessels.txt
+            art/card.jpg
 
   publish:
     needs: draw
@@ -65,11 +68,11 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: map
-          path: map
+          path: .
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add map/projects.txt map/partly.txt map/found.tsv map/sorted.txt map/about.txt map/hours.txt map/details.tsv map/stars.txt map/history.tsv map/TRACKER.md map/map.webp map/tips.txt map/vessels.txt
+          git add map/projects.txt map/partly.txt map/found.tsv map/sorted.txt map/about.txt map/hours.txt map/details.tsv map/stars.txt map/history.tsv map/TRACKER.md map/map.webp map/tips.txt map/vessels.txt art/card.jpg
           git commit -q -m "Update the ecosystem map"
           drawn=$(git rev-parse HEAD)
           # A submission or the weekly check can land first. Neither touches the map's files.
