@@ -11,7 +11,7 @@
 Blood is a young systems language, still pre-alpha. New releases rename and remove things, so a project that built last week may not build today. Most entries here carry the result of a real compile check, with audio, video and agent tools up front.
 
 <!-- checked:start -->
-**Last full check: 31 December 2026, with Blood 0.0.29 on Linux.** Newer entries were checked when they were added, unless they have a ➖.
+**Last full check: 1 January 2027, with Blood 0.0.29 on Linux.** Newer entries were checked when they were added, unless they have a ➖.
 <!-- checked:end -->
 
 A [weekly job](https://github.com/conorbronsdon/awesome-blood/actions/workflows/weekly.yml) tries every project again, except those marked ➖, and updates this page when a result changes or Blood has a new release. To add yours, star this list and [open a pull request with one line](CONTRIBUTING.md): if it passes the checks, it merges by itself.
@@ -40,7 +40,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [➖](https://conorbronsdon.github.io/awesome-blood/projects/anomalyco/bloodshot/) | [bloodshot](https://github.com/anomalyco/bloodshot) | Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound. |
 | [🔧](https://conorbronsdon.github.io/awesome-blood/projects/tuancookiez-hub/bloodyframes/) | [bloodyframes](https://github.com/tuancookiez-hub/bloodyframes) | Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows. |
 | [➖](https://conorbronsdon.github.io/awesome-blood/projects/bikinmotion/bloodmotion/) | [bloodmotion](https://github.com/bikinmotion/bloodmotion) | Renders HTML, CSS and GSAP animation to video without a browser. |
-| [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/regueiroangel/arteria/) | [arteria](https://github.com/regueiroangel/arteria) | Motion graphics from one JSON file, with a layout check for agents. |
+| [🔧](https://conorbronsdon.github.io/awesome-blood/projects/regueiroangel/arteria/) | [arteria](https://github.com/regueiroangel/arteria) | Motion graphics from one JSON file, with a layout check for agents. |
 | [🔧](https://conorbronsdon.github.io/awesome-blood/projects/tripplyons/meshframe/) | [meshframe](https://github.com/tripplyons/meshframe) | Command-line editor for video and vector animation. |
 | [🔧](https://conorbronsdon.github.io/awesome-blood/projects/BenGFly/retina/) | [retina](https://github.com/BenGFly/retina) | GPU path tracer for animated films, using Vulkan. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/isthisben/clot/) | [clot](https://github.com/isthisben/clot) | Screen recorder for macOS with an MCP server. Builds from source on Windows. |
@@ -91,7 +91,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/JalopyMusic/blood-orng/) | [blood-orng](https://github.com/JalopyMusic/blood-orng) | Framework for making VST3 audio plug-ins on Mac, Windows and Linux. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/ThatOrJohn/osso/) | [osso](https://github.com/ThatOrJohn/osso) | Music workstation for Macs with Apple silicon, with instruments, effects and a piano roll. GPL-3.0. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/DuoSRX/artery/) | [artery](https://github.com/DuoSRX/artery) | Menu bar mixer for Mac that balances game sound against voice chat. |
-| [🔧](https://conorbronsdon.github.io/awesome-blood/projects/gusquadri/bloodym/) | [bloodym](https://github.com/gusquadri/bloodym) | Unofficial YouTube Music player for Mac and Linux, with its own audio engine and a terminal interface. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/gusquadri/bloodym/) | [bloodym](https://github.com/gusquadri/bloodym) | Unofficial YouTube Music player for Mac and Linux, with its own audio engine and a terminal interface. |
 | [🔧](https://conorbronsdon.github.io/awesome-blood/projects/kriai/drip/) | [drip](https://github.com/kriai/drip) | Hold-to-talk dictation for the Mac that types at the cursor and hears you through the separate blood-stt program. |
 | [➖](https://conorbronsdon.github.io/awesome-blood/projects/mkecasewire/bloodline-daw/) | [bloodline-daw](https://github.com/mkecasewire/bloodline-daw) | Digital audio workstation for the browser, with recording, a note editor, effects, a loop launcher and Ableton Live import. |
 
@@ -131,7 +131,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/anomalyco/blood-watch/) | [blood-watch](https://github.com/anomalyco/blood-watch) | Tracks public Blood repositories on GitHub and builds a site with counts, charts and downloads. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/m7b-io/snav/) | [snav](https://github.com/m7b-io/snav) | Finds and opens any symbol in a codebase from the terminal. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/smolcars/bloody-tsc/) | [bloody-tsc](https://github.com/smolcars/bloody-tsc) | Experimental port of the TypeScript 7 compiler. |
-| [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/anveld-dev/bandage/) | [bandage](https://github.com/anveld-dev/bandage) | Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don't compile. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/anveld-dev/bandage/) | [bandage](https://github.com/anveld-dev/bandage) | Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don't compile. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/Artemis-Development-Group/slice/) | [slice](https://github.com/Artemis-Development-Group/slice) | Rewrite of Soong, the Android build system, that writes Ninja build files. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/shramanb113/tfscan-blood/) | [tfscan-blood](https://github.com/shramanb113/tfscan-blood) | Scans AWS Terraform with 375 checks ported from checkov, and its capability list keeps it off the network. |
 | [🔧](https://conorbronsdon.github.io/awesome-blood/projects/wes/bloodbank/) | [bloodbank](https://github.com/wes/bloodbank) | Indexes every public Blood package manifest on GitHub and serves a searchable site with capability badges and generated API docs. |
@@ -142,7 +142,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | :-: | --- | --- |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/orhun/batatui/) | [batatui](https://github.com/orhun/batatui) | Terminal interfaces, rewritten from Ratatui. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/anomalyco/blood-web/) | [blood-web](https://github.com/anomalyco/blood-web) | Official web framework. |
-| [➖](https://conorbronsdon.github.io/awesome-blood/projects/tunnckoCoreHQ/hyper-blood/) | [hyper-blood](https://github.com/tunnckoCoreHQ/hyper-blood) | Web framework that also generates OpenAPI, an MCP server and typed clients. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/tunnckoCoreHQ/hyper-blood/) | [hyper-blood](https://github.com/tunnckoCoreHQ/hyper-blood) | Web framework that also generates OpenAPI, an MCP server and typed clients. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/rvcas/spatter/) | [spatter](https://github.com/rvcas/spatter) | Typed SQL query builder. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/infinitytmbots/mongo.blood/) | [mongo.blood](https://github.com/infinitytmbots/mongo.blood) | MongoDB client. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/ohernandezdev/pdfblood/) | [pdfblood](https://github.com/ohernandezdev/pdfblood) | Reads, edits and fills PDFs, with Markdown and table output. |
@@ -157,13 +157,13 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/Joseluk/bbox3d/) | [bbox3d](https://github.com/Joseluk/bbox3d) | Physics engine for 3D games, reworked from Box3D without calling C code. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/y0u-0/blood-supercluster/) | [blood-supercluster](https://github.com/y0u-0/blood-supercluster) | Groups nearby points on a map into clusters, as a Blood version of Supercluster. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/sauryagur/bloodtop/) | [bloodtop](https://github.com/sauryagur/bloodtop) | Terminal monitor for Linux with processor, memory, disk and network use and a process tree. |
-| [🔧](https://conorbronsdon.github.io/awesome-blood/projects/saboorsarem/Blood-Office/) | [Blood-Office](https://github.com/saboorsarem/Blood-Office) | Desktop office suite with a word processor, spreadsheet and slides. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/saboorsarem/Blood-Office/) | [Blood-Office](https://github.com/saboorsarem/Blood-Office) | Desktop office suite with a word processor, spreadsheet and slides. |
 | [🔧](https://conorbronsdon.github.io/awesome-blood/projects/tuancookiez-hub/bone-native/) | [bone-native](https://github.com/tuancookiez-hub/bone-native) | Builds iPhone and Android apps with the phone's own views. Early work. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/atresnjo/vein/) | [vein](https://github.com/atresnjo/vein) | Builds iPhone and Mac apps with native UIKit and AppKit views. |
 | [🔧](https://conorbronsdon.github.io/awesome-blood/projects/Ennyw/bloodrawr/) | [bloodrawr](https://github.com/Ennyw/bloodrawr) | Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR. |
 | [🔧](https://conorbronsdon.github.io/awesome-blood/projects/gl00mt1t4n/bloodspark/) | [bloodspark](https://github.com/gl00mt1t4n/bloodspark) | Tensor, autograd and neural network library. Work in progress. |
 | [✅](https://conorbronsdon.github.io/awesome-blood/projects/matthewp/artery/) | [artery](https://github.com/matthewp/artery) | Framework for writing Cloudflare Workers, with templates checked when you compile. |
-| [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/rishabhx29/serumui/) | [serumui](https://github.com/rishabhx29/serumui) | Copy-and-paste components for Blood's native UI package. |
+| [✅](https://conorbronsdon.github.io/awesome-blood/projects/rishabhx29/serumui/) | [serumui](https://github.com/rishabhx29/serumui) | Copy-and-paste components for Blood's native UI package. |
 | [🔧](https://conorbronsdon.github.io/awesome-blood/projects/jamesward/blood-html/) | [blood-html](https://github.com/jamesward/blood-html) | Reads and writes HTML, and checks templates when you compile. |
 | [🔧](https://conorbronsdon.github.io/awesome-blood/projects/dl-alexandre/bloom/) | [bloom](https://github.com/dl-alexandre/bloom) | Actor runtime modeled on the one under Erlang and Elixir. Not yet a replacement for it. |
 | [🕰️](https://conorbronsdon.github.io/awesome-blood/projects/Psycarlo/hematite/) | [hematite](https://github.com/Psycarlo/hematite) | Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental. |

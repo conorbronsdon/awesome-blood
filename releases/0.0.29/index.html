@@ -39,7 +39,7 @@ li { overflow-wrap: anywhere; }
 <main>
 <h1>What changed with Blood 0.0.29?</h1>
 <p>We tried the same commit of 65 projects that passed <code>blood check</code> on Blood 0.0.28. On 0.0.29, 30 pass as published, 19 pass after <code>blood pkg update</code>, and 16 don't pass.</p>
-<p class="soft">First tried on 31 December 2026, all on Linux. A result here says nothing about a project's quality. It may work well on the release it was written for.</p>
+<p class="soft">First tried on 31 December 2026, last changed on 1 January 2027, all on Linux. A result here says nothing about a project's quality. It may work well on the release it was written for.</p>
 <section class="card">
 <h2>Is your project here?</h2>
 <p>In your package's folder, try the update command first. It was enough for 19 of the 35 projects that don't pass as published:</p>
@@ -55,7 +55,7 @@ blood check --all-errors</pre>
 <ul>
 <li><a href="../../projects/afomera/fullbleed/">afomera/fullbleed</a>, at commit <a href="https://github.com/afomera/fullbleed/tree/6f2cf0b40ce8">6f2cf0b</a>. On 0.0.28 it needed <code>blood pkg update</code></li>
 <li><a href="../../projects/alex-hjkl/blood-mpv/">alex-hjkl/blood-mpv</a>, at commit <a href="https://github.com/alex-hjkl/blood-mpv/tree/60cc5d701e5b">60cc5d7</a></li>
-<li><a href="../../projects/anveld-dev/bandage/">anveld-dev/bandage</a>, at commit <a href="https://github.com/anveld-dev/bandage/tree/547d8f9ad833">547d8f9</a></li>
+<li><a href="../../projects/anveld-dev/bandage/">anveld-dev/bandage</a>, at commit <a href="https://github.com/anveld-dev/bandage/tree/547d8f9ad833">547d8f9</a>. Another commit passes: <a href="https://github.com/anveld-dev/bandage/tree/801ee441f4b6">801ee44</a></li>
 <li><a href="../../projects/atresnjo/vein/">atresnjo/vein</a>, at commit <a href="https://github.com/atresnjo/vein/tree/3fee6eb22f62">3fee6eb</a>. On 0.0.28 it needed <code>blood pkg update</code></li>
 <li><a href="../../projects/gensprite-org/systole/">gensprite-org/systole</a>, at commit <a href="https://github.com/gensprite-org/systole/tree/621523a81e51">621523a</a></li>
 <li><a href="../../projects/Heman10x-NGU/llama.blood/">Heman10x-NGU/llama.blood</a>, at commit <a href="https://github.com/Heman10x-NGU/llama.blood/tree/7accbc030a44">7accbc0</a></li>
@@ -97,24 +97,27 @@ blood check --all-errors</pre>
 </ul>
 </section>
 <section class="card">
-<h2>Fixed: 0</h2>
+<h2>Fixed: 3</h2>
 <p class="soft">These didn't pass on 0.0.28, or when we first tried 0.0.29. Another commit passes on 0.0.29.</p>
-<p>None so far.</p>
+<ul>
+<li><a href="../../projects/anveld-dev/bandage/">anveld-dev/bandage</a>, at commit <a href="https://github.com/anveld-dev/bandage/tree/801ee441f4b6">801ee44</a></li>
+<li><a href="../../projects/regueiroangel/arteria/">regueiroangel/arteria</a>, at commit <a href="https://github.com/regueiroangel/arteria/tree/4f8f821b0707">4f8f821</a></li>
+<li><a href="../../projects/rishabhx29/serumui/">rishabhx29/serumui</a>, at commit <a href="https://github.com/rishabhx29/serumui/tree/526260060494">5262600</a></li>
+</ul>
 </section>
 <section class="card">
 <h2>Not compared</h2>
 <p>We can't tell what the release did to these. The counts use the last answer we got:</p>
 <ul>
-<li>45 projects were at another commit by the time we tried 0.0.29. 21 pass, 11 pass after an update and 13 don't pass. 9 of those that don't pass did on 0.0.28, and either the release or the project's own changes could be why.</li>
+<li>46 projects were at another commit by the time we tried 0.0.29. 25 pass, 9 pass after an update and 12 don't pass. 8 of those that don't pass did on 0.0.28, and either the release or the project's own changes could be why.</li>
 <li>10 projects don't pass on either release, at the same commit.</li>
 <li>1 project had no result on 0.0.28 that we can compare, or joined this report after our first check of 0.0.29.</li>
-<li>3 projects haven't given an answer on 0.0.29 yet: 0 ran out of time, 0 couldn't be downloaded, and 3 had another problem.</li>
+<li>2 projects haven't given an answer on 0.0.29 yet: 0 ran out of time, 0 couldn't be downloaded, and 2 had another problem.</li>
 </ul>
 <p>No answer yet:</p>
 <ul>
-<li><a href="../../projects/anomalyco/switchblade/">anomalyco/switchblade</a>: <code>blood pkg update</code> failed or ran out of time, on 31 December 2026</li>
-<li><a href="../../projects/mkecasewire/bloodline-daw/">mkecasewire/bloodline-daw</a>: <code>blood pkg update</code> failed or ran out of time, on 31 December 2026</li>
-<li><a href="../../projects/tunnckoCoreHQ/hyper-blood/">tunnckoCoreHQ/hyper-blood</a>: <code>blood pkg update</code> failed or ran out of time, on 31 December 2026</li>
+<li><a href="../../projects/anomalyco/switchblade/">anomalyco/switchblade</a>: <code>blood pkg update</code> failed or ran out of time, on 1 January 2027</li>
+<li><a href="../../projects/mkecasewire/bloodline-daw/">mkecasewire/bloodline-daw</a>: <code>blood pkg update</code> failed or ran out of time, on 1 January 2027</li>
 </ul>
 </section>
 
