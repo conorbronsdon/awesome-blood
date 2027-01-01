@@ -106,7 +106,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .list p { grid-column: 2; }
 .list .stars { grid-column: 3; white-space: nowrap; align-self: start; }
 .list .mark, .list .stars { text-align: right; }
-.more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.6rem 3rem; padding-block: 4.5rem 5rem; }
+.more { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.6rem 2.2rem; padding-block: 4.5rem 5rem; }
 .more h2 { margin-bottom: .4rem; font-size: 1.5rem; font-stretch: 75%; }
 @media (max-width: 75rem) {
   .top { grid-template-columns: minmax(0, 1fr); }
@@ -451,6 +451,7 @@ def home(items, world, blood, day, report, answers):
 <div><h2><a href="{BLOB}CONTRIBUTING.md">Add your project</a></h2><p class="soft">Star the list and open a pull request with one line. If it passes the checks, it merges by itself.</p></div>
 <div><h2><a href="{BLOB}update-kit/README.md">Update your project</a></h2><p class="soft">Steps, common errors and fixes for when a Blood release breaks it.</p></div>
 <div><h2><a href="map/">The whale map</a></h2><p class="soft">Every project as a blood vessel, redrawn each Monday.</p></div>
+<div><h2><a href="how-to/">How-tos</a></h2><p class="soft">Short programs for common jobs in Blood, each one run before we posted it.</p></div>
 <div><h2><a href="stats/">Stats</a></h2><p class="soft">New projects, stars and growth.</p></div>
 <div><h2><a href="agents/">For coding agents</a></h2><p class="soft">The results as data, with what to run when a project doesn't pass.</p></div>
 </section>
