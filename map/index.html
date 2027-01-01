@@ -1751,9 +1751,8 @@ function filter() {
   const many = (n, one, more) => n.toLocaleString('en') + ' ' + (n === 1 ? one : more), said = [];
   if (topics.length) said.push(many(topics.length, 'category', 'categories'));
   if (found.length) said.push(many(found.length, 'match', 'matches'));
-  // At most 6 categories and 20 projects are shown.
-  const left = [topics.length > 6 && found.length ? '6' : '', found.length > 20 ? '20' : ''].filter(Boolean);
-  $('message').textContent = said.length ? said.join(', ') + '.' + (left.length ? ' Showing ' + left.join(' and ') + '.' : topics.length > 6 ? ' Showing 6.' : '') : 'No matches.';
+  const shown = [topics.length > 6 ? '6 categories' : '', found.length > 20 ? '20 projects' : ''].filter(Boolean).join(' and ');
+  $('message').textContent = said.length ? said.join(', ') + '.' + (shown && ' Showing ' + shown + '.') : 'No matches.';
 }
 $('search').addEventListener('input', () => { asked++; filter(); });
 $('search').addEventListener('focus', () => { if (whale) filled(); });
