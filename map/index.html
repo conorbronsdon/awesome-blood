@@ -45,6 +45,7 @@ button { cursor: pointer; }
 #results { list-style: none; margin: .35rem 0 0; padding: .25rem; max-height: min(19rem, 45vh); overflow-y: auto; }
 .pick { display: flex; justify-content: space-between; gap: 1rem; width: 100%; padding: .5rem .6rem; border: 0; border-radius: .45rem; background: none; text-align: left; overflow-wrap: anywhere; }
 .pick:hover, .pick:focus-visible { background: #efdcd2; }
+.pick small { color: var(--soft); white-space: nowrap; }
 .pick span:last-child { white-space: nowrap; color: var(--red); font-weight: 600; }
 #message { min-height: 1.3em; margin: .4rem .1rem 0; font-size: .9rem; color: var(--soft); }
 #message:not(:empty) { display: inline-block; padding: .2rem .5rem; border-radius: .4rem; background: #fbf7f0ee; }
@@ -75,6 +76,11 @@ button { cursor: pointer; }
 .sort .plain { padding: .35rem .7rem; font-size: .9rem; }
 .sort .plain[aria-pressed=true] { background: #14090b; border-color: #14090b; color: #fff; }
 .groups { flex-wrap: wrap; margin-bottom: .2rem; }
+.less { display: flex; flex-wrap: wrap; gap: .1rem 1rem; margin-bottom: .5rem; }
+.less[hidden] { display: none; }
+.less label { display: flex; align-items: center; gap: .4rem; min-height: 2rem; font-size: .9rem; }
+.less input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--red); }
+.less .count { color: var(--red); }
 .sort .count { margin-left: .15rem; color: var(--red); }
 .sort .plain[aria-pressed=true] .count { color: #ff9c9c; }
 #within { width: 100%; margin-bottom: .4rem; padding: .55rem .7rem; border: 1px solid #b9a79c; border-radius: .5rem; background: #fff; }
@@ -930,7 +936,9 @@ function startTime() {
   whale.puffed = 99;
   fresh = null;
   // The first days had few projects, so they go by faster.
-  quiet = [...projects].sort((a, b) => a.hours - b.hours)[Math.floor(projects.length * .02)].hours;
+  // Those at the start of the clock are older than Blood.
+  const later = projects.map(p => p.hours).filter(h => h > 0).sort((a, b) => a - b);
+  quiet = later.length ? later[Math.floor(later.length * .02)] : 0;
   $('time').hidden = false;
   document.body.classList.add('time');
   toTime(still ? snapshot : 0);
@@ -1275,8 +1283,10 @@ const link = (text, href, kind) => { const a = make('a', text, kind); a.href = h
 function option(p) {
   const li = make('li'), button = make('button', '', 'pick');
   button.type = 'button';
-  button.append(make('span', p.name), make('span', p.stars === null ? '' : '★ ' + p.stars.toLocaleString('en')));
-  button.addEventListener('click', () => { const other = p !== chosen; endTour(); choose(p); if (other && flight) splashing = p; $('detail').focus({ preventScroll: true }); });
+  const name = make('span', p.name);
+  if (p.share) name.append(make('small', ' ' + p.share + '% Blood'));
+  button.append(name, make('span', p.stars === null ? '' : '★ ' + p.stars.toLocaleString('en')));
+  button.addEventListener('click', () => { const other = p !== chosen; endTour(); choose(p); if (other && flight && !p.share) splashing = p; $('detail').focus({ preventScroll: true }); });
   const open = link('GitHub', 'https://github.com/' + p.name, 'git');
   open.setAttribute('aria-label', 'Open ' + p.name + ' on GitHub');
   li.append(button, open);
@@ -1327,6 +1337,19 @@ const sayings = () => said ||= get('about.txt?' + print).then(text => {
   const written = lines(text);
   return text.endsWith('\n') && written.shift() === String(print) && written.length === rows ? written : [];
 }).catch(() => { said = null; return []; });
+// Projects that are less than half Blood, from partly.txt. They aren't counted and have no vessel, so only the search, the lists and the address have them.
+// One that is on our list is on the whale too, and only gets a line on its card.
+let halves = null, partials = [];
+const LESS = [['Partly Blood', p => p.share >= 10], ['A little Blood', p => p.share < 10]], wanted = [false, false];
+const amountOf = p => LESS.find(([, has]) => has(p))[0];
+const partly = () => halves ||= get('partly.txt?' + print).then(text => {
+  const all = lines(text).map(row => row.split('\t')).filter(([region, hours, stars, name, share]) => VALID.test(name || '') && REGIONS[region] && hours >= 0 && stars >= 0 && share > 0)
+    .map(([region, hours, stars, name, share, about, group]) => ({ group, name, short: name.split('/')[1], region: Number(region), hours: Number(hours), stars: Number(stars), share: Number(share), about, index: -2 }));
+  const drawn = new Set(everything().map(p => p.name.toLowerCase()));
+  partials = all.filter(p => !drawn.has(p.name.toLowerCase()));
+  return all;
+}).catch(() => { setTimeout(() => { halves = null; }, 30000); return []; });
+const called = (all, name) => all.find(p => p.name.toLowerCase() === name.toLowerCase());
 function card(p) {
   const box = $('detail'), entry = curated.get(p.name.toLowerCase()), actions = make('div', '', 'actions');
   box.setAttribute('aria-label', 'Selected project');
@@ -1340,6 +1363,17 @@ function card(p) {
   }
   if (p.stars !== null) box.append(make('p', '★ ' + p.stars.toLocaleString('en') + ' stars', 'stars'));
   if (entry) box.append(make('p', entry.description), make('p', 'Our check: ' + (STATUS[entry.status] || 'Not checked.'), 'small'));
+  if (entry && !p.share) {
+    const words = make('p', '', 'small');
+    words.hidden = true;
+    box.append(words);
+    partly().then(all => { const same = called(all, p.name); if (same) { words.textContent = amountOf(same) + ': ' + same.share + '% of its code.'; words.hidden = false; } });
+  }
+  if (p.share) {
+    if (p.about) box.append(make('p', p.about, 'said'));
+    box.append(make('p', amountOf(p) + ': ' + p.share + '% of its code. The whale shows projects that are at least half Blood, so this one has no vessel.', 'small'));
+    box.append(make('p', REGIONS[p.region] + (p.hours > 0 ? ' · created ' + day(p.hours) : ' · created by 12 December 2026'), 'small'));
+  }
   if (!entry && !special(p)) {
     const words = make('p', '', 'said');
     words.hidden = true;
@@ -1438,6 +1472,7 @@ function clear() {
   rings([]);
 }
 function show(p, seconds) {
+  if (p.share) { showPartly(p); return; }
   const before = chosen;
   if (before === p) return;
   endTime();
@@ -1453,6 +1488,18 @@ function show(p, seconds) {
     fly({ at: p.at, end: p.end, yaw: facing(p), zoom: clamp(.85 / (p.size + .05), 3.2, 8.5) }, before && !special(before) && !special(p) && whale.view.zoom > 2 && !seconds ? before : null, seconds);
     wake();
   } else rings([p]);
+}
+// The card of a project without a vessel, beside the whole whale.
+function showPartly(p) {
+  endTour();
+  endTime();
+  clear();
+  person = { key: '', name: p.name, of: [] };
+  $('results').hidden = true;
+  $('search').value = '';
+  $('message').textContent = 'Showing ' + p.name + '.';
+  card(p);
+  if (whale) whole(); else rings([]);
 }
 function choose(p, seconds) { show(p, seconds); if (location.hash.slice(1) !== p.name) history.pushState(null, '', '#' + p.name); }
 function leave() {
@@ -1492,6 +1539,7 @@ function enter(i, all, group = '') {
   box.setAttribute('aria-label', 'Selected region');
   box.classList.toggle('long', !!all);
   if (all) {
+    const counted = mine;
     listed = lists[i] = lists[i] || unread();
     if (listed.group !== group) { listed.group = group; listed.top = 0; }
     const count = make('p', '', 'stars'), sort = make('div', '', 'sort'), within = make('input');
@@ -1502,7 +1550,27 @@ function enter(i, all, group = '') {
     within.placeholder = 'Filter this list';
     within.setAttribute('aria-label', 'Filter this list');
     within.value = listed.query;
+    // Those with less Blood, each behind its own box. What was ticked stays for the other lists.
+    const less = make('div', '', 'less'), ours = p => p.region === i;
+    less.setAttribute('role', 'group');
+    less.setAttribute('aria-label', 'Also show projects with less Blood');
+    less.hidden = true;
+    partly().then(() => {
+      LESS.forEach(([name, has], at) => {
+        const many = partials.filter(p => ours(p) && has(p)).length, line = make('label'), tick = make('input');
+        if (!many) return;
+        tick.type = 'checkbox';
+        tick.checked = wanted[at];
+        tick.addEventListener('change', () => { wanted[at] = tick.checked; fill(); });
+        line.append(tick, make('span', name), make('span', many.toLocaleString('en'), 'count'));
+        less.append(line);
+        less.hidden = false;
+      });
+      if (wanted.includes(true)) fill();
+    });
     const fill = () => {
+      const extra = partials.filter(p => ours(p) && LESS.some(([, has], at) => wanted[at] && has(p)));
+      const mine = extra.length ? [...counted, ...extra].sort((a, b) => b.stars - a.stars) : counted;
       const query = listed.query.trim().toLowerCase(), matches = mine.filter(p => p.name.toLowerCase().includes(query));
       const inside = (p, name) => !name || p.group === name, found = matches.filter(p => inside(p, listed.group));
       if (listed.newest) found.sort((a, b) => b.hours - a.hours);
@@ -1534,7 +1602,7 @@ function enter(i, all, group = '') {
     }));
     within.addEventListener('input', () => { listed.query = within.value; fill(); });
     fill();
-    box.replaceChildren(closer(), make('h2', REGIONS[i]), count, groups, sort, within, list);
+    box.replaceChildren(closer(), make('h2', REGIONS[i]), count, groups, sort, less, within, list);
   } else {
     const count = make('p', '', 'stars'), open = make('button', 'See all ' + total, 'link');
     open.type = 'button';
@@ -1621,7 +1689,9 @@ function arrive() {
   if (someone) { meet(someone); return; }
   clear();
   $('search').value = name;
-  $('message').textContent = (name.startsWith('@') ? 'This person has no projects in this snapshot.' : 'This project is not in this snapshot.') + ' The map covers the projects on our list, and public repositories at least half Blood created since 12 December 2026. It updates every Monday.';
+  $('message').textContent = (name.startsWith('@') ? 'This person has no projects in this snapshot.' : 'This project is not in this snapshot.') + ' The map covers the projects on our list, and the public repositories we find that are at least half Blood. It updates every Monday.';
+  const mine = asked;
+  partly().then(all => { const p = called(all, name); if (p && mine === asked) showPartly(p); });
 }
 function filter() {
   const typed = $('search').value.trim().toLowerCase(), at = typed.startsWith('@'), query = at ? typed.slice(1) : typed;
@@ -1631,7 +1701,8 @@ function filter() {
   const rank = p => { const s = p.short.toLowerCase(); return s === query ? 0 : s.startsWith(query) ? 1 : 2; };
   // People by their whole name, or as it's typed after an @.
   const people = peopleNamed(query).filter(someone => at || someone.key === query).slice(0, at ? 20 : 1);
-  const found = at ? [] : everything().filter(p => p.name.toLowerCase().includes(query)).sort((a, b) => rank(a) - rank(b) || b.stars - a.stars || a.name.localeCompare(b.name));
+  if (!halves) partly().then(all => { if (all.length && $('search').value.trim().toLowerCase() === typed) filter(); });
+  const found = at ? [] : [...everything(), ...partials].filter(p => p.name.toLowerCase().includes(query)).sort((a, b) => rank(a) - rank(b) || !!a.share - !!b.share || b.stars - a.stars || a.name.localeCompare(b.name));
   for (const someone of people) {
     const li = make('li'), button = make('button', '', 'pick');
     button.type = 'button';

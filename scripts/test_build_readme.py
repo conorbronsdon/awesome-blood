@@ -99,7 +99,7 @@ class Test(unittest.TestCase):
         most, partly = [r for r in rows if r[4] == "" or r[4] >= 50], [r for r in rows if r[4] != "" and r[4] < 50]
         (self.root / "map").mkdir(exist_ok=True)
         for name, text in (("projects.txt", "".join("\t".join(map(str, r[:4])) + "\n" for r in most)), ("about.txt", "0\n" + "".join(r[5] + "\n" for r in most)),
-                           ("partly.txt", "".join("\t".join(map(str, r)) + "\n" for r in partly)),
+                           ("partly.txt", "".join("\t".join(map(str, [*r, "Other"])) + "\n" for r in partly)),
                            ("hours.txt", "20000\n"), ("history.tsv", "date\tprojects\n" + "".join(f"{d}\t1\n" for d in days)),
                            ("details.tsv", "name\tfiles\tlines\tforks\tpushed\tnew_stars\tshare\n" + "".join(f"{repo}\t\t\t\t\t{n}\t\n" for repo, n in grew))):
             (self.root / "map" / name).write_text(text, encoding="utf-8")

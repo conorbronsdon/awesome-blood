@@ -29,6 +29,7 @@ CATALOG = {"entries": [
 
 
 def load(folder):
+    sys.path.insert(0, str(HERE))  # For find.py
     spec = importlib.util.spec_from_file_location("refresh_live", folder / "refresh.py")
     refresh = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(refresh)
@@ -40,7 +41,8 @@ class Refresh(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.dir = Path(folder.name)
-        shutil.copy(HERE / "refresh.py", self.dir)
+        for name in "refresh.py", "find.py":
+            shutil.copy(HERE / name, self.dir)
         (self.dir / "regions.tsv").write_text("repo\tregion\nA/Fixed\tLearning\n", encoding="utf-8")
         self.divide("Games\tBoard games\tchess, board game", "Games\tBlocks\tfalling block, *tris")
 
@@ -64,9 +66,11 @@ class Refresh(unittest.TestCase):
 
     def test_what_counts(self):
         result = self.run_it([repo("a/half", share=0.5), repo("a/less", share=0.49), repo("a/none", share=None), repo("Anomalyco/Blood"),
-                              repo("a/early", created="2026-12-11T23:59:59Z"), repo("a/later", created="2026-12-31T09:00:01Z"), repo("a/first", created="2026-12-12T00:00:00Z")])
+                              repo("a/early", created="2020-02-01T23:59:59Z"), repo("a/later", created="2026-12-31T09:00:01Z"), repo("a/first", created="2026-12-12T00:00:00Z")])
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual([(r[1], r[3]) for r in self.rows()], [("0", "a/first"), ("19200", "a/half")])
+        # An older project is there from the start, but isn't new
+        self.assertEqual([(r[1], r[3]) for r in self.rows()], [("0", "a/early"), ("0", "a/first"), ("19200", "a/half")])
+        self.assertIn("Projects created in the last 7 days: 0.", (self.dir / "TRACKER.md").read_text(encoding="utf-8"))
         self.assertEqual((self.dir / "hours.txt").read_text(), "46500\n")
 
     def test_regions(self):
@@ -82,7 +86,7 @@ class Refresh(unittest.TestCase):
         """The map's rows by name, with these projects on our list and these answers from GitHub."""
         folder = self.dir / "map"
         folder.mkdir()
-        for name in "refresh.py", "regions.tsv", "subcategories.tsv":
+        for name in "refresh.py", "find.py", "regions.tsv", "subcategories.tsv":
             shutil.copy(self.dir / name, folder)
         (self.dir / "projects.tsv").write_text("section\trepo\tdescription\n" + "".join(f"{s}\t{r}\tx\n" for s, r in listed), encoding="utf-8")
         answers = {name: {"private": False, "full_name": name, "stargazers_count": 3, "created_at": "2026-12-30T00:00:00Z", **more} for name, more in github.items()}
@@ -133,9 +137,12 @@ class Refresh(unittest.TestCase):
         spec.loader.exec_module(refresh)
         full = {**repo("a/chess", stars=9), "files": 3, "lines": 120, "forks": 2, "pushedAt": "2026-12-30T10:00:00Z"}
         odd = {**repo("a/odd"), "files": True, "lines": -1, "forks": "2\t", "pushedAt": "2026-12-30\t<b>"}
-        rows = [{"name": "a/chess", "stars": 9}, {"name": "a/odd", "stars": 1}, {"name": "a/unseen", "stars": 3}]
-        self.assertEqual(refresh.details(rows, [full, odd, None], {"a/chess": (7, 4)}).splitlines(), [
-            "name\tfiles\tlines\tforks\tpushed\tnew_stars", "a/chess\t3\t120\t2\t2026-12-30\t5", "a/odd\t\t\t\t2026-12-30\t", "a/unseen\t\t\t\t\t"])
+        # A billion lines are a joke, and five million are a copy of the compiler
+        joke, copy = {**repo("a/joke"), "files": 1002, "lines": 10**9}, {**repo("a/copy"), "files": 7187, "lines": 5012966}
+        rows = [{"name": "a/chess", "stars": 9, "share": 0.999}, {"name": "a/odd", "stars": 1, "share": 0.07}, {"name": "a/unseen", "stars": 3, "share": 0}, {"name": "a/joke", "stars": 1, "share": 1.0}, {"name": "a/copy", "stars": 1, "share": 1}]
+        self.assertEqual(refresh.details(rows, [full, odd, None, joke, copy], {"a/chess": (7, 4)}).splitlines(), [
+            "name\tfiles\tlines\tforks\tpushed\tnew_stars\tshare", "a/chess\t3\t120\t2\t2026-12-30\t5\t99", "a/odd\t\t\t\t2026-12-30\t\t7", "a/unseen\t\t\t\t\t\t",
+            "a/joke\t1002\t\t\t\t\t100", "a/copy\t7187\t5012966\t\t\t\t100"])
 
     def test_unsafe_names_and_text_stay_out(self):
         bad = ["a/b](http://x)", "a/b\tc", "a/b\n# c", "a|b/c", "a/<b>", "no-slash"]
@@ -148,13 +155,70 @@ class Refresh(unittest.TestCase):
         self.run_it([repo("a/chess", 25), repo("a/json", 8), repo("a/tetris", 3, created="2027-01-03T00:00:00Z")], "2027-01-04T09:00:00Z")
         page = (self.dir / "TRACKER.md").read_text(encoding="utf-8")
         self.assertIn("**3 projects on 4 January 2027.**", page)
-        self.assertIn("| Games | 2 | +1 |", page)
-        self.assertIn("| Libraries | 1 | +0 |", page)
-        self.assertIn("| Region | Projects | Change since 2026-12-31 |", page)
-        self.assertIn("| Learning | 0 | +0 |", page)
+        self.assertIn("| Region | Projects | Created since 2026-12-31 | Older, found since 2026-12-31 |", page)
+        self.assertIn("| Games | 2 | 1 | 0 |", page)
+        self.assertIn("| Libraries | 1 | 0 | 0 |", page)
+        self.assertIn("| Learning | 0 | 0 | 0 |", page)
         self.assertIn("## Most new stars since 2026-12-31\n\n| Project | Region | New stars |\n| --- | --- | ---: |\n| [chess](https://github.com/a/chess) | Games | +20 |\n\n", page)
         self.assertIn("Projects created in the last 7 days: 1.", page)
+        self.assertNotIn("GitHub didn't answer", page)
         self.assertEqual(len((self.dir / "history.tsv").read_text(encoding="utf-8").splitlines()), 3)
+
+    def history(self):
+        head, *rows = [line.split("\t") for line in (self.dir / "history.tsv").read_text(encoding="utf-8").splitlines()]
+        return [dict(zip(head, row, strict=True)) for row in rows]
+
+    def keep(self, *projects):
+        """Write found.tsv as the search would."""
+        fields = {"commit": "a" * 40, "share": 1.0, "stars": 2, "forks": 0, "created": "2026-12-20T00:00:00Z", "pushed": "2026-12-30T00:00:00Z", "description": ""}
+        lines = ["repo\t" + "\t".join(fields), *("\t".join(map(str, [name, *{**fields, **more}.values()])) for name, more in projects)]
+        (self.dir / "found.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    def test_found_is_not_created(self):
+        """A project that a wider search finds is on the map, but it isn't growth."""
+        self.run_it([repo("a/chess")])
+        self.keep(("b/older", {"created": "2026-12-25T00:00:00Z"}), ("b/ancient", {"created": "2019-01-01T00:00:00Z"}), ("b/new", {"created": "2027-01-02T00:00:00Z"}))
+        result = self.run_it([repo("a/chess"), repo("a/tetris", created="2027-01-03T00:00:00Z"), repo("a/json", created="2026-12-31T08:00:00Z")], "2027-01-04T09:00:00Z")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        first, second = self.history()
+        self.assertEqual([first[k] for k in ("projects", "hours", "created", "found", "partly")], ["1", "46500", "", "", "0"])
+        self.assertEqual([second[k] for k in ("projects", "hours", "created", "found", "partly")], ["6", "56100", "2", "3", "0"])
+        page = (self.dir / "TRACKER.md").read_text(encoding="utf-8")
+        self.assertIn("2 of them were created since 2026-12-31. We also found 3 older ones", page)
+        self.assertIn("Projects created in the last 7 days: 3.", page)
+
+    def test_a_history_without_the_new_columns(self):
+        refresh = load(self.dir)
+        (self.dir / "history.tsv").write_text("\t".join(["date", "projects", *refresh.REGIONS]) + "\n2026-12-31\t1" + "\t0" * 9 + "\n", encoding="utf-8")
+        (self.dir / "projects.txt").write_text("7\t0\t1\ta/chess\n", encoding="utf-8")
+        (self.dir / "hours.txt").write_text("46532\n", encoding="utf-8")
+        result = self.run_it([repo("a/chess")], "2027-01-04T09:00:00Z")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        first, second = self.history()
+        self.assertEqual((first["hours"], first["created"], first["found"]), ("46532", "", ""))
+        self.assertEqual((second["created"], second["found"]), ("0", "0"))
+
+    def test_partly_blood(self):
+        """Less than half Blood: in a file of their own, and not in the count."""
+        self.keep(("b/third", {"share": 0.333, "stars": 50, "description": "a chess <b>game</b>"}), ("b/known", {"share": 1.0}), ("b/unusable", {"share": ""}))
+        result = self.run_it([repo("a/chess"), repo("a/half", share=0.5), repo("a/almost", share=0.499, created="2020-01-01T00:00:00Z"), repo("a/tenth", share=0.1, description="two\tlines\n"),
+                              repo("a/less", share=0.0999), {**repo("a/speck", share=0), "bloodBytes": 7}, {**repo("a/zero", share=0), "bloodBytes": 0}, repo("B/Known", share=0.2), repo("a/later", share=0.2, created="2027-01-01T00:00:00Z")])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual({r[3] for r in self.rows()}, {"a/chess", "a/half"})
+        rows = [line.split("\t") for line in (self.dir / "partly.txt").read_text(encoding="utf-8").splitlines()]
+        # Blood Watch's share counts if both have one
+        self.assertEqual([r[1:] for r in rows], [["0", "1", "a/almost", "49", "", "Other"], ["19200", "1", "B/Known", "20", "", "Other"], ["19200", "1", "a/less", "9.9", "", "Other"], ["19200", "1", "a/speck", "0.1", "", "Other"],
+                                                   ["19200", "1", "a/tenth", "10", "two lines", "Other"], ["19200", "50", "b/third", "33", "a chess <b>game</b>", rows[5][6]]])
+        last = self.history()[0]
+        self.assertEqual((rows[5][0], last["projects"], last["partly"], last["little"]), ("7", "2", "4", "2"))
+        self.assertIn("Another 4 projects that are 10% to 50% Blood, and 2 with less, aren't counted", (self.dir / "TRACKER.md").read_text(encoding="utf-8"))
+
+    def test_a_partly_blood_project_on_our_list_is_counted_once(self):
+        rows = self.ours([("Learning", "a/little")], {"a/little": {}}, [repo("a/chess"), repo("a/little", share=0.3)])
+        self.assertEqual(set(rows), {"a/chess", "a/little"})
+        folder = self.dir / "map"
+        self.assertIn("\ta/little\t30\t", (folder / "partly.txt").read_text(encoding="utf-8"))
+        self.assertTrue((folder / "history.tsv").read_text(encoding="utf-8").endswith("\t0\t0\n"))
 
     def test_a_renamed_letter_case_is_the_same_project(self):
         self.run_it([repo("a/New", 5, description="a chess game")])
@@ -297,7 +361,8 @@ class Refresh(unittest.TestCase):
         limit = captured + datetime.timedelta(days=3)
 
         def run_at(now):
-            with mock.patch.object(refresh, "download", side_effect=lambda url: watch if url == refresh.WATCH else CATALOG), \
+            with mock.patch.object(refresh, "download", side_effect=lambda url, data=None: watch if url == refresh.WATCH else CATALOG), \
+                 mock.patch.object(refresh.find, "find", side_effect=lambda send, kept, known, now: (kept, 3)), \
                  mock.patch.object(refresh, "clock", return_value=now), mock.patch.object(sys, "argv", ["refresh.py"]), \
                  contextlib.redirect_stdout(io.StringIO()):
                 refresh.main()
@@ -310,6 +375,8 @@ class Refresh(unittest.TestCase):
         self.assertFalse((self.dir / "history.tsv").exists())
         run_at(limit)
         self.assertEqual([r[3] for r in self.rows()], ["a/chess"])
+        # The search above left questions open, and the page says so
+        self.assertIn("GitHub didn't answer all of our questions", (self.dir / "TRACKER.md").read_text(encoding="utf-8"))
 
     def test_refuses_a_bad_download_a_second_run_and_older_data(self):
         self.run_it([repo(f"a/p{i}") for i in range(10)])
