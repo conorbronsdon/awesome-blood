@@ -149,13 +149,74 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
   .more { grid-template-columns: minmax(0, 1fr); }
 }"""
 
+# The search of the home page. It knows nothing about the page, so test_search.py can run it by itself.
+SEARCH_SCRIPT = r"""// Words that say nothing about a project, and names for the same thing.
+const SMALL = new Set('a an and are as at be by can do does for from how i if in is it its my of on or so that the their this to use using want what when which who why with without written blood'.split(' '));
+const ALIKE = ['cad|computer aided design|parametric modeling|parametric modelling|mechanical design', 'pcb|circuit board|printed circuit', 'speech to text|stt|speech recognition|transcription|transcribe|dictation',
+  'text to speech|tts|speech synthesis', 'screen recorder|screen recording|screencast', 'llm|large language model|language model', 'cli|command line', 'tui|terminal ui|terminal user interface|terminal interface',
+  'gui|graphical user interface|graphical interface', 'db|database', 'kubernetes|k8s', 'auth|authentication|login|sign in', 'spreadsheet|excel|xlsx', 'todo|to do list|task list|task manager', 'wasm|webassembly',
+  'rss|feed reader', 'image editor|photo editor|image editing|photo editing', 'video editor|video editing', 'music player|audio player', 'synth|synthesizer|synthesiser', 'ocr|text recognition', 'http server|web server',
+  'lsp|language server', 'ide|code editor', 'regex|regular expression', 'ml|machine learning', 'os|operating system', 'vector database|vector db|vector store', 'notes app|note taking', 'ebook|e book|epub',
+  'app launcher|application launcher', 'color|colour', 'visualizer|visualiser'].map(names => names.split('|'));
+const escaped = text => text.replace(/[\\^$.*+?()[\]{}|\/]/g, '\\$&');
+// What the singular and the plural of a word both begin with, and the endings they can have.
+const ending = word => /^(?:news|https|series|redis|canvas)$/.test(word) || word.length < 4 ? [word, '(?:s|es)?'] : /(?:ies|y)$/.test(word) ? [word.replace(/(?:ies|y)$/, ''), '(?:y|ies?|ys)']
+  : /(?:x|ch|sh|ss|z)es$/.test(word) ? [word.slice(0, -2), '(?:s|es)?'] : /[^su]s$/.test(word) ? [word.slice(0, -1), '(?:s|es)?'] : [word, '(?:s|es)?'];
+// Names as whole words, in the singular or the plural, with a space or a hyphen between their words.
+const whole = names => new RegExp('(?:^|[^\\p{L}\\p{N}])(?:' + names.map(name => {
+  const words = name.split(' '), [stem, end] = ending(words.pop());
+  return [...words, stem].map(escaped).join('[\\s-]+') + end;
+}).join('|') + ')(?![\\p{L}\\p{N}])', 'u');
+// A project without any of these beginnings can't match, and looking for them is quick.
+const hints = names => [...new Set(names.map(name => { const words = name.split(' '); return words.length > 1 ? words[0] : ending(name)[0]; }))];
+const PHRASES = ALIKE.flatMap(names => names.map(name => ({ name, names, find: whole([name]) }))).sort((a, b) => b.name.length - a.name.length);
+function terms(text) {
+  const found = [];
+  let left = text.toLowerCase();
+  for (const { names, find } of PHRASES) {
+    const at = left.match(find);
+    if (!at) continue;
+    const parts = at[0].split(/\s+/).map(trim).filter(Boolean);
+    found.push({ parts, exact: find, alike: whole(names), hints: hints([...names, ...parts]) });
+    left = left.slice(0, at.index) + ' ' + left.slice(at.index + at[0].length);
+  }
+  const words = [...new Set(left.split(/\s+/).map(trim).filter(Boolean))], telling = words.filter(word => !SMALL.has(word));
+  for (const word of telling.length || found.length ? telling : words) found.push({ parts: [word], exact: whole([word]), hints: hints([word]) });
+  return found.slice(0, 12); // Someone can paste a whole error message
+}
+const trim = word => word.replace(/^["'(\[{,;:?!]+|["')\]},;:?!.]+$/g, '');
+// 0 for the words themselves, 1 for another name of the same thing, 2 for a part of a longer word, and nothing if it isn't there.
+const rank = (term, words) => !term.hints.some(hint => words.includes(hint)) ? undefined : term.exact.test(words) ? 0 : term.alike?.test(words) ? 1 : term.parts.every(part => words.includes(part)) ? 2 : undefined;
+// The best matches first, in the order they came. If nothing has all the words, and `near` is set, those with the most telling ones, and at least two.
+function search(projects, text, near) {
+  const wanted = terms(text);
+  if (!wanted.length) return { hits: projects, close: false };
+  const levels = [[], [], []];
+  for (const p of projects) {
+    let worst = 0;
+    for (const term of wanted) {
+      worst = Math.max(worst, rank(term, p.words) ?? 3);
+      if (worst === 3) break;
+    }
+    if (worst < 3) levels[worst].push(p);
+  }
+  const all = levels.flat();
+  if (all.length || !near || wanted.length < 3) return { hits: all, close: false };
+  const ranked = projects.map(p => ({ p, ranks: wanted.map(term => rank(term, p.words)) }));
+  // A word that few projects have tells more. Parts of longer words don't count here.
+  const weights = wanted.map((_, i) => { const n = ranked.filter(r => r.ranks[i] < 2).length; return n ? Math.log(1 + projects.length / n) : 0; });
+  const scored = ranked.filter(r => r.ranks.filter(one => one < 2).length > 1).map(r => ({ p: r.p, score: r.ranks.reduce((sum, one, i) => sum + (one < 2 ? weights[i] : 0), 0) })).sort((a, b) => b.score - a.score);
+  return { hits: scored.filter(r => r.score >= scored[0].score * .6).slice(0, 24).map(r => r.p), close: scored.length > 0 };
+}
+"""
+
 # The tubes and their names are in the page already. This adds the rest of the map, filters all of it, and shows a tube's details.
 HOME_SCRIPT = """const $ = id => document.getElementById(id), list = $('list'), tubes = [...document.querySelectorAll('.rack .t')], keys = [...document.querySelectorAll('.key button')];
 const FEW = 12, MORE = 48, number = n => Number(n).toLocaleString('en-US'), count = (n, one) => `${number(n)} ${one}${n === 1 ? '' : 's'}`;
 const make = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
 const amount = share => share === '' || share >= 50 ? 'most' : share >= 10 ? 'part' : 'little';
 const regions = [...$('kind').options].slice(1).map(option => option.value), boxes = [...document.querySelectorAll('[name=share]')];
-let limit = FEW, result = '', chosen = null, loaded = false;
+let limit = FEW, result = '', chosen = null, loaded = false, described = false;
 const projects = [...list.children].map((item, i) => {
   const link = item.querySelector('a'), p = { ...item.dataset, item, link, tube: tubes.find(t => t.dataset.n === String(i)) };
   p.words = `${p.repo} ${item.querySelector('p').textContent}`.toLowerCase();
@@ -207,8 +268,9 @@ function line(p) {
 }
 // `keep` leaves the chosen project in place, for changes that the reader didn't ask for.
 function show(keep) {
-  const words = $('q').value.toLowerCase().split(/\\s+/).filter(Boolean), kind = $('kind').value, shares = new Set(boxes.filter(box => box.checked).map(box => box.value));
-  const near = projects.filter(p => (!boxes.length || shares.has(amount(p.share)) || (p.listed && shares.has('most'))) && (!$('listed').checked || p.listed) && (!$('new').checked || p.new) && (!kind || p.kind === kind) && words.every(word => p.words.includes(word)));
+  const text = $('q').value, kind = $('kind').value, shares = new Set(boxes.filter(box => box.checked).map(box => box.value));
+  const open = projects.filter(p => (!boxes.length || shares.has(amount(p.share)) || (p.listed && shares.has('most'))) && (!$('listed').checked || p.listed) && (!$('new').checked || p.new) && (!kind || p.kind === kind));
+  const { hits: near, close } = search(open, text, described);
   const hits = result ? near.filter(p => p.result === result) : near, found = new Set(hits);
   for (const key of keys) {
     key.setAttribute('aria-pressed', String(key.value === result));
@@ -216,14 +278,14 @@ function show(keep) {
   }
   for (const tube of tubes) { const off = !found.has(tube.project); tube.inert = off; tube.classList.toggle('off', off); }
   for (const group of document.querySelectorAll('.rack section')) group.classList.toggle('none', !group.querySelector('.t:not(.off)'));
-  document.body.classList.toggle('searching', words.length > 0);
+  document.body.classList.toggle('searching', near !== open);
   // Only what changed is moved, so a link in the list keeps its focus.
   const next = hits.slice(0, limit).map(line);
   let same = 0;
   while (next[same] && list.children[same] === next[same]) same++;
   while (list.children.length > same) list.lastElementChild.remove();
   list.append(...next.slice(same));
-  $('count').textContent = !hits.length ? 'Nothing matches' : hits.length === projects.length ? '' : count(hits.length, 'project');
+  $('count').textContent = !hits.length ? 'Nothing matches' : close ? `Nothing has all of that. ${hits.length === 1 ? '1 project comes' : hits.length + ' projects come'} close` : hits.length === projects.length ? '' : count(hits.length, 'project');
   $('more').hidden = next.length === hits.length;
   const first = hits.find(p => p.tube);
   $('slip').hidden = !first;
@@ -231,7 +293,8 @@ function show(keep) {
   if (first) { chosen = null; stop(first.tube); pick(first, false); }
 }
 const again = () => { limit = FEW; show(); };
-$('q').addEventListener('input', () => { about(); again(); });
+let typed;
+$('q').addEventListener('input', () => { about(); clearTimeout(typed); typed = setTimeout(again, 100); });
 for (const box of [$('kind'), $('listed'), $('new'), ...boxes]) box.addEventListener('change', again);
 for (const key of keys) key.addEventListener('click', () => { result = result === key.value ? '' : key.value; again(); });
 $('more').addEventListener('click', () => { const next = list.children.length; limit += MORE; show(true); list.children[next]?.querySelector('a').focus(); });
@@ -256,13 +319,11 @@ function about() {
   if (asked) return;
   asked = true;
   Promise.all([rest, get('about.txt')]).then(([count, lines]) => {
-    if (lines.length !== count + 1) return;
-    for (const p of projects) if (p.n !== undefined) {
+    if (lines.length === count + 1) for (const p of projects) if (p.n !== undefined) {
       p.about = lines[p.n + 1]; p.words += ' ' + p.about.toLowerCase();
       if (p.item) p.item.querySelector('p').textContent = p.about;
     }
-    show(true);
-  }).catch(() => {});
+  }).catch(() => {}).then(() => { described = true; show(true); });
 }
 $('q').addEventListener('focus', about);
 if ($('q').value) about(); // The browser can put back what was typed before.
@@ -495,7 +556,7 @@ def pages(root, items, state, info, day, report, page, prose, answers, site):
     about = f"Search {world['total'] or len(world['rows']):,} projects written in the Blood programming language, and see which ones pass blood check on Blood {blood}, the newest release we've tried."
     body = home(items, world, blood, day, report, answers)
     return {
-        root / "index.html": page("", f"Awesome Blood: {world['total'] or len(world['rows']):,} Blood projects, and which pass on {blood}", about, body, HOME_SCRIPT, style=HOME_STYLE),
+        root / "index.html": page("", f"Awesome Blood: {world['total'] or len(world['rows']):,} Blood projects, and which pass on {blood}", about, body, SEARCH_SCRIPT + HOME_SCRIPT, style=HOME_STYLE),
         root / "agents/index.html": page("agents/", "Blood project results for coding agents", f"Which Blood projects pass blood check on {blood}, as JSON and plain text, with the commit we tried and what to run next.",
                                          agents(items, state, blood, day, guide, site, answers)),
         root / "agents/projects.json": data(items, state, blood, info["date"], guide, site),
