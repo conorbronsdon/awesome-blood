@@ -121,7 +121,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
   .slip button { display: block; position: absolute; top: .8rem; right: 1rem; width: 2.75rem; padding: 0; border-color: #240d12; background: none; }
 }
 @media (max-width: 44rem) {
-  main > .hero { min-height: max(41rem, min(100svh, 54rem)); padding-top: 5rem; }
+  main > .hero { min-height: max(41rem, min(100svh, 54rem)); padding-top: 7.2rem; }
   .top { gap: 1rem; }
   .top p { margin-bottom: .8rem; font-size: 1rem; }
   #q { height: 3.4rem; padding-inline: 1rem; font-size: 1rem; }

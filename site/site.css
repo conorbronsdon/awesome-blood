@@ -28,6 +28,9 @@ nav a { padding-block: .6rem; color: var(--ink); text-decoration: none; }
 nav a:hover, nav [aria-current] { text-decoration: underline 3px var(--hot); text-underline-offset: .35em; }
 nav .home { display: flex; align-items: center; gap: .5rem; margin-right: auto; font-weight: 850; font-stretch: 75%; font-size: 1.3rem; text-decoration: none; }
 nav .home::before { content: ""; width: 1.5rem; height: 1.5rem; background: url(../map/icon.svg) center / contain; }
+nav .star { display: flex; align-items: center; gap: .45rem; padding: .45rem .8rem; border-radius: .5rem; background: var(--ink); color: var(--deep); }
+nav .star:hover { background: var(--hot); text-decoration: none; }
+nav .star svg { width: 1.2em; height: 1.2em; fill: currentColor; }
 
 .links { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
 main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
@@ -61,9 +64,12 @@ li::marker { color: var(--hot); }
 .t.small i { border-radius: 0 0 .6rem .6rem; }
 
 @media (max-width: 44rem) {
-  nav { flex-wrap: nowrap; gap: 0; justify-content: space-between; font-size: .95rem; }
-  nav .home { margin: 0; font-size: 0; gap: 0; }
+  /* The name and the button, then the links on a row of their own. */
+  nav { gap: 0; justify-content: space-between; padding-block: .6rem; font-size: .95rem; }
+  nav::before { content: ""; flex-basis: 100%; }
+  nav .home { order: -2; }
+  nav .star { order: -1; }
   .card { padding: 1.1rem 1.1rem 1.2rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
-@media (max-width: 21.5rem) { nav { font-size: .8rem; } nav .home::before { width: 1.2rem; height: 1.2rem; } }
+@media (max-width: 21.5rem) { nav { font-size: .8rem; } }
