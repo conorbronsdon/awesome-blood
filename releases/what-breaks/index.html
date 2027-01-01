@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>What breaks Blood code on 0.0.30?</title>
+<meta name="description" content="The most common errors in Blood projects that don&#x27;t pass on 0.0.30, how many have each one, and how to fix them.">
+<link rel="canonical" href="https://conorbronsdon.github.io/awesome-blood/releases/what-breaks/">
+<meta property="og:title" content="What breaks Blood code on 0.0.30?">
+<meta property="og:description" content="The most common errors in Blood projects that don&#x27;t pass on 0.0.30, how many have each one, and how to fix them.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://conorbronsdon.github.io/awesome-blood/releases/what-breaks/">
+<meta property="og:image" content="https://conorbronsdon.github.io/awesome-blood/art/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../map/icon.svg">
+<meta name="theme-color" content="#261016">
+<link rel="preload" href="../../site/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../site/site.css">
+</head>
+<body>
+<nav aria-label="Site"><a class="home" href="../../" aria-label="Awesome Blood, home">Awesome Blood</a><a href="../../projects/">Results</a><a href="../../map/">Map</a><a href="../../stats/">Stats</a><a href="../../agents/">Agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>
+<main>
+<h1>What breaks Blood code on 0.0.30?</h1>
+<p>We read the compiler's errors from 176 projects that don't pass on Blood 0.0.30 on Linux. They include popular projects that aren't on our list. 128 had at least one of the errors on this page, and 48 had none of them.</p>
+<p class="soft">A project can have more than one of them. We only keep the start of each message, so the counts can be low. Blood may not be the reason every time, and a result here says nothing about a project's quality.</p>
+<section class="card">
+<h2>Try this first</h2>
+<p>In your package's folder, run this. For some projects it's enough:</p>
+<pre>export BLOOD_TOOLCHAIN=local
+blood pkg update
+blood check --all-errors</pre>
+</section>
+<section class="card" id="grant-source">
+<h2>A Grant doesn&#x27;t say where its package comes from</h2>
+<p><strong>53 projects</strong>, since Blood 0.0.27. The error says <code>Grant needs a field &#x27;source&#x27;</code>.</p>
+<p>Each <code>Grant</code> in <code>package.blood</code> or <code>workspace.blood</code> must say where its package comes from. For Blood's own packages that's <code>.Blood</code>. Blood 0.0.26 refuses <code>source</code>, so change your project's Blood version in the same commit.</p>
+<pre>-Grant { via: [&quot;http&quot;, &quot;schedule&quot;], caps: [.Clock] }
++Grant { source: .Blood, via: [&quot;http&quot;, &quot;schedule&quot;], caps: [.Clock] }</pre>
+<p><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/0.0.28.md#a-grant-needs-a-source">How to fix it</a></p>
+</section>
+<section class="card" id="std-os-libc">
+<h2>A call needs permission to use std.os.Libc</h2>
+<p><strong>34 projects</strong>, since Blood 0.0.29. The error says <code>this call needs `std.os.Libc`</code>.</p>
+<p>Most often it's a call to <code>std.os.from_raw</code>, which now needs <code>std.os.Libc</code>. In a layer, add it to the layer's <code>needs</code>, as below. In an ordinary function, every caller up to <code>main</code> has to state the need too. Wrapping the call in <code>provide { std.os.Libc }</code> gives the same error.</p>
+<pre>-pub layer Files(...): std.sys.Fs needs { std.sys.Fs, std.sys.Clock } {
++pub layer Files(...): std.sys.Fs needs { std.sys.Fs, std.sys.Clock, std.os.Libc } {</pre>
+<p><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/0.0.29.md#using-a-raw-file-number">How to fix it</a></p>
+</section>
+<section class="card" id="unbound-name">
+<h2>Blood doesn&#x27;t know a name</h2>
+<p><strong>27 projects</strong>. The error says <code>rejected unbound_name</code>.</p>
+<p>Often a release moved, renamed or removed it, and the error usually gives the new name. It can also be a spelling mistake.</p>
+<p><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/0.0.28.md#a-name-moved-or-was-removed">How to fix it</a></p>
+</section>
+<section class="card" id="undeclared-dep">
+<h2>A package isn&#x27;t listed</h2>
+<p><strong>8 projects</strong>, since Blood 0.0.26. The error says <code>rejected undeclared_dep</code>.</p>
+<p>A package you use isn't listed in your <code>package.blood</code>.</p>
+<p><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/0.0.28.md#a-package-you-use-isnt-listed">How to fix it</a></p>
+</section>
+<section class="card" id="view-escapes">
+<h2>A view outlives what it looks at</h2>
+<p><strong>8 projects</strong>. The error says <code>rejected view_escapes</code>.</p>
+<p>A function returns or keeps a view of something that's gone when it ends. The guide covers one case, a view of a local <code>buf</code>. For any other, follow the hint in the error.</p>
+<p><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/0.0.30.md#a-view-of-a-local-buf">How to fix it</a></p>
+</section>
+</main>
+</body>
+</html>

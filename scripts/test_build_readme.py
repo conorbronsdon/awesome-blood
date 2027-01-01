@@ -29,7 +29,7 @@ class Test(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
         (self.root / "scripts").mkdir()
-        for script in (SCRIPT, SCRIPT.with_name("release_report.py"), SCRIPT.with_name("site_pages.py"), SCRIPT.with_name("everything.py"), SCRIPT.with_name("popular.py")):
+        for script in (SCRIPT, SCRIPT.with_name("breaks.py"), SCRIPT.with_name("release_report.py"), SCRIPT.with_name("site_pages.py"), SCRIPT.with_name("everything.py"), SCRIPT.with_name("popular.py")):
             shutil.copy(script, self.root / "scripts")
         (self.root / "README.md").write_text("<!-- checked:start -->\n<!-- checked:end -->\n<!-- projects:start -->\n<!-- projects:end -->\n")
 
@@ -116,6 +116,24 @@ class Test(unittest.TestCase):
 
     MAP = [(0, 100, 900, "m/good", 90, "Good."), (1, 19000, 50, "m/bad", "", "Bad."), (2, 100, 5, "M/Both", 80, "From the map."), (3, 100, 4, "m/few", 100, "Few."),
            (4, 19000, 800, "m/part", 12, "Part."), (5, 100, 9000, "m/little", 9.9, "Little."), (6, 100, 7, "m/fork", 90, "Fork."), (7, 100, 6, "m/new", 90, "New.")]
+
+    def test_the_page_about_errors_is_linked_only_when_it_exists(self):
+        page = self.root / "releases/what-breaks/index.html"
+        row = ("S", "a/b", ".", "pass", "a" * 12, "One.")
+        (self.root / "errors").mkdir(exist_ok=True)
+        saved = self.root / "errors/0.0.29.json"
+        saved.write_text(json.dumps({"blood": "0.0.29", "projects": [{"repo": "x/y", "commit": "b" * 12, "message": "[load] rejected unbound_name: z"}]}), encoding="utf-8")
+        self.assertEqual(0, self.build(row).returncode)
+        self.assertTrue(page.exists())
+        for name in ("projects/index.html", "sitemap.xml"):
+            self.assertIn("releases/what-breaks/", (self.root / name).read_text(encoding="utf-8"))
+        saved.write_text("{", encoding="utf-8")
+        done = self.build(row)
+        self.assertEqual(0, done.returncode)
+        self.assertIn("Left out the page about errors", done.stderr)
+        self.assertFalse(page.exists())
+        for name in ("projects/index.html", "sitemap.xml"):
+            self.assertNotIn("releases/what-breaks/", (self.root / name).read_text(encoding="utf-8"))
 
     def test_the_home_page_has_popular_projects_and_our_list(self):
         self.map(*self.MAP)
