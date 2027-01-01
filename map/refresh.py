@@ -345,7 +345,7 @@ def tracker(rows, day, old, before, partly, little, missed=0):
     since = f" since {before[0]}" if before else ""
     born, met = (collections.Counter(r["region"] for r in rows if r["news"] == kind) for kind in ("created", "found"))
     out = [f"# Blood ecosystem tracker\n\n**{len(rows):,} projects on {day.day} {day:%B %Y}.** ",
-           "Updated every Monday from public data. The [stats page](https://conorbronsdon.github.io/awesome-blood/stats/) has charts and every project.\n\n[![The Blood ecosystem drawn as the blood vessels of a whale](map.webp)](https://conorbronsdon.github.io/awesome-blood/map/)\n\n",
+           "Updated every Monday from public data. The [stats page](https://exploreblood.com/stats/) has charts and every project.\n\n[![The Blood ecosystem drawn as the blood vessels of a whale](map.webp)](https://exploreblood.com/map/)\n\n",
            "Looking for something that builds today? The [main list](../README.md) checks its projects against the current Blood release. This page doesn't.\n\n"]
     if before:
         out.append(f"{sum(born.values()):,} of them were created{since}. We also found {sum(met.values()):,} older ones that weren't on the map. Those aren't growth: most of them come from a wider search, or passed half Blood.\n\n")
