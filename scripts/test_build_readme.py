@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests for the pages that build_readme.py writes."""
+import html
 import json
 import re
 import shutil
@@ -29,7 +30,7 @@ class Test(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
         (self.root / "scripts").mkdir()
-        for script in (SCRIPT, SCRIPT.with_name("breaks.py"), SCRIPT.with_name("release_report.py"), SCRIPT.with_name("site_pages.py"), SCRIPT.with_name("everything.py"), SCRIPT.with_name("popular.py")):
+        for script in (SCRIPT, SCRIPT.with_name("breaks.py"), SCRIPT.with_name("how_to.py"), SCRIPT.with_name("release_report.py"), SCRIPT.with_name("site_pages.py"), SCRIPT.with_name("everything.py"), SCRIPT.with_name("popular.py")):
             shutil.copy(script, self.root / "scripts")
         (self.root / "README.md").write_text("<!-- checked:start -->\n<!-- checked:end -->\n<!-- projects:start -->\n<!-- projects:end -->\n")
 
@@ -134,6 +135,28 @@ class Test(unittest.TestCase):
         self.assertFalse(page.exists())
         for name in ("projects/index.html", "sitemap.xml"):
             self.assertNotIn("releases/what-breaks/", (self.root / name).read_text(encoding="utf-8"))
+
+    def test_a_how_to_page_shows_the_files_as_they_are(self):
+        code = 'let a: Vec<str> = ["<b>", "a \\" b", r#"{"c": 1}"#] // in & out'
+        folder = self.root / "how-to/one"
+        (folder / "src").mkdir(parents=True)
+        (folder / "src/one.blood").write_text(code + "\n", encoding="utf-8")
+        (folder / "package.blood").write_text("Package {}\n", encoding="utf-8")
+        (self.root / "how-to/tested.json").write_text('{"blood": "0.0.29", "date": "2027-01-04"}')
+        guide = {"folder": "one", "title": "How?", "short": "One", "about": "About.", "intro": "Use `a<b>`.", "manifest": "All of it.", "file": "src/one.blood",
+                 "run": "blood run", "output": "<i>", "notes": ["Note."], "more": "More.", "projects": [["not/listed", "does it."]]}
+        (self.root / "how-to/guides.json").write_text(json.dumps([guide]), encoding="utf-8")
+        row = ("S", "a/b", ".", "pass", "a" * 12, "One.")
+        self.assertEqual(0, self.build(row).returncode)
+        shown = re.search(r'<pre class="code" id="c2"[^>]*>(.*?)</pre>', self.read("how-to/one/index.html"), re.S)[1]
+        self.assertEqual(code, html.unescape(re.sub(r"</?(b|i|span)[^>]*>", "", shown)))
+        self.assertIn("<code>a&lt;b&gt;</code>", self.read("how-to/one/index.html"))
+        self.assertIn("on Blood 0.0.29 on 4 January 2027", self.read("how-to/index.html"))
+        self.assertIn("how-to/one/", self.read("sitemap.xml"))
+        (self.root / "how-to/guides.json").write_text("[]")
+        self.assertEqual(1, self.build(row, check=True).returncode)
+        self.assertEqual(0, self.build(row).returncode)
+        self.assertFalse((self.root / "how-to/one/index.html").exists())
 
     def test_the_home_page_has_popular_projects_and_our_list(self):
         self.map(*self.MAP)

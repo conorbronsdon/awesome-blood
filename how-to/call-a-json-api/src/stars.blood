@@ -1,0 +1,33 @@
+/// Asks a JSON API one question and reads the answer into a struct.
+namespace stars
+
+@derive(std.Json)
+pub struct Repo {
+    full_name: str,
+    stargazers_count: u64,
+}
+
+pub fn fetch(name: str) -> Repo needs { http.Client } fails { http.ClientError } {
+    http.Client.get("https://api.github.com/repos/$name")?.filter_status_ok()?.json<Repo>()?
+}
+
+pub fn main() fails { http.ClientError, std.sys.IoError } {
+    provide {
+        http.Client.Host, tls.awslc.Sys, tls.awslc.Live,
+        http.Client.DefaultHeader("user-agent", "stars-example")
+    } {
+        let args = std.os.args()
+        let repo = fetch(args[0])?
+        std.sys.Stdio.write_out("${repo.full_name} has ${repo.stargazers_count} stars\n")?
+    }
+}
+
+test "reads the two fields it needs" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        let answer = r#"{"full_name": "anomalyco/blood", "private": false, "stargazers_count": 7}"#
+        http.ClientStubCtrl.on_get("/repos/anomalyco/blood", 200, answer)
+        let repo = fetch("anomalyco/blood")?
+        assert repo.full_name == "anomalyco/blood"
+        assert repo.stargazers_count == 7
+    }
+}
