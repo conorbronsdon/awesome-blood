@@ -31,7 +31,7 @@ class Submission(unittest.TestCase):
         self.git(self.work, "config", "user.email", "t@example.invalid")
         self.git(self.work, "remote", "add", "origin", str(self.hub))
         (self.work / "scripts").mkdir()
-        for script in (README_SCRIPT, README_SCRIPT.with_name("release_report.py")):
+        for script in (README_SCRIPT, README_SCRIPT.with_name("release_report.py"), README_SCRIPT.with_name("site_pages.py"), README_SCRIPT.with_name("everything.py"), README_SCRIPT.with_name("popular.py")):
             shutil.copy(script, self.work / "scripts")
         (self.work / "checked.json").write_text('{"blood": "0.0.26", "date": "2026-12-29"}')
         (self.work / "projects.tsv").write_text(HEAD + OLD)
@@ -117,6 +117,9 @@ class Submission(unittest.TestCase):
                 self.assertIn('<p class="answer">Passes after an update</p>', page)
                 self.assertIn('We checked only the package in <code>apps/cli</code>, at <a href="https://github.com/new/thing/tree/abcdef123456">commit abcdef1</a> on Linux.', page)
                 self.assertIn('<a href="new/thing/">thing</a>: passes after an update.', self.git(self.hub, "show", "main:projects/index.html"))
+                self.assertIn("new/thing", self.git(self.hub, "show", "main:index.html"))
+                self.assertIn("new/thing", self.git(self.hub, "show", "main:llms.txt"))
+                self.assertIn("new/thing", self.git(self.hub, "show", "main:agents/projects.json"))
                 self.assertIn("/awesome-blood/projects/new/thing/</loc>", self.git(self.hub, "show", "main:sitemap.xml"))
                 self.assertIn("/awesome-blood/projects/new/thing/", self.comments[-1])
 

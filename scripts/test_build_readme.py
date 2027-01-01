@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for the pages that build_readme.py writes."""
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -28,7 +29,7 @@ class Test(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
         (self.root / "scripts").mkdir()
-        for script in (SCRIPT, SCRIPT.with_name("release_report.py")):
+        for script in (SCRIPT, SCRIPT.with_name("release_report.py"), SCRIPT.with_name("site_pages.py"), SCRIPT.with_name("everything.py"), SCRIPT.with_name("popular.py")):
             shutil.copy(script, self.root / "scripts")
         (self.root / "README.md").write_text("<!-- checked:start -->\n<!-- checked:end -->\n<!-- projects:start -->\n<!-- projects:end -->\n")
 
@@ -38,19 +39,25 @@ class Test(unittest.TestCase):
             (self.root / "checked.json").write_text(json.dumps({"blood": "0.0.29", "date": "2027-01-04", **info}))
         return subprocess.run([sys.executable, "scripts/build_readme.py", *["--check"] * check], cwd=self.root, capture_output=True, text=True)
 
+    def read(self, path):
+        return (self.root / path).read_text(encoding="utf-8")
+
     def page(self, repo):
         return (self.root / "projects" / repo / "index.html").read_text(encoding="utf-8")
 
     def test_a_description_cannot_add_html(self):
         bad = """<script>alert(1)</script><img src=x onerror="x()"> "quoted" & 'more'."""
         self.assertEqual(0, self.build(("A & <b>", "a/one", ".", "pass", "a" * 12, bad)).returncode)
-        for text in (self.page("a/one"), (self.root / "projects/index.html").read_text(encoding="utf-8")):
+        for text in (self.page("a/one"), *(self.read(p) for p in ("projects/index.html", "index.html"))):
             tags = Tags(text).tags
             self.assertNotIn("b", [t for t, _ in tags])
             self.assertFalse([a for _, a in tags if "onerror" in a])
             self.assertNotIn("alert(1)</script>", text)
             self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", text)
-        self.assertEqual([t for t, _ in Tags(self.page("a/one")).tags].count("script"), 1)
+        for text in (self.page("a/one"), self.read("index.html")):
+            self.assertEqual([t for t, _ in Tags(text).tags].count("script"), 1)
+        self.assertNotIn("script", [t for t, _ in Tags(self.read("agents/index.html")).tags])
+        self.assertEqual(bad, json.loads(self.read("agents/projects.json"))["projects"][0]["description"])
 
     def test_each_result_has_its_answer(self):
         rows = [("S", f"a/{s}", ".", s, "a" * 12, "Does it.") for s in ("pass", "update", "older", "untested", "other")] + [("S", "a/silent", "cmd/tool", "pass", "a" * 12, "Does it.")]
@@ -58,13 +65,159 @@ class Test(unittest.TestCase):
         for repo, answer, badge in (("a/pass", "Passes", "passes check"), ("a/update", "Passes after an update", "passes after update"), ("a/older", "Doesn't pass", "doesn't pass"),
                                     ("a/untested", "Not checked", "not checked"), ("a/silent", "Not checked", "not checked")):
             self.assertIn(f'<p class="answer">{answer}</p>', self.page(repo))
-            self.assertIn("Does it work on Blood 0.0.29?", self.page(repo))
+            self.assertIn("Does it pass on Blood 0.0.29?", self.page(repo))
             self.assertIn(f"Blood 0.0.29: {badge}", (self.root / f"badges/{repo}.svg").read_text(encoding="utf-8"))
         self.assertNotIn("We checked", self.page("a/silent"))
         self.assertIn("The package we check is in <code>cmd/tool</code>.", self.page("a/silent"))
         self.assertIn("[➖](https://conorbronsdon.github.io/awesome-blood/projects/a/silent/)", (self.root / "README.md").read_text(encoding="utf-8"))
         self.assertFalse((self.root / "projects/a/other").exists())
         self.assertIn("1 of the 5 Blood projects on our list pass", (self.root / "projects/index.html").read_text(encoding="utf-8"))
+
+    def test_agents_get_the_result_to_show_and_what_to_do(self):
+        rows = [("S", f"a/{s}", ".", s, "a" * 12, "Does *it*.") for s in ("pass", "update", "older", "other")] + [
+            ("S", "a/silent", "cmd/tool", "pass", "b" * 12, "Does it."), ("S", "a/never", "-", "untested", "-", "Does it.")]
+        self.assertEqual(0, self.build(*rows, unanswered=["a/silent"]).returncode)
+        data = json.loads(self.read("agents/projects.json"))
+        self.assertEqual(("0.0.29", "2027-01-04"), (data["blood"], data["last_full_check"]))
+        found = {p["repo"]: (p["result"], p["commit"], p["package"]) for p in data["projects"]}
+        self.assertEqual({"a/pass": ("pass", "a" * 12, "."), "a/update": ("update", "a" * 12, "."), "a/older": ("older", "a" * 12, "."),
+                          "a/silent": ("untested", None, "cmd/tool"), "a/never": ("untested", None, None)}, found)
+        self.assertEqual("Does it.", data["projects"][0]["description"])
+        self.assertEqual(set(data["results"]), set(data["next"]))
+        self.assertIn("- [a/silent](https://github.com/a/silent): Not checked. Does it.\n", self.read("llms.txt"))
+        self.assertNotIn("a/other", self.read("llms.txt") + self.read("index.html"))
+
+    def test_projects_with_one_name_show_their_owners(self):
+        rows = [("S", repo, ".", "pass", "a" * 12, "See [docs](https://x.example) for items[0] and <https://x.example>.") for repo in ("a/Same", "b/same", "c/other")]
+        self.assertEqual(0, self.build(*rows).returncode)
+        labels = [a["aria-label"] for t, a in Tags(self.read("index.html")).tags if a.get("class", "").startswith("t ") and "aria-label" in a]
+        self.assertEqual(["a/Same: Passes", "b/same: Passes", "other: Passes"], labels)
+        self.assertIn("See [docs] (https://x.example) for items[0] and < https://x.example>.", self.read("llms.txt"))
+
+    def map(self, *rows, days=("2026-12-28", "2027-01-04"), grew=()):
+        """A map with one line for each (kind, hours, stars, repo, share, description). A share under 50 puts it in partly.txt."""
+        most, partly = [r for r in rows if r[4] == "" or r[4] >= 50], [r for r in rows if r[4] != "" and r[4] < 50]
+        (self.root / "map").mkdir(exist_ok=True)
+        for name, text in (("projects.txt", "".join("\t".join(map(str, r[:4])) + "\n" for r in most)), ("about.txt", "0\n" + "".join(r[5] + "\n" for r in most)),
+                           ("partly.txt", "".join("\t".join(map(str, r)) + "\n" for r in partly)),
+                           ("hours.txt", "20000\n"), ("history.tsv", "date\tprojects\n" + "".join(f"{d}\t1\n" for d in days)),
+                           ("details.tsv", "name\tfiles\tlines\tforks\tpushed\tnew_stars\tshare\n" + "".join(f"{repo}\t\t\t\t\t{n}\t\n" for repo, n in grew))):
+            (self.root / "map" / name).write_text(text, encoding="utf-8")
+
+    def popular(self, blood="0.0.29", **results):
+        rows = [{"repo": f"m/{name}", "result": r.replace("_", "-"), "commit": "b" * 12, "package": "."} for name, r in results.items()]
+        (self.root / "popular.json").write_text(json.dumps({"blood": blood, "date": "2027-01-04", "stars": 5, "projects": rows}))
+
+    def tubes(self):
+        return {a["aria-label"]: (a["class"], a["href"]) for t, a in Tags(self.read("index.html")).tags if t == "a" and a.get("class", "").startswith("t ")}
+
+    def key(self):
+        return dict(re.findall(r'<button type="button" value="(\w+)".*?<strong>([\d,]+)</strong>', self.read("index.html")))
+
+    MAP = [(0, 100, 900, "m/good", 90, "Good."), (1, 19000, 50, "m/bad", "", "Bad."), (2, 100, 5, "M/Both", 80, "From the map."), (3, 100, 4, "m/few", 100, "Few."),
+           (4, 19000, 800, "m/part", 12, "Part."), (5, 100, 9000, "m/little", 9.9, "Little."), (6, 100, 7, "m/fork", 90, "Fork."), (7, 100, 6, "m/new", 90, "New.")]
+
+    def test_the_home_page_has_popular_projects_and_our_list(self):
+        self.map(*self.MAP)
+        self.popular(good="pass", bad="older", Both="older", part="update", fork="fork")
+        self.assertEqual(0, self.build(("S", "m/both", ".", "pass", "a" * 12, "From *us*."), ("Learning", "z/off", "-", "untested", "-", "Off the map.")).returncode)
+        home = self.read("index.html")
+        self.assertIn("<strong>6</strong> <span>Blood projects</span>", home)
+        # Most stars first. Our own result counts for a project that's on our list, and the others link to GitHub.
+        self.assertEqual({"good: Passes": ("t pass", "https://github.com/m/good"), "part: Passes after an update": ("t update", "https://github.com/m/part"), "bad: Doesn't pass": ("t older", "https://github.com/m/bad"),
+                          "fork: No package to check": ("t untested", "https://github.com/m/fork"), "new: Not tried yet": ("t untested", "https://github.com/m/new"),
+                          "both: Passes": ("t pass", "projects/m/both/"), "off: No package to check": ("t untested", "projects/z/off/")}, self.tubes())
+        names = [a["data-repo"] for t, a in Tags(home).tags if "data-repo" in a]
+        self.assertEqual(["m/good", "m/part", "m/bad", "m/fork", "m/new", "m/both", "z/off"], names)
+        self.assertIn("From <em>us</em>.", home)
+        self.assertNotIn("From the map.", home)
+        self.assertFalse((self.root / "projects/m/good").exists())
+        # The counts start with what's mostly Blood: not part or little. Few and off are in "no result yet".
+        self.assertEqual({"pass": "2", "update": "0", "older": "1", "untested": "4"}, self.key())
+        self.assertIn("4 projects have a result on 0.0.29", home)
+
+    def test_results_of_another_release_are_not_shown(self):
+        self.map(*self.MAP)
+        self.popular(blood="0.0.28", good="pass", bad="older")
+        self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
+        self.assertEqual("t untested", self.tubes()["good: Not tried yet"][0])
+        self.assertEqual("1", self.key()["pass"])
+
+    def test_gaining_stars_needs_two_snapshots(self):
+        row = ("S", "a/one", ".", "pass", "a" * 12, "Does it.")
+        grew = [("m/good", 3), ("m/few", 40), ("m/bad", 0), ("m/new", ""), ("m/little", 999), ("m/fork", -2)]
+        self.map(*self.MAP, grew=grew)
+        self.build(row)
+        part = self.read("index.html").split('id="gaining"')[1].split("</section>")[0]
+        self.assertIn("since 28 December", part)
+        self.assertEqual([("few", "+40"), ("good", "+3")], re.findall(r'">([^<]+)</a><span class="stars">([^<]+)<', part))
+        self.map(*self.MAP, days=["2027-01-04"], grew=grew)
+        self.build(row)
+        self.assertNotIn('id="gaining"', self.read("index.html"))
+
+    def test_new_this_week_is_seven_days_before_the_map(self):
+        self.map((0, 3200, 5, "m/old", "", "Old."), (0, 3201, 1, "m/fresh", "", "<b>Fresh</b>"), (0, 19999, 2, "m/last", "", "Last."))
+        self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
+        part = self.read("index.html").split('id="fresh"')[1].split("</section>")[0]
+        self.assertEqual(["last", "fresh"], re.findall(r'<a href="[^"]+">([^<]+)</a>', part))
+        self.assertIn("&lt;b&gt;Fresh", part)
+
+    def test_the_home_page_says_what_a_release_did(self):
+        sys.path.insert(0, str(SCRIPT.parent))
+        import site_pages
+        one = lambda before, now: {"package": ".", "before": [before, "a" * 12], "first": [now, "a" * 12], "now": [now, "a" * 12], "same": now}
+        projects = {"a/kept": one("pass", "pass"), "a/new": one("pass", "update"), "a/already": one("update", "update"), "a/old": one("older", "older"), "a/moved": one("pass", "older") | {"package": "x"}, "b/gone": one("pass", "older")}
+        report, listed = {"blood": "0.0.30", "before": "0.0.29", "projects": projects}, {name: "." for name in projects if name != "b/gone"}
+        said = re.sub("<[^>]+>", "", site_pages.release(report, listed))
+        self.assertIn("We compared 3 projects on our list that passed on 0.0.29 and hadn't changed since. With 0.0.30, none stopped passing, 1 still passes as published and 2 need blood pkg update, as 1 already did.", said)
+        projects["a/stopped"], listed["a/stopped"] = one("pass", "older"), "."
+        self.assertIn("1 stopped passing", site_pages.release(report, listed))
+        self.assertEqual("", site_pages.release(report | {"before": None}, listed))
+        self.assertEqual("", site_pages.release(None, listed))
+
+    def test_the_boxes_for_shares_wait_for_the_data(self):
+        self.map((0, 1, 5, "m/one", "", "One."))
+        self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
+        self.assertNotIn('name="share"', self.read("index.html").split("<script>")[0])
+        self.map((0, 1, 5, "m/one", "", "One."), (0, 1, 5, "m/two", 49, "Two."))
+        self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
+        boxes = [(a["value"], "checked" in a) for t, a in Tags(self.read("index.html")).tags if a.get("name") == "share"]
+        self.assertEqual([("most", True), ("part", False), ("little", False)], boxes)
+
+    def test_one_on_our_list_can_be_in_both_files(self):
+        self.map((0, 1, 9, "a/one", "", "One."), (0, 1, 9, "A/One", 30, "One."))
+        self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
+        self.assertIn("<strong>1</strong> <span>Blood projects", self.read("index.html"))
+        self.assertEqual(["30.0"], [a["data-share"] for t, a in Tags(self.read("index.html")).tags if "data-share" in a])
+        self.assertEqual("1", self.key()["pass"])  # Our list shows from the start, however much is Blood
+
+    def test_the_map_job_publishes_every_file_this_writes(self):
+        self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
+        jobs = (SCRIPT.parent.parent / ".github/workflows/map.yml").read_text(encoding="utf-8")
+        added = next(line for line in jobs.splitlines() if "git add README.md" in line).split()
+        for path in self.root.rglob("*"):
+            name = path.relative_to(self.root).as_posix()
+            if path.is_file() and not name.startswith(("scripts/", "projects.tsv", "checked.json")):
+                self.assertTrue(any(name == a or name.startswith(a + "/") for a in added), name)
+
+    def test_the_guide_for_this_release_is_used_once_it_exists(self):
+        row = ("S", "a/one", ".", "older", "a" * 12, "Does it.")
+        self.build(row)
+        self.assertIn("update-kit/README.md", self.read("agents/projects.json"))
+        (self.root / "update-kit").mkdir()
+        (self.root / "update-kit/0.0.29.md").write_text("x")
+        self.assertNotEqual(0, self.build(check=True).returncode)
+        self.build(row)
+        self.assertIn("update-kit/0.0.29.md", self.read("agents/projects.json"))
+
+    def test_the_weekly_job_publishes_every_file_this_writes(self):
+        self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
+        jobs = (SCRIPT.parent.parent / ".github/workflows/weekly.yml").read_text(encoding="utf-8")
+        added = next(line for line in jobs.splitlines() if "git add README.md" in line).split()
+        for path in self.root.rglob("*"):
+            name = path.relative_to(self.root).as_posix()
+            if path.is_file() and not name.startswith("scripts/"):
+                self.assertTrue(any(name == a or name.startswith(a + "/") for a in added), name)
 
     def test_check_notices_an_old_edited_or_missing_page(self):
         one, two = (("S", f"a/{n}", ".", "pass", "a" * 12, "Does it.") for n in ("one", "two"))
@@ -80,6 +233,19 @@ class Test(unittest.TestCase):
         self.assertEqual(0, self.build(one).returncode)
         self.assertFalse(path.exists())
         self.assertNotIn("a/two", (self.root / "sitemap.xml").read_text(encoding="utf-8"))
+
+    def test_every_page_has_the_same_menu_and_stylesheet(self):
+        self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
+        shared = SCRIPT.parent.parent / "stats/index.html"
+        for path in (*self.root.rglob("index.html"), shared):
+            text = path.read_text(encoding="utf-8")
+            up = "../" * (len(path.relative_to(shared.parent.parent if path == shared else self.root).parts) - 1)
+            self.assertEqual([up or "./", *(up + to for to in ("projects/", "map/", "stats/", "agents/"))], [a["href"] for t, a in Tags(text.split("<nav")[1].split("</nav>")[0]).tags if t == "a"][:5], path)
+            self.assertIn(f'<link rel="stylesheet" href="{up}site/site.css">', text)
+        for name in ("whale-dark-1600.webp", "whale-dark-2560.webp", "whale-dark-phone.webp", "whale-loop.webm", "whale-loop.mp4"):
+            self.assertTrue((SCRIPT.parent.parent / "art" / name).exists(), name)
+        for name in ("site.css", "archivo.woff2"):
+            self.assertTrue((SCRIPT.parent.parent / "site" / name).exists())
 
     def test_a_folder_pages_would_skip_is_refused(self):
         for repo in ("a/_one", "a/.one"):
