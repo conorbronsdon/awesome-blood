@@ -86,8 +86,8 @@ class BreaksTests(unittest.TestCase):
             body = render(root, "0.0.30", [project("a/b", GRANT + "\n" + UNBOUND)])
             self.assertIn("<strong>1 project</strong>", section(body, "grant_source"))
             self.assertIn("<strong>1 project</strong>", section(body, "unbound_name"))
-            self.assertIn("1 had at least one", body)
-            self.assertIn("0 had none of them", body)
+            self.assertIn(" 1 had at least one", body)
+            self.assertIn(" 0 had none of them", body)
 
     def test_nothing_from_message_repo_or_commit_reaches_page(self):
         with tempfile.TemporaryDirectory() as d:

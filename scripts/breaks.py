@@ -21,7 +21,7 @@ CAUSES = (
         "A Grant doesn't say where its package comes from",
         "Grant needs a field 'source'",
         "0.0.27",
-        "Each <code>Grant</code> in <code>package.blood</code> or <code>workspace.blood</code> must say where its package comes from. For Blood's own packages that's <code>.Blood</code>.",
+        "Each <code>Grant</code> in <code>package.blood</code> or <code>workspace.blood</code> must say where its package comes from. For Blood's own packages that's <code>.Blood</code>. Blood 0.0.26 refuses <code>source</code>, so change your project's Blood version in the same commit.",
         '-Grant { via: ["http", "schedule"], caps: [.Clock] }\n+Grant { source: .Blood, via: ["http", "schedule"], caps: [.Clock] }',
         "0.0.28.md#a-grant-needs-a-source",
     ),
@@ -31,17 +31,17 @@ CAUSES = (
         "A call needs permission to use std.os.Libc",
         "this call needs `std.os.Libc`",
         "0.0.29",
-        "<code>std.os.from_raw</code> now needs <code>std.os.Libc</code>. Every caller up to <code>main</code> has to state the need too. Wrapping the call in <code>provide { std.os.Libc }</code> gives the same error.",
+        "Most often it's a call to <code>std.os.from_raw</code>, which now needs <code>std.os.Libc</code>. In a layer, add it to the layer's <code>needs</code>, as below. In an ordinary function, every caller up to <code>main</code> has to state the need too. Wrapping the call in <code>provide { std.os.Libc }</code> gives the same error.",
         '-pub layer Files(...): std.sys.Fs needs { std.sys.Fs, std.sys.Clock } {\n+pub layer Files(...): std.sys.Fs needs { std.sys.Fs, std.sys.Clock, std.os.Libc } {',
         "0.0.29.md#using-a-raw-file-number",
     ),
     Cause(
         "unbound_name",
         re.compile(r"(?m)^\[[a-z]+\] rejected unbound_name:"),
-        "A name was moved, renamed or removed",
+        "Blood doesn't know a name",
         "rejected unbound_name",
         None,
-        "The message often says the new name and the release that changed it.",
+        "Often a release moved, renamed or removed it, and the error usually gives the new name. It can also be a spelling mistake.",
         "",
         "0.0.28.md#a-name-moved-or-was-removed",
     ),
@@ -61,7 +61,7 @@ CAUSES = (
         "A view outlives what it looks at",
         "rejected view_escapes",
         None,
-        "A function returns or keeps a view of something that's gone when it ends.",
+        "A function returns or keeps a view of something that's gone when it ends. The guide covers one case, a view of a local <code>buf</code>. For any other, follow the hint in the error.",
         "",
         "0.0.30.md#a-view-of-a-local-buf",
     ),
@@ -104,7 +104,7 @@ def _body(version, projects):
     v = html.escape(str(version))
     parts = [
         f"<h1>What breaks Blood code on {v}?</h1>",
-        f"<p>We read the compiler's errors from {count(len(projects), 'project', 'projects')} that we tried on Blood {v} and that don't pass on Linux. {hit} had at least one of the errors on this page, and {none} had none of them.</p>",
+        f"<p>We read the compiler's errors from {count(len(projects), 'project', 'projects')} that don't pass on Blood {v} on Linux. They include popular projects that aren't on our list. {hit} had at least one of the errors on this page, and {none} had none of them.</p>",
         "<p class=\"soft\">A project can have more than one of them. We only keep the start of each message, so the counts can be low. Blood may not be the reason every time, and a result here says nothing about a project's quality.</p>",
         """<section class="card">
 <h2>Try this first</h2>

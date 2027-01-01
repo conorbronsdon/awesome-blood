@@ -210,7 +210,11 @@ def pages(items):
     releases = release_report.pages(ROOT, {r["repo"]: r["package"] for r in items}, page)
     out |= releases
     report = ROOT / f"releases/{blood}/index.html" in releases
-    causes = breaks.pages(ROOT, blood, page)
+    try:
+        causes = breaks.pages(ROOT, blood, page)
+    except ValueError as e:  # Nobody's submission should wait for this page.
+        causes = {}
+        print(f"Left out the page about errors: {e}", file=sys.stderr)
     releases |= causes
     out |= causes
     states = [result(r, info) for r in items]
