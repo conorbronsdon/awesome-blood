@@ -2,6 +2,8 @@
 
 apply_results.py calls record() with results it has already validated. build_readme.py calls pages().
 
+popular.py calls record() too, for projects that aren't on the list. Its first report has no release before it.
+
 A release is only compared with the one before it on the same commit of a project. Then the code is the same, and Blood is
 what we changed. A project we first check later in a release has nothing to compare with. Each project in the JSON has:
   package  the folder we check
@@ -64,7 +66,7 @@ def record(root, version, date, lines, info, results):
     if json.dumps(report["projects"]) == was:
         return False
     report["updated"] = date
-    path.parent.mkdir(exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     # One project on each line, so a change is easy to read.
     projects = ",\n".join(f"  {json.dumps(repo)}: {json.dumps(p)}" for repo, p in sorted(report.pop("projects").items()))
     path.write_text(json.dumps(report)[:-1] + ', "projects": {\n' + projects + "\n}}\n", encoding="utf-8")
@@ -111,7 +113,7 @@ def sound(report, name):
 
     for date in (report["started"], report["updated"], *(p["silent"][2] for p in report["projects"].values() if "silent" in p)):
         datetime.date.fromisoformat(date)
-    return report["blood"] == name and re.fullmatch(r"\d+\.\d+\.\d+", report["before"]) and all(
+    return report["blood"] == name and (report["before"] is None or re.fullmatch(r"\d+\.\d+\.\d+", report["before"])) and all(
         all(pair(p.get(key), FOUND) for key in ("before", "first", "now")) and p.get("same", "pass") in FOUND
         and pair(p.get("silent"), REASONS, "[0-9a-f]{12}|-") for p in report["projects"].values())
 
@@ -170,7 +172,7 @@ def body(report, others):
 blood pkg update
 blood check --all-errors</pre>
 <p>If errors are left, read the <a href="https://github.com/anomalyco/blood/releases/tag/v{blood}">release notes for {blood}</a> and the <a href="{KIT}">update kit</a>, which has the steps for any version.</p>
-<p class="soft">We don't list causes yet. The weekly check keeps each result but not the compiler's errors, so we haven't seen why these projects stopped passing. Blood may not be the reason every time.</p>
+<p class="soft">We don't list causes yet. Blood may not be the reason every time.</p>
 </section>
 <section class="card">
 <h2>Stopped passing: {size["stopped"]}</h2>

@@ -2,6 +2,7 @@ name: Weekly check
 on:
   schedule:
     - cron: "41 13 * * 1" # After the weekly map, which says what is popular
+    - cron: "23 */3 * * *" # Only does something when Blood has a new release
   workflow_dispatch:
   push:
     paths: [scripts/check.sh, scripts/popular.py, scripts/install_blood.sh, .github/workflows/weekly.yml]
@@ -20,7 +21,9 @@ jobs:
       contents: read
     outputs:
       version: ${{ steps.blood.outputs.version }}
+      due: ${{ steps.blood.outputs.due }}
       popular: ${{ steps.popular.outputs.popular }}
+      jobs: ${{ steps.popular.outputs.jobs }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -29,12 +32,20 @@ jobs:
         id: blood
         env:
           GH_TOKEN: ${{ github.token }}
+          LOOKING: ${{ github.event.schedule == '23 */3 * * *' }}
         run: |
           tag=$(gh api repos/anomalyco/blood/releases/latest --jq .tag_name)
           [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          due=yes
+          if [ "$LOOKING" = true ]; then
+            git fetch -q origin +refs/heads/weekly-check:refs/remotes/origin/weekly-check || true # Often not there
+            due=$(python3 scripts/popular.py due "${tag#v}")
+          fi
+          echo "Blood ${tag#v}, check: $due"
+          { echo "version=${tag#v}"; echo "due=$due"; } >> "$GITHUB_OUTPUT"
       - name: Choose the popular projects that aren't on our list
         id: popular
+        if: steps.blood.outputs.due == 'yes'
         continue-on-error: true # Our own list doesn't depend on it
         env:
           GH_TOKEN: ${{ github.token }}
@@ -44,11 +55,13 @@ jobs:
             echo 'popular<<END_OF_POPULAR'
             cat "$RUNNER_TEMP/popular"
             echo END_OF_POPULAR
+            echo "jobs=$(awk -F '\t' '$3 != "-" { print $3 }' "$RUNNER_TEMP/popular" | sort -nu | paste -sd, | sed 's/.*/[&]/')"
           } >> "$GITHUB_OUTPUT"
 
   # Compiles other people's code, so it gets a read-only token and no secrets.
   check:
     needs: choose
+    if: needs.choose.outputs.due == 'yes'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -81,11 +94,11 @@ jobs:
   # The same for popular projects that nobody submitted, away from our list. It gets the same read-only token and no secrets.
   popular:
     needs: choose
-    if: needs.choose.outputs.popular != ''
+    if: needs.choose.outputs.due == 'yes' && needs.choose.outputs.popular != ''
     strategy:
       fail-fast: false
       matrix:
-        job: [0, 1, 2] # As many as JOBS in popular.py
+        job: ${{ fromJSON(needs.choose.outputs.jobs) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -97,14 +110,14 @@ jobs:
       - run: scripts/install_blood.sh "$VERSION"
         env:
           VERSION: ${{ needs.choose.outputs.version }}
-      - name: Check a third of the popular projects
+      - name: Check a part of the popular projects
         env:
           POPULAR: ${{ needs.choose.outputs.popular }}
           JOB: ${{ matrix.job }}
           DEADLINE: 1200
         run: |
           mkdir -p "$RUNNER_TEMP/checked/errors"
-          awk -F '\t' -v job="$JOB" '$2 == "check" && n++ % 3 == job { print "-\t" $1 "\t?\t-\t-\t-" }' <<< "$POPULAR" > "$RUNNER_TEMP/list"
+          awk -F '\t' -v job="$JOB" '$3 == job { print "-\t" $1 "\t?\t-\t-\t-" }' <<< "$POPULAR" > "$RUNNER_TEMP/list"
           LIST="$RUNNER_TEMP/list" ERRORS="$RUNNER_TEMP/checked/errors" scripts/check.sh | tee "$RUNNER_TEMP/log"
           grep -E '^[^ ]+/[^ ]+ [^ ]+ [a-z-]+( [^ ]+)?$' "$RUNNER_TEMP/log" > "$RUNNER_TEMP/checked/results"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -156,7 +169,7 @@ jobs:
             fi
             python3 scripts/build_readme.py
             python3 scripts/build_readme.py --check
-            git add README.md projects.tsv checked.json badges projects releases sitemap.xml $(ls popular.json errors.json 2>/dev/null)
+            git add README.md projects.tsv checked.json badges projects releases sitemap.xml $(ls -d popular.json popular errors 2>/dev/null)
             { printf 'Update results for Blood %s\n\n' "$VERSION"; cat "$RUNNER_TEMP/body.md"; } | git commit -q -F -
             if grep -q '^Needs a review:' "$RUNNER_TEMP/body.md"; then break; fi
             if git push origin HEAD:main; then published=yes; break; fi

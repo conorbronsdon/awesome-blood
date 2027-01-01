@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest import mock
 
 import popular
+import release_report
 
 HERE = Path(__file__).resolve().parent
 HEAD = "section\trepo\tpackage\tstatus\tcommit\tdescription\n"
@@ -38,8 +39,8 @@ class Popular(unittest.TestCase):
         self.put("map/projects.txt", "0\t1\t5\ta/five\n0\t1\t4\ta/four\n0\t1\t90\tour/one\n0\t1\t70\tb/Awesome-Blood\n0\t1\t60\tc/fork\n"
                  "0\t1\t50\td/gone\n0\t1\t40\te/renamed\n0\t1\t30\tf/old\n0\t1\t20\tg/new\n0\t1\t9\tg/awesome-tool\n")
         now = {"d/gone": None, "e/renamed": "our/one", "f/old": "g/New"}
-        with mock.patch.object(popular, "ask", lambda repos: {r: now.get(r, r) and {"nameWithOwner": now.get(r, r), "isFork": r == "c/fork"} for r in repos}):
-            self.assertEqual([("b/Awesome-Blood", "list"), ("c/fork", "fork"), ("f/old", "check"), ("g/awesome-tool", "check"), ("a/five", "check")], list(popular.select()))
+        with mock.patch.object(popular, "PER_JOB", 2), mock.patch.object(popular, "ask", lambda repos: {r: now.get(r, r) and {"nameWithOwner": now.get(r, r), "isFork": r == "c/fork"} for r in repos}):
+            self.assertEqual([("b/Awesome-Blood", "list", "-"), ("c/fork", "fork", "-"), ("f/old", "check", "0"), ("g/awesome-tool", "check", "1"), ("a/five", "check", "0")], list(popular.select()))
 
     def test_it_finds_the_package(self):
         for files, expected in ((["src/main.blood"], None), (["package.blood", "app/package.blood"], "."), (["workspace.blood", "app/package.blood"], "."),
@@ -71,13 +72,13 @@ class Popular(unittest.TestCase):
             path.write_text(path.read_text() + (line and line + "\n"))
         for name, text in (errors or {}).items():
             self.put(f"checked/{name}", text)
-        args = self.put("chosen", "".join("\t".join(c) + "\n" for c in chosen)), self.tmp / "checked", self.put("listed", ours + "\n"), version, "2027-01-04"
+        args = self.put("chosen", "".join("\t".join([*c, str([r for r, _ in results].index(c[0]) % 3) if c[0] in dict(results) else "0"]) + "\n" for c in chosen)), self.tmp / "checked", self.put("listed", ours + "\n"), version, "2027-01-04"
         out, self.said = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(self.said):
             popular.apply(*map(str, args))
         self.info = popular.load("popular.json", {"projects": []})
         self.rows = {r["repo"]: (r["result"], r["commit"], r["package"]) for r in self.info["projects"]}
-        self.errors = {r["repo"]: r for r in popular.load("errors.json", {"projects": []})["projects"]}
+        self.errors = {r["repo"]: r for r in popular.load(f"errors/{version}.json", {"projects": []})["projects"]}
         return out.getvalue()
 
     def good(self, *more):
@@ -97,9 +98,9 @@ class Popular(unittest.TestCase):
 
     def test_the_same_results_change_nothing(self):
         self.apply(self.good())
-        before = [(self.tmp / f).read_bytes() for f in ("popular.json", "errors.json")]
+        before = [(self.tmp / f).read_bytes() for f in ("popular.json", "popular/releases/0.0.29.json", "errors/0.0.29.json")]
         self.assertEqual("", self.apply(self.good()))
-        self.assertEqual(before, [(self.tmp / f).read_bytes() for f in ("popular.json", "errors.json")])
+        self.assertEqual(before, [(self.tmp / f).read_bytes() for f in ("popular.json", "popular/releases/0.0.29.json", "errors/0.0.29.json")])
 
     def test_no_answer_keeps_a_result_only_on_the_same_release(self):
         self.apply(self.good(("b/one", f"b/one {OLD} pass .")))
@@ -139,10 +140,22 @@ class Popular(unittest.TestCase):
         self.apply(self.good(("b/old", f"b/old {NEW} pass .")))
         self.assertEqual({"Our/One"}, set(self.errors))
 
-    def test_the_workflow_uses_the_same_number_of_jobs(self):
-        text = (HERE.parent / ".github/workflows/weekly.yml").read_text(encoding="utf-8")
-        self.assertIn(f"job: {list(range(popular.JOBS))} ", text)
-        self.assertIn(f"n++ % {popular.JOBS} == job", text)
+    def test_each_release_keeps_its_results(self):
+        self.apply(self.good(("b/one", f"b/one {OLD} pass app"), ("b/two", f"b/two {OLD} pass .")))
+        self.apply(self.good(("b/one", f"b/one {OLD} older app"), ("b/two", f"b/two {NEW} older .")), version="0.0.30")
+        first, second = (json.loads((self.tmp / f"popular/releases/0.0.{n}.json").read_text()) for n in (29, 30))
+        self.assertEqual((None, "0.0.29"), (first["before"], second["before"]))
+        self.assertEqual(["pass", OLD], first["projects"]["b/one"]["now"])
+        self.assertEqual({"package": "app", "before": ["pass", OLD], "first": ["older", OLD], "now": ["older", OLD], "same": "older"}, second["projects"]["b/one"])
+        self.assertEqual("stopped", release_report.kind(second["projects"]["b/one"]))
+        self.assertEqual("changed", release_report.kind(second["projects"]["b/two"]))
+
+    def test_it_looks_for_a_newer_release(self):
+        for have, waiting, expected in (("0.0.9", None, True), ("0.0.10", None, False), ("0.0.11", None, False), ("0.0.9", "0.0.10", False), ("0.0.9", "0.0.9", True)):
+            self.put("checked.json", json.dumps({"blood": have}))
+            answer = subprocess.CompletedProcess([], 0 if waiting else 128, json.dumps({"blood": waiting}))
+            with mock.patch.object(subprocess, "run", return_value=answer):
+                self.assertEqual(expected, popular.due("0.0.10"), (have, waiting))
 
     @unittest.skipIf(os.name == "nt", "needs bash and timeout")
     def test_check_finds_packages_and_keeps_messages(self):
