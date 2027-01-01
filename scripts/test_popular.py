@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -38,9 +39,12 @@ class Popular(unittest.TestCase):
     def test_it_chooses_by_stars_and_leaves_out_our_list(self):
         self.put("map/projects.txt", "0\t1\t5\ta/five\n0\t1\t4\ta/four\n0\t1\t90\tour/one\n0\t1\t70\tb/Awesome-Blood\n0\t1\t60\tc/fork\n"
                  "0\t1\t50\td/gone\n0\t1\t40\te/renamed\n0\t1\t30\tf/old\n0\t1\t20\tg/new\n0\t1\t9\tg/awesome-tool\n")
+        self.put("map/partly.txt", "0\t1\t99\th/little\t9.9\tLittle.\n0\t1\t8\th/awesome-bloody\t10\tPart.\n")
         now = {"d/gone": None, "e/renamed": "our/one", "f/old": "g/New"}
         with mock.patch.object(popular, "PER_JOB", 2), mock.patch.object(popular, "ask", lambda repos: {r: now.get(r, r) and {"nameWithOwner": now.get(r, r), "isFork": r == "c/fork"} for r in repos}):
-            self.assertEqual([("b/Awesome-Blood", "list", "-"), ("c/fork", "fork", "-"), ("f/old", "check", "0"), ("g/awesome-tool", "check", "1"), ("a/five", "check", "0")], list(popular.select()))
+            self.assertEqual([("b/Awesome-Blood", "list", "-"), ("c/fork", "fork", "-"), ("f/old", "check", "0"), ("g/awesome-tool", "check", "1"), ("h/awesome-bloody", "check", "0"), ("a/five", "check", "1")], list(popular.select()))
+            with mock.patch.object(popular, "MOST_JOBS", 1):
+                self.assertEqual([("b/Awesome-Blood", "-"), ("c/fork", "-"), ("f/old", "0"), ("g/awesome-tool", "0")], [(repo, job) for repo, _, job in popular.select()])
 
     def test_it_finds_the_package(self):
         for files, expected in ((["src/main.blood"], None), (["package.blood", "app/package.blood"], "."), (["workspace.blood", "app/package.blood"], "."),
@@ -117,6 +121,12 @@ class Popular(unittest.TestCase):
         self.assertIn("3 of 8 popular projects gave no answer", self.said.getvalue())
         self.assertEqual({("pass", NEW, ".")}, set(self.rows.values()))
 
+    def test_old_counts_are_not_given_for_a_new_release(self):
+        self.apply(self.good())
+        said = self.apply([(r, "") for r, _ in self.good()], version="0.0.30")
+        self.assertIn("No new results", said)
+        self.assertNotIn("8 pass", said)
+
     def test_a_job_with_a_strange_line_isnt_used(self):
         for line in (f"x/other {NEW} pass .", f"a/p0 {NEW} pass ../..", f"a/p0 {NEW} pass a/../../b", f"a/p0 {NEW} pass /etc", f"a/p0 {NEW} pass", f"a/p0 {NEW} great .", f"a/p0 - pass .", f"a/p0 {NEW} pass . <b>", f"our/one {NEW} pass ."):
             self.apply([("a/p0", line)] + self.good()[1:])
@@ -189,12 +199,13 @@ class Popular(unittest.TestCase):
         tools.mkdir()
         (tools / "git").write_text('#!/bin/bash\nif [ "$1" = clone ]; then d="${@: -1}"; mkdir -p "$d/$(basename "$d" | sed s/.*__//)"; [ "${d%none}" = "$d" ] && touch "$d/$(basename "$d" | sed s/.*__//)/package.blood"; true; else echo 222222222222; fi\n')
         (tools / "blood").write_text('#!/bin/bash\n[ "$1" = --version ] && exit; case "$PWD" in */good) exit 0;; esac; echo "bad code"; exit 1\n')
+        (tools / "python3").write_text(f'#!/bin/bash\ncase "$3" in *slow) exit 124;; esac; exec {sys.executable} "$@"\n')
         for tool in tools.iterdir():
             tool.chmod(0o755)
-        rows = self.put("list", "".join(f"-\ta/{n}\t?\t-\t-\t-\n" for n in ("good", "bad", "none")))
+        rows = self.put("list", "".join(f"-\ta/{n}\t?\t-\t-\t-\n" for n in ("good", "bad", "none", "slow")))
         (self.tmp / "errors").mkdir()
         run = lambda **more: subprocess.run([HERE / "check.sh"], capture_output=True, text=True, env={**os.environ, "PATH": f"{tools}:{os.environ['PATH']}", "LIST": str(rows), "ERRORS": str(self.tmp / "errors"), "TMPDIR": str(self.tmp), **more}).stdout
-        self.assertEqual([f"a/good {NEW} pass good", f"a/bad {NEW} older bad", f"a/none {NEW} no-package"], run().splitlines()[1:])
+        self.assertEqual([f"a/good {NEW} pass good", f"a/bad {NEW} older bad", f"a/none {NEW} no-package", f"a/slow {NEW} timed-out"], run().splitlines()[1:])
         self.assertEqual({"a__bad.txt": "bad code\n"}, {p.name: p.read_text() for p in (self.tmp / "errors").iterdir()})
         self.assertEqual(["out of time"], run(DEADLINE="-1").splitlines()[1:])
 

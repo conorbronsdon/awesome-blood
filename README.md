@@ -25,6 +25,8 @@ A [weekly job](https://github.com/conorbronsdon/awesome-blood/actions/workflows/
 
 `blood check` reads the code for type and ownership errors. **A ✅ doesn't mean we ran the project, reviewed its security or confirmed its claims.** In a repository with several packages, we checked the one named in [projects.tsv](projects.tsv), which also records the exact commit.
 
+**Want to search it?** Use the [home page](https://conorbronsdon.github.io/awesome-blood/). Coding agents can [fetch the results as data](https://conorbronsdon.github.io/awesome-blood/agents/).
+
 **Is your project listed?** Its mark below links to its page, with the result and [a badge](CONTRIBUTING.md#add-a-badge) that follows it. Or see [all the results](https://conorbronsdon.github.io/awesome-blood/projects/).
 
 **Updating a project, or did a new Blood version break it?** [Use the update kit](update-kit/README.md).

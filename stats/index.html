@@ -17,46 +17,39 @@
 <meta property="og:url" content="https://conorbronsdon.github.io/awesome-blood/stats/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../map/icon.svg">
+<meta name="theme-color" content="#261016">
+<link rel="preload" href="../site/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site/site.css">
 <style>
-:root { color-scheme: light; --ink: #14090b; --soft: #5d4644; --red: #9b0a1d; --card: #fbf7f0; --line: #d9ccc0; --hover: #efdcd2; font-family: Inter, system-ui, sans-serif; color: var(--ink); background: #efe6d6; }
-* { box-sizing: border-box; }
-body { margin: 0 auto; max-width: 72rem; padding: 1.5rem 1rem 3rem; line-height: 1.45; }
-h1, h2, p { margin: 0; }
-h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); letter-spacing: -.025em; line-height: 1.1; }
-h2 { font-size: 1.1rem; }
-a { color: #85091a; text-underline-offset: .15em; }
-button, input, select { font: inherit; color: inherit; }
-button { cursor: pointer; }
-[hidden] { display: none !important; }
-:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
-nav { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-bottom: 1.4rem; }
-.soft { color: var(--soft); font-size: .92rem; }
-.card { background: var(--card); border-radius: .75rem; padding: 1.1rem 1.2rem; min-width: 0; }
+nav, main, footer { width: min(100% - 2.5rem, 84rem); }
+main { padding-bottom: 0; gap: 0; }
+.card { display: block; }
 #when { margin-top: .4rem; }
 #tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 1.3rem 0 .8rem; }
 #tiles .label { color: var(--soft); font-size: .92rem; }
-#tiles .value { font-size: clamp(1.6rem, 3.4vw, 2.3rem); font-weight: 650; letter-spacing: -.02em; line-height: 1.2; }
+#tiles .value { font-size: clamp(2.3rem, 5vw, 4.2rem); font-weight: 900; font-stretch: 62%; letter-spacing: -.01em; line-height: 1.05; }
+#tiles .card:first-child .value { color: var(--hot); }
 .charts { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
 .wide { grid-column: 1 / -1; }
 .plot { position: relative; margin-top: .8rem; }
 .plot svg { display: block; width: 100%; overflow: visible; }
 .plot text { font-size: 12px; fill: var(--soft); }
 .plot text.strong { fill: var(--ink); font-weight: 600; font-size: 13px; }
-.tip { position: absolute; z-index: 2; pointer-events: none; background: var(--ink); color: #fff; border-radius: .4rem; padding: .35rem .6rem; font-size: .85rem; white-space: nowrap; transform: translate(-50%, -100%); }
+.tip { position: absolute; z-index: 2; pointer-events: none; background: var(--ink); color: #240d12; border-radius: .4rem; padding: .35rem .6rem; font-size: .85rem; white-space: nowrap; transform: translate(-50%, -100%); }
 details { margin-top: .7rem; font-size: .9rem; }
 summary { cursor: pointer; color: var(--soft); }
 details div { max-height: 16rem; overflow: auto; }
-.bar { display: grid; grid-template-columns: 15rem 1fr; align-items: center; gap: .8rem; width: 100%; padding: .3rem .4rem; border: 0; border-radius: .4rem; background: none; text-align: left; }
+.bar { display: grid; grid-template-columns: 15rem 1fr; align-items: center; gap: .8rem; width: 100%; padding: .3rem .4rem; border: 0; border-radius: .4rem; background: none; font-weight: 500; text-align: left; }
 .bar:hover, .bar[aria-pressed=true] { background: var(--hover); }
 .bar .track { display: flex; align-items: center; gap: .5rem; }
-.bar i { display: block; height: 1.1rem; background: var(--red); border-radius: 0 4px 4px 0; }
+.bar i { display: block; height: 1.1rem; background: var(--hot); border-radius: 0 4px 4px 0; }
 .bar b { font-variant-numeric: tabular-nums; font-weight: 600; }
 .filters { display: flex; flex-wrap: wrap; gap: .6rem; margin: .9rem 0; }
 .shares { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; margin-top: .5rem; }
 .shares[hidden] { display: none; }
 .shares label { display: flex; align-items: center; gap: .45rem; min-height: 2rem; }
-.shares input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: #9b0a1d; }
-.filters input, .filters select { padding: .55rem .7rem; border: 1px solid #b9a79c; border-radius: .5rem; background: #fff; }
+.shares input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--hot); }
+.filters input, .filters select { padding: .55rem .7rem; background: var(--deep); }
 .filters input { flex: 1 1 14rem; min-width: 0; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .92rem; }
@@ -64,14 +57,13 @@ th, td { padding: .5rem .6rem; text-align: right; border-top: 1px solid var(--li
 th { border-top: 0; font-weight: 600; }
 th:first-child, td:first-child, .words { text-align: left; }
 #rows td:first-child { white-space: normal; overflow-wrap: anywhere; min-width: 13rem; }
-#rows small { color: var(--soft); white-space: nowrap; }
 #rows tr:hover { background: var(--hover); }
-th button { border: 0; background: none; padding: 0; font-weight: 600; }
+th button { min-height: 0; border: 0; background: none; padding: 0; font-weight: 600; }
 th button:hover { text-decoration: underline; }
-th[aria-sort] button { color: var(--red); }
-#more { margin-top: 1rem; padding: .6rem 1rem; border: 1px solid #b9a79c; border-radius: .5rem; background: none; }
+th[aria-sort] button { color: var(--link); }
+#more { margin-top: 1rem; }
 #more:hover { background: var(--hover); }
-footer { margin-top: 1.4rem; display: grid; gap: .5rem; }
+footer { margin-block: 1.4rem 3rem; display: grid; gap: .5rem; }
 @media (max-width: 760px) {
   #tiles, .charts { grid-template-columns: 1fr 1fr; }
   .charts > * { grid-column: 1 / -1; }
@@ -80,7 +72,7 @@ footer { margin-top: 1.4rem; display: grid; gap: .5rem; }
 </style>
 </head>
 <body>
-<nav aria-label="Pages"><a href="../map/">The whale map</a><a href="https://github.com/conorbronsdon/awesome-blood">The list we check</a><a href="../projects/">What works on this release</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add your project</a></nav>
+<nav aria-label="Site"><a class="home" href="../" aria-label="Awesome Blood, home">Awesome Blood</a><a href="../projects/">Results</a><a href="../map/">Map</a><a href="../stats/" aria-current=page>Stats</a><a href="../agents/">Agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>
 <main>
 <h1>Blood ecosystem stats</h1>
 <p id="when" class="soft">Public projects written in the Blood programming language, updated every Monday.</p>
@@ -139,20 +131,20 @@ function ticks(most) {
 }
 // Axes, the first release, and a tooltip that follows the pointer or the arrow keys. `days` is how many days the chart covers, from the 12th.
 function chart(box, name, days, most, mark, tell) {
-  const w = Math.max(260, box.clientWidth), h = 230, left = 44, right = 14, top = 26, floor = h - 26;
+  const w = Math.max(260, box.clientWidth), h = 240, left = 44, right = 14, top = 36, floor = h - 26;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', name); svg.setAttribute('tabindex', '0');
   const scale = ticks(most), high = scale[scale.length - 1], x = d => left + d / days * (w - left - right), y = v => floor - v / high * (floor - top);
-  scale.forEach(v => { draw(svg, 'line', { x1: left, x2: w - right, y1: y(v), y2: y(v), stroke: '#d9ccc0' }); draw(svg, 'text', { x: left - 7, y: y(v) + 4, 'text-anchor': 'end' }, high >= 10000 ? (v ? num(v / 1000) + 'K' : '0') : num(v)); });
+  scale.forEach(v => { draw(svg, 'line', { x1: left, x2: w - right, y1: y(v), y2: y(v), stroke: '#57272f' }); draw(svg, 'text', { x: left - 7, y: y(v) + 4, 'text-anchor': 'end' }, high >= 10000 ? (v ? num(v / 1000) + 'K' : '0') : num(v)); });
   const middle = mark.middle ? .5 : 0, every = Math.ceil(days / Math.max(2, Math.floor((w - left) / 75)));
   for (let d = 0; d < days; d += every) draw(svg, 'text', { x: x(d + middle), y: h - 6, 'text-anchor': d || middle ? 'middle' : 'start' }, date(ofDay(d)));
   if (days > RELEASE) {
     const at = x(RELEASE + (mark.middle ? 0 : mark.release));
-    draw(svg, 'line', { x1: at, x2: at, y1: top - 8, y2: floor, stroke: '#5d4644', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' });
-    draw(svg, 'text', { x: at - 6, y: top - 2, 'text-anchor': 'end' }, 'First release, 22 Dec 2026');
+    draw(svg, 'line', { x1: at, x2: at, y1: 19, y2: floor, stroke: '#d3b3aa', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' });
+    draw(svg, 'text', { x: Math.max(78, Math.min(w - 78, at)), y: 13, 'text-anchor': 'middle' }, 'First release, 22 Dec 2026');
   }
   mark.draw(svg, x, y, floor);
-  const tip = make('div', '', 'tip'), cross = draw(svg, 'line', { y1: top, y2: floor, stroke: '#14090b', visibility: 'hidden' });
+  const tip = make('div', '', 'tip'), cross = draw(svg, 'line', { y1: top, y2: floor, stroke: '#f6ece2', visibility: 'hidden' });
   tip.hidden = true;
   let at = -1;
   const show = i => {
@@ -217,7 +209,7 @@ async function start() {
         perDay.forEach((n, i) => {
           if (!n) return;
           const slot = x(1) - x(0), w = Math.max(1, Math.min(24, slot - 2)), l = x(i + .5) - w / 2, r = Math.min(4, w / 2, floor - y(n));
-          draw(svg, 'path', { d: `M${l} ${floor}V${y(n) + r}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}V${floor}z`, fill: '#9b0a1d', opacity: partial && i === days - 1 ? .5 : 1 });
+          draw(svg, 'path', { d: `M${l} ${floor}V${y(n) + r}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}V${floor}z`, fill: '#ff5f52', opacity: partial && i === days - 1 ? .5 : 1 });
         });
         draw(svg, 'text', { x: x(top + .5), y: y(perDay[top]) - 6, 'text-anchor': 'middle', class: 'strong' }, num(perDay[top]));
       } }, i => [i + .5, perDay[i], `${full(ofDay(i))}: ${num(perDay[i])} new${partial && i === days - 1 ? ' so far' : ''}`]);
@@ -226,9 +218,9 @@ async function start() {
     chart($('language'), `Stars on Blood: ${num(lastStar[1])} on ${full(ofDay(lastStar[0]))}.`, Math.max(lastStar[0], 1), Math.max(...curve.map(c => c[1])), {
       release: .86, count: steps + 1, near: d => Math.round(d * 4), draw(svg, x, y, floor) {
         const path = curve.map(([d, s], i) => `${i ? 'L' : 'M'}${x(d)} ${y(s)}`).join('');
-        draw(svg, 'path', { d: `${path}V${floor}H${x(curve[0][0])}z`, fill: '#9b0a1d', opacity: .1 });
-        draw(svg, 'path', { d: path, fill: 'none', stroke: '#9b0a1d', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
-        draw(svg, 'circle', { cx: x(lastStar[0]), cy: y(lastStar[1]), r: 5, fill: '#9b0a1d', stroke: '#fbf7f0', 'stroke-width': 2 });
+        draw(svg, 'path', { d: `${path}V${floor}H${x(curve[0][0])}z`, fill: '#ff5f52', opacity: .18 });
+        draw(svg, 'path', { d: path, fill: 'none', stroke: '#ff5f52', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+        draw(svg, 'circle', { cx: x(lastStar[0]), cy: y(lastStar[1]), r: 5, fill: '#ff5f52', stroke: '#2b1218', 'stroke-width': 2 });
         draw(svg, 'text', { x: x(lastStar[0]) - 10, y: y(lastStar[1]) - 4, 'text-anchor': 'end', class: 'strong' }, num(lastStar[1]));
       } }, i => [when(i), starsAt(when(i)), `${full(ofDay(when(i)))}: about ${num(starsAt(when(i)))} stars`]);
   };

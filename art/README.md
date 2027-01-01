@@ -55,6 +55,14 @@ ffmpeg -framerate 30 -i frames/%05d.png -frames:v 240 -c:v libx264 -crf 16 -pix_
 
 To show your own numbers, change `PASSED`, `TIMED_OUT` and `TOTAL` at the top of [the program](src/bloodcells.blood), and the words in `frame`.
 
+## The whale on the home page
+
+`whale-dark-1600.webp`, `whale-dark-2560.webp` and, for phones, `whale-dark-phone.webp` show the whale from the [map](../map/README.md) on 31 December 2026, in the dark and without labels. The weekly map doesn't redraw them.
+
+A copy of [the map's program](../map/src/main.blood) drew them, with one more function that leaves out the words and moves the camera closer. That function isn't in this repository.
+
+`whale-loop.webm` and `whale-loop.mp4` are the same whale, moving. They have no sound, and start from `whale-dark-1600.webp`. The home page loads one of them on wide screens, after everything else.
+
 ## Lettering
 
 `glyphs.txt` holds letter shapes from [Inter](https://github.com/rsms/inter), under the [SIL Open Font License](INTER-LICENSE.txt). [make_glyphs.py](make_glyphs.py) made it.

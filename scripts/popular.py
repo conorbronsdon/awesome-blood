@@ -34,6 +34,7 @@ import release_report
 
 ROOT = Path(__file__).resolve().parent.parent
 STARS, PER_JOB, MOST_JOBS = 5, 90, 12
+LEAST = 10  # A big project with a few Blood files isn't checked for its stars
 REPO = re.compile(r"[A-Za-z0-9-]{1,39}/[\w.-]{1,100}", re.ASCII)
 FOLDER = re.compile(r"\.|(?!\.\.?(?:/|$))[\w.+-]+(?:/(?!\.\.?(?:/|$))[\w.+-]+)*", re.ASCII)
 FOUND = {"pass", "update", "older"}
@@ -71,18 +72,25 @@ def ask(repos):
 
 
 def select():
-    """Every project on the map with enough stars that isn't on our list, most stars first, with the jobs that check them."""
-    ours, rows = listed(), (line.split("\t") for line in (ROOT / "map/projects.txt").read_text(encoding="utf-8").splitlines())
-    repos = [r[3] for r in sorted(rows, key=lambda r: (-int(r[2]), r[3].lower())) if int(r[2]) >= STARS and r[3].lower() not in ours and REPO.fullmatch(r[3])]
-    seen, chosen = set(), []
+    """The projects on the map with enough stars and enough Blood that aren't on our list, most stars first, with the jobs that check
+    them. There's only time for so many, and the list of them has to fit in one variable of a job."""
+    files = [ROOT / "map" / name for name in ("projects.txt", "partly.txt")]  # The second has the share of Blood as its fifth column
+    ours, rows = listed(), [line.split("\t") for file in files if file.exists() for line in file.read_text(encoding="utf-8").split("\n")[:-1]]
+    enough = lambda r: int(r[2]) >= STARS and (len(r) < 5 or float(r[4]) >= LEAST)
+    repos = [r[3] for r in sorted(rows, key=lambda r: (-int(r[2]), r[3].lower())) if enough(r) and r[3].lower() not in ours and REPO.fullmatch(r[3])]
+    seen, chosen, room = set(), [], MOST_JOBS * PER_JOB
     for start in range(0, len(repos), 100):
         for repo, now in ask(repos[start:start + 100]).items():
             name = now and now["nameWithOwner"].lower()
             if not now or name in ours or name in seen:  # Gone, or renamed to one we have
                 continue
+            if not room:
+                break
             seen.add(name)
             # A copy of a list like ours can hold a small package, but it isn't a Blood project
-            chosen.append((repo, "fork" if now["isFork"] else "list" if re.match(r"awesome[-_.]?blood", repo.split("/")[1], re.I) else "check"))
+            what = "fork" if now["isFork"] else "list" if re.match(r"awesome[-_.]?blood(?![a-z])", repo.split("/")[1], re.I) else "check"
+            chosen.append((repo, what))
+            room -= what == "check"
     jobs, n = min(MOST_JOBS, -(-sum(what == "check" for _, what in chosen) // PER_JOB)), 0
     for repo, what in chosen:
         yield repo, what, str(n % jobs) if what == "check" else "-"
@@ -200,11 +208,13 @@ def apply(chosen, checked, results, messages, version, date):
     if fresh:
         was = {r["repo"]: r for r in before["projects"]}
         tries = {repo: (got["commit"], got["result"]) for repo, got in found.items() if repo in jobs_of and got["result"] in FOUND | NO_ANSWER}
-        state = [["", repo, found[repo]["package"] or was.get(repo, {}).get("package") or "?", was.get(repo, {}).get("result"), was.get(repo, {}).get("commit"), ""] for repo in tries]
+        state = [["", repo, found[repo].get("package") or was.get(repo, {}).get("package") or "?", was.get(repo, {}).get("result"), was.get(repo, {}).get("commit"), ""] for repo in tries]
         changed |= release_report.record(ROOT / "popular", version, date, [[]] + state, {"blood": before["blood"]}, tries)
     if fresh and (rows != before["projects"] or version != before["blood"]):
         changed |= write("popular.json", {"blood": version, "date": date, "stars": STARS}, "projects", rows)
-    if changed:
+    if changed and not fresh:
+        print("\nNo new results for the popular projects that aren't on our list. Only saved compiler messages changed.")
+    elif changed:
         counts = Counter(r["result"] for r in rows)
         print(f"\nPopular projects that aren't on our list: {counts['pass']} pass, {counts['update']} pass after a package update, {counts['older']} don't pass, "
               f"{counts['no-package'] + counts['fork'] + counts['list']} have no package to check and {counts['untested']} gave no answer.")

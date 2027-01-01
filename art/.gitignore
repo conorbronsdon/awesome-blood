@@ -2,3 +2,4 @@ bloodcells
 cover
 frames/
 *.mp4
+!whale-loop.mp4
