@@ -28,10 +28,12 @@ body { background: none; }
 main { display: block; width: auto; padding: 0; }
 nav { position: absolute; z-index: 1; inset: 0 0 auto; }
 main > .hero { position: relative; isolation: isolate; overflow: hidden; width: auto; min-height: min(100svh, 62rem); display: flex; flex-direction: column; padding-top: 5.2rem; background: radial-gradient(70% 60% at 45% 20%, #4b191f, #261016 90%); }
-.hero picture { position: absolute; z-index: -1; inset: 0; -webkit-mask: linear-gradient(#000 84%, #0000); mask: linear-gradient(#000 84%, #0000); }
-.hero img { width: 100%; height: 100%; object-fit: cover; object-position: 0 100%; transform-origin: 60% 70%; animation: swim 16s ease-in-out infinite alternate; }
+.whale { position: absolute; z-index: -1; inset: 0; -webkit-mask: linear-gradient(#000 84%, #0000); mask: linear-gradient(#000 84%, #0000); }
+.whale img, .whale video { width: 100%; height: 100%; object-fit: cover; object-position: 0 100%; }
 .hero::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 24%; background: linear-gradient(#0000, var(--bg)); }
-@keyframes swim { to { transform: scale(1.045) translate(-.5%, -.7%) rotate(.35deg); } }
+.whale video { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s; }
+.whale .on { opacity: 1; }
+#still { margin-left: .6rem; background: #1d0b10b3; }
 .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 27rem); gap: 1.4rem 3rem; align-items: end; }
 .top h1 { font-size: clamp(3.6rem, 6.4vw, 6.4rem); line-height: .86; overflow-wrap: normal; }
 .top h1 span { display: block; }
@@ -46,7 +48,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 /* A search brings the tubes up to the search box. */
 .searching .hero { min-height: 0; padding-bottom: 2rem; }
 .searching .open { display: none; }
-.searching .hero picture { opacity: .3; }
+.searching .whale { opacity: .3; }
 
 .now { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 1rem 3rem; align-items: end; padding-block: 1rem 2rem; }
 .now h2, .short h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: .95; text-wrap: balance; }
@@ -123,8 +125,8 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
   .top { gap: 1rem; }
   .top p { margin-bottom: .8rem; font-size: 1rem; }
   #q { height: 3.4rem; padding-inline: 1rem; font-size: 1rem; }
-  .hero picture { inset: auto 0 4rem; height: 56%; -webkit-mask: linear-gradient(#0000, #000 32%, #000 86%, #0000); mask: linear-gradient(#0000, #000 32%, #000 86%, #0000); }
-  .hero img { object-position: 0 100%; }
+  .whale { inset: auto 0 4rem; height: 56%; -webkit-mask: linear-gradient(#0000, #000 32%, #000 86%, #0000); mask: linear-gradient(#0000, #000 32%, #000 86%, #0000); }
+  .whale img, .whale video { object-position: 0 100%; }
   .top h1 { font-size: 12vw; }
   .now { grid-template-columns: minmax(0, 1fr); padding-bottom: 1.4rem; }
   .pick { gap: .2rem 1.2rem; }
@@ -261,7 +263,26 @@ function about() {
 }
 $('q').addEventListener('focus', about);
 if ($('q').value) about(); // The browser can put back what was typed before.
-show();"""
+show();
+// The whale swims once the page has loaded. Small screens, and people who ask for less motion or data, keep the picture.
+const wide = matchMedia('(min-width: 44.01rem) and (prefers-reduced-motion: no-preference)');
+let video = null, seen = false, paused = false;
+const swim = () => { if (video) { if (seen && !paused && wide.matches) video.play().catch(() => {}); else video.pause(); } };
+function dive() {
+  $('still').hidden = !(video?.className && wide.matches);
+  if (video) { video.hidden = !wide.matches; swim(); return; }
+  if (!wide.matches || navigator.connection?.saveData) return;
+  video = document.createElement('video');
+  Object.assign(video, { muted: true, loop: true, playsInline: true, disablePictureInPicture: true, tabIndex: -1 });
+  video.setAttribute('aria-hidden', 'true');
+  for (const type of ['webm', 'mp4']) { const source = document.createElement('source'); source.src = `art/whale-loop.${type}`; source.type = 'video/' + type; video.append(source); }
+  video.addEventListener('playing', () => { video.className = 'on'; $('still').hidden = !wide.matches; }, { once: true });
+  $('whale').append(video);
+  new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; swim(); }).observe($('whale'));
+}
+$('still').addEventListener('click', () => { paused = !paused; $('still').textContent = paused ? 'Let the whale swim' : 'Pause the whale'; swim(); });
+wide.addEventListener('change', dive);
+if (document.readyState === 'complete') dive(); else addEventListener('load', dive);"""
 
 
 def plain(text):
@@ -331,13 +352,13 @@ def home(items, world, blood, day, report, answers):
     fresh = short(world["fresh"], "fresh", "New this week", "Started in the seven days before the last map update, most stars first.", lambda p: count(p["stars"], "star", "stars"))
     return f"""<noscript><style>#q, .key, .pick, #slip, #more {{ display: none; }}</style></noscript>
 <section class="hero">
-<picture><source media="(max-width: 44rem)" srcset="art/whale-dark-phone.webp"><img src="art/whale-dark-1600.webp" srcset="art/whale-dark-1600.webp 1600w, art/whale-dark-2560.webp 2560w" sizes="max(100vw, min(176vh, 110rem))" width="1600" height="900" alt="" fetchpriority="high"></picture>
+<div class="whale" id="whale"><picture><source media="(max-width: 44rem)" srcset="art/whale-dark-phone.webp"><img src="art/whale-dark-1600.webp" srcset="art/whale-dark-1600.webp 1600w, art/whale-dark-2560.webp 2560w" sizes="max(100vw, min(176vh, 110rem))" width="1600" height="900" alt="" fetchpriority="high"></picture></div>
 <div class="in top">
 <h1><span>Explore</span> <strong>{world["total"] or len(rows):,}</strong> <span>Blood projects</span></h1>
 <div><p>See which ones pass <code>blood check</code> on the newest release. We try the popular ones and everything on our list each time Blood has a new version. We read the code. We don't run it.</p>
 <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name or what it does" aria-label="Search Blood projects"></div>
 </div>
-<p class="in open"><a class="button" href="map/">See them on the whale map</a></p>
+<p class="in open"><a class="button" href="map/">See them on the whale map</a><button id="still" type="button" hidden>Pause the whale</button></p>
 </section>
 <section class="tested" aria-labelledby="now">
 <div class="now"><h2 id="now">What passes on Blood {blood}?</h2>

@@ -61,6 +61,8 @@ To show your own numbers, change `PASSED`, `TIMED_OUT` and `TOTAL` at the top of
 
 A copy of [the map's program](../map/src/main.blood) drew them, with one more function that leaves out the words and moves the camera closer. That function isn't in this repository.
 
+`whale-loop.webm` and `whale-loop.mp4` are the same whale, moving. They have no sound, and start from `whale-dark-1600.webp`. The home page loads one of them on wide screens, after everything else.
+
 ## Lettering
 
 `glyphs.txt` holds letter shapes from [Inter](https://github.com/rsms/inter), under the [SIL Open Font License](INTER-LICENSE.txt). [make_glyphs.py](make_glyphs.py) made it.

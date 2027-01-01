@@ -242,6 +242,8 @@ class Test(unittest.TestCase):
             up = "../" * (len(path.relative_to(shared.parent.parent if path == shared else self.root).parts) - 1)
             self.assertEqual([up or "./", *(up + to for to in ("projects/", "map/", "stats/", "agents/"))], [a["href"] for t, a in Tags(text.split("<nav")[1].split("</nav>")[0]).tags if t == "a"][:5], path)
             self.assertIn(f'<link rel="stylesheet" href="{up}site/site.css">', text)
+        for name in ("whale-dark-1600.webp", "whale-dark-2560.webp", "whale-dark-phone.webp", "whale-loop.webm", "whale-loop.mp4"):
+            self.assertTrue((SCRIPT.parent.parent / "art" / name).exists(), name)
         for name in ("site.css", "archivo.woff2"):
             self.assertTrue((SCRIPT.parent.parent / "site" / name).exists())
 
