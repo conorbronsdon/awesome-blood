@@ -121,6 +121,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [🕰️](https://exploreblood.com/projects/Heman10x-NGU/llama.blood/) | [llama.blood](https://github.com/Heman10x-NGU/llama.blood) | Runs language models on your own machine with Apple Metal or NVIDIA CUDA, after llama.cpp. |
 | [✅](https://exploreblood.com/projects/Archee-Studio/cadaver/) | [cadaver](https://github.com/Archee-Studio/cadaver) | Headless CAD CLI for agents that reads, edits, converts and renders DWG and DXF files. |
 | [✅](https://exploreblood.com/projects/0motionguy/coldblood/) | [coldblood](https://github.com/0motionguy/coldblood) | Turns web pages, PDFs and Office files into Markdown and crawls websites; its engines are Blood, built to WebAssembly. |
+| [✅](https://exploreblood.com/projects/hellokaton/blink.blood/) | [blink.blood](https://github.com/hellokaton/blink.blood) | Local decision engine for classification, routing, coding-agent firewall hooks, and stdio MCP using GGUF models. |
 
 ## Porting and developer tools
 
