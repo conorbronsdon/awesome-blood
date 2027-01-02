@@ -84,6 +84,7 @@ Libraries and apps	orhun/batatui	.	pass	95bb3ad728cc	Terminal interfaces, rewrit
 Libraries and apps	anomalyco/blood-web	pkg/web	pass	e27e642ac91a	Official web framework.
 Libraries and apps	tunnckoCoreHQ/hyper-blood	pkg/hyper	pass	1bc20caa7b63	Web framework that also generates OpenAPI, an MCP server and typed clients.
 Libraries and apps	rvcas/spatter	.	older	7e1a68dfb01d	Typed SQL query builder.
+Libraries and apps	blood-sdks/appwrite-blood	.	untested	-	Unofficial Appwrite SDK for accounts, databases, files, functions, messages and live updates.
 Libraries and apps	infinitytmbots/mongo.blood	.	pass	7421341ed31a	MongoDB client.
 Libraries and apps	ohernandezdev/pdfblood	.	pass	936dd105b90b	Reads, edits and fills PDFs, with Markdown and table output.
 Libraries and apps	ilyasakin/bloodpdf	cli	pass	7b21d011cbe6	Turns HTML and CSS into PDF.
