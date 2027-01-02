@@ -279,7 +279,18 @@ function search(projects, text, near) {
   const scored = ranked.filter(r => r.ranks.filter(one => one < 2).length > 1).map(r => ({ p: r.p, score: r.ranks.reduce((sum, one, i) => sum + (one < 2 ? weights[i] : 0), 0) })).sort((a, b) => b.score - a.score);
   return { hits: scored.filter(r => r.score >= scored[0].score * .6).slice(0, 24).map(r => r.p), close: scored.length > 0 };
 }
-const RESULTS = ['pass', 'update', 'older', 'untested'], SHARES = ['most', 'part', 'little'];
+
+// The part of a description with the word that was looked for, as what's before it, the word and the rest.
+function around(about, q) {
+  const low = about.toLowerCase();
+  if (low.length === about.length) for (const { exact, alike } of terms(q)) { // Or the places wouldn't match
+    const found = low.match(exact) || (alike && low.match(alike));
+    if (!found) continue;
+    const at = found.index + Math.max(0, found[0].search(/[\p{L}\p{N}]/u)), end = found.index + found[0].length, from = at > 24 ? about.lastIndexOf(' ', at - 12) + 1 : 0;
+    return [(from ? '\u2026' : '') + about.slice(from, at), about.slice(at, end), about.slice(end)];
+  }
+  return [about, '', ''];
+}const RESULTS = ['pass', 'update', 'older', 'untested'], SHARES = ['most', 'part', 'little'];
 const DEFAULT = { q: '', result: [], blood: ['most'], kind: [], stars: 0, pushed: 0, list: false, fresh: false, saved: false, sort: '' };
 const amount = share => share === '' || share >= 50 ? 'most' : share >= 10 ? 'part' : 'little';
 const rowsOf = text => text.split('\n').slice(0, -1);
@@ -413,7 +424,7 @@ function row(p) {
 const NAMES = { result: 'any result', blood: 'any amount of Blood', kind: 'every kind', stars: 'any number of stars', pushed: 'any last push', list: 'projects off our list', fresh: 'older projects', saved: "projects you haven't saved" };
 const wider = { result: [], blood: SHARES, kind: [], stars: 0, pushed: 0, list: false, fresh: false, saved: false };
 function nothing(without) {
-  const box = make('div', '', 'none'), ways = make('div'), change = (text, next) => { const b = make('button', text); b.type = 'button'; b.addEventListener('click', () => { state = { ...state, ...next }; again(); $('q').focus(); }); ways.append(b); };
+  const box = make('div', '', 'none'), ways = make('div'), change = (text, next) => { const b = make('button', text); b.type = 'button'; b.addEventListener('click', () => { clearTimeout(typed); typed = 0; state = { ...state, ...next }; again(); $('q').focus(); }); ways.append(b); };
   box.append(make('p', state.saved && !saved.size ? 'You have no saved projects yet. Press Save next to one, and it stays in this browser.' : state.q.trim() && !found.hits.length ? `No project has “${state.q.trim()}” in its name or description.` : 'Nothing matches all of these filters.'));
   for (const [name, n] of Object.entries(without).sort((a, b) => b[1] - a[1]).slice(0, 3)) change(`Show ${NAMES[name]} (${number(n)})`, { [name]: wider[name] });
   change('Clear all', { ...DEFAULT, sort: state.sort });
@@ -584,10 +595,12 @@ async function load() {
     most = whole.length; lines = about; projects = gather(DATA.tried, whole, partly); describe(projects, most, about); asked = null; ready = true;
     if (back?.limit > STEP) limit = back.limit;
     $('hits').replaceChildren(); $('hits').hidden = false; show(true);
+    if (back?.y) scrollTo(0, back.y);
   } catch { $('failed').hidden = false; $('hits').hidden = false; $('count').innerHTML = first; return; }
+  const there = scrollY;
   await get('details.tsv').then(rowsOf).then(rows => { detail(projects, rows); dated = 'here'; }).catch(() => { dated = 'failed'; });
   show(true);
-  if (back?.y) scrollTo(0, back.y);
+  if (back?.y > there && scrollY === there) scrollTo(0, back.y); // The list was waiting for the dates, and nobody has scrolled since
   if (lines.length) whale.grow(lines[0], most).catch(() => {});
 }
 $('retry').addEventListener('click', load);

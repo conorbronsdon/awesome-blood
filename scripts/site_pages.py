@@ -28,9 +28,9 @@ CAPS = ["#3b9bd1", "#8a63b8", "#e3a21a", "#3aa56c", "#8d9299", "#e27aa0", "#5b6e
 HOME_STYLE = """nav, main > *, .in { width: min(100% - 2.5rem, 84rem); margin-inline: auto; }
 body { background: none; }
 main { display: block; width: auto; padding: 0; }
-nav { position: absolute; z-index: 1; inset: 0 0 auto; }
-main > .hero { position: relative; isolation: isolate; overflow: hidden; width: auto; min-height: min(100svh, 62rem); display: flex; flex-direction: column; padding-top: 5.2rem; background: radial-gradient(70% 60% at 45% 20%, #4b191f, #261016 90%); }
-.whale { position: absolute; z-index: -1; inset: 0 0 4.5rem; -webkit-mask: linear-gradient(#000 90%, #0000); mask: linear-gradient(#000 90%, #0000); }
+nav { position: absolute; z-index: 2; inset: 0 0 auto; }
+main > .hero { position: relative; z-index: 1; isolation: isolate; width: auto; min-height: min(100svh, 62rem); display: flex; flex-direction: column; padding-top: 5.2rem; background: radial-gradient(70% 60% at 45% 20%, #4b191f, #261016 90%); }
+.whale { position: absolute; z-index: -1; overflow: hidden; inset: 0 0 4.5rem; -webkit-mask: linear-gradient(#000 90%, #0000); mask: linear-gradient(#000 90%, #0000); }
 .whale img, .whale video { width: 100%; height: 100%; object-fit: cover; object-position: 0 100%; }
 .hero::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 12%; background: linear-gradient(#0000, var(--bg)); }
 .whale video { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s; }
@@ -58,14 +58,15 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .ask { position: relative; display: block; }
 #answers { position: absolute; z-index: 3; inset: calc(100% + .4rem) 0 auto; max-height: 52svh; overflow: auto; margin: 0; padding: .4rem; list-style: none; border-radius: .6rem; background: var(--ink); color: #240d12; box-shadow: 0 1rem 3rem #0009; text-align: left; }
 #answers a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 .9rem; align-items: center; padding: .5rem .7rem; border-radius: .4rem; color: #240d12; text-decoration: none; }
-#answers a:hover, #answers a:focus-visible { background: #e6cfc2; outline: 0; }
+#answers a:hover, #answers a:focus-visible { background: #e6cfc2; }
+#answers a:focus-visible { outline: 3px solid #9b0a1d; outline-offset: -3px; }
 #answers .t { --w: .85rem; --h: 2.1rem; }
 #answers .t i { border-color: #5d3237; }
 #answers b { display: block; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
 #answers small { display: block; overflow: hidden; color: #6b4844; font-size: .9rem; text-overflow: ellipsis; white-space: nowrap; }
 #answers .is { color: #240d12; font-weight: 650; }
 #answers mark { background: none; color: #9b0a1d; font-weight: 700; }
-#answers li:last-child { position: sticky; bottom: -.4rem; background: var(--ink); }
+#answers li:last-child { position: sticky; z-index: 2; bottom: -.4rem; background: var(--ink); }
 #answers .all { display: block; margin-top: .2rem; padding-block: .8rem; border-top: 1px solid #d8bdb0; border-radius: 0 0 .4rem .4rem; font-weight: 750; text-decoration: underline; text-underline-offset: .2em; }
 #answers p { padding: .6rem .7rem; text-shadow: none; }
 
@@ -171,6 +172,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
   .rack { gap: .9rem; }
   .shelf { margin-bottom: 0; }
   .shelf h3 { flex-basis: 100%; }
+  .shelf h3, .shelf h3 a { white-space: normal; }
   .short .t { grid-row: 1 / 4; align-self: start; margin-top: .2rem; }
   .short li p { grid-column: 2 / 4; }
   .short .mark { grid-column: 2 / 4; grid-row: 3; text-align: left; }
@@ -239,7 +241,18 @@ function search(projects, text, near) {
   const scored = ranked.filter(r => r.ranks.filter(one => one < 2).length > 1).map(r => ({ p: r.p, score: r.ranks.reduce((sum, one, i) => sum + (one < 2 ? weights[i] : 0), 0) })).sort((a, b) => b.score - a.score);
   return { hits: scored.filter(r => r.score >= scored[0].score * .6).slice(0, 24).map(r => r.p), close: scored.length > 0 };
 }
-"""
+
+// The part of a description with the word that was looked for, as what's before it, the word and the rest.
+function around(about, q) {
+  const low = about.toLowerCase();
+  if (low.length === about.length) for (const { exact, alike } of terms(q)) { // Or the places wouldn't match
+    const found = low.match(exact) || (alike && low.match(alike));
+    if (!found) continue;
+    const at = found.index + Math.max(0, found[0].search(/[\p{L}\p{N}]/u)), end = found.index + found[0].length, from = at > 24 ? about.lastIndexOf(' ', at - 12) + 1 : 0;
+    return [(from ? '\u2026' : '') + about.slice(from, at), about.slice(at, end), about.slice(end)];
+  }
+  return [about, '', ''];
+}"""
 
 # What a tube is, answers while someone types, and how the projects they saved did. The rest of the page works without it.
 HOME_SCRIPT = r"""const $ = id => document.getElementById(id), tubes = [...document.querySelectorAll('.rack .t')];
@@ -259,7 +272,9 @@ function pick(tube, open) {
 function stop(tube) { for (const t of tube.parentElement.children) t.tabIndex = t === tube ? 0 : -1; }
 // Scrolling can put a tube under a mouse that didn't move. That isn't pointing at it.
 const place = e => `${e.clientX} ${e.clientY}`;
-let mouse = '';
+let mouse = '', touch = false;
+addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; }, true); // In some browsers a click doesn't say
+addEventListener('keydown', () => { touch = false; }, true);
 addEventListener('pointermove', e => { mouse = place(e); });
 for (const row of document.querySelectorAll('.rack div.row')) if (row.firstElementChild) stop(row.firstElementChild);
 for (const tube of tubes) {
@@ -271,7 +286,7 @@ for (const tube of tubes) {
     if (keys && getComputedStyle($('slip')).position === 'fixed') tube.scrollIntoView({ block: 'start', inline: 'nearest' });
   });
   // A finger can't hover, so a tap shows the details and their link opens the page.
-  tube.addEventListener('click', e => { if (e.pointerType === 'touch') { e.preventDefault(); pick(tube, true); } });
+  tube.addEventListener('click', e => { if (touch) { e.preventDefault(); pick(tube, true); } });
   tube.addEventListener('keydown', e => {
     const row = [...tube.parentElement.children], at = row.indexOf(tube), to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: row.length - 1 }[e.key];
     if (to !== undefined) { e.preventDefault(); row[to]?.focus(); }
@@ -292,7 +307,7 @@ const world = () => loading ??= Promise.all([ours(), ...['projects.txt', 'partly
 const shut = () => { $('answers').hidden = true; };
 function answer() {
   const q = $('q').value.trim();
-  if (!q || !projects || q === closed) return shut();
+  if (!q || !projects || q === closed || !$('ask').contains(document.activeElement)) return shut();
   ours().then(found => {
     if (q !== $('q').value.trim()) return;
     const near = search(projects, q, true), { hits, without } = choose(near.hits, { ...DEFAULT, q }, { saved: new Set(), day: found.day, since: found.since }), to = 'explore/' + write({ ...DEFAULT, q });
@@ -311,23 +326,13 @@ function answer() {
     all.href = hits.length ? to : 'explore/' + write({ ...DEFAULT, q, blood: SHARES });
     $('answers').replaceChildren(...rows, item(all.textContent ? all : make('p', 'No project has that in its name or description.')));
     $('answers').hidden = false;
-    $('told').textContent = count(hits.length, 'project');
+    $('told').textContent = (near.close && hits.length ? 'Nothing has all of those words. The closest: ' : '') + count(hits.length, 'project') + '. The down arrow goes through them.';
   }).catch(shut);
-}
-// The part of a description with the word that was looked for, as what's before it, the word and the rest.
-function around(about, q) {
-  const low = about.toLowerCase();
-  for (const { exact, alike } of terms(q)) {
-    const found = low.match(exact) || (alike && low.match(alike));
-    if (!found) continue;
-    const at = found.index, end = at + found[0].length, from = at > 24 ? about.lastIndexOf(' ', at - 12) + 1 : 0;
-    return [(from ? '\u2026' : '') + about.slice(from, at), about.slice(at, end), about.slice(end)];
-  }
-  return [about, '', ''];
 }
 const begin = () => world().then(answer, () => {});
 $('q').addEventListener('focus', begin);
-$('q').addEventListener('input', () => { closed = null; begin(); clearTimeout(typed); typed = setTimeout(answer, 100); });
+$('q').addEventListener('input', () => { closed = null; clearTimeout(typed); typed = setTimeout(begin, 100); });
+$('answers').addEventListener('mousedown', e => e.preventDefault()); // Safari doesn't focus a link that is clicked, and losing the focus would close the list first
 $('ask').addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('answers').hidden) { e.preventDefault(); closed = $('q').value.trim(); shut(); $('q').focus(); return; }
   const to = { ArrowDown: 1, ArrowUp: -1 }[e.key], stops = [$('q'), ...$('answers').querySelectorAll('a')], at = stops.indexOf(document.activeElement);
@@ -337,7 +342,7 @@ $('ask').addEventListener('keydown', e => {
 $('ask').addEventListener('focusout', e => { if (!$('ask').contains(e.relatedTarget)) shut(); });
 
 // How the saved projects did on this release, and what changed since the one before it that this browser has seen.
-const kept = (() => { try { const list = JSON.parse(localStorage.getItem('awesome-blood:saved')); return Array.isArray(list) ? list.filter(name => typeof name === 'string') : []; } catch { return []; } })();
+const kept = (() => { try { const list = JSON.parse(localStorage.getItem('awesome-blood:saved')); return Array.isArray(list) ? [...new Set(list.map(name => String(name).toLowerCase()).filter(name => /^[\w.-]+\/[\w.-]+$/.test(name)))] : []; } catch { return []; } })();
 if (kept.length) ours().then(found => {
   const results = new Map(found.tried.map(t => [t.repo.toLowerCase(), t])), now = Object.fromEntries(kept.map(name => [name, results.get(name)?.result ?? 'untested']));
   let old = null;
@@ -407,9 +412,11 @@ def release(report, listed):
     kept, update, stopped = (kinds.count(k) for k in ("kept", "update", "stopped"))
     if not kept + update + stopped:
         return ""
-    lost = "none stopped passing" if not stopped else f"{stopped} stopped passing"
-    return (f"<p>Of {count(kept + update + stopped, 'project', 'projects')} on our list that passed on {report['before']} and {'has' if kept + update + stopped == 1 else 'have'}n't changed since, {lost} and "
-            f"{f'{update - already} more' if already else update} {'needs' if update - already == 1 else 'need'} <code>blood pkg update</code>. "
+    all_ = kept + update + stopped
+    new = update - already
+    lead = f"All {all_} projects" if not stopped else f"{kept + update} of the {all_} projects"
+    need = [f"{new} now {'needs' if new == 1 else 'need'} <code>blood pkg update</code>"] * bool(new) + [f"{already} {'already needed it' if new else 'need <code>blood pkg update</code>, as before'}"] * bool(already)
+    return (f"<p>{lead} on our list that passed on {report['before']}, at the same commit, still pass{f', and {stopped} stopped passing' if stopped else ''}.{' ' + ', and '.join(need) + '.' if need else ''} "
             f'<a href="releases/{report["blood"]}/">See what changed</a></p>\n')
 
 
@@ -417,9 +424,9 @@ def said(p, answers):
     return p["said"] if p["result"] == "untested" else answers[p["result"]][0]
 
 
-def short(rows, name, head, note, say, own, answers):
+def short(rows, name, head, note, say, own, answers, title):
     """A short list of links, each with its result."""
-    lines = "".join(f'<li><span class="t small {p["result"]}" style="--cap:{CAPS[everything.REGIONS.index(p["kind"])]}" aria-hidden="true"><i></i></span><a href="{project_pages.address(p["repo"], own)}">{html.escape(p["repo"].split("/")[1])}</a>'
+    lines = "".join(f'<li><span class="t small {p["result"]}" style="--cap:{CAPS[everything.REGIONS.index(p["kind"])]}" aria-hidden="true"><i></i></span><a href="{project_pages.address(p["repo"], own)}">{title(p)}</a>'
                     f'<span class="stars">{say(p)}</span><p class="soft">{p["about"]}</p><span class="mark">{said(p, answers)}</span></li>\n' for p in rows[:SHORT])
     return f'<section aria-labelledby="{name}"><h2 id="{name}">{head}</h2><p class="soft">{note}</p><ol>\n{lines}</ol></section>\n' if rows else ""
 
@@ -436,6 +443,8 @@ def home(items, world, blood, day, report, answers, own):
         if not all_:
             continue
         passing = sum(p["result"] == "pass" for p in all_)
+        if not mine:
+            continue
         tubes = "".join(f'<a class="t {p["result"]}" href="{project_pages.address(p["repo"], own)}" aria-label="{title(p)}: {said(p, answers)}" data-repo="{html.escape(p["repo"])}" data-said="{html.escape(said(p, answers))}" '
                         f'data-about="{html.escape(words(p["about"]))}" data-stars="{"" if p["stars"] is None else p["stars"]}" data-listed="{"1" if p["listed"] else ""}"><i></i></a>\n' for p in mine[:ROW])
         shelves += (f'<section style="--cap:{CAPS[i]}"><div class="shelf"><h3><a href="explore/?kind={i}">{kind}</a></h3><span class="soft">{count(len(all_), "project", "projects")}</span>'
@@ -445,9 +454,9 @@ def home(items, world, blood, day, report, answers, own):
     means = "".join(f'<li><span class="t small {s}" aria-hidden="true"><i></i></span>{label}</li>' for s, label in zip(ORDER, labels))
     tried = sum(p["result"] != "untested" for p in near)
     before = world["before"]
-    gaining = short(world["gaining"], "gaining", "Gaining stars", f"The most new stars since {before.day} {before:%B}." if before else "", lambda p: f"+{p['gained']:,}", own, answers)
+    gaining = short(world["gaining"], "gaining", "Gaining stars", f"The most new stars since {before.day} {before:%B}." if before else "", lambda p: f"+{p['gained']:,}", own, answers, title)
     above = {p["repo"] for p in world["gaining"][:SHORT]}
-    fresh = short([p for p in world["fresh"] if p["repo"] not in above], "fresh", "New this week", "Started in the week before the last map update" + (", without those under Gaining stars." if above else "."), lambda p: count(p["stars"], "star", "stars"), own, answers)
+    fresh = short([p for p in world["fresh"] if p["repo"] not in above], "fresh", "New this week", "Started in the week before the last map update" + (", without those under Gaining stars." if above else "."), lambda p: count(p["stars"], "star", "stars"), own, answers, title)
     return f"""<noscript><style>#slip {{ display: none; }}</style></noscript>
 <section class="hero">
 <div class="whale" id="whale"><img src="art/whale-dark-1600.webp" srcset="art/whale-dark-1600.webp 1600w, art/whale-dark-2560.webp 2560w" sizes="(max-width: 44rem) 140vw, max(100vw, min(176vh, 110rem))" width="1600" height="900" alt="" fetchpriority="high"></div>
@@ -471,7 +480,7 @@ def home(items, world, blood, day, report, answers, own):
 <div class="short">
 {gaining}{fresh}</div>
 <section class="kinds" aria-labelledby="kinds"><h2 id="kinds">What people make</h2>
-<p class="soft">The most popular of each kind, up to {ROW}. A tube is a project with {popular.STARS} or more stars, or one on our list. Stars show what's popular. They aren't a recommendation, and nobody submitted or vetted the projects that aren't on our list.</p>
+<p class="soft">The most popular of each kind, up to {ROW}. A tube is a project that is at least half Blood, and has {popular.STARS} or more stars or is on our list. Stars show what's popular. They aren't a recommendation, and nobody submitted or vetted the projects that aren't on our list.</p>
 <ul class="means">{means}</ul>
 <p class="soft swipe">Swipe a row to see more. Tap a tube for its details.</p>
 <div class="lab"><div class="rack">

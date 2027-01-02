@@ -340,14 +340,14 @@ class Test(unittest.TestCase):
         projects = {"a/kept": one("pass", "pass"), "a/new": one("pass", "update"), "a/already": one("update", "update"), "a/old": one("older", "older"), "a/moved": one("pass", "older") | {"package": "x"}, "b/gone": one("pass", "older")}
         report, listed = {"blood": "0.0.30", "before": "0.0.29", "projects": projects}, {name: "." for name in projects if name != "b/gone"}
         said = re.sub("<[^>]+>", "", site_pages.release(report, listed))
-        self.assertIn("Of 3 projects on our list that passed on 0.0.29 and haven't changed since, none stopped passing and 1 more needs blood pkg update.", said)
+        self.assertIn("All 3 projects on our list that passed on 0.0.29, at the same commit, still pass. 1 now needs blood pkg update, and 1 already needed it.", said)
         projects["a/stopped"], listed["a/stopped"] = one("pass", "older"), "."
         self.assertIn("1 stopped passing", site_pages.release(report, listed))
         self.assertEqual("", site_pages.release(report | {"before": None}, listed))
         self.assertEqual("", site_pages.release(None, listed))
 
     def test_a_row_of_tubes_has_an_end(self):
-        self.map(*((0, 1, 100 - n, f"m/p{n:02}", "", "One.") for n in range(40)), (1, 1, 9, "m/half", 20, "Partly."))
+        self.map(*((0, 1, 100 - n, f"m/p{n:02}", "", "One.") for n in range(40)), (1, 1, 90, "m/half", 20, "Partly."))
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
         home = self.read("index.html")
         self.assertEqual([f"p{n:02}: Not tried yet" for n in range(36)], [name for name in self.tubes() if name.startswith("p")])
