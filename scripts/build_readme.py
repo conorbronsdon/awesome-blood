@@ -190,7 +190,8 @@ def pages(items):
     world = everything.load(ROOT, items, lambda r: result(r, info), blood, prose)
     out |= project_pages.pages(ROOT, items, world, info, day, bool(causes), (page, prose, tube, lambda r: result(r, info), ANSWERS, BADGES, SITE))
     own = sorted({p.parent.relative_to(ROOT).as_posix()[len("projects/"):] for p in out if p.name == "feed.xml"}, key=str.lower)
-    out |= site_pages.pages(ROOT, items, lambda r: result(r, info), info, day, next((r for r in release_report.reports(ROOT) if r["blood"] == blood), None), page, ANSWERS, SITE, world, {name.lower() for name in own}, explore_page.LOGIC)
+    errors = project_pages.read(ROOT / f"errors/{blood}.json", {"projects": []})["projects"] if causes else []
+    out |= site_pages.pages(ROOT, items, lambda r: result(r, info), info, day, next((r for r in release_report.reports(ROOT) if r["blood"] == blood), None), page, ANSWERS, SITE, world, {name.lower() for name in own}, explore_page.LOGIC, errors)
     out |= explore_page.pages(ROOT, world, blood, day, ANSWERS, page, {name.lower(): name for name in own})
     guides = how_to.pages(ROOT, page)
     out |= guides

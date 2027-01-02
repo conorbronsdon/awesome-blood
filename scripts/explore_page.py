@@ -67,6 +67,8 @@ main { gap: 0; }
 .hits .said { color: var(--ink); font-weight: 700; }
 .keep { min-width: 5.4rem; background: none; }
 .keep[aria-pressed=true] { border-color: var(--ink); background: var(--ink); color: #240d12; }
+#keep[aria-disabled=true] { opacity: .6; }
+.from { display: flex; flex-wrap: wrap; gap: .7rem 1.2rem; align-items: center; padding-block: .9rem; border-bottom: 1px solid var(--edge); }
 .none { padding-block: 2.5rem; }
 .none p { font-size: 1.15rem; }
 .none div { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1rem; }
@@ -112,7 +114,7 @@ main { gap: 0; }
 
 # What the page does with the data. It knows nothing about the page itself, so test_explore.py can run it by itself.
 LOGIC = r"""const RESULTS = ['pass', 'update', 'older', 'untested'], SHARES = ['most', 'part', 'little'];
-const DEFAULT = { q: '', result: [], blood: ['most'], kind: [], stars: 0, pushed: 0, list: false, fresh: false, saved: false, sort: '' };
+const DEFAULT = { q: '', result: [], blood: ['most'], kind: [], stars: 0, pushed: 0, list: false, fresh: false, saved: false, these: [], sort: '' };
 const amount = share => share === '' || share >= 50 ? 'most' : share >= 10 ? 'part' : 'little';
 const rowsOf = text => text.split('\n').slice(0, -1);
 // The map's files and our results as one list. TRIED has the projects we have tried or listed, as the builder made them.
@@ -144,23 +146,30 @@ function detail(projects, lines) {
     if (p.share === '' && share) p.percent = Number(share);
   }
 }
+const MANY = 100; // Names in a link, so that it isn't too long for a browser or a message
 // The filters as the end of an address, and back. Anything the address has that we don't know is left out.
-function write(s) {
+// MINE has what this browser saved. The address names those projects, because nobody else's browser knows them.
+// Saved projects show with any amount of Blood unless somebody chose one, so an address says it only if they did.
+const usual = named => named ? SHARES : DEFAULT.blood;
+function write(s, mine = new Set()) {
   const a = new URLSearchParams();
   if (s.q.trim()) a.set('q', s.q.trim());
   if (s.result.length) a.set('result', s.result.join(' '));
-  if (s.blood.join() !== DEFAULT.blood.join()) a.set('blood', s.blood.join(' ') || 'none');
+  if (s.blood.join() !== usual(s.saved || s.these.length).join()) a.set('blood', s.blood.join(' ') || 'none');
   if (s.kind.length) a.set('kind', s.kind.join(' '));
   for (const key of ['stars', 'pushed', 'sort']) if (s[key]) a.set(key, s[key]);
-  for (const key of ['list', 'fresh', 'saved']) if (s[key]) a.set(key, 1);
-  const text = String(a); // Older Safaris don't have a.size
+  for (const key of ['list', 'fresh']) if (s[key]) a.set(key, 1);
+  if (s.saved || s.these.length) a.set('saved', (s.saved ? [...mine].slice(0, MANY) : s.these).join(' ') || 1);
+  const text = String(a).replaceAll('%2F', '/'); // Older Safaris don't have a.size
   return text && '?' + text;
 }
-function readAddress(text, allowed) {
+function readAddress(text, allowed, mine = new Set()) {
   const a = new URLSearchParams(text), some = (key, known) => { const has = (a.get(key) || '').split(' '); return known.filter(one => has.includes(String(one))); };
   const one = (key, known) => known.find(value => String(value) === a.get(key));
-  return { q: (a.get('q') || '').slice(0, 300), result: some('result', RESULTS), blood: a.get('blood') === 'none' ? [] : some('blood', SHARES).length ? some('blood', SHARES) : [...DEFAULT.blood], kind: some('kind', allowed.kind),
-    stars: one('stars', allowed.stars) || 0, pushed: one('pushed', allowed.pushed) || 0, sort: one('sort', allowed.sort) || '', list: a.get('list') === '1', fresh: a.get('fresh') === '1', saved: a.get('saved') === '1' };
+  const names = [...new Set((a.get('saved') || '').toLowerCase().split(' ').filter(name => /^[\w.-]+\/[\w.-]+$/.test(name)))].slice(0, MANY);
+  const own = a.get('saved') === '1' || names.length > 0 && [...mine].slice(0, MANY).sort().join() === [...names].sort().join(); // Our own address, after a reload
+  return { q: (a.get('q') || '').slice(0, 300), result: some('result', RESULTS), blood: a.get('blood') === 'none' ? [] : some('blood', SHARES).length ? some('blood', SHARES) : [...usual(own || names.length)], kind: some('kind', allowed.kind),
+    stars: one('stars', allowed.stars) || 0, pushed: one('pushed', allowed.pushed) || 0, sort: one('sort', allowed.sort) || '', list: a.get('list') === '1', fresh: a.get('fresh') === '1', saved: own, these: own ? [] : names };
 }
 const before = (day, days) => new Date(Date.parse(day + 'T00:00Z') - days * 864e5).toISOString().slice(0, 10);
 const BY = { gained: (a, b) => b.gained - a.gained, pushed: (a, b) => a.pushed < b.pushed ? 1 : a.pushed > b.pushed ? -1 : 0, new: (a, b) => b.hours - a.hours, stars: (a, b) => b.stars - a.stars, name: (a, b) => { const [x, y] = [a, b].map(p => p.key.split('/').reverse().join('/')); return x < y ? -1 : x > y ? 1 : 0; } };
@@ -174,7 +183,8 @@ function choose(found, s, { saved, day, since }) {
     ['pushed', p => !s.pushed || p.pushed >= since_],
     ['list', p => !s.list || p.listed],
     ['fresh', p => !s.fresh || p.hours > since],
-    ['saved', p => !s.saved || saved.has(p.key)]];
+    ['saved', p => !s.saved || saved.has(p.key)],
+    ['these', p => !s.these.length || s.these.includes(p.key)]];
   const hits = [], counts = { result: {}, blood: {}, kind: {}, list: 0, fresh: 0, saved: 0 }, without = {}, add = (box, key) => { box[key] = (box[key] || 0) + 1; };
   for (const p of found) {
     const failed = [];
@@ -207,19 +217,19 @@ const number = n => Number(n).toLocaleString('en-US'), count = (n, one) => `${nu
 const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const boxes = [...document.querySelectorAll('#filters input')], allowed = { kind: DATA.kinds.map((_, i) => i), stars: DATA.stars, pushed: DATA.days, sort: [...$('sort').options].map(o => o.value).filter(Boolean) };
 const still = matchMedia('(prefers-reduced-motion: reduce)'), narrow = matchMedia('(max-width: 62rem)');
-let projects = [], state = readAddress(location.search, allowed), limit = STEP, ready = false, dated = 'loading', hits = [], found = { hits: [], close: false }, asked = null, typed = 0;
+let projects = [], limit = STEP, ready = false, dated = 'loading', hits = [], found = { hits: [], close: false }, asked = null, typed = 0;
 
 // Saved projects stay in this browser.
 const KEY = 'awesome-blood:saved';
 function kept() { try { const list = JSON.parse(localStorage.getItem(KEY)); return new Set(Array.isArray(list) ? list.filter(name => typeof name === 'string') : []); } catch { return new Set(); } }
-let saved = kept();
+let saved = kept(), state = readAddress(location.search, allowed, saved);
 function save(p) {
   saved = kept(); // Another tab can have changed it
   if (!saved.delete(p.key)) saved.add(p.key);
   try { localStorage.setItem(KEY, JSON.stringify([...saved])); } catch { saved = kept(); return false; }
   return true;
 }
-addEventListener('storage', e => { if (e.key === KEY) { saved = kept(); show(true); } });
+addEventListener('storage', e => { if (e.key === KEY) { saved = kept(); again(true); } });
 
 function row(p) {
   if (p.row) { p.row.sync(); return p.row; }
@@ -229,7 +239,7 @@ function row(p) {
   title.append(link, ' ', make('span', owner)); keep.type = 'button';
   keep.addEventListener('click', () => {
     const done = save(p);
-    if (state.saved) show(true); else { li.sync(); tally(); }
+    if (state.saved) again(true); else { li.sync(); tally(); picked(); }
     if (!done) { $('note').hidden = false; $('note').textContent = "This browser doesn't let us save projects."; }
   });
   li.sync = () => {
@@ -244,8 +254,8 @@ function row(p) {
   box.append(title, what, facts); li.append(tube, box, keep); li.sync();
   return li;
 }
-const NAMES = { result: 'any result', blood: 'any amount of Blood', kind: 'every kind', stars: 'any number of stars', pushed: 'any last push', list: 'projects off our list', fresh: 'older projects', saved: "projects you haven't saved" };
-const wider = { result: [], blood: SHARES, kind: [], stars: 0, pushed: 0, list: false, fresh: false, saved: false };
+const NAMES = { result: 'any result', blood: 'any amount of Blood', kind: 'every kind', stars: 'any number of stars', pushed: 'any last push', list: 'projects off our list', fresh: 'older projects', saved: "projects you haven't saved", these: "projects that aren't in the link" };
+const wider = { result: [], blood: SHARES, kind: [], stars: 0, pushed: 0, list: false, fresh: false, saved: false, these: [] };
 function nothing(without) {
   const box = make('div', '', 'none'), ways = make('div'), change = (text, next) => { const b = make('button', text); b.type = 'button'; b.addEventListener('click', () => { clearTimeout(typed); typed = 0; state = { ...state, ...next }; again(); $('q').focus(); }); ways.append(b); };
   box.append(make('p', state.saved && !saved.size ? 'You have no saved projects yet. Press Save next to one, and it stays in this browser.' : state.q.trim() && !found.hits.length ? `No project has “${state.q.trim()}” in its name or description.` : 'Nothing matches all of these filters.'));
@@ -255,6 +265,7 @@ function nothing(without) {
   return box;
 }
 let counts = null;
+const linked = () => projects.filter(p => state.these.includes(p.key));
 function tally() {
   counts.saved = choose(found.hits, state, setting()).counts.saved;
   for (const box of boxes) {
@@ -263,7 +274,7 @@ function tally() {
   }
 }
 const setting = () => ({ saved, day: DATA.day, since: DATA.since });
-function active() { return state.result.length + state.kind.length + (state.blood.join() !== 'most') + ['stars', 'pushed', 'list', 'fresh', 'saved'].filter(key => state[key]).length; }
+function active() { return state.result.length + state.kind.length + (state.blood.join() !== 'most') + (state.these.length > 0) + ['stars', 'pushed', 'list', 'fresh', 'saved'].filter(key => state[key]).length; }
 function controls() {
   if (!typed && $('q').value.trim() !== state.q.trim()) $('q').value = state.q; // Someone can be typing while the files load
   for (const box of boxes) box.checked = Array.isArray(DEFAULT[box.name]) ? state[box.name].map(String).includes(box.value) : state[box.name];
@@ -273,8 +284,17 @@ function controls() {
   best.textContent = typed_ ? 'Best match' : 'Most stars'; stars.hidden = stars.disabled = !typed_;
   $('sort').value = typed_ || state.sort !== 'stars' ? state.sort : '';
   const n = active(), name = box => [...box.nextElementSibling.childNodes].filter(one => one.nodeType === 3).map(one => one.data).join('').trim();
-  $('active').textContent = [...boxes.filter(box => box.checked).map(name), state.stars && `${state.stars} or more stars`, state.pushed && `Pushed in the ${$('pushed').selectedOptions[0].textContent.toLowerCase()}`].filter(Boolean).join(' \u00b7 ');
+  $('active').textContent = [...boxes.filter(box => box.checked).map(name), state.stars && `${state.stars} or more stars`, state.pushed && `Pushed in the ${$('pushed').selectedOptions[0].textContent.toLowerCase()}`, state.these.length && 'Projects from a link'].filter(Boolean).join(' \u00b7 ');
   $('open').textContent = n ? `Filters (${n})` : 'Filters'; $('clear').hidden = !n && !state.q;
+}
+// The line above a list that came with a link.
+function picked() {
+  if ($('from').hidden = !state.these.length) return;
+  const there = linked(), gone = state.these.length - there.length, left = there.filter(p => !saved.has(p.key)).length;
+  const words = !there.length ? "None of the projects in this link are on this site now." : `${count(there.length, 'project')} picked by whoever made this link.${gone ? ` ${number(gone)} more ${gone === 1 ? "isn't" : "aren't"} on this site now.` : ''}`;
+  const all = there.length && !left ? words + ' All of them are saved in this browser.' : words, line = $('from').querySelector('p');
+  if (line.textContent !== all) line.textContent = all; // A screen reader says it again after every change
+  $('keep').textContent = left ? 'Save all in this browser' : 'All saved'; $('keep').setAttribute('aria-disabled', String(!left)); $('keep').hidden = !there.length;
 }
 // `keep` leaves the list as long as it was, for changes that the reader didn't ask for.
 function show(keep) {
@@ -294,6 +314,7 @@ function show(keep) {
   while (list.children.length > same) list.lastElementChild.remove();
   list.append(...next.slice(same));
   $('none').replaceChildren(...hits.length ? [] : [nothing(got.without)]);
+  picked();
   const unknown = state.pushed && state.blood.some(one => one !== 'most');
   $('note').hidden = !found.close && !unknown && !(late && dated === 'failed');
   $('note').textContent = [late && dated === 'failed' && "The dates and new stars didn't load. Reload the page to try again.", found.close && 'Nothing has all of those words. These come close.', unknown && "We don't know the last push of projects that are less than half Blood, so they're left out."].filter(Boolean).join(' ');
@@ -302,7 +323,7 @@ function show(keep) {
   $('more').hidden = next.length >= hits.length;
   whale.light(hits);
 }
-function again() { const to = location.pathname + write(state); if (to !== location.pathname + location.search) history.replaceState(null, '', to); show(); }
+function again(keep) { const to = location.pathname + write(state, saved); if (to !== location.pathname + location.search) history.replaceState(null, '', to); show(keep); }
 
 // A small copy of the whale on the map. Each project is at the end of its own vessel.
 const whale = {
@@ -376,11 +397,13 @@ whale.canvas.addEventListener('click', e => { const p = whale.near(e); if (p) lo
 
 $('q').addEventListener('input', () => { clearTimeout(typed); typed = setTimeout(() => { typed = 0; state.q = $('q').value; again(); }, 120); });
 $('filters').addEventListener('change', () => {
+  const was = state.saved;
   for (const key of Object.keys(DEFAULT)) {
     const mine = boxes.filter(box => box.name === key);
     if (!mine.length) continue;
     state[key] = Array.isArray(DEFAULT[key]) ? mine.filter(box => box.checked).map(box => key === 'kind' ? Number(box.value) : box.value) : mine[0].checked;
   }
+  if (state.saved && !was) { state.these = []; if (state.blood.join() === 'most') state.blood = [...SHARES]; } // Whoever wants their saved projects wants all of them
   state.stars = Number($('stars').value); state.pushed = Number($('pushed').value);
   again();
 });
@@ -388,9 +411,17 @@ $('sort').addEventListener('change', () => { state.sort = $('sort').value; again
 $('clear').addEventListener('click', () => { clearTimeout(typed); typed = 0; state = { ...DEFAULT, sort: state.sort }; again(); $('q').focus({ preventScroll: true }); });
 $('more').addEventListener('click', () => { const next = $('hits').children.length; limit += STEP; show(true); $('hits').children[next]?.querySelector('a').focus(); });
 $('copy').addEventListener('click', async () => {
-  let text = 'Link copied';
+  let text = state.saved && saved.size > MANY ? `Copied the first ${MANY}` : 'Link copied';
   try { await navigator.clipboard.writeText(location.href); } catch { text = 'Copy it from the address bar'; }
   $('copy').textContent = text; setTimeout(() => { $('copy').textContent = 'Copy link'; }, 2000);
+});
+$('keep').addEventListener('click', () => {
+  if ($('keep').getAttribute('aria-disabled') === 'true') return;
+  const now = kept();
+  for (const p of linked()) now.add(p.key);
+  try { localStorage.setItem(KEY, JSON.stringify([...now])); } catch { $('from').querySelector('p').textContent = "This browser doesn't let us save projects."; return; }
+  saved = now;
+  show(true);
 });
 // On a small screen the filters cover the page until they're done.
 function choosing(on) {
@@ -427,6 +458,7 @@ async function load() {
   if (lines.length) whale.grow(lines[0], most).catch(() => {});
 }
 $('retry').addEventListener('click', load);
+if (state.saved) history.replaceState(history.state, '', location.pathname + write(state, saved)); // The home page's link has no names
 controls();
 load();"""
 
@@ -492,6 +524,7 @@ def pages(root, world, blood, day, answers, page, own):
 <section id="results" aria-label="Projects">
 <div class="bar"><div class="sum"><p id="count" role="status"><strong>{len(near):,}</strong> projects</p><button id="clear" type="button" hidden>Clear all</button></div><button id="open" type="button" aria-expanded="false" aria-controls="filters">Filters</button><label><span>Sort by</span><select id="sort" aria-label="Sort by"><option value="">Most stars</option><option value="stars" hidden>Most stars</option>{sorts}</select></label><button id="copy" type="button">Copy link</button><p id="active" class="soft">Mostly Blood</p></div>
 <p id="note" class="soft" role="status" hidden></p>
+<div id="from" class="from" hidden><p role="status"></p><button id="keep" type="button">Save all in this browser</button></div>
 <div id="failed" class="none" hidden><p>The list of projects didn't load. These are the most popular ones.</p><div><button id="retry" type="button">Try again</button></div></div>
 <ul id="hits" class="hits">
 {first}</ul>

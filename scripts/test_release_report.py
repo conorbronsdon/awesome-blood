@@ -59,6 +59,7 @@ class Report(unittest.TestCase):
         old, new = ["pass", A], ["pass", "b" * 12]
         self.assertTrue(release_report.fixed({"before": old, "first": old, "same": "older", "now": new}))
         self.assertFalse(release_report.fixed({"before": old, "first": old, "same": "pass", "now": new}))
+        self.assertFalse(release_report.fixed({"before": old, "first": ["older", "b" * 12], "same": "pass", "now": old}))  # It went back to the old commit
 
     def test_a_release_that_changed_nothing_has_no_counts_of_zero(self):
         self.start()
@@ -87,7 +88,7 @@ class Report(unittest.TestCase):
         self.assertEqual({"moved": "changed"}, self.kinds())
         text = self.page()
         self.assertNotIn("<h2>Stopped passing", text)
-        self.assertIn("1 project was at another commit by the time we tried 0.0.29. 0 pass, 0 pass after an update and 1 don't pass.", text)
+        self.assertIn("1 project was at another commit by the time we tried 0.0.29. 0 pass, 0 pass after an update and 1 doesn't pass.", text)
 
     def test_no_answer_is_counted_apart_and_never_uses_the_old_result(self):
         self.start(slow=("pass", A), gone=("pass", A), stuck=("pass", A), moved=("pass", A))

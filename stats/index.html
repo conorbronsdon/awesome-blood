@@ -170,18 +170,18 @@ async function start() {
   if (!(whole > 0)) throw new Error('hours.txt');
   const details = new Map(lines(detailText).slice(1).map(r => [r[0].toLowerCase(), r.slice(1)]));
   const cell = v => v === undefined || v === '' ? null : Number(v);
-  const projects = lines(projectText).map(([region, hours, stars, name]) => {
+  const known = lines(projectText).map(([region, hours, stars, name]) => {
     const [files, count, forks, pushed, gained, share] = details.get((name || '').toLowerCase()) || [];
     return { name, region: Number(region), stars: Number(stars), hours: Number(hours), files: cell(files), lines: cell(count), forks: cell(forks), pushed: pushed || '', gained: cell(gained), share: cell(share) };
   }).filter(p => VALID.test(p.name || '') && REGIONS[p.region] && p.stars >= 0 && p.hours >= 0);
-  if (!projects.length) throw new Error('projects.txt');
-  // Less than half Blood. They are only in the table, and not in any count. One on our list is on the map too.
+  if (!known.length) throw new Error('projects.txt');
+  // Less than half Blood. They are only in the table, and not in any count, like on the Explore page. Those on our list are on the map too.
   const halves = lines(partlyText).map(([region, hours, stars, name, share]) => ({ name, region: Number(region), stars: Number(stars), hours: Number(hours), share: Number(share), files: null, lines: null, forks: null, pushed: '', gained: null }))
-    .filter(p => VALID.test(p.name || '') && REGIONS[p.region] && p.stars >= 0 && p.hours >= 0 && p.share > 0), shares = new Map(halves.map(p => [p.name.toLowerCase(), p.share]));
-  projects.forEach(p => { p.share ??= shares.get(p.name.toLowerCase()) ?? null; });
-  const names = new Set(projects.map(p => p.name.toLowerCase())), fewer = halves.filter(p => !names.has(p.name.toLowerCase())), apart = fewer.filter(p => p.share >= 10).length, little = fewer.length - apart;
-  // A project on our list that is less than half Blood is shown by the first box, as on the map, and by the box of its share.
-  const everyone = [...projects, ...fewer], boxes = [['Mostly Blood', p => names.has(p.name.toLowerCase()), projects.length], ['Partly Blood, 10% to 50%', p => p.share !== null && p.share >= 10 && p.share < 50, apart], ['A little Blood, under 10%', p => p.share !== null && p.share < 10, little]];
+    .filter(p => VALID.test(p.name || '') && REGIONS[p.region] && p.stars >= 0 && p.hours >= 0 && p.share >= 0), shares = new Map(halves.map(p => [p.name.toLowerCase(), p.share]));
+  known.forEach(p => { p.share = shares.get(p.name.toLowerCase()) ?? p.share; });
+  const mostly = p => p.share === null || p.share >= 50, names = new Set(known.map(p => p.name.toLowerCase())), projects = known.filter(mostly);
+  const fewer = [...known.filter(p => !mostly(p)), ...halves.filter(p => !names.has(p.name.toLowerCase()))], apart = fewer.filter(p => p.share >= 10).length, little = fewer.length - apart;
+  const everyone = [...projects, ...fewer], boxes = [['Mostly Blood', mostly, projects.length], ['Partly Blood, 10% to 50%', p => p.share !== null && p.share >= 10 && p.share < 50, apart], ['A little Blood, under 10%', p => p.share !== null && p.share < 10, little]];
   const [titles = [], ...past] = lines(historyText), before = past.length > 1 ? past[past.length - 2] : null;
   const noted = (row, title) => row && row[titles.indexOf(title)] ? Number(row[titles.indexOf(title)]) : null;
   const sinceHours = before ? noted(before, 'hours') ?? (Date.parse(before[0]) - START) / 36000 : 0, met = before ? noted(past[past.length - 1], 'found') : null;
