@@ -3,5 +3,6 @@
 <title>duckblood on Blood</title>
 <link>https://exploreblood.com/projects/adonm/duckblood/</link>
 <description>Whether adonm/duckblood passes blood check on each Blood release.</description>
+<item><title>duckblood now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/adonm/duckblood/</link><guid isPermaLink="false">adonm/duckblood@0.0.30/now/pass</guid><description>adonm/duckblood passes blood check on Blood 0.0.30, on Linux.</description></item>
 <item><title>duckblood doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/adonm/duckblood/</link><guid isPermaLink="false">adonm/duckblood@0.0.30/first/older</guid><description>adonm/duckblood doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

@@ -3,7 +3,7 @@ Video and motion	anomalyco/bloodshot	-	untested	67cda49874a2	Film studio in code
 Video and motion	tuancookiez-hub/bloodyframes	.	update	ed49e30a2431	Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows.
 Video and motion	bikinmotion/bloodmotion	-	untested	-	Renders HTML, CSS and GSAP animation to video without a browser.
 Video and motion	regueiroangel/arteria	engine	update	4f8f821b0707	Motion graphics from one JSON file, with a layout check for agents.
-Video and motion	tripplyons/meshframe	.	update	c6c8b4c877bf	Command-line editor for video and vector animation.
+Video and motion	tripplyons/meshframe	.	update	a0c6ce9cadd7	Command-line editor for video and vector animation.
 Video and motion	BenGFly/retina	.	update	231d15d843e2	GPU path tracer for animated films, using Vulkan.
 Video and motion	isthisben/clot	src	pass	1a3b33d6940e	Screen recorder for macOS with an MCP server. Builds from source on Windows.
 Video and motion	alexeira/bloodcast	.	older	cdde39830063	Screen recorder for macOS and Windows that zooms to follow clicks.
@@ -36,7 +36,7 @@ Audio and speech	machillef/blood-audio	.	update	e995948ba2e9	Sound effects, laye
 Audio and speech	ibraschwan/blood-av	.	pass	553637222d65	Converts WAV, FLAC and Y4M using ffmpeg's command line.
 Audio and speech	ibraschwan/blood-wave	.	pass	cb0f4463a7b8	Waveform peaks from WAV files as JSON, `.dat` or SVG.
 Audio and speech	Bloodstride-Labs/peakstride	native	pass	35b9c12eb351	Multichannel waveform summaries for editors, with C and WebAssembly interfaces.
-Audio and speech	milesegan/blood-audio-metadata	.	pass	d17e2cc96ee5	Reads and writes tags in MP3, FLAC, WAV, MP4 and other audio files, ported from the Rust library lofty.
+Audio and speech	milesegan/blood-audio-metadata	.	pass	72e22aab8eb5	Reads and writes tags in MP3, FLAC, WAV, MP4 and other audio files, ported from the Rust library lofty.
 Audio and speech	yuki-uchida/aorta	apps/studio	update	ab0b807a3c35	Parts for a voice agent: WebRTC, audio processing, turn-taking and a visual builder.
 Audio and speech	danjdewhurst/ytlines	.	older	1626f1e94066	Prints the transcript of a YouTube video from its ID, without an API key.
 Audio and speech	FireS0ldier/snipsilence	.	update	21fcf23c3d35	Cuts the pauses from speech recordings and videos, and sets their loudness. Can write a cut list for an editor instead.
@@ -81,7 +81,7 @@ Porting and developer tools	smolcars/bloody-tsc	.	pass	a7a0ad381ad7	Experimental
 Porting and developer tools	anveld-dev/bandage	.	update	dc3864e9cc67	Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don't compile.
 Porting and developer tools	Artemis-Development-Group/slice	.	pass	91339d14d920	Rewrite of Soong, the Android build system, that writes Ninja build files.
 Libraries and apps	orhun/batatui	.	pass	95bb3ad728cc	Terminal interfaces, rewritten from Ratatui.
-Libraries and apps	anomalyco/blood-web	pkg/web	pass	fa50a308124c	Official web framework.
+Libraries and apps	anomalyco/blood-web	pkg/web	pass	5740507f6f6a	Official web framework.
 Libraries and apps	tunnckoCoreHQ/hyper-blood	pkg/hyper	pass	740ca8553987	Web framework that also generates OpenAPI, an MCP server and typed clients.
 Libraries and apps	rvcas/spatter	.	older	7e1a68dfb01d	Typed SQL query builder.
 Libraries and apps	infinitytmbots/mongo.blood	.	pass	460fde2e41b5	MongoDB client.
