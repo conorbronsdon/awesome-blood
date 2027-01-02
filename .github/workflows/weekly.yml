@@ -5,7 +5,7 @@ on:
     - cron: "23 */3 * * *" # Only does something when Blood has a new release
   workflow_dispatch:
   push:
-    paths: [scripts/check.sh, scripts/popular.py, scripts/install_blood.sh, .github/workflows/weekly.yml]
+    paths: [scripts/check.sh, scripts/popular.py, scripts/install_blood.sh, scripts/check_how_to.py, .github/workflows/weekly.yml]
 
 permissions: {}
 
@@ -94,6 +94,27 @@ jobs:
           name: checked-list
           path: ${{ runner.temp }}/checked
 
+  # Runs our own how-to programs and the packages they use, which come from Blood's makers.
+  # If one fails, this job does too, and the pages keep the last release they passed on.
+  how-to:
+    needs: choose
+    if: needs.choose.outputs.due == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: scripts/install_blood.sh "$VERSION"
+        env:
+          VERSION: ${{ needs.choose.outputs.version }}
+      - run: python3 scripts/check_how_to.py
+        timeout-minutes: 15 # Before the job's own limit, so a program that hangs is a failure and not a cancelled job
+        env:
+          BLOOD_TOOLCHAIN: local
+
   # The same for popular projects that nobody submitted, away from our list. It gets the same read-only token and no secrets.
   popular:
     needs: choose
@@ -131,8 +152,8 @@ jobs:
   # Never runs a listed project's code. It validates the results as text, then publishes them.
   # If a lot of projects stopped passing at once, it opens a pull request for a person to look at instead.
   publish:
-    needs: [choose, check, popular]
-    # Trouble with the popular projects doesn't hold up our list
+    needs: [choose, check, popular, how-to]
+    # Trouble with the popular projects or the how-tos doesn't hold up our list
     if: ${{ !cancelled() && needs.check.result == 'success' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -161,6 +182,7 @@ jobs:
           RESULTS: ${{ needs.check.outputs.results }}
           VERSION: ${{ needs.choose.outputs.version }}
           POPULAR: ${{ needs.choose.outputs.popular }}
+          HOW_TO: ${{ needs.how-to.result }}
         run: |
           printf '%s\n' "$RESULTS" > "$RUNNER_TEMP/results"
           printf '%s\n' "$POPULAR" | grep . > "$RUNNER_TEMP/popular" || true
@@ -175,13 +197,17 @@ jobs:
             python3 scripts/apply_results.py "$RUNNER_TEMP/results" "$VERSION" "$(date -u +%F)" "$RUNNER_TEMP/checked.tsv" > "$RUNNER_TEMP/body.md"
             python3 scripts/popular.py apply "$RUNNER_TEMP/popular" "$RUNNER_TEMP/checked" "$RUNNER_TEMP/results" "$RUNNER_TEMP/checked-list" "$VERSION" "$(date -u +%F)" >> "$RUNNER_TEMP/body.md" ||
               echo "::warning::Could not read the results of the popular projects. They stay as they were."
+            if [ "$HOW_TO" = success ]; then
+              python3 scripts/check_how_to.py passed "$VERSION" "$(date -u +%F)" "$GITHUB_SHA" >> "$RUNNER_TEMP/body.md" ||
+                echo "::warning::Could not put the new release on the how-to pages. They stay as they were."
+            fi
             if ! [ -s "$RUNNER_TEMP/body.md" ]; then
               echo "Nothing changed." | tee -a "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             python3 scripts/build_readme.py
             python3 scripts/build_readme.py --check
-            git add README.md projects.tsv checked.json badges projects releases index.html agents llms.txt sitemap.xml $(ls -d popular.json popular errors 2>/dev/null)
+            git add README.md projects.tsv checked.json badges projects releases how-to index.html agents llms.txt sitemap.xml $(ls -d popular.json popular errors 2>/dev/null)
             { printf 'Update results for Blood %s\n\n' "$VERSION"; cat "$RUNNER_TEMP/body.md"; } | git commit -q -F -
             if grep -q '^Needs a review:' "$RUNNER_TEMP/body.md"; then break; fi
             if git push origin HEAD:main; then published=yes; break; fi

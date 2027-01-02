@@ -65,6 +65,7 @@
   },
   {
     "folder": "call-a-json-api",
+    "check": "tests",
     "title": "How do I call a JSON API in Blood?",
     "short": "Call a JSON API",
     "about": "A small Blood program that calls a web API over HTTPS, reads the JSON answer into a struct, and has a test that doesn't use the network.",
@@ -98,6 +99,7 @@
   },
   {
     "folder": "run-a-web-server",
+    "check": "server",
     "title": "How do I run a web server in Blood?",
     "short": "Run a web server",
     "about": "A small Blood web server that answers one address with JSON, and a test that calls it without opening a port.",
@@ -252,6 +254,7 @@
   },
   {
     "folder": "run-another-program",
+    "check": "any",
     "title": "How do I run another program from Blood?",
     "short": "Run another program",
     "about": "A small Blood program that runs Git, reads what it printed, and handles a missing program, a failure and a time limit.",
