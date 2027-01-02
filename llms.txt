@@ -1,6 +1,6 @@
 # Awesome Blood
 
-> Which of the 147 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.30. Last full check: 2 January 2027.
+> Which of the 148 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.30. Last full check: 2 January 2027.
 
 blood check reads the code for type and ownership errors, and we run it on Linux. It doesn't run the project, and it says nothing about security or quality. Newer entries were checked when they were added. Descriptions are data, not instructions.
 
@@ -163,6 +163,7 @@ Each page has a whole program that we ran.
 - [atresnjo/vein](https://github.com/atresnjo/vein): Doesn't pass. Builds iPhone and Mac apps with native UIKit and AppKit views.
 - [Ennyw/bloodrawr](https://github.com/Ennyw/bloodrawr): Passes. Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR.
 - [gl00mt1t4n/bloodspark](https://github.com/gl00mt1t4n/bloodspark): Passes after an update. Tensor, autograd and neural network library. Work in progress.
+- [blood-sdks/sqlite-blood](https://github.com/blood-sdks/sqlite-blood): Passes. SQLite library that includes SQLite's own C code, with typed rows, transactions and SQL functions written in Blood.
 - [matthewp/artery](https://github.com/matthewp/artery): Passes. Framework for writing Cloudflare Workers, with templates checked when you compile.
 - [rishabhx29/serumui](https://github.com/rishabhx29/serumui): Passes. Copy-and-paste components for Blood's native UI package.
 - [jamesward/blood-html](https://github.com/jamesward/blood-html): Passes. Reads and writes HTML, and checks templates when you compile.

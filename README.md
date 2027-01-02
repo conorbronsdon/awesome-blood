@@ -172,6 +172,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [🕰️](https://exploreblood.com/projects/atresnjo/vein/) | [vein](https://github.com/atresnjo/vein) | Builds iPhone and Mac apps with native UIKit and AppKit views. |
 | [✅](https://exploreblood.com/projects/Ennyw/bloodrawr/) | [bloodrawr](https://github.com/Ennyw/bloodrawr) | Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR. |
 | [🔧](https://exploreblood.com/projects/gl00mt1t4n/bloodspark/) | [bloodspark](https://github.com/gl00mt1t4n/bloodspark) | Tensor, autograd and neural network library. Work in progress. |
+| [✅](https://exploreblood.com/projects/blood-sdks/sqlite-blood/) | [sqlite-blood](https://github.com/blood-sdks/sqlite-blood) | SQLite library that includes SQLite's own C code, with typed rows, transactions and SQL functions written in Blood. |
 | [✅](https://exploreblood.com/projects/matthewp/artery/) | [artery](https://github.com/matthewp/artery) | Framework for writing Cloudflare Workers, with templates checked when you compile. |
 | [✅](https://exploreblood.com/projects/rishabhx29/serumui/) | [serumui](https://github.com/rishabhx29/serumui) | Copy-and-paste components for Blood's native UI package. |
 | [✅](https://exploreblood.com/projects/jamesward/blood-html/) | [blood-html](https://github.com/jamesward/blood-html) | Reads and writes HTML, and checks templates when you compile. |

@@ -106,7 +106,7 @@ Libraries and apps	tuancookiez-hub/bone-native	.	update	3842ba724a5d	Builds iPho
 Libraries and apps	atresnjo/vein	.	older	3fee6eb22f62	Builds iPhone and Mac apps with native UIKit and AppKit views.
 Libraries and apps	Ennyw/bloodrawr	.	pass	72f499a0831d	Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR.
 Libraries and apps	gl00mt1t4n/bloodspark	.	update	76ff0f76cead	Tensor, autograd and neural network library. Work in progress.
-Libraries and apps	blood-sdks/sqlite-blood	sqlite	untested	-	SQLite library that includes SQLite's own C code, with typed rows, transactions and SQL functions written in Blood.
+Libraries and apps	blood-sdks/sqlite-blood	sqlite	pass	6a2f011eab1d	SQLite library that includes SQLite's own C code, with typed rows, transactions and SQL functions written in Blood.
 Libraries and apps	matthewp/artery	.	pass	eae225a6342b	Framework for writing Cloudflare Workers, with templates checked when you compile.
 Libraries and apps	rishabhx29/serumui	.	pass	26b1106fff48	Copy-and-paste components for Blood's native UI package.
 Libraries and apps	jamesward/blood-html	.	pass	8cc9e7b1cd4a	Reads and writes HTML, and checks templates when you compile.
