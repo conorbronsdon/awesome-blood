@@ -2,6 +2,7 @@
 
 The home page is built from map/ too, so the weekly map builds it again. The browser only loads the projects without a tube.
 """
+import collections
 import html
 import json
 import re
@@ -269,7 +270,7 @@ addEventListener('keydown', () => { touch = false; }, true);
 addEventListener('pointermove', e => { mouse = place(e); });
 for (const row of document.querySelectorAll('.rack div.row')) if (row.firstElementChild) stop(row.firstElementChild);
 for (const tube of tubes) {
-  tube.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && place(e) !== mouse) pick(tube, false); });
+  tube.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && place(e) !== mouse && !$('slip').contains(document.activeElement)) pick(tube, false); });
   tube.addEventListener('focus', () => {
     const keys = tube.matches(':focus-visible');
     stop(tube); pick(tube, keys);
@@ -296,6 +297,7 @@ const world = () => loading ??= Promise.all([ours(), ...['projects.txt', 'partly
   projects = gather(found.tried, most, partly); describe(projects, most.length, about); return found;
 }).catch(error => { loading = undefined; throw error; });
 const shut = () => { $('answers').hidden = true; };
+const named = (repo, among) => { const name = repo.split('/')[1]; return among.some(p => p.repo !== repo && p.repo.split('/')[1].toLowerCase() === name.toLowerCase()) ? repo : name; };
 function answer() {
   const q = $('q').value.trim();
   if (!q || !projects || q === closed || !$('ask').contains(document.activeElement)) return shut();
@@ -309,7 +311,7 @@ function answer() {
       tube.append(make('i')); tube.setAttribute('aria-hidden', 'true'); tube.style.setProperty('--cap', found.caps[p.kind]);
       const [left, word, right] = around(p.about, q), line = make('small');
       line.append(make('span', p.result === 'untested' ? p.said : found.says[p.result], 'is'), ' \u00b7 ' + left, make('mark', word), right);
-      text.append(make('b', p.repo.split('/')[1]), line);
+      text.append(make('b', named(p.repo, hits)), line);
       a.append(tube, text, make('span', p.stars >= 0 ? count(p.stars, 'star') : ''));
       return item(a);
     });
@@ -317,7 +319,7 @@ function answer() {
     all.href = hits.length ? to : 'explore/' + write({ ...DEFAULT, q, blood: SHARES });
     $('answers').replaceChildren(...rows, item(all.textContent ? all : make('p', 'No project has that in its name or description.')));
     $('answers').hidden = false;
-    $('told').textContent = (near.close && hits.length ? 'Nothing has all of those words. The closest: ' : '') + count(hits.length, 'project') + '. The down arrow goes through them.';
+    $('told').textContent = hits.length ? `${near.close ? 'Nothing has all of those words. The closest: ' : ''}${count(hits.length, 'project')}. The down arrow goes through them.` : $('answers').textContent;
   }).catch(shut);
 }
 const begin = () => world().then(answer, () => {});
@@ -345,7 +347,7 @@ if (kept.length) ours().then(found => {
   const moved = changed(memory);
   $('moved').hidden = !moved.length;
   $('moved').replaceChildren(...moved.map(([name, before, after]) => {
-    const li = make('li'), t = results.get(name), a = make('a', t.repo.split('/')[1]);
+    const li = make('li'), t = results.get(name), a = make('a', t.repo);
     a.href = t.page ? `projects/${t.page}/` : 'projects/any/#' + t.repo;
     li.append(a, ` ${says[after][0]} on ${memory.now.blood}. On ${memory.before.blood} it ${{ pass: 'passed', update: 'passed after an update', older: "didn't pass" }[before]}.`);
     return li;
@@ -405,10 +407,16 @@ def release(report, listed):
         return ""
     all_ = kept + update + stopped
     new = update - already
-    lead = f"All {all_} projects" if not stopped else f"{kept + update} of the {all_} projects"
-    need = [f"{new} now {'needs' if new == 1 else 'need'} <code>blood pkg update</code>"] * bool(new) + [f"{already} {'already needed it' if new else 'need <code>blood pkg update</code>, as before'}"] * bool(already)
-    return (f"<p>{lead} on our list that passed on {report['before']}, at the same commit, still pass{f', and {stopped} stopped passing' if stopped else ''}.{' ' + ', and '.join(need) + '.' if need else ''} "
-            f'<a href="releases/{report["blood"]}/">See what changed</a></p>\n')
+    who = f"on our list that passed on {report['before']}, at the same commit,"
+    if stopped == 0:
+        lead = f"The one project {who} still passes." if all_ == 1 else f"All {all_} projects {who} still pass."
+    else:
+        lead = f"Of the {count(all_, 'project', 'projects')} {who} {kept + update} still {'passes' if kept + update == 1 else 'pass'} and {stopped} {'does' if stopped == 1 else 'do'}n't."
+    code = "<code>blood pkg update</code>"
+    need = [f"{new} now {'needs' if new == 1 else 'need'} {code}"] if new else []
+    if already:
+        need.append(f"{already} already needed it" if new else f"{already} {'needs' if already == 1 else 'need'} {code}, as before")
+    return f'<p>{lead}{" " + ", and ".join(need) + "." if need else ""} <a href="releases/{report["blood"]}/">See what changed</a></p>\n'
 
 
 def said(p, answers):
@@ -424,10 +432,11 @@ def short(rows, name, head, note, say, own, answers, title):
 
 def home(items, world, blood, day, report, answers, own):
     rows, near = world["rows"], [p for p in world["all"] if everything.mostly(p)]
-    names = [p["repo"].split("/")[1].lower() for p in rows]
+    shown = {p["repo"]: p["repo"].split("/")[1].lower() for p in [*rows, *world["gaining"], *world["fresh"]]}
+    names = collections.Counter(shown.values())
     def title(p):  # Two projects can have one name, and then the owner tells them apart.
         name = p["repo"].split("/")[1]
-        return html.escape(p["repo"] if names.count(name.lower()) > 1 else name)
+        return html.escape(p["repo"] if names[name.lower()] > 1 else name)
     shelves = ""
     for i, kind in enumerate(everything.REGIONS):
         mine, all_ = [p for p in rows if p["kind"] == kind and everything.mostly(p)], [p for p in near if p["kind"] == kind]

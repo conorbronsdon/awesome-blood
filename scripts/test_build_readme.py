@@ -225,7 +225,7 @@ class Test(unittest.TestCase):
         # Only what is drawn on the map has a place there
         self.assertIn('map/#m/good"', good)
         self.assertNotIn("map/#", self.page("m/part"))
-        self.assertIn("12% of the code", self.page("m/part"))
+        self.assertIn("12% <span class=\"soft\">of the code", self.page("m/part"))
         self.assertIn("projects/m/good/</loc>", self.read("sitemap.xml"))
         self.assertEqual({"m/good", "m/bad", "m/both", "m/part", "m/fork", "m/new"}, set(json.loads(re.search(r"new Map\((\[.*?\])", self.read("projects/any/index.html"))[1])))
 
@@ -345,6 +345,12 @@ class Test(unittest.TestCase):
         self.assertEqual(["last", "fresh"], re.findall(r'<a href="[^"]+">([^<]+)</a>', part))
         self.assertIn("&lt;b&gt;Fresh", part)
 
+    def test_two_new_projects_with_one_name_show_their_owners(self):
+        self.map((0, 19998, 1, "m/tool", "", "One."), (0, 19999, 2, "n/Tool", "", "Two."), (0, 19997, 3, "m/other", "", "Three."))
+        self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
+        part = self.read("index.html").split('id="fresh"')[1].split("</section>")[0]
+        self.assertEqual({"m/tool", "n/Tool", "other"}, set(re.findall(r'<a href="[^"]+">([^<]+)</a>', part)))
+
     def test_the_home_page_says_what_a_release_did(self):
         sys.path.insert(0, str(SCRIPT.parent))
         import site_pages
@@ -354,7 +360,7 @@ class Test(unittest.TestCase):
         said = re.sub("<[^>]+>", "", site_pages.release(report, listed))
         self.assertIn("All 3 projects on our list that passed on 0.0.29, at the same commit, still pass. 1 now needs blood pkg update, and 1 already needed it.", said)
         projects["a/stopped"], listed["a/stopped"] = one("pass", "older"), "."
-        self.assertIn("1 stopped passing", site_pages.release(report, listed))
+        self.assertIn("Of the 4 projects on our list that passed on 0.0.29, at the same commit, 3 still pass and 1 doesn't.", site_pages.release(report, listed))
         self.assertEqual("", site_pages.release(report | {"before": None}, listed))
         self.assertEqual("", site_pages.release(None, listed))
 

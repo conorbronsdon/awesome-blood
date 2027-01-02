@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="../../../site/site.css">
 <style>
 .near { columns: 2 20rem; column-gap: 3rem; }
-.near li { align-items: center; break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--line); }
+.near li { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--line); }
 .near .t { --w: .9rem; --h: 2.2rem; margin: 0; }
 .owner { margin-bottom: -.8rem; color: var(--soft); font-weight: 650; }
 .verdict .answer { font-size: clamp(1.7rem, 5vw, 2.3rem); }
@@ -44,17 +44,17 @@
 <div class="check">
 <div class="verdict"><span class="t small update" aria-hidden="true"><i></i></span><p class="answer">Passes after an update on Blood 0.0.30</p></div>
 <p>It passes <code>blood check</code> after <code>blood pkg update</code>, which moves the project to this release's packages. We checked <a href="https://github.com/dmmulroy/counterscroll/tree/07d7abe96d7e">commit 07d7abe</a> on Linux.</p>
+<p class="links"><a class="button" href="https://github.com/dmmulroy/counterscroll">See it on GitHub</a><a href="../../../map/#dmmulroy/counterscroll">Find it on the whale map</a><a href="feed.xml">RSS feed of its results</a></p>
 <p class="soft">The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run the project. Every project with a result is tried again each week. The last full check was on 2 January 2027.</p>
 </div>
-<p class="links"><a class="button" href="https://github.com/dmmulroy/counterscroll">See it on GitHub</a><a href="../../../map/#dmmulroy/counterscroll">Find it on the whale map</a><a href="feed.xml">RSS feed of its results</a></p>
 <div class="two">
 <section class="part">
 <h2>About the project</h2>
 <dl class="facts">
 <div><dt>Stars</dt><dd>19</dd></div>
-<div><dt>Blood</dt><dd>92% of the code</dd></div>
-<div><dt>Kind</dt><dd>Desktop and mobile apps</dd></div>
-<div><dt>Size</dt><dd>24 files, 2,169 lines</dd></div>
+<div><dt>Blood</dt><dd>92% <span class="soft">of the code</span></dd></div>
+<div><dt>Kind on the map</dt><dd>Desktop and mobile apps</dd></div>
+<div><dt>Size</dt><dd>24 files <span class="soft">2,169 lines</span></dd></div>
 <div><dt>Forks</dt><dd>0</dd></div>
 <div><dt>Last push</dt><dd>31 December 2026</dd></div>
 </dl>

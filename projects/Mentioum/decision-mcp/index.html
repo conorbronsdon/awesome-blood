@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="../../../site/site.css">
 <style>
 .near { columns: 2 20rem; column-gap: 3rem; }
-.near li { align-items: center; break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--line); }
+.near li { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--line); }
 .near .t { --w: .9rem; --h: 2.2rem; margin: 0; }
 .owner { margin-bottom: -.8rem; color: var(--soft); font-weight: 650; }
 .verdict .answer { font-size: clamp(1.7rem, 5vw, 2.3rem); }
@@ -48,16 +48,16 @@
 <ul>
 <li><a href="../../../releases/what-breaks/#grant-source">A Grant doesn&#x27;t say where its package comes from</a></li>
 </ul>
+<p class="links"><a class="button" href="https://github.com/Mentioum/decision-mcp">See it on GitHub</a><a href="../../../map/#Mentioum/decision-mcp">Find it on the whale map</a><a href="feed.xml">RSS feed of its results</a></p>
 <p class="soft">The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run the project. Every project with a result is tried again each week. The last full check was on 2 January 2027.</p>
 </div>
-<p class="links"><a class="button" href="https://github.com/Mentioum/decision-mcp">See it on GitHub</a><a href="../../../map/#Mentioum/decision-mcp">Find it on the whale map</a><a href="feed.xml">RSS feed of its results</a></p>
 <div class="two">
 <section class="part">
 <h2>About the project</h2>
 <dl class="facts">
 <div><dt>Stars</dt><dd>5</dd></div>
-<div><dt>Blood</dt><dd>57% of the code</dd></div>
-<div><dt>Kind</dt><dd>AI and agents</dd></div>
+<div><dt>Blood</dt><dd>57% <span class="soft">of the code</span></dd></div>
+<div><dt>Kind on the map</dt><dd>AI and agents</dd></div>
 <div><dt>Forks</dt><dd>0</dd></div>
 <div><dt>Last push</dt><dd>30 December 2026</dd></div>
 </dl>

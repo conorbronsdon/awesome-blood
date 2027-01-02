@@ -6,8 +6,7 @@ import re
 
 WHERE = "how-to/"
 SOURCE = "https://github.com/conorbronsdon/awesome-blood/tree/main/how-to/"
-STYLE = """code, pre { font-family: ui-monospace, Consolas, Menlo, monospace, monospace; }
-pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-height: 1.55; tab-size: 4; }
+STYLE = """pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-height: 1.55; tab-size: 4; }
 .file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; }
 .step { font-weight: 650; }
 .code b { color: #ff8d80; font-weight: 600; } .code i { color: #b79a92; font-style: normal; } .code .str { color: #f0cf85; }

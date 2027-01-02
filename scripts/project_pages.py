@@ -24,7 +24,7 @@ SAYS = {"pass": "passes", "update": "passes after an update", "older": "doesn't 
 WHY = {"fork": "It's a fork, and we only try the original.", "list": "It's a list of projects, not a Blood program.", "no-package": "We found no <code>package.blood</code> file in it."}
 
 STYLE = """.near { columns: 2 20rem; column-gap: 3rem; }
-.near li { align-items: center; break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--line); }
+.near li { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--line); }
 .near .t { --w: .9rem; --h: 2.2rem; margin: 0; }
 .owner { margin-bottom: -.8rem; color: var(--soft); font-weight: 650; }
 .verdict .answer { font-size: clamp(1.7rem, 5vw, 2.3rem); }
@@ -68,7 +68,7 @@ $('jump').addEventListener('change', () => {
   if (part.hidden) { want = $('q').value = ''; show(); }
   part.scrollIntoView();
 });
-$('tools').hidden = false;
+$('tools').hidden = $('only').hidden = false;
 if ($('q').value) show(); // The browser can bring back a search"""
 
 # The shared page. Everything it shows comes from strangers, so it goes in as text and never as HTML.
@@ -238,9 +238,9 @@ def pages(root, items, world, info, day, causes, tools):
 <div class="check">
 <div class="verdict">{tube(result)}<p class="answer">{short} on Blood {blood}</p></div>
 <p>{long}</p>
-{why}<p class="soft">{NOTE}{again}</p>
+{why}<p class="links">{links}</p>
+<p class="soft">{NOTE}{again}</p>
 </div>
-<p class="links">{links}</p>
 '''
         line = lambda version, result, commit: f'<li>{tube(result)}<strong>{version}</strong><span>{answers[result][0] if commit else "No answer"}</span>{at(commit) if commit else ""}</li>\n'
         lines = "".join(line(version, *r["now"]) if "now" in r else line(version, "untested", None) for version, r in past)
@@ -249,12 +249,12 @@ def pages(root, items, world, info, day, causes, tools):
         body += '<div class="two">\n'
         if lines.count("<li>") > 1 or lines and not tried:  # One line would only repeat the answer above
             body += f'<section class="part">\n<h2>On each release</h2>\n<ul class="past">\n{lines}</ul>\n<p class="soft">The last answer we got on each. The commits can differ, so a change isn\'t always because of Blood.</p>\n</section>\n'
-        size = f"{number(more['files'])} files, {number(more['lines'])} lines" if number(more.get("files")) and number(more.get("lines")) else ""
+        size = f'{number(more["files"])} files <span class="soft">{number(more["lines"])} lines</span>' if number(more.get("files")) and number(more.get("lines")) else ""
         share = more.get("share") or ("" if p["share"] is None else f"{p['share']:g}")
         before = world["before"]
         gained = f' <span class="soft">{p["gained"]:+,} since {before.day} {before:%B}</span>' if p["gained"] and before else ""
         pushed = date(more.get("pushed"))
-        facts = [("Stars", "" if p["stars"] is None else f"{p['stars']:,}{gained}"), ("Blood", share and f"{html.escape(share)}% of the code"), ("Kind", p["kind"]), ("Size", size), ("Forks", number(more.get("forks"))), ("Last push", pushed)]
+        facts = [("Stars", "" if p["stars"] is None else f"{p['stars']:,}{gained}"), ("Blood", share and f'{html.escape(share)}% <span class="soft">of the code</span>'), ("Kind on the map", p["kind"]), ("Size", size), ("Forks", number(more.get("forks"))), ("Last push", pushed)]
         body += ('<section class="part">\n<h2>About the project</h2>\n<dl class="facts">\n' + "".join(f"<div><dt>{what}</dt><dd>{value}</dd></div>\n" for what, value in facts if value)
                  + '</dl>\n<p class="soft">Numbers from the last map update. The kind is often a guess from the name and description.</p>\n</section>\n</div>\n')
         if listed:
@@ -319,7 +319,8 @@ def listing(items, state, blood, day, links, tools):
     strip = "".join(f'<button type="button" value="{s}" aria-pressed="false" disabled>{tube(s)}<span><strong>{states.count(s)}</strong> <span class="go">{answers[s][0]}</span></span></button>\n' for s in ("pass", "update", "older", "untested"))
     body = f"""<h1>Our {len(items)} Blood projects</h1>
 <p>{states.count("pass")} pass <code>blood check</code> on Blood {blood} as published, and {states.count("update")} more pass after <code>blood pkg update</code>.</p>
-<div class="key" role="group" aria-label="Show only one result">
+<p id="only" class="soft" hidden>Press a result to see only those projects. Press it again to see all.</p>
+<div class="key" role="group" aria-labelledby="only">
 {strip}</div>
 <div id="tools" class="tools" hidden><input id="q" type="search" placeholder="Search our list" aria-label="Search our list" autocomplete="off" spellcheck="false"><select id="jump" aria-label="Jump to a kind"><option value="">Jump to\u2026</option>
 {"".join(f'<option value="{slug(s)}">{html.escape(s)}</option>' for s in sections)}</select></div>
@@ -328,7 +329,7 @@ def listing(items, state, blood, day, links, tools):
 """
     for section in sections:
         group = [r for r in items if r["section"] == section]
-        body += f'<section class="part kind" id="{slug(section)}">\n<div class="head"><h2>{html.escape(section)}</h2><span class="soft">{sum(state(r) == "pass" for r in group)} of {len(group)} pass</span></div>\n<ul class="rows">\n'
+        body += f'<section class="part kind" id="{slug(section)}">\n<div class="head"><h2>{html.escape(section)}</h2><span class="soft">{sum(state(r) == "pass" for r in group)} of {len(group)} pass as published</span></div>\n<ul class="rows">\n'
         for r in group:
             body += (f'<li data-repo="{html.escape(r["repo"])}" data-result="{state(r)}">{tube(state(r))}<a href="{html.escape(r["repo"])}/">{called(r, items)}</a><span class="mark">{answers[state(r)][0]}</span>'
                      f'<p class="soft">{prose(r["description"])}</p></li>\n')

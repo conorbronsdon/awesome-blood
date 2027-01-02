@@ -166,10 +166,10 @@ def body(report, others):
 
     def stopped(repo, p):
         late = f". Another commit passes: {commit(repo, p['now'][1])}" if fixed(p) else ""
-        return f", at commit {commit(repo, p['before'][1])}" + (f". On {before} it needed <code>blood pkg update</code>" if p["before"][0] == "update" else "") + late
+        return f" at {commit(repo, p['before'][1])}" + (f". On {before} it needed <code>blood pkg update</code>" if p["before"][0] == "update" else "") + late
 
     def update(repo, p):
-        return f", at commit {commit(repo, p['before'][1])}"
+        return f" at {commit(repo, p['before'][1])}"
 
     now = [p["now"][0] for p in groups["changed"].values()]
     lost = sum(p["before"][0] in PASSING and p["now"][0] == "older" for p in groups["changed"].values())
@@ -181,15 +181,15 @@ def body(report, others):
     lead = f"All {compared} projects that passed on {before} still pass." if compared and still == compared else f"{still} of the {compared} projects that passed on {before} still pass, and {size['stopped']} {'does' if size['stopped'] == 1 else 'do'}n't."
     if not compared:
         lead = f"We have no project yet that we could try on both {before} and {blood}."
-    if newly:
-        lead += f" {len(newly)} now {'needs' if len(newly) == 1 else 'need'} <code>blood pkg update</code>."
+    if groups["update"]:
+        lead += f" {size['update']} {'needs' if size['update'] == 1 else 'need'} <code>blood pkg update</code>" + (", as before." if not newly else f", including {len(newly)} that didn't before." if already else ".")
 
     def cell(state, n, label, to=""):
         inside = f'<span class="t small {state}" aria-hidden="true"><i></i></span><span><strong>{n}</strong> <span{" class=go" if to and n else ""}>{label}</span></span>'
         return f'<a href="#{to}">{inside}</a>\n' if to and n else f"<div>{inside}</div>\n"
 
     strip = (cell("pass", size["kept"], "Pass as published") + cell("update", size["update"], "Pass after an update", "update")
-             + cell("older", size["stopped"], "Stopped passing", "stopped") + cell("pass", len(repaired), "Fixed by a new commit", "fixed"))
+             + cell("older", size["stopped"], "Stopped passing", "stopped"))
     gone = f"""<section class="part" id="stopped">
 <h2>Stopped passing: {size["stopped"]}</h2>
 <p class="soft">These passed on {before}. The same commit doesn't pass on {blood}, even after <code>blood pkg update</code> if Blood asked for it. A dependency that couldn't be downloaded would look the same to us, and Blood may not be the reason every time.</p>
@@ -201,14 +201,14 @@ def body(report, others):
     mended = f"""<section class="part" id="fixed">
 <h2>Fixed: {len(repaired)}</h2>
 <p class="soft">These didn't pass on {before}, or when we first tried {blood}. Another commit passes on {blood}.</p>
-{items(repaired, lambda repo, p: f", at commit {commit(repo, p['now'][1])}")}</section>
+{items(repaired, lambda repo, p: f" at {commit(repo, p['now'][1])}")}</section>
 """ if repaired else ""
     return f"""<h1>What changed with Blood {blood}?</h1>
 <p>{lead}</p>
 <div class="key">
 {strip}</div>
 <p class="soft">We tried the same commit of {count(compared, "project", "projects")} on our list that passed <code>blood check</code> on Blood {before}. {dates}, all on Linux. A result here says nothing about a project's quality.</p>
-{f'<p class="links">Other releases: {older}</p>{chr(10)}' if older else ""}{gone}<div class="two">
+{f'<p><a href="#fixed">{count(len(repaired), "other project passes", "other projects pass")}</a> since a new commit.</p>{chr(10)}' if repaired else ""}{f'<p class="links">Other releases: {older}</p>{chr(10)}' if older else ""}{gone}<div class="two">
 <section class="part" id="update">
 {need}</section>
 <section class="part">

@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="../../site/site.css">
 <style>
 .near { columns: 2 20rem; column-gap: 3rem; }
-.near li { align-items: center; break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--line); }
+.near li { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--line); }
 .near .t { --w: .9rem; --h: 2.2rem; margin: 0; }
 .owner { margin-bottom: -.8rem; color: var(--soft); font-weight: 650; }
 .verdict .answer { font-size: clamp(1.7rem, 5vw, 2.3rem); }

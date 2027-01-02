@@ -9,6 +9,8 @@ import re
 from collections import namedtuple
 from pathlib import Path
 
+import release_report
+
 Cause = namedtuple("Cause", "key pattern title error since why diff guide")
 
 WHERE = "releases/what-breaks/"  # The weekly jobs already save every page in releases/.
@@ -77,10 +79,16 @@ def count(n, one, many):
     return f"{n} {one if n == 1 else many}"
 
 
+STYLE = """.change { display: grid; gap: .3rem; }
+.change p { color: var(--soft); font-size: .95rem; font-weight: 650; }
+.change pre + p { margin-top: .5rem; }"""
+
+
 def _cause(c, n):
     esc = html.escape
     since = f", since Blood {esc(c.since)}" if c.since else ""
-    diff = f"<pre>{esc(c.diff)}</pre>\n" if c.diff else ""
+    side = lambda sign: esc("\n".join(line[1:] for line in c.diff.splitlines() if line[0] in (sign, " ")))
+    diff = f'<div class="change"><p>Before</p>\n<pre>{side("-")}</pre>\n<p>After</p>\n<pre>{side("+")}</pre></div>\n' if c.diff else ""
     return f"""<section class="part" id="{esc(c.key.replace('_', '-'))}">
 <h2>{esc(c.title)}</h2>
 <p><strong>{count(n, 'project', 'projects')}</strong>{since}. The error says <code>{esc(c.error)}</code>.</p>
@@ -109,9 +117,10 @@ def _body(version, projects):
         """<section class="part">
 <h2>Try this first</h2>
 <p>In your package's folder, run this. For some projects it's enough:</p>
-<pre>export BLOOD_TOOLCHAIN=local
+<pre id="commands">export BLOOD_TOOLCHAIN=local
 blood pkg update
 blood check --all-errors</pre>
+<button class="copy" type="button" data-from="commands" aria-live="polite" hidden>Copy the commands</button>
 </section>""",
     ]
     parts.extend(_cause(c, counts[c.key]) for c in listed)
@@ -160,4 +169,4 @@ def pages(root, version, page):
     body = _body(version, projects)
     title = f"What breaks Blood code on {version}?"
     about = f"The most common errors in Blood projects that don't pass on {version}, how many have each one, and how to fix them."
-    return {root / WHERE / "index.html": page(WHERE, title, about, body)}
+    return {root / WHERE / "index.html": page(WHERE, title, about, body, release_report.COPY, STYLE)}
