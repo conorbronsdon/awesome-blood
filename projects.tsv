@@ -142,3 +142,4 @@ Agents and browsers	0motionguy/coldblood	.	pass	e183aaef03ba	Turns web pages, PD
 Agents and browsers	phongdepptrai/tourniquet	.	pass	9fdd167b7395	Audits MCP server configurations for context token usage and prompt-injection patterns, with a terminal interface and a stdio wire-tap proxy.
 Libraries and apps	Zukioralian/blood-fetch	.	pass	5f286aab6931	Shows system information with a distro logo on Linux, macOS and Windows, reading omni-fetch configs.
 Agents and browsers	hellokaton/blink.blood	.	pass	99ff9c92f720	Local decision engine for classification, routing, coding-agent firewall hooks, and stdio MCP using GGUF models.
+Libraries and apps	hellokaton/glot.blood	.	untested	-	Offline localization compiler for Markdown, SRT subtitles, and i18n JSON with incremental caching and stdio MCP.
