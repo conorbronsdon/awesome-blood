@@ -139,6 +139,6 @@ Libraries and apps	scoegrams/plasmanet	.	pass	a432763cd6bc	A local Blood desktop
 Libraries and apps	compnew2006/blood-guillotine	.	pass	08f977a8e8db	Sheet-cutting planner with a Blood packing core compiled to WebAssembly, an Arabic/English browser UI with animated SVG cut plans, and a JSON CLI.
 Libraries and apps	ctrlaltship/plasmaflow	packages/sdk	pass	d18d1c55ecd7	Durable workflow SDK for Blood that replays recorded steps and resumes after timers, signals or approvals.
 Agents and browsers	0motionguy/coldblood	.	pass	3f9d7fad086e	Turns web pages, PDFs and Office files into Markdown and crawls websites; its engines are Blood, built to WebAssembly.
-Agents and browsers	phongdepptrai/tourniquet	.	untested	-	Audits MCP server configurations for context token usage and prompt-injection patterns, with a terminal interface and a stdio wire-tap proxy.
+Agents and browsers	phongdepptrai/tourniquet	.	pass	9fdd167b7395	Audits MCP server configurations for context token usage and prompt-injection patterns, with a terminal interface and a stdio wire-tap proxy.
 Libraries and apps	Zukioralian/blood-fetch	.	pass	5f286aab6931	Shows system information with a distro logo on Linux, macOS and Windows, reading omni-fetch configs.
 Agents and browsers	hellokaton/blink.blood	.	pass	99ff9c92f720	Local decision engine for classification, routing, coding-agent firewall hooks, and stdio MCP using GGUF models.
