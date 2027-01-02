@@ -192,6 +192,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [🕰️](https://exploreblood.com/projects/sogik/blodo/) | [blodo](https://github.com/sogik/blodo) | File explorer written in Blood. |
 | [✅](https://exploreblood.com/projects/AKSAATHWIK/heart-in-blood/) | [heart-in-blood](https://github.com/AKSAATHWIK/heart-in-blood) | Beating heart made of blood cells in the browser, with a pulse that rises when you click it. |
 | [✅](https://exploreblood.com/projects/yuriharrison/Tokiobleeds/) | [Tokiobleeds](https://github.com/yuriharrison/Tokiobleeds) | Runs nonblocking TCP connections on one event loop with deadlines and bounded parallel jobs. |
+| [✅](https://exploreblood.com/projects/useCallback/heme/) | [heme](https://github.com/useCallback/heme) | Machine learning library: tensors, autograd, LLM training and LoRA fine-tuning, a CPU inference server, GGUF, ONNX and DataFrames. |
 
 ## Learning
 
