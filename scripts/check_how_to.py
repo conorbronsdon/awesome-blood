@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run every how-to program the way its page says to, with the `blood` on PATH, and compare what it prints with the page.
+The commands go through a shell, like a reader's would. They come from our own guides.json.
 
 Usage: check_how_to.py [FOLDER ...]                (default: all of them; each runs in a copy, so nothing here changes)
        check_how_to.py passed VERSION DATE BEFORE  (they all passed: say so on the pages, unless how-to/ changed since the commit BEFORE)
@@ -14,7 +15,6 @@ import datetime
 import json
 import os
 import re
-import shlex
 import shutil
 import signal
 import subprocess
@@ -34,7 +34,7 @@ class Failed(Exception):
 
 def run(command, folder, limit=300):
     try:
-        done = subprocess.run(shlex.split(command), cwd=folder, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=limit)
+        done = subprocess.run(["bash", "-c", command], cwd=folder, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=limit)
     except subprocess.TimeoutExpired:
         raise Failed(f"{command}: no end after {limit} seconds") from None
     if done.returncode:
@@ -51,7 +51,7 @@ def server(guide, folder):
     command, answer = guide["extra"]
     log = folder / "server.log"
     with log.open("w") as out:
-        running = subprocess.Popen(shlex.split(guide["run"]), cwd=folder, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
+        running = subprocess.Popen(["bash", "-c", guide["run"]], cwd=folder, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
     try:
         for left in range(60, -1, -1):
             if running.poll() is not None:

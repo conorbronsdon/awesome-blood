@@ -119,7 +119,11 @@ class CheckHowTo(unittest.TestCase):
 
     def test_a_missing_command_is_a_failure_like_any_other(self):
         self.guide("echo hi", run="nothing-like-this")
-        self.assertIn("FAIL one: FileNotFoundError", self.go()[1])
+        self.assertIn("FAIL one: nothing-like-this: exit code 127", self.go()[1])
+
+    def test_commands_can_set_variables_and_use_pipes(self):
+        self.guide('echo "$NAME $(cat)"', run="echo there | NAME=hi blood run", output="hi there")
+        self.assertEqual((0, "pass one\n"), self.go())
 
     def test_a_pass_is_recorded_once_and_not_for_pages_that_changed_since(self):
         def git(*args):

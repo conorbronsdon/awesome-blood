@@ -1,0 +1,50 @@
+namespace settings
+
+pub struct Settings { host: str, port: u16 }
+
+pub struct BadPort { text: str }
+
+pub fn read() -> Settings needs { std.sys.Env } fails { BadPort } {
+    let host = std.sys.Env.var_non_empty("HOST") ?? "localhost"
+    let text = std.sys.Env.var_non_empty("PORT") ?? "8080"
+    let port = std.num.parse_u16(text) ?? 0
+    if port == 0 { fail BadPort { text: text } }
+    Settings { host: host, port: port }
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let found = try { read()? } catch {
+        BadPort { text } => {
+            std.sys.Stdio.eprintln("PORT has to be a number from 1 to 65535, not $text")
+            return 2
+        },
+    }
+    std.sys.Stdio.write_out("Would listen on ${found.host}:${found.port}\n")?
+    0
+}
+
+test "nothing set" {
+    provide { std.sys.Env.Empty } {
+        let found = read()?
+        assert found.host == "localhost" && found.port == 8080
+    }
+}
+
+test "both set" {
+    let vars = std.sys.EnvMap.from([("HOST", "0.0.0.0"), ("PORT", "9000")])?
+    provide { std.sys.Env.Fixed(move vars) } {
+        let found = read()?
+        assert found.host == "0.0.0.0" && found.port == 9000
+    }
+}
+
+test "a port that's too big" {
+    let vars = std.sys.EnvMap.from([("PORT", "99999")])?
+    provide { std.sys.Env.Fixed(move vars) } {
+        let refused = try {
+            read()?
+            false
+        } catch { BadPort { text } => text == "99999" }
+        assert refused
+    }
+}
