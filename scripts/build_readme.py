@@ -144,7 +144,7 @@ def page(where, title, about, body, script="", style=""):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>{title}</title>
 <meta name="description" content="{about}">
 <link rel="canonical" href="{link}">
@@ -203,7 +203,7 @@ def pages(items):
     world = everything.load(ROOT, items, lambda r: result(r, info), blood, prose)
     out |= project_pages.pages(ROOT, items, world, info, day, bool(causes), (page, prose, tube, lambda r: result(r, info), ANSWERS, BADGES, SITE))
     own = sorted({p.parent.relative_to(ROOT).as_posix()[len("projects/"):] for p in out if p.name == "feed.xml"}, key=str.lower)
-    out |= site_pages.pages(ROOT, items, lambda r: result(r, info), info, day, next((r for r in release_report.reports(ROOT) if r["blood"] == blood), None), page, ANSWERS, SITE, world, {name.lower() for name in own})
+    out |= site_pages.pages(ROOT, items, lambda r: result(r, info), info, day, next((r for r in release_report.reports(ROOT) if r["blood"] == blood), None), page, ANSWERS, SITE, world, {name.lower() for name in own}, explore_page.LOGIC)
     out |= explore_page.pages(ROOT, world, blood, day, ANSWERS, page, {name.lower(): name for name in own})
     guides = how_to.pages(ROOT, page)
     out |= guides

@@ -63,6 +63,18 @@ class Test(unittest.TestCase):
         self.assertTrue(run("return JSON.stringify(readAddress('?result=x&kind=9+__proto__&stars=7&pushed=-1&sort=toString&blood=all&list=yes&saved=0', allowed)) === JSON.stringify(readAddress('', allowed))"))
         self.assertEqual(300, run("return readAddress('?q=' + 'x'.repeat(9999), allowed).q.length"))
 
+    def test_saved_projects_remember_the_release_before(self):
+        seen = lambda old, blood, now: run(f"const m = remember({json.dumps(old)}, '{blood}', {json.dumps(now)}); return [m, changed(m)]")
+        first, moved = seen(None, "0.0.29", {"a/x": "pass", "a/y": "untested"})
+        self.assertEqual(([], None), (moved, first["before"]))
+        second, moved = seen(first, "0.0.30", {"a/x": "older", "a/y": "pass", "a/z": "pass"})  # y had no result, and z wasn't saved
+        self.assertEqual([["a/x", "pass", "older"]], moved)
+        again, moved = seen(second, "0.0.30", {"a/x": "older", "a/y": "pass"})
+        self.assertEqual(([["a/x", "pass", "older"]], "0.0.29"), (moved, again["before"]["blood"]))
+        self.assertEqual([], seen(again, "0.0.31", {"a/x": "older"})[1])
+        for bad in ({}, [], 7, "x", {"now": 3}, {"now": {"blood": "0.0.1"}}, {"now": {"blood": "0.0.1", "results": {"a/x": "<b>"}}}):
+            self.assertEqual([], seen(bad, "0.0.30", {"a/x": "pass"})[1], bad)
+
     def test_the_page_counts_what_the_builder_counted(self):
         """With this repository's own files: the numbers in the page before and after the script runs, and the home page's."""
         root = build_readme.ROOT

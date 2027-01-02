@@ -114,7 +114,7 @@ class Test(unittest.TestCase):
         return {a["aria-label"]: (a["class"], a["href"]) for t, a in Tags(self.read("index.html")).tags if t == "a" and a.get("class", "").startswith("t ")}
 
     def key(self):
-        return dict(re.findall(r'<button type="button" value="(\w+)".*?<strong>([\d,]+)</strong>', self.read("index.html")))
+        return dict(re.findall(r'<a href="explore/\?result=(\w+)">.*?<strong>([\d,]+)</strong>', self.read("index.html")))
 
     MAP = [(0, 100, 900, "m/good", 90, "Good."), (1, 19000, 50, "m/bad", "", "Bad."), (2, 100, 5, "M/Both", 80, "From the map."), (3, 100, 4, "m/few", 100, "Few."),
            (4, 19000, 800, "m/part", 12, "Part."), (5, 100, 9000, "m/little", 9.9, "Little."), (6, 100, 7, "m/fork", 90, "Fork."), (7, 100, 6, "m/new", 90, "New.")]
@@ -173,13 +173,13 @@ class Test(unittest.TestCase):
         self.assertEqual(0, self.build(("S", "m/both", ".", "pass", "a" * 12, "From *us*."), ("Learning", "z/off", "-", "untested", "-", "Off the map.")).returncode)
         home = self.read("index.html")
         self.assertIn("<strong>7</strong> <span>Blood projects</span>", home)
-        # Most stars first. Our own result counts for a project that's on our list. Every one links to its page.
-        self.assertEqual({"good: Passes": ("t pass", "projects/m/good/"), "part: Passes after an update": ("t update", "projects/m/part/"), "bad: Doesn't pass": ("t older", "projects/m/bad/"),
+        # Our own result counts for a project that's on our list. Every one links to its page, and one with less than half Blood isn't here.
+        self.assertEqual({"good: Passes": ("t pass", "projects/m/good/"), "bad: Doesn't pass": ("t older", "projects/m/bad/"),
                           "fork: No package to check": ("t untested", "projects/m/fork/"), "new: Not tried yet": ("t untested", "projects/m/new/"),
                           "both: Passes": ("t pass", "projects/m/both/"), "off: No package to check": ("t untested", "projects/z/off/")}, self.tubes())
         names = [a["data-repo"] for t, a in Tags(home).tags if "data-repo" in a]
-        self.assertEqual(["m/good", "m/part", "m/bad", "m/fork", "m/new", "m/both", "z/off"], names)
-        self.assertIn("From <em>us</em>.", home)
+        self.assertEqual(["m/good", "m/bad", "m/both", "m/fork", "m/new", "z/off"], names)  # By kind
+        self.assertIn('data-about="From us."', home)
         self.assertNotIn("From the map.", home)
         self.assertFalse((self.root / "projects/m/few").exists())
         # The counts start with what's mostly Blood: not part or little. Few and off are in "no result yet".
@@ -346,20 +346,20 @@ class Test(unittest.TestCase):
         self.assertEqual("", site_pages.release(report | {"before": None}, listed))
         self.assertEqual("", site_pages.release(None, listed))
 
-    def test_the_boxes_for_shares_wait_for_the_data(self):
-        self.map((0, 1, 5, "m/one", "", "One."))
+    def test_a_row_of_tubes_has_an_end(self):
+        self.map(*((0, 1, 100 - n, f"m/p{n:02}", "", "One.") for n in range(40)), (1, 1, 9, "m/half", 20, "Partly."))
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
-        self.assertNotIn('name="share"', self.read("index.html").split("<script>")[0])
-        self.map((0, 1, 5, "m/one", "", "One."), (0, 1, 5, "m/two", 49, "Two."))
-        self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
-        boxes = [(a["value"], "checked" in a) for t, a in Tags(self.read("index.html")).tags if a.get("name") == "share"]
-        self.assertEqual([("most", True), ("part", False), ("little", False)], boxes)
+        home = self.read("index.html")
+        self.assertEqual([f"p{n:02}: Not tried yet" for n in range(36)], [name for name in self.tubes() if name.startswith("p")])
+        self.assertIn('<a href="explore/?kind=0">AI and agents</a></h3><span class="soft">40 projects</span>', home)
+        self.assertNotIn("half: ", "".join(self.tubes()))  # Less than half Blood, and not in any count here
+        self.assertIn('href="explore/?result=pass&amp;kind=2">1 passes</a>', home)
 
     def test_one_on_our_list_can_be_in_both_files(self):
         self.map((0, 1, 9, "a/one", "", "One."), (0, 1, 9, "A/One", 30, "One."))
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
         self.assertIn("<strong>0</strong> <span>Blood projects", self.read("index.html"))  # 30% isn't mostly Blood, on our list or not
-        self.assertEqual(["30.0"], [a["data-share"] for t, a in Tags(self.read("index.html")).tags if "data-share" in a])
+        self.assertIn('"share":30.0', self.read("explore/index.html"))
         self.assertEqual("0", self.key()["pass"])
 
     def test_the_map_job_publishes_every_file_this_writes(self):
