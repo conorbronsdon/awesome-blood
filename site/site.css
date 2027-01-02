@@ -67,7 +67,7 @@ summary:hover { color: var(--link); }
 .key > * { flex: 1 1 10rem; display: flex; align-items: center; gap: .8rem; padding: .9rem 1rem; border: 0; border-radius: 0; background: none; color: var(--ink); line-height: 1.15; text-align: left; text-decoration: none; }
 .key > * + * { border-left: 1px solid var(--edge); }
 .key > a:hover, .key > button:enabled:hover { background: var(--hover); }
-.key > [aria-pressed=true] { background: var(--ink); color: #240d12; }
+.key > button[aria-pressed=true]:enabled, .key > button[aria-pressed=true]:enabled:hover { background: var(--ink); color: #240d12; }
 .key strong { display: block; font-size: 2.3rem; font-weight: 850; font-stretch: 70%; line-height: 1; }
 .go { text-decoration: underline; text-decoration-color: var(--hot); text-decoration-thickness: 2px; text-underline-offset: .2em; }
 

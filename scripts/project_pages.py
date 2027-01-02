@@ -37,12 +37,20 @@ STYLE = """.near { columns: 2 20rem; column-gap: 3rem; }
 .past { margin: 0; padding: 0; list-style: none; }
 .past li { display: grid; grid-template-columns: auto 4rem minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; padding-block: .6rem; }
 .past li + li { border-top: 1px solid var(--line); }
-.badge { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; }"""
+.badge { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; }
+@media (max-width: 30rem) {
+  .past li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .past .t { grid-row: 1 / 3; }
+  .past a { grid-area: 1 / 3; }
+  .past span:not([class]) { grid-area: 2 / 2 / auto / -1; }
+}"""
 
 LIST_STYLE = """.tools { position: sticky; z-index: 2; top: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); gap: .6rem; margin-inline: -.5rem; padding: .8rem .5rem; background: var(--bg); }
 .tools input { width: 100%; height: 3rem; padding-inline: 1rem; border: 0; background: var(--ink); color: #240d12; color-scheme: light; font-weight: 600; }
 .tools input::placeholder { color: #7a5550; }
 .tools select { width: 100%; height: 3rem; padding-inline: .7rem; }
+html { scroll-padding-top: 5rem; }
+.part { scroll-margin-top: .5rem; }
 .tools + .part { margin-top: .4rem; border-top: 0; }
 .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; }
 @media (max-width: 44rem) { .tools { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }"""
@@ -61,13 +69,15 @@ function show() {
 }
 for (const b of counts) { b.disabled = false; b.addEventListener('click', () => { want = want === b.value ? '' : b.value; show(); }); }
 $('q').addEventListener('input', show);
+// The arrow keys change a closed menu on Windows, so it keeps its choice until the reader leaves it. Tab then goes into that part.
 $('jump').addEventListener('change', () => {
   const part = $($('jump').value);
-  $('jump').value = '';
   if (!part) return;
   if (part.hidden) { want = $('q').value = ''; show(); }
   part.scrollIntoView();
 });
+$('jump').addEventListener('keydown', e => { if (e.key === 'Tab' && !e.shiftKey && $('jump').value) $($('jump').value).querySelector('h2').focus({ preventScroll: true }); });
+for (const leave of ['blur', 'pointerdown']) $('jump').addEventListener(leave, () => { $('jump').value = ''; });
 $('tools').hidden = $('only').hidden = false;
 if ($('q').value) show(); // The browser can bring back a search"""
 
@@ -98,7 +108,7 @@ async function show() {
     $('map').hidden = at < 0; $('map').href = '../../map/#' + name;
     const facts = [['Stars', number(stars)], ['Kind', regions[region]]];
     if (row[4]) facts.splice(1, 0, ['Blood', row[4] + '% of the code']);
-    const fill = () => $('facts').replaceChildren(...facts.map(([what, value]) => { const box = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = what; dd.textContent = value; box.append(dt, dd); return box; }));
+    const fill = () => $('facts').replaceChildren(...facts.filter(([what], i) => facts.findIndex(f => f[0] === what) === i).map(([what, value]) => { const box = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = what; dd.textContent = value; box.append(dt, dd); return box; }));
     fill();
     $('found').hidden = false;
     if (at < 0) return;
@@ -290,7 +300,7 @@ def pages(root, items, world, info, day, causes, tools):
     values = {"OWN": [p["repo"] for p in mine], "RESULTS": results, "REGIONS": everything.REGIONS}
     script = re.sub("%([A-Z]+)%", lambda m: json.dumps(values[m[1]]).replace("<", "\\u003c"), SCRIPT)  # In one go, because a name can hold anything
     body = f"""<h1 id="name">Any Blood project</h1>
-<p id="about">This page needs JavaScript. Without it, use the <a href="../">list of results</a>.</p>
+<p id="about" role="status">This page needs JavaScript. Without it, use the <a href="../">list of results</a>.</p>
 <div id="found" hidden>
 <div class="check">
 <div class="verdict"><span id="tube">{tube("untested")}</span><p id="answer" class="answer">{answers["untested"][0]} on Blood {blood}</p></div>
@@ -329,7 +339,7 @@ def listing(items, state, blood, day, links, tools):
 """
     for section in sections:
         group = [r for r in items if r["section"] == section]
-        body += f'<section class="part kind" id="{slug(section)}">\n<div class="head"><h2>{html.escape(section)}</h2><span class="soft">{sum(state(r) == "pass" for r in group)} of {len(group)} pass as published</span></div>\n<ul class="rows">\n'
+        body += f'<section class="part kind" id="{slug(section)}">\n<div class="head"><h2 tabindex="-1">{html.escape(section)}</h2><span class="soft">{sum(state(r) == "pass" for r in group)} of {len(group)} pass as published</span></div>\n<ul class="rows">\n'
         for r in group:
             body += (f'<li data-repo="{html.escape(r["repo"])}" data-result="{state(r)}">{tube(state(r))}<a href="{html.escape(r["repo"])}/">{called(r, items)}</a><span class="mark">{answers[state(r)][0]}</span>'
                      f'<p class="soft">{prose(r["description"])}</p></li>\n')

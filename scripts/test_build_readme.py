@@ -79,8 +79,9 @@ class Test(unittest.TestCase):
         self.build(*rows)
         text = self.read("projects/index.html")
         shown = re.findall(r'data-result="(\w+)"', text)
-        for value, n in re.findall(r'<button type="button" value="(\w+)".*?<strong>(\d+)</strong>', text):
-            self.assertEqual(int(n), shown.count(value))
+        counts = re.findall(r'<button type="button" value="(\w+)".*?<strong>(\d+)</strong>', text)
+        self.assertEqual([("pass", "2"), ("update", "1"), ("older", "1"), ("untested", "0")], counts)
+        self.assertEqual([int(n) for _, n in counts], [shown.count(value) for value, _ in counts])
         self.assertEqual(["in-one-two", "in-three"], re.findall(r'<option value="(in-[^"]+)"', text))
         self.assertEqual(["in-one-two", "in-three"], re.findall(r'<section class="part kind" id="([^"]+)"', text))
         self.assertIn(">a/pass</a>", text)  # Two projects have this name, so the owner tells them apart

@@ -55,6 +55,18 @@ class Report(unittest.TestCase):
         self.sitemap = files[self.root / "sitemap.xml"]
         return files[self.root / f"releases/{version}/index.html"]
 
+    def test_a_new_commit_fixes_what_stopped_passing_later(self):
+        old, new = ["pass", A], ["pass", "b" * 12]
+        self.assertTrue(release_report.fixed({"before": old, "first": old, "same": "older", "now": new}))
+        self.assertFalse(release_report.fixed({"before": old, "first": old, "same": "pass", "now": new}))
+
+    def test_a_release_that_changed_nothing_has_no_counts_of_zero(self):
+        self.start()
+        self.check()
+        text = self.page()
+        self.assertIn("<p>All 20 projects that passed on 0.0.28 still pass.</p>", text)
+        self.assertNotIn("It was enough for", text)
+
     def test_the_same_commit_is_compared(self):
         self.start(kept=("pass", A), stop=("pass", A), needs=("pass", A), still=("update", A), lost=("update", A), never=("older", A), better=("older", A))
         self.check(kept=(A, "pass"), stop=(A, "older"), needs=(A, "update"), still=(A, "update"), lost=(A, "older"), never=(A, "older"), better=(A, "pass"))

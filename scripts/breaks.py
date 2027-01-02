@@ -87,7 +87,7 @@ STYLE = """.change { display: grid; gap: .3rem; }
 def _cause(c, n):
     esc = html.escape
     since = f", since Blood {esc(c.since)}" if c.since else ""
-    side = lambda sign: esc("\n".join(line[1:] for line in c.diff.splitlines() if line[0] in (sign, " ")))
+    side = lambda sign: esc("\n".join(line[1:] for line in c.diff.splitlines() if line[:1] in (sign, " ")))
     diff = f'<div class="change"><p>Before</p>\n<pre>{side("-")}</pre>\n<p>After</p>\n<pre>{side("+")}</pre></div>\n' if c.diff else ""
     return f"""<section class="part" id="{esc(c.key.replace('_', '-'))}">
 <h2>{esc(c.title)}</h2>

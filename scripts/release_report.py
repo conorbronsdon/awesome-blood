@@ -100,13 +100,14 @@ def kind(p):
 
 
 def fixed(p):
-    """It passes on this release, at another commit than the one that didn't pass on the release before, or when we first tried this one.
+    """It passes on this release, at another commit than the one that didn't pass on the release before, when we first tried this
+    one, or that passed before and doesn't on this one.
 
     A commit that failed and then passed on this release wasn't fixed by a later one. A project with no result on the release
     before is never called fixed."""
     if not p["before"] or "now" not in p or p["now"][0] not in PASSING:
         return False
-    failed = [p["first"], p["before"] if p.get("same") not in PASSING else None]
+    failed = [p["first"], p["before"] if p.get("same") not in PASSING else None, ["older", p["before"][1]] if p.get("same") == "older" else None]
     return any(old and old[0] == "older" and old[1] != p["now"][1] for old in failed)
 
 
@@ -179,6 +180,8 @@ def body(report, others):
     older = "".join(f'<a href="../{r["blood"]}/">Blood {r["blood"]}</a>' for r in others)
     still = size["kept"] + size["update"]
     lead = f"All {compared} projects that passed on {before} still pass." if compared and still == compared else f"{still} of the {compared} projects that passed on {before} still pass, and {size['stopped']} {'does' if size['stopped'] == 1 else 'do'}n't."
+    if compared == 1:
+        lead = f"The one project that passed on {before} {'still passes' if still else 'no longer passes'}."
     if not compared:
         lead = f"We have no project yet that we could try on both {before} and {blood}."
     if groups["update"]:
@@ -190,6 +193,8 @@ def body(report, others):
 
     strip = (cell("pass", size["kept"], "Pass as published") + cell("update", size["update"], "Pass after an update", "update")
              + cell("older", size["stopped"], "Stopped passing", "stopped"))
+    asked = size["update"] + size["stopped"]
+    enough = f"It was enough for {size['update']} of the {count(asked, 'project', 'projects')} that passed on {before} and {'does' if asked == 1 else 'do'}n't pass as published now. " if asked else ""
     gone = f"""<section class="part" id="stopped">
 <h2>Stopped passing: {size["stopped"]}</h2>
 <p class="soft">These passed on {before}. The same commit doesn't pass on {blood}, even after <code>blood pkg update</code> if Blood asked for it. A dependency that couldn't be downloaded would look the same to us, and Blood may not be the reason every time.</p>
@@ -208,7 +213,7 @@ def body(report, others):
 <div class="key">
 {strip}</div>
 <p class="soft">We tried the same commit of {count(compared, "project", "projects")} on our list that passed <code>blood check</code> on Blood {before}. {dates}, all on Linux. A result here says nothing about a project's quality.</p>
-{f'<p><a href="#fixed">{count(len(repaired), "other project passes", "other projects pass")}</a> since a new commit.</p>{chr(10)}' if repaired else ""}{f'<p class="links">Other releases: {older}</p>{chr(10)}' if older else ""}{gone}<div class="two">
+{f'<p><a href="#fixed">{count(len(repaired), "project", "projects")}</a> {"was" if len(repaired) == 1 else "were"} fixed by a new commit.</p>{chr(10)}' if repaired else ""}{f'<p class="links">Other releases: {older}</p>{chr(10)}' if older else ""}{gone}<div class="two">
 <section class="part" id="update">
 {need}</section>
 <section class="part">
@@ -218,7 +223,7 @@ def body(report, others):
 blood pkg update
 blood check --all-errors</pre>
 <button class="copy" type="button" data-from="commands" aria-live="polite" hidden>Copy the commands</button>
-<p class="soft">It was enough for {size["update"]} of the {size["update"] + size["stopped"]} projects that passed on {before} and don't pass as published now. If errors are left, read the <a href="https://github.com/anomalyco/blood/releases/tag/v{blood}">release notes for {blood}</a> and the <a href="{KIT}">update kit</a>.</p>
+<p class="soft">{enough}If errors are left, read the <a href="https://github.com/anomalyco/blood/releases/tag/v{blood}">release notes for {blood}</a> and the <a href="{KIT}">update kit</a>.</p>
 </section>
 </div>
 {mended}<section class="part">
