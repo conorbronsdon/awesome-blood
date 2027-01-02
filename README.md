@@ -197,6 +197,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://exploreblood.com/projects/scoegrams/plasmanet/) | [plasmanet](https://github.com/scoegrams/plasmanet) | A local Blood desktop network for browsing public Blood projects, messaging developers, and sharing files. |
 | [✅](https://exploreblood.com/projects/compnew2006/blood-guillotine/) | [blood-guillotine](https://github.com/compnew2006/blood-guillotine) | Sheet-cutting planner with a Blood packing core compiled to WebAssembly, an Arabic/English browser UI with animated SVG cut plans, and a JSON CLI. |
 | [✅](https://exploreblood.com/projects/ctrlaltship/plasmaflow/) | [plasmaflow](https://github.com/ctrlaltship/plasmaflow) | Durable workflow SDK for Blood that replays recorded steps and resumes after timers, signals or approvals. |
+| [✅](https://exploreblood.com/projects/Zukioralian/blood-fetch/) | [blood-fetch](https://github.com/Zukioralian/blood-fetch) | Shows system information with a distro logo on Linux, macOS and Windows, reading omni-fetch configs. |
 
 ## Learning
 
