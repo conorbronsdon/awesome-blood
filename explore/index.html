@@ -30,6 +30,7 @@ main { gap: 0; }
 .ask { display: flex; gap: .8rem; margin-top: 1.2rem; }
 #q { flex: 1; min-width: 0; height: 3.7rem; padding: 0 1.2rem; border: 0; border-radius: .6rem; background: var(--ink); color: #240d12; font-weight: 600; font-size: 1.15rem; }
 #q { color-scheme: light; }
+#q::-webkit-search-cancel-button { filter: grayscale(1) brightness(.35); }
 #q::placeholder { color: #7a5550; }
 #q:focus-visible { outline: 4px solid var(--hot); }
 .find { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); gap: 0 2.5rem; align-items: start; margin-top: 1.6rem; }

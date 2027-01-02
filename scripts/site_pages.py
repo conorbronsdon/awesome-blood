@@ -61,6 +61,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 #answers .t i { border-color: #5d3237; }
 #answers b { display: block; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
 #answers small { display: block; overflow: hidden; color: #6b4844; font-size: .9rem; text-overflow: ellipsis; white-space: nowrap; }
+#answers .is { color: #240d12; font-weight: 650; }
 #answers mark { background: none; color: #9b0a1d; font-weight: 700; }
 #answers li:last-child { position: sticky; bottom: -.4rem; background: var(--ink); }
 #answers .all { display: block; margin-top: .2rem; padding-block: .8rem; border-top: 1px solid #d8bdb0; border-radius: 0 0 .4rem .4rem; font-weight: 750; text-decoration: underline; text-underline-offset: .2em; }
@@ -144,6 +145,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
   .top { gap: 1rem; }
   .top p { margin-bottom: .8rem; font-size: 1rem; }
   #q { height: 3.4rem; padding-inline: 1rem; font-size: 1rem; }
+  #answers { max-height: 46svh; }
   .whale { inset: auto 0 8rem; height: 80vw; -webkit-mask: linear-gradient(#0000, #000 30%, #000 92%, #0000); mask: linear-gradient(#0000, #000 30%, #000 92%, #0000); }
   .whale img, .whale video { position: absolute; inset: auto auto 0 -18%; width: 140%; height: auto; aspect-ratio: 16 / 9; }
   #still { grid-column: 1 / 3; margin: 0; }
@@ -294,7 +296,7 @@ function answer() {
       a.href = p.page ? `projects/${p.page}/` : 'projects/any/#' + p.repo;
       tube.append(make('i')); tube.setAttribute('aria-hidden', 'true'); tube.style.setProperty('--cap', found.caps[p.kind]);
       const [left, word, right] = around(p.about, q), line = make('small');
-      line.append(make('strong', p.result === 'untested' ? p.said : found.says[p.result]), ' \u00b7 ' + left, make('mark', word), right);
+      line.append(make('span', p.result === 'untested' ? p.said : found.says[p.result], 'is'), ' \u00b7 ' + left, make('mark', word), right);
       text.append(make('b', p.repo.split('/')[1]), line);
       a.append(tube, text, make('span', p.stars >= 0 ? count(p.stars, 'star') : ''));
       return item(a);
