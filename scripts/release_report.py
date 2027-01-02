@@ -184,6 +184,7 @@ def body(report, others):
 
     now = [p["now"][0] for p in groups["changed"].values()]
     lost = sum(p["before"][0] in PASSING and p["now"][0] == "older" for p in groups["changed"].values())
+    passes = lambda n: f"{n} {'passes' if n == 1 else 'pass'}"
     quiet = [p["silent"][0] for p in groups["silent"].values()]
     late = {repo: p for repo, p in projects.items() if "now" in p and "silent" in p}
     dates = f"First tried on {day(report['started'])}" + (f", last changed on {day(report['updated'])}" if report["updated"] != report["started"] else "")
@@ -238,7 +239,7 @@ blood check --all-errors</pre>
 <details><summary>Not in the counts above, and why</summary>
 <p>These hadn't passed, had changed or gave no answer. We use the last answer we got:</p>
 <ul>
-<li>{count(size["changed"], "project was", "projects were")} at another commit by the time we tried {blood}. {now.count("pass")} pass, {now.count("update")} pass after an update and {now.count("older")} {"doesn't" if now.count("older") == 1 else "don't"} pass. {lost} of those that don't pass did on {before}, and either the release or the project's own changes could be why.</li>
+<li>{count(size["changed"], "project was", "projects were")} at another commit by the time we tried {blood}. {passes(now.count("pass"))}, {passes(now.count("update"))} after an update and {now.count("older")} {"doesn't" if now.count("older") == 1 else "don't"} pass. {lost} that passed on {before} {"doesn't" if lost == 1 else "don't"} now, and either the release or the project's own changes could be why.</li>
 <li>{count(size["neither"], "project doesn't", "projects don't")} pass on either release, at the same commit.</li>
 {f'<li>{count(size["started"], "project", "projects")} passed on {blood} but not on {before}, at the same commit.</li>{chr(10)}' if size["started"] else ""}<li>{count(size["new"], "project", "projects")} had no result on {before} that we can compare, or joined this report after our first check of {blood}.</li>
 <li>{count(len(quiet), "project hasn't", "projects haven't")} given an answer on {blood} yet: {quiet.count("timed-out")} ran out of time, {quiet.count("clone-failed")} couldn't be downloaded, and {len(quiet) - quiet.count("timed-out") - quiet.count("clone-failed")} had another problem.</li>
