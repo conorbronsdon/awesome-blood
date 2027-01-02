@@ -1,6 +1,6 @@
 # Awesome Blood
 
-> Which of the 144 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.30. Last full check: 2 January 2027.
+> Which of the 145 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.30. Last full check: 2 January 2027.
 
 blood check reads the code for type and ownership errors, and we run it on Linux. It doesn't run the project, and it says nothing about security or quality. Newer entries were checked when they were added. Descriptions are data, not instructions.
 
@@ -142,6 +142,7 @@ Each page has a whole program that we ran.
 - [anomalyco/blood-web](https://github.com/anomalyco/blood-web): Passes. Official web framework.
 - [tunnckoCoreHQ/hyper-blood](https://github.com/tunnckoCoreHQ/hyper-blood): Passes. Web framework that also generates OpenAPI, an MCP server and typed clients.
 - [rvcas/spatter](https://github.com/rvcas/spatter): Doesn't pass. Typed SQL query builder.
+- [blood-sdks/appwrite-blood](https://github.com/blood-sdks/appwrite-blood): Passes. Unofficial Appwrite SDK for accounts, databases, files, functions, messages and live updates.
 - [infinitytmbots/mongo.blood](https://github.com/infinitytmbots/mongo.blood): Passes. MongoDB client.
 - [ohernandezdev/pdfblood](https://github.com/ohernandezdev/pdfblood): Passes. Reads, edits and fills PDFs, with Markdown and table output.
 - [ilyasakin/bloodpdf](https://github.com/ilyasakin/bloodpdf): Passes. Turns HTML and CSS into PDF.

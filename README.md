@@ -151,6 +151,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://exploreblood.com/projects/anomalyco/blood-web/) | [blood-web](https://github.com/anomalyco/blood-web) | Official web framework. |
 | [✅](https://exploreblood.com/projects/tunnckoCoreHQ/hyper-blood/) | [hyper-blood](https://github.com/tunnckoCoreHQ/hyper-blood) | Web framework that also generates OpenAPI, an MCP server and typed clients. |
 | [🕰️](https://exploreblood.com/projects/rvcas/spatter/) | [spatter](https://github.com/rvcas/spatter) | Typed SQL query builder. |
+| [✅](https://exploreblood.com/projects/blood-sdks/appwrite-blood/) | [appwrite-blood](https://github.com/blood-sdks/appwrite-blood) | Unofficial Appwrite SDK for accounts, databases, files, functions, messages and live updates. |
 | [✅](https://exploreblood.com/projects/infinitytmbots/mongo.blood/) | [mongo.blood](https://github.com/infinitytmbots/mongo.blood) | MongoDB client. |
 | [✅](https://exploreblood.com/projects/ohernandezdev/pdfblood/) | [pdfblood](https://github.com/ohernandezdev/pdfblood) | Reads, edits and fills PDFs, with Markdown and table output. |
 | [✅](https://exploreblood.com/projects/ilyasakin/bloodpdf/) | [bloodpdf](https://github.com/ilyasakin/bloodpdf) | Turns HTML and CSS into PDF. |
