@@ -177,7 +177,7 @@ async function start() {
   if (!known.length) throw new Error('projects.txt');
   // Less than half Blood. They are only in the table, and not in any count, like on the Explore page. Those on our list are on the map too.
   const halves = lines(partlyText).map(([region, hours, stars, name, share]) => ({ name, region: Number(region), stars: Number(stars), hours: Number(hours), share: Number(share), files: null, lines: null, forks: null, pushed: '', gained: null }))
-    .filter(p => VALID.test(p.name || '') && REGIONS[p.region] && p.stars >= 0 && p.hours >= 0 && p.share > 0), shares = new Map(halves.map(p => [p.name.toLowerCase(), p.share]));
+    .filter(p => VALID.test(p.name || '') && REGIONS[p.region] && p.stars >= 0 && p.hours >= 0 && p.share >= 0), shares = new Map(halves.map(p => [p.name.toLowerCase(), p.share]));
   known.forEach(p => { p.share = shares.get(p.name.toLowerCase()) ?? p.share; });
   const mostly = p => p.share === null || p.share >= 50, names = new Set(known.map(p => p.name.toLowerCase())), projects = known.filter(mostly);
   const fewer = [...known.filter(p => !mostly(p)), ...halves.filter(p => !names.has(p.name.toLowerCase()))], apart = fewer.filter(p => p.share >= 10).length, little = fewer.length - apart;
