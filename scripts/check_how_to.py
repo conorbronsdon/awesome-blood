@@ -7,8 +7,9 @@ Usage: check_how_to.py [FOLDER ...]                (default: all of them; each r
 
 "check" in guides.json says what to do when the answer isn't the same every time:
   tests   only its tests, because the program needs someone else's server
-  any     it has to print something
+  any     it has to print something, and the second command, if there is one, has to match
   server  leave it running while the second command asks it something
+"extra_exit" is the exit code of a second command that has to fail. Its error message is compared.
 """
 import contextlib
 import datetime
@@ -32,14 +33,15 @@ class Failed(Exception):
     pass
 
 
-def run(command, folder, limit=300):
+def run(command, folder, limit=300, code=0):
+    """What the command printed. If it should stop with another exit code, that's its error message."""
     try:
         done = subprocess.run(["bash", "-c", command], cwd=folder, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=limit)
     except subprocess.TimeoutExpired:
         raise Failed(f"{command}: no end after {limit} seconds") from None
-    if done.returncode:
+    if done.returncode != code:
         raise Failed(f"{command}: exit code {done.returncode}\n{(done.stdout + done.stderr)[-3000:]}")
-    return done.stdout.strip("\n")
+    return (done.stderr if code else done.stdout).strip("\n")
 
 
 def same(command, printed, page):
@@ -98,10 +100,12 @@ def follow(guide, folder):
         if not run(guide["run"], folder):
             raise Failed(f"{guide['run']}: it printed nothing")
     elif how == "same":
-        for command, answer in [(guide["run"], guide["output"]), *([guide["extra"]] if "extra" in guide else [])]:
-            same(command, run(command, folder), answer)
+        same(guide["run"], run(guide["run"], folder), guide["output"])
     elif how != "tests":
         raise Failed(f"guides.json: unknown check {how!r}")
+    if how in ("any", "same") and "extra" in guide:
+        command, answer = guide["extra"]
+        same(command, run(command, folder, code=guide.get("extra_exit", 0)), answer)
 
 
 def passed(version, date, before):

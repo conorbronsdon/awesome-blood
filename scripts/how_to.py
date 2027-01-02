@@ -72,7 +72,7 @@ def pages(root, page):
         for command, answer in [(g["run"], g["output"]), *([g["extra"]] if "extra" in g else [])]:
             if "then" in g and command != g["run"]:
                 body += f'<p>{text(g["then"])}</p>\n'
-            body += f'<pre class="code" tabindex="0">{html.escape(command)}</pre>\n<p>{text(g.get("says", "It prints:"))}</p>\n<pre class="code" tabindex="0">{html.escape(answer)}</pre>\n'
+            body += f'<pre class="code" tabindex="0">{html.escape(command)}</pre>\n<p>{text(g["says"]) if "says" in g and command == g["run"] else "It prints:"}</p>\n<pre class="code" tabindex="0">{html.escape(answer)}</pre>\n'
         body += "<p><code>blood test</code> runs its tests.</p>\n</section>\n"
         body += '<section class="card">\n<h2>Good to know</h2>\n<ul>\n' + "".join(f"<li>{text(n)}</li>\n" for n in g["notes"]) + "</ul>\n</section>\n"
         body += f'<section class="card">\n<h2>See it in larger projects</h2>\n<p>{text(g["more"])}</p>\n<ul>\n'

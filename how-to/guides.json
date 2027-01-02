@@ -1,31 +1,71 @@
 [
   {
-    "folder": "add-up-a-csv-column",
-    "title": "How do I add up a CSV column in Blood?",
-    "short": "Add up a CSV column",
-    "about": "A small Blood program that reads a CSV file with Blood's csv package and totals one column for each value in another.",
-    "intro": "Use Blood's own `csv` package. It handles commas and quotes inside a field, which splitting each line on commas gets wrong.",
-    "file": "src/totals.blood",
-    "input": "sales.csv",
-    "run": "blood run -- sales.csv region amount",
-    "output": "north 20\nsouth 30",
-    "notes": [
-      "`next_record` reuses one record for every row, so a large file doesn't fill memory with copies of its rows. The file itself is read in one go; for one too big for that, look at `csv.StreamReader`.",
-      "`parse_i64` fails on anything that isn't a whole number. Use `parse_f64` for decimals, or keep money in cents.",
-      "`bom_len` skips the invisible mark that some spreadsheet programs put at the start of a file. Without it, the first column's name never matches."
+    "folder": "read-and-write-a-text-file",
+    "title": "How do I read and write a text file in Blood?",
+    "short": "Read and write a text file",
+    "about": "A small Blood to-do list that adds a line to the end of a text file, reads the file back, and copes when the file isn't there yet.",
+    "intro": "Read a whole file with `std.sys.Fs.read_text`. To add to the end, open it with `.Append`, which makes the file if it's missing. There's no package to add.",
+    "file": "src/todo.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run -- buy milk",
+    "output": "- buy milk",
+    "then": "Run it again with something else, and both lines are there:",
+    "extra": [
+      "blood run -- walk the dog",
+      "- buy milk\n- walk the dog"
     ],
-    "more": "Larger CSV projects to read. Both have their own parser and passed `blood check` on Blood 0.0.30.",
+    "notes": [
+      "`std.sys.Fs.write` replaces everything in the file.",
+      "`defer` closes the file when `add` ends, even if the write fails.",
+      "`read` only ignores a missing file. `_ => ?` passes every other error on.",
+      "If something else left the last line without a line break, the next one joins onto it.",
+      "The tests use `std.sys.MemFs`, so they don't touch your `todo.txt`."
+    ],
+    "more": "Projects on our list that add to the end of files this way.",
     "projects": [
       [
-        "nfsprogramming/csvguard-by-BLOOD",
-        "checks and cleans CSV files for machine learning."
+        "FireS0ldier/snipsilence",
+        "cuts the pauses from recordings and videos."
       ],
       [
-        "Zhang-JiahangH/blood-csv-lab",
-        "turns CSV into JSON in the browser or the terminal."
+        "Thimorrow/bloodwright",
+        "a browser driver and test runner."
       ]
+    ]
+  },
+  {
+    "folder": "read-standard-input",
+    "title": "How do I read standard input in Blood?",
+    "short": "Read standard input",
+    "about": "A small Blood program that reads piped text and prints its three most common words.",
+    "intro": "Call `std.sys.Stdio.read_all_bytes`, then turn the bytes into text with `to_str`. There's no package to add.",
+    "file": "src/wordcount.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "echo \"the cat and the dog and the bird\" | blood run",
+    "output": "3 the\n2 and\n1 bird",
+    "then": "You can give it a file the same way:",
+    "extra": [
+      "blood run < package.blood",
+      "1 \"wordcount\",\n1 \"wordcount.main\"\n1 entry:"
     ],
-    "manifest": "This is the whole `package.blood`. After writing it, run `blood pkg lock`."
+    "notes": [
+      "PowerShell has no `<`. Use `Get-Content package.blood | blood run` there.",
+      "The number you give `read_all_bytes` is the most bytes it will take. `std.u64.MAX` means no limit, so use a smaller one for input you don't trust.",
+      "`to_str` fails if the bytes aren't UTF-8 text. This program then says so and stops with exit code 1.",
+      "It reads everything before it starts counting, so it doesn't suit input that never ends.",
+      "`top` takes the text and gives back a list, so the tests don't need any input."
+    ],
+    "more": "Projects on our list that read standard input.",
+    "projects": [
+      [
+        "yanstd888/bloodwall",
+        "a firewall for Claude Code hooks."
+      ],
+      [
+        "ohernandezdev/pdfblood",
+        "reads, edits and fills PDFs."
+      ]
+    ]
   },
   {
     "folder": "command-line-options",
@@ -62,6 +102,403 @@
       ]
     ],
     "manifest": "This is the whole `package.blood`."
+  },
+  {
+    "folder": "read-environment-variables",
+    "title": "How do I read environment variables in Blood?",
+    "short": "Read environment variables",
+    "about": "A small Blood program that reads its settings from environment variables, with defaults and a check, and tests that don't change your environment.",
+    "intro": "`std.sys.Env.var_non_empty` gives you the value, or nothing if it isn't set or is empty. Add `??` and a default. There's no package to add.",
+    "file": "src/settings.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run",
+    "output": "Would listen on localhost:8080",
+    "then": "Set a variable for one run, in Bash or Zsh:",
+    "extra": [
+      "PORT=9000 blood run",
+      "Would listen on localhost:9000"
+    ],
+    "notes": [
+      "In PowerShell, run `$env:PORT = \"9000\"` first and then `blood run`. It stays set until you close that window.",
+      "`std.sys.Env.var` tells a variable that's set but empty from one that isn't set.",
+      "`std.num.parse_u16` only takes 0 to 65535, so a port that's too big fails there. Port 0 is refused too.",
+      "The tests swap in `std.sys.Env.Empty` or `std.sys.Env.Fixed`, so nothing on your computer changes the result."
+    ],
+    "more": "Projects on our list that read environment variables.",
+    "projects": [
+      [
+        "galfrevn/typ0",
+        "a coding agent for the terminal."
+      ],
+      [
+        "anomalyco/blood-web",
+        "the official web framework."
+      ]
+    ]
+  },
+  {
+    "folder": "handle-errors",
+    "extra_exit": 2,
+    "title": "How do I handle errors in Blood?",
+    "short": "Handle errors",
+    "about": "A small Blood program with its own error type, which passes errors up with ? and turns each one into a clear message and an exit code.",
+    "intro": "Say what can go wrong with `fails`, stop with `fail`, pass an error up with `?`, and deal with it in `try` and `catch`. There's no package to add.",
+    "file": "src/average.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run -- 3 4 8",
+    "output": "5.0",
+    "then": "Give it a word, and it prints this and stops with exit code 2:",
+    "extra": [
+      "blood run -- 3 x 8",
+      "x isn't a number"
+    ],
+    "notes": [
+      "Blood won't compile a call that can fail unless you handle it or pass it on.",
+      "`catch` can also turn one error into another. `number` does that with the parser's `std.Malformed`.",
+      "When any default will do, `??` is shorter: `std.num.parse_f64(word) ?? 0.0`.",
+      "If `main` fails, Blood prints only the name of the error, so catch the ones your users will see.",
+      "`parse_f64` accepts `nan` and `inf`. Check for them if they'd cause trouble."
+    ],
+    "more": "Projects on our list that define their own errors.",
+    "projects": [
+      [
+        "infinitytmbots/mongo.blood",
+        "a MongoDB client."
+      ],
+      [
+        "haalp/paint2blood",
+        "ports functions from other languages and checks that they match."
+      ]
+    ]
+  },
+  {
+    "folder": "list-files-by-size",
+    "title": "How do I list a folder's files by size in Blood?",
+    "short": "List files by size",
+    "about": "A small Blood program that lists the files in a folder with the largest first, and a test that never touches the disk.",
+    "intro": "Use `std.sys.Fs.list` for the names and `std.sys.Fs.stat` for the sizes. `stat` doesn't read the file, so large ones don't slow it down. There's no package to add.",
+    "file": "src/sizes.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run -- samples",
+    "says": "Give it any folder. Our `samples` folder has two short text files, so it prints their sizes in bytes:",
+    "output": "46 long.txt\n14 short.txt",
+    "notes": [
+      "`e.kind` tells files from folders and symbolic links. This program only lists files, and doesn't look inside folders.",
+      "`sort_by` sorts the list in place. Returning `.Less` puts `a` before `b`, so larger files come first here.",
+      "The test uses `std.sys.MemFs`, a file system that only exists in memory. The same `list_sizes` runs on both.",
+      "A folder that doesn't exist ends the program with an error and exit code 1."
+    ],
+    "more": "Projects on our list that work with files and folders.",
+    "projects": [
+      [
+        "isturiz/zoxblood",
+        "a `cd` command that learns your folders."
+      ],
+      [
+        "consolelabs/hemorrhage",
+        "a disk cleaner for the Mac terminal."
+      ]
+    ]
+  },
+  {
+    "folder": "find-files-in-subfolders",
+    "title": "How do I find files in subfolders in Blood?",
+    "short": "Find files in subfolders",
+    "about": "A small Blood program that looks through a folder and every folder inside it for files with a given ending, and says which folders it couldn't read.",
+    "intro": "Call `std.fs_ops.walk_dir_report`. It gives you every file and folder below the one you name, and a list of what it couldn't read. There's no package to add.",
+    "file": "src/findfiles.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run -- src .blood",
+    "output": "src/findfiles.blood",
+    "notes": [
+      "Hidden files and folders are included. It doesn't read `.gitignore`.",
+      "Links are listed as files, even when they point to a folder, and it doesn't follow them. So a link that points back up can't trap it.",
+      "On Linux, a file whose name isn't valid UTF-8 is left out, and `skipped` doesn't mention it.",
+      "`std.fs_ops.walk_dir` is shorter, but it skips folders it can't read without telling you.",
+      "The test makes its files with `std.sys.MemFs`, so nothing is written to your disk."
+    ],
+    "more": "Projects on our list that look through folders this way.",
+    "projects": [
+      [
+        "shramanb113/tfscan-blood",
+        "checks Terraform files for AWS mistakes."
+      ],
+      [
+        "AidenGeunGeun/Vein",
+        "turns recordings into timestamped transcripts on a Mac."
+      ]
+    ]
+  },
+  {
+    "folder": "read-files-in-parallel",
+    "title": "How do I read several files at once in Blood?",
+    "short": "Read several files at once",
+    "about": "A small Blood program that counts the lines of several files at the same time and prints the answers in order.",
+    "intro": "Use `std.tasks.par_map`. It runs one function on every item of a list, on several processor cores, and gives the answers back in the order you asked. There's no package to add.",
+    "file": "src/lines.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run -- package.blood src/lines.blood",
+    "output": "1 package.blood\n42 src/lines.blood",
+    "notes": [
+      "`std.tasks.PoolTasks` is what runs the work on several threads. Without that `provide`, `par_map` doesn't compile.",
+      "`count_file` returns a `Result`, so one missing file doesn't stop the others. `main` names it and the program ends with exit code 1.",
+      "Each file is read in one go, so several very large files at once need a lot of memory.",
+      "If some items take much longer than others, look at `std.tasks.par_map_dynamic`. It hands out more work as threads finish."
+    ],
+    "more": "Projects that use `par_map` or `par_map_dynamic`.",
+    "projects": [
+      [
+        "anveld-dev/bandage",
+        "a linter for Blood projects."
+      ],
+      [
+        "mattmartinez/Murmur",
+        "dictation for Linux desktops."
+      ]
+    ]
+  },
+  {
+    "folder": "read-and-write-json",
+    "title": "How do I read and write JSON in Blood?",
+    "short": "Read and write JSON",
+    "about": "A small Blood program that reads a JSON settings file into a struct, changes it and writes it back.",
+    "intro": "Add `@derive(std.Json)` to a struct. `std.json.decode` turns text into the struct, and `std.json.encode_pretty` turns it back. There's no package to add.",
+    "file": "src/prefs.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "input": "settings.json",
+    "run": "blood run -- settings.json",
+    "says": "It changes the file and prints what it wrote:",
+    "output": "{\n  \"name\": \"demo\",\n  \"port\": 8081,\n  \"tags\": [\n    \"a\",\n    \"b\",\n    \"new\"\n  ]\n}",
+    "notes": [
+      "Every run changes the file again, so the port goes up by one and `tags` gets another `new` each time.",
+      "Anything in the file that isn't in your struct is ignored when you read it, so it's gone once you write the file back.",
+      "`port: u64 = 8080` gives a default. A field without one has to be in the file.",
+      "Use `std.json.encode` for the same JSON on one line.",
+      "Broken JSON or a wrong type fails with `std.json.Bad`. This program then stops before it touches the file."
+    ],
+    "more": "Projects on our list that use `std.json`.",
+    "projects": [
+      [
+        "LordEmonad/bloodsynth",
+        "a sound design studio for Macs."
+      ],
+      [
+        "Thimorrow/bloodwright",
+        "a browser driver and test runner."
+      ]
+    ]
+  },
+  {
+    "folder": "add-up-a-csv-column",
+    "title": "How do I add up a CSV column in Blood?",
+    "short": "Add up a CSV column",
+    "about": "A small Blood program that reads a CSV file with Blood's csv package and totals one column for each value in another.",
+    "intro": "Use Blood's own `csv` package. It handles commas and quotes inside a field, which splitting each line on commas gets wrong.",
+    "file": "src/totals.blood",
+    "input": "sales.csv",
+    "run": "blood run -- sales.csv region amount",
+    "output": "north 20\nsouth 30",
+    "notes": [
+      "`next_record` reuses one record for every row, so a large file doesn't fill memory with copies of its rows. The file itself is read in one go; for one too big for that, look at `csv.StreamReader`.",
+      "`parse_i64` fails on anything that isn't a whole number. Use `parse_f64` for decimals, or keep money in cents.",
+      "`bom_len` skips the invisible mark that some spreadsheet programs put at the start of a file. Without it, the first column's name never matches."
+    ],
+    "more": "Larger CSV projects to read. Both have their own parser and passed `blood check` on Blood 0.0.30.",
+    "projects": [
+      [
+        "nfsprogramming/csvguard-by-BLOOD",
+        "checks and cleans CSV files for machine learning."
+      ],
+      [
+        "Zhang-JiahangH/blood-csv-lab",
+        "turns CSV into JSON in the browser or the terminal."
+      ]
+    ],
+    "manifest": "This is the whole `package.blood`. After writing it, run `blood pkg lock`."
+  },
+  {
+    "folder": "match-text-with-a-regex",
+    "title": "How do I use a regular expression in Blood?",
+    "short": "Match text with a regex",
+    "about": "A small Blood program that finds the errors and warnings in a log file with a regular expression and pulls out the date, level and message.",
+    "intro": "Add the `regex` package, which comes with Blood. Compile the pattern once with `regex.Matcher.compile`, then call `captures` on each line and read the groups by number.",
+    "file": "src/problems.blood",
+    "manifest": "This is the whole `package.blood`. After writing it, run `blood pkg lock`.",
+    "input": "app.log",
+    "run": "blood run",
+    "output": "ERROR on 2026-12-22: disk full\nWARN on 2026-12-23: slow reply",
+    "notes": [
+      "Write patterns as `r#\"...\"#`, so you don't have to double every backslash.",
+      "Group 0 is the whole match. The groups in your pattern start at 1.",
+      "`compile` fails with `regex.Refused` if the pattern has a mistake. `why` in that error says what it is.",
+      "`regex.is_match` is enough when you only need a yes or no, and `regex.find` gives you where the match starts and ends."
+    ],
+    "more": "Projects on our list that use the `regex` package.",
+    "projects": [
+      [
+        "tunnckoCoreHQ/hyper-blood",
+        "a web framework that also generates OpenAPI files."
+      ],
+      [
+        "sdairs/bloodhouse",
+        "an experiment in having agents port ClickHouse."
+      ]
+    ]
+  },
+  {
+    "folder": "work-with-dates",
+    "title": "How do I work with dates in Blood?",
+    "short": "Work with dates",
+    "about": "A small Blood program that adds days to a date, or to today, and prints the new date with its weekday.",
+    "intro": "Use `std.time`. `parse_date` reads a date such as 2026-12-22, `add_days_checked` moves it, and `weekday` names the day. There's no package to add.",
+    "file": "src/due.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run -- 2026-12-22 30",
+    "output": "2027-01-21 Thursday",
+    "then": "A negative number goes back:",
+    "extra": [
+      "blood run -- 2026-12-22 -30",
+      "2026-11-22 Sunday"
+    ],
+    "notes": [
+      "Leave the date out, as in `blood run -- 30`, and it counts from today in your time zone. Use `std.time.utc` for today in UTC.",
+      "`parse_date` refuses days that don't exist, such as 2026-02-30.",
+      "`std.time.add_months` adds months instead of days.",
+      "`today` needs `std.sys.Clock`, so `main` has to say that it uses the clock. `after` doesn't, which makes it easy to test."
+    ],
+    "more": "Projects on our list that work with dates and times.",
+    "projects": [
+      [
+        "AidenGeunGeun/Vein",
+        "turns recordings into timestamped transcripts on a Mac."
+      ],
+      [
+        "arxhr007/blood-bank",
+        "more than 200 command-line tools. Its `bdays` tool reads dates this way."
+      ]
+    ]
+  },
+  {
+    "folder": "get-a-random-number",
+    "check": "any",
+    "title": "How do I get a random number in Blood?",
+    "short": "Get a random number",
+    "about": "A small Blood program that rolls dice with random numbers from the operating system, or with a seed when you want the same rolls again.",
+    "intro": "`std.rand.below(6)` gives you a number from 0 to 5. For the same numbers on every run, start from `std.rand.seeded` with a seed. There's no package to add.",
+    "file": "src/dice.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run",
+    "says": "It prints five rolls, such as:",
+    "output": "3\n6\n3\n4\n1",
+    "then": "With a seed, you get the same five each time:",
+    "extra": [
+      "blood run -- 42",
+      "2\n2\n1\n1\n5"
+    ],
+    "notes": [
+      "`std.rand.below` asks the operating system, so `roll` needs `std.sys.Random`. `replay` doesn't need anything.",
+      "Don't use `seeded` for passwords or keys. Anyone who knows the seed can work out the rest.",
+      "Another release of Blood could give different rolls for the same seed. We check this answer on each one.",
+      "`shuffle` on a seeded generator puts a list in a random order."
+    ],
+    "more": "Projects on our list that use random numbers.",
+    "projects": [
+      [
+        "anomalyco/switchblade",
+        "a keyboard launcher from the makers of Blood. Its coin flip uses `std.rand.below`."
+      ],
+      [
+        "gl00mt1t4n/bloodspark",
+        "a neural network library. It starts its layers from a seed."
+      ]
+    ]
+  },
+  {
+    "folder": "get-a-sha-256",
+    "title": "How do I get a file's SHA-256 in Blood?",
+    "short": "Get a file's SHA-256",
+    "about": "A small Blood program that prints a file's SHA-256 the way sha256sum does, and reads the file in pieces so that large ones are fine.",
+    "intro": "Make a `std.crypto.Sha256`, give it the file one piece at a time with `update`, and call `finish`. There's no package to add.",
+    "file": "src/checksum.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run -- package.blood",
+    "output": "3f5ed386c0e6cadb8a8d65156e4fd0c5a110dd3fb2dae391648f8493166da93e  package.blood",
+    "notes": [
+      "If you get a different answer, check that your `package.blood` ends with one newline. Every byte counts.",
+      "For text or bytes you already have, `std.crypto.sha256` does it in one call.",
+      "We compared a 300 MB file with `sha256sum` and the two agreed.",
+      "Don't store passwords as a plain SHA-256. The `crypto` package has `pbkdf2` for that."
+    ],
+    "more": "Projects on our list that use SHA-256.",
+    "projects": [
+      [
+        "tunnckoCoreHQ/hyper-blood",
+        "a web framework. Its passkey code uses `std.crypto.sha256`."
+      ],
+      [
+        "Skeegan123/bloodspatial",
+        "rebuilds a 3D scene from photos."
+      ]
+    ]
+  },
+  {
+    "folder": "run-another-program",
+    "check": "any",
+    "title": "How do I run another program from Blood?",
+    "short": "Run another program",
+    "about": "A small Blood program that runs Git, reads what it printed, and handles a missing program, a failure and a time limit.",
+    "intro": "Build a `std.sys.command`, add its arguments one at a time, and pass it to `std.sys.Process.run_status`. There's no package to add.",
+    "file": "src/version.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run",
+    "says": "It prints your version of Git, such as:",
+    "output": "Found git version 2.43.0",
+    "notes": [
+      "No shell is involved, so spaces and symbols in an argument reach the program as they are.",
+      "The time limit is in nanoseconds. When it runs out, `run_status` fails with `.TimedOut`.",
+      "`run_status` also gives you the output when the program fails. `std.sys.Process.run` fails for any exit code but 0.",
+      "`answer` only looks at a finished result, so the test doesn't need to run anything."
+    ],
+    "more": "Projects on our list that run other programs.",
+    "projects": [
+      [
+        "anomalyco/switchblade",
+        "a keyboard launcher from the makers of Blood."
+      ],
+      [
+        "Illyism/bloodtorrent",
+        "a BitTorrent client."
+      ]
+    ]
+  },
+  {
+    "folder": "store-data-in-sqlite",
+    "title": "How do I use SQLite in Blood?",
+    "short": "Store data in SQLite",
+    "about": "A small Blood program that keeps notes in a SQLite file, and a test that uses a database in memory.",
+    "intro": "Use Blood's `sql` and `sql.sqlite` packages. They're written in Blood, so you don't need to install SQLite.",
+    "file": "src/notes.blood",
+    "manifest": "Blood wants you to allow what each package can use. This is the whole `package.blood`. After writing it, run `blood pkg lock`.",
+    "run": "blood run -- \"buy milk\" \"call Ada\"",
+    "output": "1 buy milk\n2 call Ada",
+    "then": "The notes are in `notes.db` now, so they're still there the next time:",
+    "extra": [
+      "blood run",
+      "1 buy milk\n2 call Ada"
+    ],
+    "notes": [
+      "`sql\"... $body\"` sends the value separately from the SQL, so quotes in a note can't break the query or change what it does.",
+      "`@derive(sql.Row)` fills the struct from columns with the same names as its fields.",
+      "The test swaps in `sql.sqlite.Memory`. The functions only ask for `sql.Db`, so they don't know the difference.",
+      "This is a new engine that reads and writes SQLite files, not the original SQLite library. Before other programs use the same file, read [File access and limits](https://github.com/anomalyco/blood/blob/v0.0.30/pkg/bsqlite/README.md#file-access-and-limits) in the README of its `bsqlite` package."
+    ],
+    "more": "A project on our list that uses `sql.sqlite`.",
+    "projects": [
+      [
+        "anomalyco/blood-web",
+        "the official web framework."
+      ]
+    ]
   },
   {
     "folder": "call-a-json-api",
@@ -132,339 +569,6 @@
       [
         "tunnckoCoreHQ/hyper-blood",
         "a framework that also writes your API's description."
-      ]
-    ]
-  },
-  {
-    "folder": "read-files-in-parallel",
-    "title": "How do I read several files at once in Blood?",
-    "short": "Read several files at once",
-    "about": "A small Blood program that counts the lines of several files at the same time and prints the answers in order.",
-    "intro": "Use `std.tasks.par_map`. It runs one function on every item of a list, on several processor cores, and gives the answers back in the order you asked. There's no package to add.",
-    "file": "src/lines.blood",
-    "manifest": "This is the whole `package.blood`.",
-    "run": "blood run -- package.blood src/lines.blood",
-    "output": "1 package.blood\n42 src/lines.blood",
-    "notes": [
-      "`std.tasks.PoolTasks` is what runs the work on several threads. Without that `provide`, `par_map` doesn't compile.",
-      "`count_file` returns a `Result`, so one missing file doesn't stop the others. `main` names it and the program ends with exit code 1.",
-      "Each file is read in one go, so several very large files at once need a lot of memory.",
-      "If some items take much longer than others, look at `std.tasks.par_map_dynamic`. It hands out more work as threads finish."
-    ],
-    "more": "Projects that use `par_map` or `par_map_dynamic`.",
-    "projects": [
-      [
-        "anveld-dev/bandage",
-        "a linter for Blood projects."
-      ],
-      [
-        "mattmartinez/Murmur",
-        "dictation for Linux desktops."
-      ]
-    ]
-  },
-  {
-    "folder": "list-files-by-size",
-    "title": "How do I list a folder's files by size in Blood?",
-    "short": "List files by size",
-    "about": "A small Blood program that lists the files in a folder with the largest first, and a test that never touches the disk.",
-    "intro": "Use `std.sys.Fs.list` for the names and `std.sys.Fs.stat` for the sizes. `stat` doesn't read the file, so large ones don't slow it down. There's no package to add.",
-    "file": "src/sizes.blood",
-    "manifest": "This is the whole `package.blood`.",
-    "run": "blood run -- samples",
-    "says": "Give it any folder. Our `samples` folder has two short text files, so it prints their sizes in bytes:",
-    "output": "46 long.txt\n14 short.txt",
-    "notes": [
-      "`e.kind` tells files from folders and symbolic links. This program only lists files, and doesn't look inside folders.",
-      "`sort_by` sorts the list in place. Returning `.Less` puts `a` before `b`, so larger files come first here.",
-      "The test uses `std.sys.MemFs`, a file system that only exists in memory. The same `list_sizes` runs on both.",
-      "A folder that doesn't exist ends the program with an error and exit code 1."
-    ],
-    "more": "Projects on our list that work with files and folders.",
-    "projects": [
-      [
-        "isturiz/zoxblood",
-        "a `cd` command that learns your folders."
-      ],
-      [
-        "consolelabs/hemorrhage",
-        "a disk cleaner for the Mac terminal."
-      ]
-    ]
-  },
-  {
-    "folder": "store-data-in-sqlite",
-    "title": "How do I use SQLite in Blood?",
-    "short": "Store data in SQLite",
-    "about": "A small Blood program that keeps notes in a SQLite file, and a test that uses a database in memory.",
-    "intro": "Use Blood's `sql` and `sql.sqlite` packages. They're written in Blood, so you don't need to install SQLite.",
-    "file": "src/notes.blood",
-    "manifest": "Blood wants you to allow what each package can use. This is the whole `package.blood`. After writing it, run `blood pkg lock`.",
-    "run": "blood run -- \"buy milk\" \"call Ada\"",
-    "output": "1 buy milk\n2 call Ada",
-    "then": "The notes are in `notes.db` now, so they're still there the next time:",
-    "extra": [
-      "blood run",
-      "1 buy milk\n2 call Ada"
-    ],
-    "notes": [
-      "`sql\"... $body\"` sends the value separately from the SQL, so quotes in a note can't break the query or change what it does.",
-      "`@derive(sql.Row)` fills the struct from columns with the same names as its fields.",
-      "The test swaps in `sql.sqlite.Memory`. The functions only ask for `sql.Db`, so they don't know the difference.",
-      "This is a new engine that reads and writes SQLite files, not the original SQLite library. Before other programs use the same file, read [File access and limits](https://github.com/anomalyco/blood/blob/v0.0.30/pkg/bsqlite/README.md#file-access-and-limits) in the README of its `bsqlite` package."
-    ],
-    "more": "A project on our list that uses `sql.sqlite`.",
-    "projects": [
-      [
-        "anomalyco/blood-web",
-        "the official web framework."
-      ]
-    ]
-  },
-  {
-    "folder": "read-and-write-json",
-    "title": "How do I read and write JSON in Blood?",
-    "short": "Read and write JSON",
-    "about": "A small Blood program that reads a JSON settings file into a struct, changes it and writes it back.",
-    "intro": "Add `@derive(std.Json)` to a struct. `std.json.decode` turns text into the struct, and `std.json.encode_pretty` turns it back. There's no package to add.",
-    "file": "src/prefs.blood",
-    "manifest": "This is the whole `package.blood`.",
-    "input": "settings.json",
-    "run": "blood run -- settings.json",
-    "says": "It changes the file and prints what it wrote:",
-    "output": "{\n  \"name\": \"demo\",\n  \"port\": 8081,\n  \"tags\": [\n    \"a\",\n    \"b\",\n    \"new\"\n  ]\n}",
-    "notes": [
-      "Every run changes the file again, so the port goes up by one and `tags` gets another `new` each time.",
-      "Anything in the file that isn't in your struct is ignored when you read it, so it's gone once you write the file back.",
-      "`port: u64 = 8080` gives a default. A field without one has to be in the file.",
-      "Use `std.json.encode` for the same JSON on one line.",
-      "Broken JSON or a wrong type fails with `std.json.Bad`. This program then stops before it touches the file."
-    ],
-    "more": "Projects on our list that use `std.json`.",
-    "projects": [
-      [
-        "LordEmonad/bloodsynth",
-        "a sound design studio for Macs."
-      ],
-      [
-        "Thimorrow/bloodwright",
-        "a browser driver and test runner."
-      ]
-    ]
-  },
-  {
-    "folder": "run-another-program",
-    "check": "any",
-    "title": "How do I run another program from Blood?",
-    "short": "Run another program",
-    "about": "A small Blood program that runs Git, reads what it printed, and handles a missing program, a failure and a time limit.",
-    "intro": "Build a `std.sys.command`, add its arguments one at a time, and pass it to `std.sys.Process.run_status`. There's no package to add.",
-    "file": "src/version.blood",
-    "manifest": "This is the whole `package.blood`.",
-    "run": "blood run",
-    "says": "It prints your version of Git, such as:",
-    "output": "Found git version 2.43.0",
-    "notes": [
-      "No shell is involved, so spaces and symbols in an argument reach the program as they are.",
-      "The time limit is in nanoseconds. When it runs out, `run_status` fails with `.TimedOut`.",
-      "`run_status` also gives you the output when the program fails. `std.sys.Process.run` fails for any exit code but 0.",
-      "`answer` only looks at a finished result, so the test doesn't need to run anything."
-    ],
-    "more": "Projects on our list that run other programs.",
-    "projects": [
-      [
-        "anomalyco/switchblade",
-        "a keyboard launcher from the makers of Blood."
-      ],
-      [
-        "Illyism/bloodtorrent",
-        "a BitTorrent client."
-      ]
-    ]
-  },
-  {
-    "folder": "read-standard-input",
-    "title": "How do I read standard input in Blood?",
-    "short": "Read standard input",
-    "about": "A small Blood program that reads piped text and prints its three most common words.",
-    "intro": "Call `std.sys.Stdio.read_all_bytes`, then turn the bytes into text with `to_str`. There's no package to add.",
-    "file": "src/wordcount.blood",
-    "manifest": "This is the whole `package.blood`.",
-    "run": "echo \"the cat and the dog and the bird\" | blood run",
-    "output": "3 the\n2 and\n1 bird",
-    "then": "You can give it a file the same way:",
-    "extra": [
-      "blood run < package.blood",
-      "1 \"wordcount\",\n1 \"wordcount.main\"\n1 entry:"
-    ],
-    "notes": [
-      "PowerShell has no `<`. Use `Get-Content package.blood | blood run` there.",
-      "The number you give `read_all_bytes` is the most bytes it will take. `std.u64.MAX` means no limit, so use a smaller one for input you don't trust.",
-      "`to_str` fails if the bytes aren't UTF-8 text. This program then says so and stops with exit code 1.",
-      "It reads everything before it starts counting, so it doesn't suit input that never ends.",
-      "`top` takes the text and gives back a list, so the tests don't need any input."
-    ],
-    "more": "Projects on our list that read standard input.",
-    "projects": [
-      [
-        "yanstd888/bloodwall",
-        "a firewall for Claude Code hooks."
-      ],
-      [
-        "ohernandezdev/pdfblood",
-        "reads, edits and fills PDFs."
-      ]
-    ]
-  },
-  {
-    "folder": "read-environment-variables",
-    "title": "How do I read environment variables in Blood?",
-    "short": "Read environment variables",
-    "about": "A small Blood program that reads its settings from environment variables, with defaults and a check, and tests that don't change your environment.",
-    "intro": "`std.sys.Env.var_non_empty` gives you the value, or nothing if it isn't set or is empty. Add `??` and a default. There's no package to add.",
-    "file": "src/settings.blood",
-    "manifest": "This is the whole `package.blood`.",
-    "run": "blood run",
-    "output": "Would listen on localhost:8080",
-    "then": "Set a variable for one run, in Bash or Zsh:",
-    "extra": [
-      "PORT=9000 blood run",
-      "Would listen on localhost:9000"
-    ],
-    "notes": [
-      "In PowerShell, run `$env:PORT = \"9000\"` first and then `blood run`. It stays set until you close that window.",
-      "`std.sys.Env.var` tells a variable that's set but empty from one that isn't set.",
-      "`std.num.parse_u16` only takes 0 to 65535, so a port that's too big fails there. Port 0 is refused too.",
-      "The tests swap in `std.sys.Env.Empty` or `std.sys.Env.Fixed`, so nothing on your computer changes the result."
-    ],
-    "more": "Projects on our list that read environment variables.",
-    "projects": [
-      [
-        "galfrevn/typ0",
-        "a coding agent for the terminal."
-      ],
-      [
-        "anomalyco/blood-web",
-        "the official web framework."
-      ]
-    ]
-  },
-  {
-    "folder": "work-with-dates",
-    "title": "How do I work with dates in Blood?",
-    "short": "Work with dates",
-    "about": "A small Blood program that adds days to a date, or to today, and prints the new date with its weekday.",
-    "intro": "Use `std.time`. `parse_date` reads a date such as 2026-12-22, `add_days_checked` moves it, and `weekday` names the day. There's no package to add.",
-    "file": "src/due.blood",
-    "manifest": "This is the whole `package.blood`.",
-    "run": "blood run -- 2026-12-22 30",
-    "output": "2027-01-21 Thursday",
-    "then": "A negative number goes back:",
-    "extra": [
-      "blood run -- 2026-12-22 -30",
-      "2026-11-22 Sunday"
-    ],
-    "notes": [
-      "Leave the date out, as in `blood run -- 30`, and it counts from today in your time zone. Use `std.time.utc` for today in UTC.",
-      "`parse_date` refuses days that don't exist, such as 2026-02-30.",
-      "`std.time.add_months` adds months instead of days.",
-      "`today` needs `std.sys.Clock`, so `main` has to say that it uses the clock. `after` doesn't, which makes it easy to test."
-    ],
-    "more": "Projects on our list that work with dates and times.",
-    "projects": [
-      [
-        "AidenGeunGeun/Vein",
-        "turns recordings into timestamped transcripts on a Mac."
-      ],
-      [
-        "arxhr007/blood-bank",
-        "more than 200 command-line tools. Its `bdays` tool reads dates this way."
-      ]
-    ]
-  },
-  {
-    "folder": "match-text-with-a-regex",
-    "title": "How do I use a regular expression in Blood?",
-    "short": "Match text with a regex",
-    "about": "A small Blood program that finds the errors and warnings in a log file with a regular expression and pulls out the date, level and message.",
-    "intro": "Add the `regex` package, which comes with Blood. Compile the pattern once with `regex.Matcher.compile`, then call `captures` on each line and read the groups by number.",
-    "file": "src/problems.blood",
-    "manifest": "This is the whole `package.blood`. After writing it, run `blood pkg lock`.",
-    "input": "app.log",
-    "run": "blood run",
-    "output": "ERROR on 2026-12-22: disk full\nWARN on 2026-12-23: slow reply",
-    "notes": [
-      "Write patterns as `r#\"...\"#`, so you don't have to double every backslash.",
-      "Group 0 is the whole match. The groups in your pattern start at 1.",
-      "`compile` fails with `regex.Refused` if the pattern has a mistake. `why` in that error says what it is.",
-      "`regex.is_match` is enough when you only need a yes or no, and `regex.find` gives you where the match starts and ends."
-    ],
-    "more": "Projects on our list that use the `regex` package.",
-    "projects": [
-      [
-        "tunnckoCoreHQ/hyper-blood",
-        "a web framework that also generates OpenAPI files."
-      ],
-      [
-        "sdairs/bloodhouse",
-        "an experiment in having agents port ClickHouse."
-      ]
-    ]
-  },
-  {
-    "folder": "find-files-in-subfolders",
-    "title": "How do I find files in subfolders in Blood?",
-    "short": "Find files in subfolders",
-    "about": "A small Blood program that looks through a folder and every folder inside it for files with a given ending, and says which folders it couldn't read.",
-    "intro": "Call `std.fs_ops.walk_dir_report`. It gives you every file and folder below the one you name, and a list of what it couldn't read. There's no package to add.",
-    "file": "src/findfiles.blood",
-    "manifest": "This is the whole `package.blood`.",
-    "run": "blood run -- src .blood",
-    "output": "src/findfiles.blood",
-    "notes": [
-      "Hidden files and folders are included. It doesn't read `.gitignore`.",
-      "Links are listed as files, even when they point to a folder, and it doesn't follow them. So a link that points back up can't trap it.",
-      "On Linux, a file whose name isn't valid UTF-8 is left out, and `skipped` doesn't mention it.",
-      "`std.fs_ops.walk_dir` is shorter, but it skips folders it can't read without telling you.",
-      "The test makes its files with `std.sys.MemFs`, so nothing is written to your disk."
-    ],
-    "more": "Projects on our list that look through folders this way.",
-    "projects": [
-      [
-        "shramanb113/tfscan-blood",
-        "checks Terraform files for AWS mistakes."
-      ],
-      [
-        "AidenGeunGeun/Vein",
-        "turns recordings into timestamped transcripts on a Mac."
-      ]
-    ]
-  },
-  {
-    "folder": "get-a-sha-256",
-    "title": "How do I get a file's SHA-256 in Blood?",
-    "short": "Get a file's SHA-256",
-    "about": "A small Blood program that prints a file's SHA-256 the way sha256sum does, and reads the file in pieces so that large ones are fine.",
-    "intro": "Make a `std.crypto.Sha256`, give it the file one piece at a time with `update`, and call `finish`. There's no package to add.",
-    "file": "src/checksum.blood",
-    "manifest": "This is the whole `package.blood`.",
-    "run": "blood run -- package.blood",
-    "output": "3f5ed386c0e6cadb8a8d65156e4fd0c5a110dd3fb2dae391648f8493166da93e  package.blood",
-    "notes": [
-      "If you get a different answer, check that your `package.blood` ends with one newline. Every byte counts.",
-      "For text or bytes you already have, `std.crypto.sha256` does it in one call.",
-      "We compared a 300 MB file with `sha256sum` and the two agreed.",
-      "Don't store passwords as a plain SHA-256. The `crypto` package has `pbkdf2` for that."
-    ],
-    "more": "Projects on our list that use SHA-256.",
-    "projects": [
-      [
-        "tunnckoCoreHQ/hyper-blood",
-        "a web framework. Its passkey code uses `std.crypto.sha256`."
-      ],
-      [
-        "Skeegan123/bloodspatial",
-        "rebuilds a 3D scene from photos."
       ]
     ]
   }

@@ -1,0 +1,56 @@
+namespace average
+
+pub enum BadInput {
+    NoNumbers,
+    NotANumber { text: str },
+}
+
+pub fn average(words: [str]) -> f64 fails { BadInput } {
+    if words.len() == 0 { fail .NoNumbers }
+    let total = 0.0
+    for word in words { total += number(word)? }
+    total / words.len().to_f64()
+}
+
+fn number(word: str) -> f64 fails { BadInput } {
+    std.num.parse_f64(word) catch {
+        std.Malformed { .. } => fail .NotANumber { text: word.clone() },
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let answer = try { average(std.os.args())? } catch {
+        BadInput.NoNumbers => {
+            std.sys.Stdio.eprintln("give me some numbers")
+            return 2
+        },
+        BadInput.NotANumber { text } => {
+            std.sys.Stdio.eprintln("$text isn't a number")
+            return 2
+        },
+    }
+    std.sys.Stdio.write_out("$answer\n")?
+    0
+}
+
+test "the average" {
+    assert average(["1", "2", "6"])? == 3.0
+}
+
+test "each mistake has its own error" {
+    let none = try {
+        average([])?
+        false
+    } catch {
+        BadInput.NoNumbers => true,
+        _ => false,
+    }
+    let bad = try {
+        average(["3", "x"])?
+        false
+    } catch {
+        BadInput.NotANumber { text } => text == "x",
+        _ => false,
+    }
+    assert none && bad
+}

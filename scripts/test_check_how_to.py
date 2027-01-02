@@ -95,6 +95,10 @@ class CheckHowTo(unittest.TestCase):
         self.assertEqual(0, self.go()[0])
         self.guide("true", check="any")
         self.assertIn("it printed nothing", self.go()[1])
+        self.guide("echo anything", check="any", extra=["echo one", "one"])
+        self.assertEqual(0, self.go()[0])
+        self.guide("echo anything", check="any", extra=["echo one", "two"])
+        self.assertIn("but the page says", self.go()[1])
         self.guide("exit 1", check="tests")
         self.assertEqual(0, self.go()[0])
         self.guide("echo hi", check="sometimes")
@@ -120,6 +124,16 @@ class CheckHowTo(unittest.TestCase):
     def test_a_missing_command_is_a_failure_like_any_other(self):
         self.guide("echo hi", run="nothing-like-this")
         self.assertIn("FAIL one: nothing-like-this: exit code 127", self.go()[1])
+
+    def test_a_second_command_can_have_to_fail(self):
+        program = '[ -z "$1" ] || { echo no; echo "not $1" >&2; exit 2; }; echo fine'
+        more = {"run": "blood run", "output": "fine", "extra_exit": 2}
+        self.guide(program, extra=["blood run x", "not x"], **more)
+        self.assertEqual((0, "pass one\n"), self.go())
+        self.guide(program, extra=["blood run x", "not y"], **more)
+        self.assertIn("but the page says", self.go()[1])
+        self.guide(program, extra=["blood run", ""], **more)
+        self.assertIn("exit code 0", self.go()[1])
 
     def test_commands_can_set_variables_and_use_pipes(self):
         self.guide('echo "$NAME $(cat)"', run="echo there | NAME=hi blood run", output="hi there")
