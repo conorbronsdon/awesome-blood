@@ -137,3 +137,6 @@ Porting and developer tools	wes/bloodbank	crawler	update	76de34b47ea6	Indexes ev
 Agents and browsers	Archee-Studio/cadaver	app	pass	1f2f9f1f7135	Headless CAD CLI for agents that reads, edits, converts and renders DWG and DXF files.
 Libraries and apps	scoegrams/plasmanet	.	pass	a432763cd6bc	A local Blood desktop network for browsing public Blood projects, messaging developers, and sharing files.
 Libraries and apps	compnew2006/blood-guillotine	.	pass	08f977a8e8db	Sheet-cutting planner with a Blood packing core compiled to WebAssembly, an Arabic/English browser UI with animated SVG cut plans, and a JSON CLI.
+Libraries and apps	ctrlaltship/plasmaflow	packages/sdk	pass	d18d1c55ecd7	Durable workflow SDK for Blood that replays recorded steps and resumes after timers, signals or approvals.
+Agents and browsers	0motionguy/coldblood	.	pass	3f9d7fad086e	Turns web pages, PDFs and Office files into Markdown and crawls websites; its engines are Blood, built to WebAssembly.
+Libraries and apps	Zukioralian/blood-fetch	.	pass	5f286aab6931	Shows system information with a distro logo on Linux, macOS and Windows, reading omni-fetch configs.
