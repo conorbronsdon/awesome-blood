@@ -29,9 +29,9 @@ body { background: none; }
 main { display: block; width: auto; padding: 0; }
 nav { position: absolute; z-index: 1; inset: 0 0 auto; }
 main > .hero { position: relative; isolation: isolate; overflow: hidden; width: auto; min-height: min(100svh, 62rem); display: flex; flex-direction: column; padding-top: 5.2rem; background: radial-gradient(70% 60% at 45% 20%, #4b191f, #261016 90%); }
-.whale { position: absolute; z-index: -1; inset: 0; -webkit-mask: linear-gradient(#000 84%, #0000); mask: linear-gradient(#000 84%, #0000); }
+.whale { position: absolute; z-index: -1; inset: 0; -webkit-mask: linear-gradient(#000 90%, #0000); mask: linear-gradient(#000 90%, #0000); }
 .whale img, .whale video { width: 100%; height: 100%; object-fit: cover; object-position: 0 100%; }
-.hero::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 24%; background: linear-gradient(#0000, var(--bg)); }
+.hero::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 12%; background: linear-gradient(#0000, var(--bg)); }
 .whale video { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s; }
 .whale .on { opacity: 1; }
 #still { margin-left: .6rem; background: #1d0b10b3; }
