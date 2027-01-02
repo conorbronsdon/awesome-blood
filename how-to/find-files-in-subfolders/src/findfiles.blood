@@ -1,0 +1,41 @@
+namespace findfiles
+
+pub fn matching(entries: [std.fs_ops.WalkEntry], ending: str) -> Vec<str> {
+    let out = Vec.new<str>()
+    for entry in entries {
+        if !entry.is_dir && std.text.ends_with(entry.path, ending) { out.push(entry.path.clone()) }
+    }
+    out.sort()
+    out
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    let args = std.os.args()
+    if args.len() != 2 {
+        std.sys.Stdio.eprintln("usage: findfiles FOLDER ENDING")
+        return 2
+    }
+    let report = try { std.fs_ops.walk_dir_report(args[0])? } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("couldn't read ${args[0]}")
+            return 1
+        },
+    }
+    for path in matching(report.entries, args[1]) {
+        std.sys.Stdio.write_out("$path\n")?
+    }
+    for path in report.skipped { std.sys.Stdio.eprintln("couldn't read $path") }
+    if report.skipped.len() > 0 { 1 } else { 0 }
+}
+
+test "files in every folder, but not folders" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("/app/pkg/old.blood")?
+        std.sys.Fs.write("/app/main.blood", b"")?
+        std.sys.Fs.write("/app/notes.txt", b"")?
+        std.sys.Fs.write("/app/pkg/util.blood", b"")?
+        let found = matching(std.fs_ops.walk_dir_report("/app")?.entries, ".blood")
+        assert found.len() == 2
+        assert found[0] == "/app/main.blood" && found[1] == "/app/pkg/util.blood"
+    }
+}

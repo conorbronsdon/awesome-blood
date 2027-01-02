@@ -1,0 +1,1 @@
+Package { name: "findfiles", entry: "findfiles.main" }
