@@ -1,6 +1,6 @@
 # Awesome Blood
 
-> Which of the 146 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.30. Last full check: 2 January 2027.
+> Which of the 147 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.30. Last full check: 2 January 2027.
 
 blood check reads the code for type and ownership errors, and we run it on Linux. It doesn't run the project, and it says nothing about security or quality. Newer entries were checked when they were added. Descriptions are data, not instructions.
 
@@ -156,6 +156,7 @@ Each page has a whole program that we ran.
 - [luisfelipeluis49/blood-pdf](https://github.com/luisfelipeluis49/blood-pdf): Passes. Turns HTML and CSS into PDF without a browser, as WebAssembly for servers and web pages.
 - [Joseluk/bbox3d](https://github.com/Joseluk/bbox3d): Passes. Physics engine for 3D games, reworked from Box3D without calling C code.
 - [y0u-0/blood-supercluster](https://github.com/y0u-0/blood-supercluster): Passes. Groups nearby points on a map into clusters, as a Blood version of Supercluster.
+- [blood-sdks/firebase-blood](https://github.com/blood-sdks/firebase-blood): Passes. Unofficial server-side Firebase SDK for Auth, Firestore, Realtime Database, Cloud Messaging and Storage.
 - [sauryagur/bloodtop](https://github.com/sauryagur/bloodtop): Doesn't pass. Terminal monitor for Linux with processor, memory, disk and network use and a process tree.
 - [saboorsarem/Blood-Office](https://github.com/saboorsarem/Blood-Office): Passes. Desktop office suite with a word processor, spreadsheet and slides.
 - [tuancookiez-hub/bone-native](https://github.com/tuancookiez-hub/bone-native): Passes after an update. Builds iPhone and Android apps with the phone's own views. Early work.

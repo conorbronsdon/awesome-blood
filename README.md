@@ -165,6 +165,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://exploreblood.com/projects/luisfelipeluis49/blood-pdf/) | [blood-pdf](https://github.com/luisfelipeluis49/blood-pdf) | Turns HTML and CSS into PDF without a browser, as WebAssembly for servers and web pages. |
 | [✅](https://exploreblood.com/projects/Joseluk/bbox3d/) | [bbox3d](https://github.com/Joseluk/bbox3d) | Physics engine for 3D games, reworked from Box3D without calling C code. |
 | [✅](https://exploreblood.com/projects/y0u-0/blood-supercluster/) | [blood-supercluster](https://github.com/y0u-0/blood-supercluster) | Groups nearby points on a map into clusters, as a Blood version of Supercluster. |
+| [✅](https://exploreblood.com/projects/blood-sdks/firebase-blood/) | [firebase-blood](https://github.com/blood-sdks/firebase-blood) | Unofficial server-side Firebase SDK for Auth, Firestore, Realtime Database, Cloud Messaging and Storage. |
 | [🕰️](https://exploreblood.com/projects/sauryagur/bloodtop/) | [bloodtop](https://github.com/sauryagur/bloodtop) | Terminal monitor for Linux with processor, memory, disk and network use and a process tree. |
 | [✅](https://exploreblood.com/projects/saboorsarem/Blood-Office/) | [Blood-Office](https://github.com/saboorsarem/Blood-Office) | Desktop office suite with a word processor, spreadsheet and slides. |
 | [🔧](https://exploreblood.com/projects/tuancookiez-hub/bone-native/) | [bone-native](https://github.com/tuancookiez-hub/bone-native) | Builds iPhone and Android apps with the phone's own views. Early work. |
