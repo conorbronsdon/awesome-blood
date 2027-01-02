@@ -76,7 +76,7 @@ The numbers are the width, the first frame, the step and the last frame. Then co
 
 A copy of [the map's program](../map/src/main.blood) drew them, with one more function that leaves out the words and moves the camera. That function isn't in this repository.
 
-`whale-loop.webm` and `whale-loop.mp4` are the same whale, swimming: 12 seconds, with two strokes of the tail and one of the fins. It moves the way it does on the live map. They have no sound, and start from `whale-dark-1600.webp`. The home page loads one of them on wide screens, after everything else.
+`whale-loop.webm` and `whale-loop.mp4` are the same whale, swimming: 12 seconds, with two strokes of the tail and one of the fins. It moves the way it does on the live map, a little faster. They have no sound, and start from `whale-dark-1600.webp`. The home page loads one of them on wide screens, after everything else.
 
 ## Lettering
 

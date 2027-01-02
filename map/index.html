@@ -677,9 +677,9 @@ class Whale {
     const narrow = this.w <= 760, open = document.body.classList.contains('open');
     const z = v.at[2] * cy - v.at[0] * sy;
     return { cy, sy, cp, sp, fx: v.at[0] * cy + v.at[2] * sy, fy: v.at[1] * cp - z * sp, fz: v.at[1] * sp + z * cp,
-      k: Math.min(this.w / 18.3, this.h / 7.6) * v.zoom, far: 24 / Math.sqrt(v.zoom), cut: 2.4 / Math.max(.001, v.zoom - .99),
+      k: Math.min(this.w / 18.3, this.h / (narrow ? 7.6 : 9.4)) * v.zoom, far: 24 / Math.sqrt(v.zoom), cut: 2.4 / Math.max(.001, v.zoom - .99),
       // Leaves room for the card.
-      mx: (open && !narrow ? (this.w - 384) / 2 : this.w / 2) + (narrow ? 0 : this.w * .004 / v.zoom), my: this.h * (open && narrow ? .36 : .53),
+      mx: (open && !narrow ? (this.w - 384) / 2 : this.w / 2) + (narrow ? 0 : this.w * .004 / v.zoom), my: this.h * (narrow ? open ? .36 : .53 : .49),
       much: 1 / v.zoom };
   }
   stroke(l, p) {
