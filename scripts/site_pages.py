@@ -43,6 +43,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .top p { margin: 0 0 1rem; font-size: 1.1rem; line-height: 1.45; text-shadow: 0 0 .6rem #261016; }
 #q { width: 100%; height: 4rem; padding: 0 1.3rem; border: 0; border-radius: .6rem; background: var(--ink); color: #240d12; font-weight: 600; font-size: 1.2rem; }
 #q { color-scheme: light; }
+#q::-webkit-search-cancel-button { filter: grayscale(1) brightness(.35); }
 #q::placeholder { color: #7a5550; }
 #q:focus-visible { outline: 4px solid var(--hot); }
 .ask noscript button { margin-top: .6rem; }
@@ -53,23 +54,27 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .plain:hover { background: #fff; }
 /* Answers while you type, over the whale. */
 .ask { position: relative; display: block; }
-#answers { position: absolute; z-index: 3; inset: calc(100% + .4rem) 0 auto; margin: 0; padding: .4rem; list-style: none; border-radius: .6rem; background: var(--ink); color: #240d12; box-shadow: 0 1rem 3rem #0009; text-align: left; }
+#answers { position: absolute; z-index: 3; inset: calc(100% + .4rem) 0 auto; max-height: 52svh; overflow: auto; margin: 0; padding: .4rem; list-style: none; border-radius: .6rem; background: var(--ink); color: #240d12; box-shadow: 0 1rem 3rem #0009; text-align: left; }
 #answers a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 .9rem; align-items: center; padding: .5rem .7rem; border-radius: .4rem; color: #240d12; text-decoration: none; }
 #answers a:hover, #answers a:focus-visible { background: #e6cfc2; outline: 0; }
 #answers .t { --w: .85rem; --h: 2.1rem; }
 #answers .t i { border-color: #5d3237; }
 #answers b { display: block; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
 #answers small { display: block; overflow: hidden; color: #6b4844; font-size: .9rem; text-overflow: ellipsis; white-space: nowrap; }
+#answers mark { background: none; color: #9b0a1d; font-weight: 700; }
+#answers li:last-child { position: sticky; bottom: -.4rem; background: var(--ink); }
 #answers .all { display: block; margin-top: .2rem; padding-block: .8rem; border-top: 1px solid #d8bdb0; border-radius: 0 0 .4rem .4rem; font-weight: 750; text-decoration: underline; text-underline-offset: .2em; }
 #answers p { padding: .6rem .7rem; text-shadow: none; }
 
-.now { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 1rem 3rem; align-items: end; padding-block: 1rem 2rem; }
-.now h2, .short h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: .95; text-wrap: balance; }
-.now div { display: grid; gap: .6rem; font-size: 1.1rem; }
+.now { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: .8rem 3rem; padding-top: 1.3rem; }
+.tested { padding-top: 1rem; }
+.tested > h2 { margin-bottom: 1.5rem; }
+.tested > h2, .short h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: .95; text-wrap: balance; }
 .key { display: flex; flex-wrap: wrap; border-block: 3px solid var(--ink); }
 .key a { flex: 1 1 10rem; display: flex; align-items: center; gap: .8rem; padding: .9rem 1rem; color: var(--ink); line-height: 1.15; text-decoration: none; }
 .key a + a { border-left: 1px solid var(--edge); }
-.key a:hover { background: var(--hover); text-decoration: underline; text-decoration-color: var(--hot); }
+.key a:hover { background: var(--hover); }
+.go { text-decoration: underline; text-decoration-color: var(--hot); text-decoration-thickness: 2px; text-underline-offset: .2em; }
 .key strong { display: block; font-size: 2.3rem; font-weight: 850; font-stretch: 70%; line-height: 1; }
 .yours { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: .8rem 3rem; margin-top: 2.5rem; padding-block: 1.4rem; border-block: 1px solid var(--edge); }
 .yours h2 { font-size: 1.9rem; font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: 1; }
@@ -77,7 +82,10 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .kinds { padding-top: 4.5rem; }
 .kinds > h2, .short h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
 .kinds > h2 { font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: .95; }
-.kinds > p { max-width: 46rem; margin: .8rem 0 2rem; }
+.kinds > p { max-width: 46rem; margin: .8rem 0 1.4rem; }
+.means { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; margin: 0 0 2rem; padding: 0; list-style: none; font-weight: 600; }
+.means li { display: flex; align-items: center; gap: .6rem; }
+.swipe { display: none; }
 .lab { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 2.5rem; align-items: start; }
 .rack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 .rack .t { --w: 1.15rem; --h: 4.2rem; }
@@ -92,6 +100,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .rack .t { scroll-margin-top: 2rem; transition: transform .18s, opacity .2s; }
 .rack .t::after { content: ""; position: absolute; inset: -.3rem -.2rem; } /* More room for a finger. */
 .rack .t:hover, .rack .t:focus-visible, .rack .on { transform: translateY(-.5rem); }
+.rack .on i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
 .rack .t:focus-visible { outline-offset: 5px; }
 .slip { position: sticky; top: 1rem; display: grid; gap: .5rem; padding: 1.3rem 1.4rem 1.4rem; border-radius: .7rem; background: var(--ink); color: #240d12; }
 .slip h3 { font-weight: 880; font-stretch: 66%; word-spacing: .1em; font-size: 2.7rem; line-height: .95; letter-spacing: -.01em; overflow-wrap: anywhere; }
@@ -110,6 +119,9 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .short .t { grid-row: 1 / 3; }
 .short .mark { font-weight: 650; font-size: .95rem; text-align: right; align-self: start; }
 .short .stars { text-align: right; }
+.short .mark { color: var(--soft); }
+.short .pass ~ .mark { color: var(--ink); }
+.short .update ~ .mark { color: #f0cf8e; }
 .short li p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .more h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: 1; }
 .more { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.6rem 2.2rem; padding-block: 4.5rem 5rem; }
@@ -132,10 +144,10 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
   .top { gap: 1rem; }
   .top p { margin-bottom: .8rem; font-size: 1rem; }
   #q { height: 3.4rem; padding-inline: 1rem; font-size: 1rem; }
-  .whale { inset: auto 0 4rem; height: 56%; -webkit-mask: linear-gradient(#0000, #000 32%, #000 86%, #0000); mask: linear-gradient(#0000, #000 32%, #000 86%, #0000); }
-  .whale img, .whale video { object-position: 0 100%; }
+  .whale { inset: auto 0 8rem; height: 80vw; -webkit-mask: linear-gradient(#0000, #000 30%, #000 92%, #0000); mask: linear-gradient(#0000, #000 30%, #000 92%, #0000); }
+  .whale img, .whale video { position: absolute; inset: auto auto 0 -18%; width: 140%; height: auto; aspect-ratio: 16 / 9; }
+  #still { grid-column: 1 / 3; margin: 0; }
   .top h1 { font-size: 12vw; }
-  .now { grid-template-columns: minmax(0, 1fr); padding-bottom: 1.4rem; }
   /* Each group is a shelf that scrolls sideways, or hundreds of tubes would push the rest off the page. */
   .rack .row { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1.25rem; padding: .7rem 1.25rem .5rem; }
   .open { padding-bottom: 1.6rem; }
@@ -145,6 +157,9 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
   .key a:nth-child(3) { border-left: 0; }
   .key a:nth-child(n+3) { border-top: 1px solid var(--edge); }
   .rack .t { --w: 1.5rem; --h: 5.4rem; }
+  .means { margin-bottom: .8rem; }
+  .means li { flex: 1 1 40%; }
+  .swipe { display: block; margin-bottom: 1.4rem; }
   .rack { gap: .9rem; }
   .shelf { margin-bottom: 0; }
   .shelf h3 { flex-basis: 100%; }
@@ -273,21 +288,34 @@ function answer() {
   ours().then(found => {
     if (q !== $('q').value.trim()) return;
     const near = search(projects, q, true), { hits, without } = choose(near.hits, { ...DEFAULT, q }, { saved: new Set(), day: found.day, since: found.since }), to = 'explore/' + write({ ...DEFAULT, q });
-    const line = child => { const li = make('li'); li.append(child); return li; };
+    const item = child => { const li = make('li'); li.append(child); return li; };
     const rows = hits.slice(0, 6).map(p => {
       const a = make('a'), tube = make('span', '', `t small ${p.result}`), text = make('span');
       a.href = p.page ? `projects/${p.page}/` : 'projects/any/#' + p.repo;
       tube.append(make('i')); tube.setAttribute('aria-hidden', 'true'); tube.style.setProperty('--cap', found.caps[p.kind]);
-      text.append(make('b', p.repo.split('/')[1]), make('small', `${p.result === 'untested' ? p.said : found.says[p.result]}. ${p.about}`));
+      const [left, word, right] = around(p.about, q), line = make('small');
+      line.append(make('strong', p.result === 'untested' ? p.said : found.says[p.result]), ' \u00b7 ' + left, make('mark', word), right);
+      text.append(make('b', p.repo.split('/')[1]), line);
       a.append(tube, text, make('span', p.stars >= 0 ? count(p.stars, 'star') : ''));
-      return line(a);
+      return item(a);
     });
     const all = make('a', hits.length ? `See ${near.close ? 'the closest' : 'all'} ${count(hits.length, 'project')} in Explore` : without.blood ? `Nothing that's mostly Blood. See ${number(without.blood)} with less` : '', 'all');
     all.href = hits.length ? to : 'explore/' + write({ ...DEFAULT, q, blood: SHARES });
-    $('answers').replaceChildren(...rows, line(all.textContent ? all : make('p', 'No project has that in its name or description.')));
+    $('answers').replaceChildren(...rows, item(all.textContent ? all : make('p', 'No project has that in its name or description.')));
     $('answers').hidden = false;
     $('told').textContent = count(hits.length, 'project');
   }).catch(shut);
+}
+// The part of a description with the word that was looked for, as what's before it, the word and the rest.
+function around(about, q) {
+  const low = about.toLowerCase();
+  for (const { exact, alike } of terms(q)) {
+    const found = low.match(exact) || (alike && low.match(alike));
+    if (!found) continue;
+    const at = found.index, end = at + found[0].length, from = at > 24 ? about.lastIndexOf(' ', at - 12) + 1 : 0;
+    return [(from ? '\u2026' : '') + about.slice(from, at), about.slice(at, end), about.slice(end)];
+  }
+  return [about, '', ''];
 }
 const begin = () => world().then(answer, () => {});
 $('q').addEventListener('focus', begin);
@@ -320,24 +348,24 @@ if (kept.length) ours().then(found => {
   }));
   $('yours').hidden = false;
 }).catch(() => {});
-// The whale swims once the page has loaded. Small screens, and people who ask for less motion or data, keep the picture.
-const wide = matchMedia('(min-width: 44.01rem) and (prefers-reduced-motion: no-preference)');
+// The whale swims once the page has loaded. People who ask for less motion or data keep the picture.
+const moving = matchMedia('(prefers-reduced-motion: no-preference)');
 let video = null, seen = false, paused = false;
-const swim = () => { if (video) { if (seen && !paused && wide.matches) video.play().catch(() => {}); else video.pause(); } };
+const swim = () => { if (video) { if (seen && !paused && moving.matches) video.play().catch(() => {}); else video.pause(); } };
 function dive() {
-  $('still').hidden = !(video?.className && wide.matches);
-  if (video) { video.hidden = !wide.matches; swim(); return; }
-  if (!wide.matches || navigator.connection?.saveData) return;
+  $('still').hidden = !(video?.className && moving.matches);
+  if (video) { video.hidden = !moving.matches; swim(); return; }
+  if (!moving.matches || navigator.connection?.saveData) return;
   video = document.createElement('video');
   Object.assign(video, { muted: true, loop: true, playsInline: true, disablePictureInPicture: true, tabIndex: -1 });
   video.setAttribute('aria-hidden', 'true');
   for (const type of ['webm', 'mp4']) { const source = document.createElement('source'); source.src = `art/whale-loop.${type}`; source.type = 'video/' + type; video.append(source); }
-  video.addEventListener('playing', () => { video.className = 'on'; $('still').hidden = !wide.matches; }, { once: true });
+  video.addEventListener('playing', () => { video.className = 'on'; $('still').hidden = !moving.matches; }, { once: true });
   $('whale').append(video);
   new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; swim(); }).observe($('whale'));
 }
 $('still').addEventListener('click', () => { paused = !paused; $('still').textContent = paused ? 'Let the whale swim' : 'Pause the whale'; swim(); });
-wide.addEventListener('change', dive);
+moving.addEventListener('change', dive);
 if (document.readyState === 'complete') dive(); else addEventListener('load', dive);"""
 
 
@@ -357,7 +385,6 @@ def tried(r):
 
 
 SHORT, ROW = 6, 36  # Lines in a short list, and tubes in a row
-HAS = ("project that is", "projects that are")
 
 
 def count(n, one, many):
@@ -372,10 +399,9 @@ def release(report, listed):
     kept, update, stopped = (kinds.count(k) for k in ("kept", "update", "stopped"))
     if not kept + update + stopped:
         return ""
-    before = f", as {already} already did" if already else ""
     lost = "none stopped passing" if not stopped else f"{stopped} stopped passing"
-    return (f"<p>We compared {count(kept + update + stopped, 'project', 'projects')} on our list that passed on {report['before']} and hadn't changed since. With {report['blood']}, {lost}, "
-            f"{kept} still {'passes' if kept == 1 else 'pass'} as published and {update} {'needs' if update == 1 else 'need'} <code>blood pkg update</code>{before}. "
+    return (f"<p>Of {count(kept + update + stopped, 'project', 'projects')} on our list that passed on {report['before']} and {'has' if kept + update + stopped == 1 else 'have'}n't changed since, {lost} and "
+            f"{f'{update - already} more' if already else update} {'needs' if update - already == 1 else 'need'} <code>blood pkg update</code>. "
             f'<a href="releases/{report["blood"]}/">See what changed</a></p>\n')
 
 
@@ -407,16 +433,16 @@ def home(items, world, blood, day, report, answers, own):
         shelves += (f'<section style="--cap:{CAPS[i]}"><div class="shelf"><h3><a href="explore/?kind={i}">{kind}</a></h3><span class="soft">{count(len(all_), "project", "projects")}</span>'
                     + (f'<a class="soft" href="explore/?result=pass&amp;kind={i}">{count(passing, "passes", "pass")}</a>' if passing else "") + f'</div><div class="row">\n{tubes}</div></section>\n')
     labels = [answers[s][0] for s in ORDER[:3]] + ["No check result"]
-    key = "".join(f'<a href="explore/?result={s}"><span class="t small {s}" aria-hidden="true"><i></i></span><span><strong>{sum(p["result"] == s for p in near):,}</strong> {label}</span></a>\n' for s, label in zip(ORDER, labels))
+    key = "".join(f'<a href="explore/?result={s}"><span class="t small {s}" aria-hidden="true"><i></i></span><span><strong>{sum(p["result"] == s for p in near):,}</strong> <span class="go">{label}</span></span></a>\n' for s, label in zip(ORDER, labels))
+    means = "".join(f'<li><span class="t small {s}" aria-hidden="true"><i></i></span>{label}</li>' for s, label in zip(ORDER, labels))
     tried = sum(p["result"] != "untested" for p in near)
-    others = sum(p["result"] != "untested" for p in rows) - tried
     before = world["before"]
     gaining = short(world["gaining"], "gaining", "Gaining stars", f"The most new stars since {before.day} {before:%B}." if before else "", lambda p: f"+{p['gained']:,}", own, answers)
     above = {p["repo"] for p in world["gaining"][:SHORT]}
-    fresh = short([p for p in world["fresh"] if p["repo"] not in above], "fresh", "New this week", "Started in the seven days before the last map update, most stars first." + (" Leaves out those under Gaining stars." if above else ""), lambda p: count(p["stars"], "star", "stars"), own, answers)
+    fresh = short([p for p in world["fresh"] if p["repo"] not in above], "fresh", "New this week", "Started in the week before the last map update" + (", without those under Gaining stars." if above else "."), lambda p: count(p["stars"], "star", "stars"), own, answers)
     return f"""<noscript><style>#slip {{ display: none; }}</style></noscript>
 <section class="hero">
-<div class="whale" id="whale"><picture><source media="(max-width: 44rem)" srcset="art/whale-dark-phone.webp"><img src="art/whale-dark-1600.webp" srcset="art/whale-dark-1600.webp 1600w, art/whale-dark-2560.webp 2560w" sizes="max(100vw, min(176vh, 110rem))" width="1600" height="900" alt="" fetchpriority="high"></picture></div>
+<div class="whale" id="whale"><img src="art/whale-dark-1600.webp" srcset="art/whale-dark-1600.webp 1600w, art/whale-dark-2560.webp 2560w" sizes="(max-width: 44rem) 140vw, max(100vw, min(176vh, 110rem))" width="1600" height="900" alt="" fetchpriority="high"></div>
 <div class="in top">
 <h1><span>Explore</span> <strong>{len(near):,}</strong> <span>Blood projects</span></h1>
 <div><p>Find a library, a tool or an app, and see if it passes <code>blood check</code> on {blood}. We read the code. We don't run it.</p>
@@ -426,16 +452,19 @@ def home(items, world, blood, day, report, answers, own):
 <p class="in open"><a class="button" href="explore/">Explore them all</a><a class="button plain" href="map/">See the whale map</a><button id="still" type="button" hidden>Pause the whale</button></p>
 </section>
 <section class="tested" aria-labelledby="now">
-<div class="now"><h2 id="now">What passes on Blood {blood}?</h2>
-<div>{release(report, {r["repo"]: r["package"] for r in items})}<p class="soft">{count(tried, "of these projects has", "of these projects have")} a result on {blood}{f", and so {'does' if others == 1 else 'do'} {count(others, *HAS)} less than half Blood" if others else ""}. Last full check: {day}, on Linux. It looks for type and ownership errors, and says nothing about security or quality.</p></div></div>
+<h2 id="now">What passes on Blood {blood}?</h2>
 <div class="key" role="group" aria-label="Projects by result">
 {key}</div>
+<div class="now"><p class="soft">{tried:,} of {count(len(near), "project has", "projects have")} a result. <code>blood check</code> looks for type and ownership errors, and says nothing about security or quality. Last full check: {day}, on Linux.</p>
+{release(report, {r["repo"]: r["package"] for r in items})}</div>
 <div id="yours" class="yours" hidden><h2>Your saved projects on {blood}</h2><div><p id="sum"></p><ul id="moved"></ul><p><a href="explore/?blood=most+part+little&amp;saved=1">See them</a></p></div></div>
 </section>
 <div class="short">
 {gaining}{fresh}</div>
 <section class="kinds" aria-labelledby="kinds"><h2 id="kinds">What people make</h2>
 <p class="soft">The most popular of each kind, up to {ROW}. A tube is a project with {popular.STARS} or more stars, or one on our list. Stars show what's popular. They aren't a recommendation, and nobody submitted or vetted the projects that aren't on our list.</p>
+<ul class="means">{means}</ul>
+<p class="soft swipe">Swipe a row to see more. Tap a tube for its details.</p>
 <div class="lab"><div class="rack">
 {shelves}</div><aside id="slip" class="slip" aria-label="The project you picked" hidden></aside></div>
 </section>

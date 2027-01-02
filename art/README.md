@@ -72,11 +72,11 @@ The numbers are the width, the first frame, the step and the last frame. Then co
 
 ## The whale on the home page
 
-`whale-dark-1600.webp`, `whale-dark-2560.webp` and, for phones, `whale-dark-phone.webp` show the whale from the [map](../map/README.md) in the dark and without labels: the phone's on 31 December 2026, the other two on 1 January 2027. The weekly map doesn't redraw them.
+`whale-dark-1600.webp` and `whale-dark-2560.webp` show the whale from the [map](../map/README.md) on 1 January 2027, in the dark and without labels. The weekly map doesn't redraw them.
 
 A copy of [the map's program](../map/src/main.blood) drew them, with one more function that leaves out the words and moves the camera. That function isn't in this repository.
 
-`whale-loop.webm` and `whale-loop.mp4` are the same whale, swimming: 12 seconds, with two strokes of the tail and one of the fins. It moves the way it does on the live map, a little faster. They have no sound, and start from `whale-dark-1600.webp`. The home page loads one of them on wide screens, after everything else.
+`whale-loop.webm` and `whale-loop.mp4` are the same whale, swimming: 12 seconds, with two strokes of the tail and one of the fins. It moves the way it does on the live map, a little faster. They have no sound, and start from `whale-dark-1600.webp`. The home page loads one of them after everything else.
 
 ## Lettering
 

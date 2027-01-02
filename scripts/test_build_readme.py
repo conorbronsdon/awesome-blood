@@ -185,7 +185,7 @@ class Test(unittest.TestCase):
         # The counts start with what's mostly Blood: not part or little. Few and off are in "no result yet".
         self.assertEqual({"pass": "2", "update": "0", "older": "1", "untested": "4"}, self.key())
         self.assertEqual(7, sum(map(int, self.key().values())))  # The same number as in the headline
-        self.assertIn("3 of these projects have a result on 0.0.29, and so does 1 project that is less than half Blood.", home)
+        self.assertIn("3 of 7 projects have a result.", home)
         explore = self.read("explore/index.html")
         self.assertIn("<strong>7</strong> projects", explore)
         self.assertEqual(7, explore.split('id="hits"')[1].split("</ul>")[0].count("<li>"))
@@ -340,7 +340,7 @@ class Test(unittest.TestCase):
         projects = {"a/kept": one("pass", "pass"), "a/new": one("pass", "update"), "a/already": one("update", "update"), "a/old": one("older", "older"), "a/moved": one("pass", "older") | {"package": "x"}, "b/gone": one("pass", "older")}
         report, listed = {"blood": "0.0.30", "before": "0.0.29", "projects": projects}, {name: "." for name in projects if name != "b/gone"}
         said = re.sub("<[^>]+>", "", site_pages.release(report, listed))
-        self.assertIn("We compared 3 projects on our list that passed on 0.0.29 and hadn't changed since. With 0.0.30, none stopped passing, 1 still passes as published and 2 need blood pkg update, as 1 already did.", said)
+        self.assertIn("Of 3 projects on our list that passed on 0.0.29 and haven't changed since, none stopped passing and 1 more needs blood pkg update.", said)
         projects["a/stopped"], listed["a/stopped"] = one("pass", "older"), "."
         self.assertIn("1 stopped passing", site_pages.release(report, listed))
         self.assertEqual("", site_pages.release(report | {"before": None}, listed))
@@ -416,7 +416,7 @@ class Test(unittest.TestCase):
             stars.add(re.search(r'<a class="star".*?</a>', text)[0])
             self.assertIn(f'<link rel="stylesheet" href="{up}site/site.css">', text)
         self.assertEqual(1, len(stars), "the star button isn't the same everywhere")
-        for name in ("whale-dark-1600.webp", "whale-dark-2560.webp", "whale-dark-phone.webp", "whale-loop.webm", "whale-loop.mp4"):
+        for name in ("whale-dark-1600.webp", "whale-dark-2560.webp", "whale-loop.webm", "whale-loop.mp4"):
             self.assertTrue((SCRIPT.parent.parent / "art" / name).exists(), name)
         for name in ("site.css", "archivo.woff2"):
             self.assertTrue((SCRIPT.parent.parent / "site" / name).exists())
