@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>BloodVault: does it pass on Blood 0.0.30?</title>
-<meta name="description" content="Native Windows app for Markdown notes, written in Blood. Opens Obsidian vaults as they are, with backlinks, tags and fast search. Blood 0.0.30: passes after update.">
+<meta name="description" content="Native Windows app for Markdown notes, written in Blood. Opens Obsidian vaults as they are, with backlinks, tags and fast search. Blood 0.0.30: doesn&#x27;t pass.">
 <link rel="canonical" href="https://exploreblood.com/projects/DevModee/BloodVault/">
 <meta property="og:title" content="BloodVault: does it pass on Blood 0.0.30?">
-<meta property="og:description" content="Native Windows app for Markdown notes, written in Blood. Opens Obsidian vaults as they are, with backlinks, tags and fast search. Blood 0.0.30: passes after update.">
+<meta property="og:description" content="Native Windows app for Markdown notes, written in Blood. Opens Obsidian vaults as they are, with backlinks, tags and fast search. Blood 0.0.30: doesn&#x27;t pass.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://exploreblood.com/projects/DevModee/BloodVault/">
 <meta property="og:image" content="https://exploreblood.com/art/card.jpg">
@@ -32,9 +32,13 @@
 <p class="soft">This project isn't on <a href="../../">our list</a>. It has a page because it has, or had, 5 or more stars. That isn't a recommendation, and nobody submitted or vetted it.</p>
 <section class="card">
 <h2>Does it pass on Blood 0.0.30?</h2>
-<div class="verdict"><span class="t small update" aria-hidden="true"><i></i></span><p class="answer">Passes after an update</p></div>
-<p>It passes <code>blood check</code> after <code>blood pkg update</code>, which moves the project to this release's packages. We checked <a href="https://github.com/DevModee/BloodVault/tree/e23a6f7169d4">commit e23a6f7</a> on Linux.</p>
-<p class="soft">The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run the project. Every project with a result is tried again each week. The last full check was on 1 January 2027.</p>
+<div class="verdict"><span class="t small older" aria-hidden="true"><i></i></span><p class="answer">Doesn't pass</p></div>
+<p>It doesn't pass <code>blood check</code> on this release on Linux. It may be fine on the release or system it was written for, so check its README. We checked <a href="https://github.com/DevModee/BloodVault/tree/9dfd4033ddf6">commit 9dfd403</a> on Linux.</p>
+<p>The compiler's errors include:</p>
+<ul>
+<li><a href="../../../releases/what-breaks/#std-os-libc">A call needs permission to use std.os.Libc</a></li>
+</ul>
+<p class="soft">The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run the project. Every project with a result is tried again each week. The last full check was on 2 January 2027.</p>
 </section>
 <section class="card">
 <h2>About the project</h2>

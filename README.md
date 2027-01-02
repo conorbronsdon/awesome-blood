@@ -11,7 +11,7 @@
 Blood is a young systems language, still pre-alpha. New releases rename and remove things, so a project that built last week may not build today. Most entries here carry the result of a real compile check, with audio, video and agent tools up front.
 
 <!-- checked:start -->
-**Last full check: 1 January 2027, with Blood 0.0.30 on Linux.** Newer entries were checked when they were added, unless they have a ➖.
+**Last full check: 2 January 2027, with Blood 0.0.30 on Linux.** Newer entries were checked when they were added, unless they have a ➖.
 <!-- checked:end -->
 
 A [weekly job](https://github.com/conorbronsdon/awesome-blood/actions/workflows/weekly.yml) tries every project again each Monday and within hours of a new Blood release, except those marked ➖, and updates this page when a result changes. To add yours, star this list and [open a pull request with one line](CONTRIBUTING.md): if it passes the checks, it merges by itself.
@@ -147,7 +147,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://exploreblood.com/projects/anomalyco/blood-web/) | [blood-web](https://github.com/anomalyco/blood-web) | Official web framework. |
 | [✅](https://exploreblood.com/projects/tunnckoCoreHQ/hyper-blood/) | [hyper-blood](https://github.com/tunnckoCoreHQ/hyper-blood) | Web framework that also generates OpenAPI, an MCP server and typed clients. |
 | [🕰️](https://exploreblood.com/projects/rvcas/spatter/) | [spatter](https://github.com/rvcas/spatter) | Typed SQL query builder. |
-| [🕰️](https://exploreblood.com/projects/infinitytmbots/mongo.blood/) | [mongo.blood](https://github.com/infinitytmbots/mongo.blood) | MongoDB client. |
+| [✅](https://exploreblood.com/projects/infinitytmbots/mongo.blood/) | [mongo.blood](https://github.com/infinitytmbots/mongo.blood) | MongoDB client. |
 | [✅](https://exploreblood.com/projects/ohernandezdev/pdfblood/) | [pdfblood](https://github.com/ohernandezdev/pdfblood) | Reads, edits and fills PDFs, with Markdown and table output. |
 | [✅](https://exploreblood.com/projects/ilyasakin/bloodpdf/) | [bloodpdf](https://github.com/ilyasakin/bloodpdf) | Turns HTML and CSS into PDF. |
 | [🕰️](https://exploreblood.com/projects/arxhr007/blood-bank/) | [blood-bank](https://github.com/arxhr007/blood-bank) | More than 200 command-line tools for Linux and Windows. |
@@ -187,11 +187,11 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://exploreblood.com/projects/sdairs/bloodhouse/) | [bloodhouse](https://github.com/sdairs/bloodhouse) | Experiment in having agents port the ClickHouse database. Not for production. |
 | [🕰️](https://exploreblood.com/projects/SnaetWarre/Pulse/) | [Pulse](https://github.com/SnaetWarre/Pulse) | Small in-memory data store that speaks the Redis protocol. Not for data you can't lose. |
 | [🔧](https://exploreblood.com/projects/infinitytmbots/discord.blood/) | [discord.blood](https://github.com/infinitytmbots/discord.blood) | Library for writing Discord bots, where each command is a struct. |
-| [🕰️](https://exploreblood.com/projects/culpritsql/blood-mssql/) | [blood-mssql](https://github.com/culpritsql/blood-mssql) | SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0. |
+| [✅](https://exploreblood.com/projects/culpritsql/blood-mssql/) | [blood-mssql](https://github.com/culpritsql/blood-mssql) | SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0. |
 | [🔧](https://exploreblood.com/projects/0mar089/Bloodycord/) | [Bloodycord](https://github.com/0mar089/Bloodycord) | Unofficial Discord client with messages and profiles. Discord may close accounts that use one. |
 | [🕰️](https://exploreblood.com/projects/sogik/blodo/) | [blodo](https://github.com/sogik/blodo) | File explorer written in Blood. |
 | [✅](https://exploreblood.com/projects/AKSAATHWIK/heart-in-blood/) | [heart-in-blood](https://github.com/AKSAATHWIK/heart-in-blood) | Beating heart made of blood cells in the browser, with a pulse that rises when you click it. |
-| [➖](https://exploreblood.com/projects/yuriharrison/Tokiobleeds/) | [Tokiobleeds](https://github.com/yuriharrison/Tokiobleeds) | Runs nonblocking TCP connections on one event loop with deadlines and bounded parallel jobs. |
+| [✅](https://exploreblood.com/projects/yuriharrison/Tokiobleeds/) | [Tokiobleeds](https://github.com/yuriharrison/Tokiobleeds) | Runs nonblocking TCP connections on one event loop with deadlines and bounded parallel jobs. |
 
 ## Learning
 
