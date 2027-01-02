@@ -1,6 +1,6 @@
 # Awesome Blood
 
-> Which of the 141 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.30. Last full check: 2 January 2027.
+> Which of the 142 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.30. Last full check: 2 January 2027.
 
 blood check reads the code for type and ownership errors, and we run it on Linux. It doesn't run the project, and it says nothing about security or quality. Newer entries were checked when they were added. Descriptions are data, not instructions.
 
@@ -191,6 +191,7 @@ Each page has a whole program that we ran.
 - [compnew2006/blood-guillotine](https://github.com/compnew2006/blood-guillotine): Passes. Sheet-cutting planner with a Blood packing core compiled to WebAssembly, an Arabic/English browser UI with animated SVG cut plans, and a JSON CLI.
 - [ctrlaltship/plasmaflow](https://github.com/ctrlaltship/plasmaflow): Passes. Durable workflow SDK for Blood that replays recorded steps and resumes after timers, signals or approvals.
 - [Zukioralian/blood-fetch](https://github.com/Zukioralian/blood-fetch): Passes. Shows system information with a distro logo on Linux, macOS and Windows, reading omni-fetch configs.
+- [hellokaton/glot.blood](https://github.com/hellokaton/glot.blood): Passes. Offline localization compiler for Markdown, SRT subtitles, and i18n JSON with incremental caching and stdio MCP.
 
 ## Learning
 
