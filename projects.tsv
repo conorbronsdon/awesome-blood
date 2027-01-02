@@ -92,6 +92,7 @@ Libraries and apps	ilyasakin/bloodpdf	cli	pass	7b21d011cbe6	Turns HTML and CSS i
 Libraries and apps	arxhr007/blood-bank	files	older	5b602ade1440	More than 200 command-line tools for Linux and Windows.
 Libraries and apps	minpeter/batuin	.	older	0b49c5690326	Shell history search compatible with Atuin.
 Libraries and apps	isturiz/zoxblood	.	pass	4ebba5635bb1	Port of zoxide, the `cd` command that learns your folders. Shares zoxide's database.
+Libraries and apps	blood-sdks/convex-blood	sdk	untested	-	Unofficial Convex SDK with live queries, mutations, actions, file uploads and sign-in.
 Libraries and apps	anomalyco/switchblade	src	pass	a82bf7e55074	Keyboard launcher for macOS, Windows and Linux from the makers of Blood.
 Libraries and apps	kaumnen/uq	.	pass	851182519615	Queries, edits and converts YAML, JSON, XML, TOML and more from the command line.
 Libraries and apps	thevilledev/BloodMagick	.	update	ca8c555d6351	Runs everyday ImageMagick commands, or embeds in other programs as a C library.
