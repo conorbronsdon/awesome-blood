@@ -240,7 +240,7 @@ class Test(unittest.TestCase):
         self.assertFalse((self.root / "projects/m/gone").exists())  # It isn't on the map any more
         self.records("popular/releases", "0.0.29", "0.0.28", m__few={"before": None, "first": ["older", "d" * 12], "now": ["older", "d" * 12]})
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
-        self.assertIn('<p class="answer">Doesn\'t pass</p>', self.page("m/few"))
+        self.assertIn('<p class="answer">Doesn\'t pass on Blood 0.0.29</p>', self.page("m/few"))
         self.assertIn("so we don't try it any more", self.page("m/few"))
         self.assertNotIn("tried again each week", self.page("m/few"))
         self.assertIn("tried again each week", self.page("a/one"))
