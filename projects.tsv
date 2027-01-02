@@ -129,6 +129,7 @@ Libraries and apps	0mar089/Bloodycord	.	update	a05a2b469b0f	Unofficial Discord c
 Libraries and apps	sogik/blodo	app	older	1722dc2787dc	File explorer written in Blood.
 Libraries and apps	AKSAATHWIK/heart-in-blood	.	pass	f9c5dd4a4181	Beating heart made of blood cells in the browser, with a pulse that rises when you click it.
 Libraries and apps	yuriharrison/Tokiobleeds	.	pass	c7bafcacda9a	Runs nonblocking TCP connections on one event loop with deadlines and bounded parallel jobs.
+Libraries and apps	useCallback/heme	heme	untested	-	Machine learning library: tensors, autograd, LLM training and LoRA fine-tuning, a CPU inference server, GGUF, ONNX and DataFrames.
 Learning	quiet-ghost/learn-blood	runner	older	a424ced415d7	Learn Blood by fixing 114 small broken programs, in the style of Rustlings.
 Learning	vixhal-baraiya/microgpt-blood	.	pass	4047c5838a7f	A tiny GPT, trained and run with no dependencies. Short enough to read.
 Porting and developer tools	shramanb113/tfscan-blood	.	pass	e97aa81047eb	Scans AWS Terraform with 375 checks ported from checkov, and its capability list keeps it off the network.
