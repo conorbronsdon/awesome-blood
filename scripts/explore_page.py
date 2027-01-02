@@ -198,7 +198,7 @@ const number = n => Number(n).toLocaleString('en-US'), count = (n, one) => `${nu
 const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const boxes = [...document.querySelectorAll('#filters input')], allowed = { kind: DATA.kinds.map((_, i) => i), stars: DATA.stars, pushed: DATA.days, sort: [...$('sort').options].map(o => o.value).filter(Boolean) };
 const still = matchMedia('(prefers-reduced-motion: reduce)'), narrow = matchMedia('(max-width: 62rem)');
-let projects = [], state = readAddress(location.search, allowed), limit = STEP, ready = false, dated = 'loading', hits = [], found = { hits: [], close: false }, asked = null;
+let projects = [], state = readAddress(location.search, allowed), limit = STEP, ready = false, dated = 'loading', hits = [], found = { hits: [], close: false }, asked = null, typed = 0;
 
 // Saved projects stay in this browser.
 const KEY = 'awesome-blood:saved';
@@ -207,7 +207,8 @@ let saved = kept();
 function save(p) {
   saved = kept(); // Another tab can have changed it
   if (!saved.delete(p.key)) saved.add(p.key);
-  try { localStorage.setItem(KEY, JSON.stringify([...saved])); } catch { saved = kept(); $('note').hidden = false; $('note').textContent = "This browser doesn't let us save projects."; }
+  try { localStorage.setItem(KEY, JSON.stringify([...saved])); } catch { saved = kept(); return false; }
+  return true;
 }
 addEventListener('storage', e => { if (e.key === KEY) { saved = kept(); show(true); } });
 
@@ -217,7 +218,11 @@ function row(p) {
   tube.append(make('i')); tube.setAttribute('aria-hidden', 'true'); tube.style.setProperty('--cap', DATA.caps[p.kind]);
   link.href = p.page ? `../projects/${p.page}/` : '../projects/any/#' + p.repo;
   title.append(link, ' ', make('span', owner)); keep.type = 'button';
-  keep.addEventListener('click', () => { save(p); if (state.saved) show(true); else { li.sync(); tally(); } });
+  keep.addEventListener('click', () => {
+    const done = save(p);
+    if (state.saved) show(true); else { li.sync(); tally(); }
+    if (!done) { $('note').hidden = false; $('note').textContent = "This browser doesn't let us save projects."; }
+  });
   li.sync = () => {
     const share = p.share === '' ? p.percent : p.share, on = saved.has(p.key);
     what.textContent = p.about; what.hidden = !p.about;
@@ -251,7 +256,7 @@ function tally() {
 const setting = () => ({ saved, day: DATA.day, since: DATA.since });
 function active() { return state.result.length + state.kind.length + (state.blood.join() !== 'most') + ['stars', 'pushed', 'list', 'fresh', 'saved'].filter(key => state[key]).length; }
 function controls() {
-  if ($('q').value.trim() !== state.q.trim()) $('q').value = state.q;
+  if (!typed && $('q').value.trim() !== state.q.trim()) $('q').value = state.q; // Someone can be typing while the files load
   for (const box of boxes) box.checked = Array.isArray(DEFAULT[box.name]) ? state[box.name].map(String).includes(box.value) : state[box.name];
   $('stars').value = state.stars; $('pushed').value = state.pushed; 
   // Without a search the best match is the one with the most stars.
@@ -360,8 +365,7 @@ whale.canvas.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse
 whale.canvas.addEventListener('pointerleave', () => whale.point(null));
 whale.canvas.addEventListener('click', e => { const p = whale.near(e); if (p) location.href = '../map/#' + p.repo; });
 
-let typed;
-$('q').addEventListener('input', () => { clearTimeout(typed); typed = setTimeout(() => { state.q = $('q').value; again(); }, 120); });
+$('q').addEventListener('input', () => { clearTimeout(typed); typed = setTimeout(() => { typed = 0; state.q = $('q').value; again(); }, 120); });
 $('filters').addEventListener('change', () => {
   for (const key of Object.keys(DEFAULT)) {
     const mine = boxes.filter(box => box.name === key);
@@ -372,7 +376,7 @@ $('filters').addEventListener('change', () => {
   again();
 });
 $('sort').addEventListener('change', () => { state.sort = $('sort').value; again(); });
-$('clear').addEventListener('click', () => { state = { ...DEFAULT, sort: state.sort }; again(); $('q').focus({ preventScroll: true }); });
+$('clear').addEventListener('click', () => { clearTimeout(typed); typed = 0; state = { ...DEFAULT, sort: state.sort }; again(); $('q').focus({ preventScroll: true }); });
 $('more').addEventListener('click', () => { const next = $('hits').children.length; limit += STEP; show(true); $('hits').children[next]?.querySelector('a').focus(); });
 $('copy').addEventListener('click', async () => {
   let text = 'Link copied';
@@ -458,7 +462,7 @@ def pages(root, world, blood, day, answers, page, own):
 <div class="head"><div><h1>Explore Blood projects</h1>
 <p class="soft">The colour of a cap is the kind of project. A full tube passes <code>blood check</code> on {blood}, which looks at types and ownership only. Being here isn't a recommendation.</p></div>
 <figure class="where" id="where" hidden><canvas id="whale" role="img" aria-label="A small picture of the whale map, with the projects found lit up"></canvas><figcaption class="soft"><span id="said"></span><a href="../map/">Open the map</a></figcaption></figure></div>
-<div class="ask"><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name or what it does" aria-label="Search Blood projects"></div>
+<div class="ask"><input id="q" type="search" maxlength="300" autocomplete="off" spellcheck="false" placeholder="Search by name or what it does" aria-label="Search Blood projects"></div>
 <div class="find">
 <form id="filters" aria-label="Filters" onsubmit="return false">
 <div class="title">Filters<button id="shut" type="button">Close</button></div>
