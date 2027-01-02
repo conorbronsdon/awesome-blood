@@ -77,13 +77,19 @@ for (const text of tries) {
 // Close matches: at most 24, those with more of the rarer words first, and not those with much less than the best.
 const many = [...Array(30).keys()].map(n => ({ repo: 'b/' + n, words: 'red green' })), best = { repo: 'b/best', words: 'red green rare' }, part = { repo: 'b/part', words: 'rare greenish red' };
 const one = search([...many, best], 'red green rare missing', true), two = search([...many, part], 'red green other missing', true);
-console.log(JSON.stringify({ answers, tried: tries.length, lost, near: [one.close, one.hits[0].repo, one.hits.length, two.hits.length, two.hits.includes(part)] }));
+const marks = ABOUT.map(([about, q]) => around(about, q));
+console.log(JSON.stringify({ marks, answers, tried: tries.length, lost, near: [one.close, one.hits[0].repo, one.hits.length, two.hits.length, two.hits.includes(part)] }));
 """
+
+
+# A description, a search, and what should be shown before, in and after the mark
+MARKS = [("A fast parser.", "parser", ["A fast ", "parser", "."]), ("Parsers for AT&T logs", "parser", ["", "Parsers", " for AT&T logs"]),
+         ("It reads a very long line first, and then a video", "video", ["\u2026and then a ", "video", ""]), ("\u0130\u0130 parser", "parser", ["\u0130\u0130 parser", "", ""]), ("Nothing here", "parser", ["Nothing here", "", ""])]
 
 
 def main():
     projects = [{"repo": repo, "words": f"{repo} {about}".lower()} for repo, about in PROJECTS.items()]
-    done = subprocess.run(["node", "-e", SEARCH_SCRIPT + RUN], input=json.dumps({"projects": projects, "cases": CASES}), capture_output=True, text=True, encoding="utf-8")
+    done = subprocess.run(["node", "-e", SEARCH_SCRIPT + RUN.replace("ABOUT", json.dumps([m[:2] for m in MARKS]))], input=json.dumps({"projects": projects, "cases": CASES}), capture_output=True, text=True, encoding="utf-8")
     assert done.returncode == 0, done.stderr
     said = json.loads(done.stdout)
     failed = 0
@@ -93,6 +99,7 @@ def main():
             print(f"{text!r}, descriptions {near}: wanted {[names, close]}, got {answer}")
     print(f"{len(CASES) - failed} of {len(CASES)} searches are right")
     print(f"{len(said['lost'])} of {said['tried']} searches lost a project that has all the words {said['lost'][:5]}")
+    assert said["marks"] == [m[2] for m in MARKS], said["marks"]
     assert said["near"] == NEAR, said["near"]
     return 1 if failed or said["lost"] else 0
 

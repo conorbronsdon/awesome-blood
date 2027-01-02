@@ -21,9 +21,9 @@
 nav, main > *, .in { width: min(100% - 2.5rem, 84rem); margin-inline: auto; }
 body { background: none; }
 main { display: block; width: auto; padding: 0; }
-nav { position: absolute; z-index: 1; inset: 0 0 auto; }
-main > .hero { position: relative; isolation: isolate; overflow: hidden; width: auto; min-height: min(100svh, 62rem); display: flex; flex-direction: column; padding-top: 5.2rem; background: radial-gradient(70% 60% at 45% 20%, #4b191f, #261016 90%); }
-.whale { position: absolute; z-index: -1; inset: 0 0 4.5rem; -webkit-mask: linear-gradient(#000 90%, #0000); mask: linear-gradient(#000 90%, #0000); }
+nav { position: absolute; z-index: 2; inset: 0 0 auto; }
+main > .hero { position: relative; z-index: 1; isolation: isolate; width: auto; min-height: min(100svh, 62rem); display: flex; flex-direction: column; padding-top: 5.2rem; background: radial-gradient(70% 60% at 45% 20%, #4b191f, #261016 90%); }
+.whale { position: absolute; z-index: -1; overflow: hidden; inset: 0 0 4.5rem; -webkit-mask: linear-gradient(#000 90%, #0000); mask: linear-gradient(#000 90%, #0000); }
 .whale img, .whale video { width: 100%; height: 100%; object-fit: cover; object-position: 0 100%; }
 .hero::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 12%; background: linear-gradient(#0000, var(--bg)); }
 .whale video { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s; }
@@ -51,14 +51,15 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .ask { position: relative; display: block; }
 #answers { position: absolute; z-index: 3; inset: calc(100% + .4rem) 0 auto; max-height: 52svh; overflow: auto; margin: 0; padding: .4rem; list-style: none; border-radius: .6rem; background: var(--ink); color: #240d12; box-shadow: 0 1rem 3rem #0009; text-align: left; }
 #answers a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 .9rem; align-items: center; padding: .5rem .7rem; border-radius: .4rem; color: #240d12; text-decoration: none; }
-#answers a:hover, #answers a:focus-visible { background: #e6cfc2; outline: 0; }
+#answers a:hover, #answers a:focus-visible { background: #e6cfc2; }
+#answers a:focus-visible { outline: 3px solid #9b0a1d; outline-offset: -3px; }
 #answers .t { --w: .85rem; --h: 2.1rem; }
 #answers .t i { border-color: #5d3237; }
 #answers b { display: block; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
 #answers small { display: block; overflow: hidden; color: #6b4844; font-size: .9rem; text-overflow: ellipsis; white-space: nowrap; }
 #answers .is { color: #240d12; font-weight: 650; }
 #answers mark { background: none; color: #9b0a1d; font-weight: 700; }
-#answers li:last-child { position: sticky; bottom: -.4rem; background: var(--ink); }
+#answers li:last-child { position: sticky; z-index: 2; bottom: -.4rem; background: var(--ink); }
 #answers .all { display: block; margin-top: .2rem; padding-block: .8rem; border-top: 1px solid #d8bdb0; border-radius: 0 0 .4rem .4rem; font-weight: 750; text-decoration: underline; text-underline-offset: .2em; }
 #answers p { padding: .6rem .7rem; text-shadow: none; }
 
@@ -155,6 +156,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
   .rack { gap: .9rem; }
   .shelf { margin-bottom: 0; }
   .shelf h3 { flex-basis: 100%; }
+  .shelf h3, .shelf h3 a { white-space: normal; }
   .short .t { grid-row: 1 / 4; align-self: start; margin-top: .2rem; }
   .short li p { grid-column: 2 / 4; }
   .short .mark { grid-column: 2 / 4; grid-row: 3; text-align: left; }
@@ -186,30 +188,30 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <a href="explore/?result=untested"><span class="t small untested" aria-hidden="true"><i></i></span><span><strong>7,091</strong> <span class="go">No check result</span></span></a>
 </div>
 <div class="now"><p class="soft"><code>blood check</code> looks for type and ownership errors, and says nothing about security or quality. Last full check: 2 January 2027, on Linux.</p>
-<p>Of 70 projects on our list that passed on 0.0.29 and haven't changed since, none stopped passing and 2 more need <code>blood pkg update</code>. <a href="releases/0.0.30/">See what changed</a></p>
+<p>All 70 projects on our list that passed on 0.0.29, at the same commit, still pass. 2 now need <code>blood pkg update</code>, and 27 already needed it. <a href="releases/0.0.30/">See what changed</a></p>
 </div>
 <div id="yours" class="yours" hidden><h2>Your saved projects on 0.0.30</h2><div><p id="sum"></p><ul id="moved"></ul><p><a href="explore/?blood=most+part+little&amp;saved=1">See them</a></p></div></div>
 </section>
 <div class="short">
 <section aria-labelledby="gaining"><h2 id="gaining">Gaining stars</h2><p class="soft">The most new stars since 31 December.</p><ol>
 <li><span class="t small older" style="--cap:#8a63b8" aria-hidden="true"><i></i></span><a href="projects/anomalyco/bleed/">bleed</a><span class="stars">+738</span><p class="soft">A design tool in your browser. Layout, photo editing, live shaders, and code on one canvas, for people and agents. Free, no account.</p><span class="mark">Doesn't pass</span></li>
-<li><span class="t small untested" style="--cap:#8a63b8" aria-hidden="true"><i></i></span><a href="projects/anomalyco/bloodshot/">bloodshot</a><span class="stars">+599</span><p class="soft">Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound.</p><span class="mark">No package to check</span></li>
+<li><span class="t small untested" style="--cap:#8a63b8" aria-hidden="true"><i></i></span><a href="projects/anomalyco/bloodshot/">anomalyco/bloodshot</a><span class="stars">+599</span><p class="soft">Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound.</p><span class="mark">No package to check</span></li>
 <li><span class="t small untested" style="--cap:#3b9bd1" aria-hidden="true"><i></i></span><a href="projects/context-dot-dev/blood-browser/">blood-browser</a><span class="stars">+305</span><p class="soft">Headless browser that works with Playwright, Puppeteer, Selenium and MCP.</p><span class="mark">No package to check</span></li>
 <li><span class="t small update" style="--cap:#e3a21a" aria-hidden="true"><i></i></span><a href="projects/ogentoai/bloodstat/">bloodstat</a><span class="stars">+248</span><p class="soft">The PostHog alternative that is one program and a 2 MB download. Keep your PostHog SDK, change 2 lines. Written in Blood.</p><span class="mark">Passes after an update</span></li>
 <li><span class="t small untested" style="--cap:#3aa56c" aria-hidden="true"><i></i></span><a href="projects/anomalyco/switchblade/">switchblade</a><span class="stars">+154</span><p class="soft">Keyboard launcher for macOS, Windows and Linux from the makers of Blood.</p><span class="mark">No answer yet</span></li>
-<li><span class="t small older" style="--cap:#e27aa0" aria-hidden="true"><i></i></span><a href="projects/firecrawl/firecrawl-blood/">firecrawl-blood</a><span class="stars">+136</span><p class="soft">Firecrawl Local, rebuilt in Blood. A personal experiment with scrape, crawl, map and serve.</p><span class="mark">Doesn't pass</span></li>
+<li><span class="t small older" style="--cap:#e27aa0" aria-hidden="true"><i></i></span><a href="projects/firecrawl/firecrawl-blood/">firecrawl/firecrawl-blood</a><span class="stars">+136</span><p class="soft">Firecrawl Local, rebuilt in Blood. A personal experiment with scrape, crawl, map and serve.</p><span class="mark">Doesn't pass</span></li>
 </ol></section>
 <section aria-labelledby="fresh"><h2 id="fresh">New this week</h2><p class="soft">Started in the week before the last map update, without those under Gaining stars.</p><ol>
 <li><span class="t small pass" style="--cap:#3aa56c" aria-hidden="true"><i></i></span><a href="projects/s-kris/transfuse/">transfuse</a><span class="stars">749 stars</span><p class="soft">A 1.9 MB API client for Mac, Windows and Linux. Imports Postman and Bruno collections. No account. Written in Blood.</p><span class="mark">Passes</span></li>
-<li><span class="t small pass" style="--cap:#e27aa0" aria-hidden="true"><i></i></span><a href="projects/anomalyco/blood-web/">blood-web</a><span class="stars">516 stars</span><p class="soft">Official web framework.</p><span class="mark">Passes</span></li>
-<li><span class="t small older" style="--cap:#3aa56c" aria-hidden="true"><i></i></span><a href="projects/awesamarth/bloodify/">bloodify</a><span class="stars">447 stars</span><p class="soft">Spotify, rebuilt from scratch in Blood. A 7 MB player for the Mac. Unofficial.</p><span class="mark">Doesn't pass</span></li>
+<li><span class="t small pass" style="--cap:#e27aa0" aria-hidden="true"><i></i></span><a href="projects/anomalyco/blood-web/">anomalyco/blood-web</a><span class="stars">516 stars</span><p class="soft">Official web framework.</p><span class="mark">Passes</span></li>
+<li><span class="t small older" style="--cap:#3aa56c" aria-hidden="true"><i></i></span><a href="projects/awesamarth/bloodify/">awesamarth/bloodify</a><span class="stars">447 stars</span><p class="soft">Spotify, rebuilt from scratch in Blood. A 7 MB player for the Mac. Unofficial.</p><span class="mark">Doesn't pass</span></li>
 <li><span class="t small pass" style="--cap:#3b9bd1" aria-hidden="true"><i></i></span><a href="projects/lusor-ai/blood-phone/">blood-phone</a><span class="stars">431 stars</span><p class="soft">Command line and MCP server for controlling mobile phones.</p><span class="mark">Passes</span></li>
 <li><span class="t small older" style="--cap:#8a63b8" aria-hidden="true"><i></i></span><a href="projects/alecharmon/smear/">smear</a><span class="stars">360 stars</span><p class="soft">Media toolkit for Linux and macOS that takes FFmpeg&#x27;s arguments and hands FFmpeg what it can&#x27;t do itself.</p><span class="mark">Doesn't pass</span></li>
 <li><span class="t small older" style="--cap:#3b9bd1" aria-hidden="true"><i></i></span><a href="projects/Sstobo/bloodlathe/">bloodlathe</a><span class="stars">302 stars</span><p class="soft">A Blood language pipeline that converts images to 3d models with skeletons and procedural animation. Run by your Claude Code or Codex agent.</p><span class="mark">Doesn't pass</span></li>
 </ol></section>
 </div>
 <section class="kinds" aria-labelledby="kinds"><h2 id="kinds">What people make</h2>
-<p class="soft">The most popular of each kind, up to 36. A tube is a project with 5 or more stars, or one on our list. Stars show what's popular. They aren't a recommendation, and nobody submitted or vetted the projects that aren't on our list.</p>
+<p class="soft">The most popular of each kind, up to 36. A tube is a project that is at least half Blood, and has 5 or more stars or is on our list. Stars show what's popular. They aren't a recommendation, and nobody submitted or vetted the projects that aren't on our list.</p>
 <ul class="means"><li><span class="t small pass" aria-hidden="true"><i></i></span>Passes</li><li><span class="t small update" aria-hidden="true"><i></i></span>Passes after an update</li><li><span class="t small older" aria-hidden="true"><i></i></span>Doesn't pass</li><li><span class="t small untested" aria-hidden="true"><i></i></span>No check result</li></ul>
 <p class="soft swipe">Swipe a row to see more. Tap a tube for its details.</p>
 <div class="lab"><div class="rack">
@@ -573,7 +575,18 @@ function search(projects, text, near) {
   const scored = ranked.filter(r => r.ranks.filter(one => one < 2).length > 1).map(r => ({ p: r.p, score: r.ranks.reduce((sum, one, i) => sum + (one < 2 ? weights[i] : 0), 0) })).sort((a, b) => b.score - a.score);
   return { hits: scored.filter(r => r.score >= scored[0].score * .6).slice(0, 24).map(r => r.p), close: scored.length > 0 };
 }
-const RESULTS = ['pass', 'update', 'older', 'untested'], SHARES = ['most', 'part', 'little'];
+
+// The part of a description with the word that was looked for, as what's before it, the word and the rest.
+function around(about, q) {
+  const low = about.toLowerCase();
+  if (low.length === about.length) for (const { exact, alike } of terms(q)) { // Or the places wouldn't match
+    const found = low.match(exact) || (alike && low.match(alike));
+    if (!found) continue;
+    const at = found.index + Math.max(0, found[0].search(/[\p{L}\p{N}]/u)), end = found.index + found[0].length, from = at > 24 ? about.lastIndexOf(' ', at - 12) + 1 : 0;
+    return [(from ? '\u2026' : '') + about.slice(from, at), about.slice(at, end), about.slice(end)];
+  }
+  return [about, '', ''];
+}const RESULTS = ['pass', 'update', 'older', 'untested'], SHARES = ['most', 'part', 'little'];
 const DEFAULT = { q: '', result: [], blood: ['most'], kind: [], stars: 0, pushed: 0, list: false, fresh: false, saved: false, sort: '' };
 const amount = share => share === '' || share >= 50 ? 'most' : share >= 10 ? 'part' : 'little';
 const rowsOf = text => text.split('\n').slice(0, -1);
@@ -679,7 +692,9 @@ function pick(tube, open) {
 function stop(tube) { for (const t of tube.parentElement.children) t.tabIndex = t === tube ? 0 : -1; }
 // Scrolling can put a tube under a mouse that didn't move. That isn't pointing at it.
 const place = e => `${e.clientX} ${e.clientY}`;
-let mouse = '';
+let mouse = '', touch = false;
+addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; }, true); // In some browsers a click doesn't say
+addEventListener('keydown', () => { touch = false; }, true);
 addEventListener('pointermove', e => { mouse = place(e); });
 for (const row of document.querySelectorAll('.rack div.row')) if (row.firstElementChild) stop(row.firstElementChild);
 for (const tube of tubes) {
@@ -691,7 +706,7 @@ for (const tube of tubes) {
     if (keys && getComputedStyle($('slip')).position === 'fixed') tube.scrollIntoView({ block: 'start', inline: 'nearest' });
   });
   // A finger can't hover, so a tap shows the details and their link opens the page.
-  tube.addEventListener('click', e => { if (e.pointerType === 'touch') { e.preventDefault(); pick(tube, true); } });
+  tube.addEventListener('click', e => { if (touch) { e.preventDefault(); pick(tube, true); } });
   tube.addEventListener('keydown', e => {
     const row = [...tube.parentElement.children], at = row.indexOf(tube), to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: row.length - 1 }[e.key];
     if (to !== undefined) { e.preventDefault(); row[to]?.focus(); }
@@ -712,7 +727,7 @@ const world = () => loading ??= Promise.all([ours(), ...['projects.txt', 'partly
 const shut = () => { $('answers').hidden = true; };
 function answer() {
   const q = $('q').value.trim();
-  if (!q || !projects || q === closed) return shut();
+  if (!q || !projects || q === closed || !$('ask').contains(document.activeElement)) return shut();
   ours().then(found => {
     if (q !== $('q').value.trim()) return;
     const near = search(projects, q, true), { hits, without } = choose(near.hits, { ...DEFAULT, q }, { saved: new Set(), day: found.day, since: found.since }), to = 'explore/' + write({ ...DEFAULT, q });
@@ -731,23 +746,13 @@ function answer() {
     all.href = hits.length ? to : 'explore/' + write({ ...DEFAULT, q, blood: SHARES });
     $('answers').replaceChildren(...rows, item(all.textContent ? all : make('p', 'No project has that in its name or description.')));
     $('answers').hidden = false;
-    $('told').textContent = count(hits.length, 'project');
+    $('told').textContent = (near.close && hits.length ? 'Nothing has all of those words. The closest: ' : '') + count(hits.length, 'project') + '. The down arrow goes through them.';
   }).catch(shut);
-}
-// The part of a description with the word that was looked for, as what's before it, the word and the rest.
-function around(about, q) {
-  const low = about.toLowerCase();
-  for (const { exact, alike } of terms(q)) {
-    const found = low.match(exact) || (alike && low.match(alike));
-    if (!found) continue;
-    const at = found.index, end = at + found[0].length, from = at > 24 ? about.lastIndexOf(' ', at - 12) + 1 : 0;
-    return [(from ? '\u2026' : '') + about.slice(from, at), about.slice(at, end), about.slice(end)];
-  }
-  return [about, '', ''];
 }
 const begin = () => world().then(answer, () => {});
 $('q').addEventListener('focus', begin);
-$('q').addEventListener('input', () => { closed = null; begin(); clearTimeout(typed); typed = setTimeout(answer, 100); });
+$('q').addEventListener('input', () => { closed = null; clearTimeout(typed); typed = setTimeout(begin, 100); });
+$('answers').addEventListener('mousedown', e => e.preventDefault()); // Safari doesn't focus a link that is clicked, and losing the focus would close the list first
 $('ask').addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('answers').hidden) { e.preventDefault(); closed = $('q').value.trim(); shut(); $('q').focus(); return; }
   const to = { ArrowDown: 1, ArrowUp: -1 }[e.key], stops = [$('q'), ...$('answers').querySelectorAll('a')], at = stops.indexOf(document.activeElement);
@@ -757,7 +762,7 @@ $('ask').addEventListener('keydown', e => {
 $('ask').addEventListener('focusout', e => { if (!$('ask').contains(e.relatedTarget)) shut(); });
 
 // How the saved projects did on this release, and what changed since the one before it that this browser has seen.
-const kept = (() => { try { const list = JSON.parse(localStorage.getItem('awesome-blood:saved')); return Array.isArray(list) ? list.filter(name => typeof name === 'string') : []; } catch { return []; } })();
+const kept = (() => { try { const list = JSON.parse(localStorage.getItem('awesome-blood:saved')); return Array.isArray(list) ? [...new Set(list.map(name => String(name).toLowerCase()).filter(name => /^[\w.-]+\/[\w.-]+$/.test(name)))] : []; } catch { return []; } })();
 if (kept.length) ours().then(found => {
   const results = new Map(found.tried.map(t => [t.repo.toLowerCase(), t])), now = Object.fromEntries(kept.map(name => [name, results.get(name)?.result ?? 'untested']));
   let old = null;

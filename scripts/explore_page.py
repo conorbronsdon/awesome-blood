@@ -247,7 +247,7 @@ function row(p) {
 const NAMES = { result: 'any result', blood: 'any amount of Blood', kind: 'every kind', stars: 'any number of stars', pushed: 'any last push', list: 'projects off our list', fresh: 'older projects', saved: "projects you haven't saved" };
 const wider = { result: [], blood: SHARES, kind: [], stars: 0, pushed: 0, list: false, fresh: false, saved: false };
 function nothing(without) {
-  const box = make('div', '', 'none'), ways = make('div'), change = (text, next) => { const b = make('button', text); b.type = 'button'; b.addEventListener('click', () => { state = { ...state, ...next }; again(); $('q').focus(); }); ways.append(b); };
+  const box = make('div', '', 'none'), ways = make('div'), change = (text, next) => { const b = make('button', text); b.type = 'button'; b.addEventListener('click', () => { clearTimeout(typed); typed = 0; state = { ...state, ...next }; again(); $('q').focus(); }); ways.append(b); };
   box.append(make('p', state.saved && !saved.size ? 'You have no saved projects yet. Press Save next to one, and it stays in this browser.' : state.q.trim() && !found.hits.length ? `No project has “${state.q.trim()}” in its name or description.` : 'Nothing matches all of these filters.'));
   for (const [name, n] of Object.entries(without).sort((a, b) => b[1] - a[1]).slice(0, 3)) change(`Show ${NAMES[name]} (${number(n)})`, { [name]: wider[name] });
   change('Clear all', { ...DEFAULT, sort: state.sort });
@@ -418,10 +418,12 @@ async function load() {
     most = whole.length; lines = about; projects = gather(DATA.tried, whole, partly); describe(projects, most, about); asked = null; ready = true;
     if (back?.limit > STEP) limit = back.limit;
     $('hits').replaceChildren(); $('hits').hidden = false; show(true);
+    if (back?.y) scrollTo(0, back.y);
   } catch { $('failed').hidden = false; $('hits').hidden = false; $('count').innerHTML = first; return; }
+  const there = scrollY;
   await get('details.tsv').then(rowsOf).then(rows => { detail(projects, rows); dated = 'here'; }).catch(() => { dated = 'failed'; });
   show(true);
-  if (back?.y) scrollTo(0, back.y);
+  if (back?.y > there && scrollY === there) scrollTo(0, back.y); // The list was waiting for the dates, and nobody has scrolled since
   if (lines.length) whale.grow(lines[0], most).catch(() => {});
 }
 $('retry').addEventListener('click', load);
