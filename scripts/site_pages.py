@@ -50,8 +50,8 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 #q:focus-visible { outline: 4px solid var(--hot); }
 .ask noscript button { margin-top: .6rem; }
 .open { display: flex; align-items: center; margin-top: auto; padding-block: 2rem 3rem; }
-.button { display: inline-block; padding: 1rem 1.5rem; border-radius: .6rem; background: var(--hot); color: #240d12; font-weight: 750; font-size: 1.1rem; text-decoration: none; }
-.button:hover { background: #ff8a7f; color: #240d12; }
+.button { padding: 1rem 1.5rem; border-radius: .6rem; background: var(--hot); font-size: 1.1rem; }
+.button:hover { background: #ff8a7f; }
 .plain { margin-left: .6rem; background: var(--ink); }
 .plain:hover { background: #fff; }
 /* Answers while you type, over the whale. */
@@ -73,13 +73,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .tested { padding-top: 1rem; }
 .tested > p { margin: .7rem 0 1.5rem; font-size: 1.1rem; }
 .tested > h2, .short h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: .95; text-wrap: balance; }
-.key { display: flex; flex-wrap: wrap; border-block: 3px solid var(--ink); }
-.key a { flex: 1 1 10rem; display: flex; align-items: center; gap: .8rem; padding: .9rem 1rem; color: var(--ink); line-height: 1.15; text-decoration: none; }
-.key a + a { border-left: 1px solid var(--edge); }
-.key a:hover { background: var(--hover); }
-.go { text-decoration: underline; text-decoration-color: var(--hot); text-decoration-thickness: 2px; text-underline-offset: .2em; }
 .key a:last-child strong { color: var(--soft); }
-.key strong { display: block; font-size: 2.3rem; font-weight: 850; font-stretch: 70%; line-height: 1; }
 .yours { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: .8rem 3rem; margin-top: 2.5rem; padding-block: 1.4rem; border-block: 1px solid var(--edge); }
 .yours h2 { font-size: 1.9rem; font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: 1; }
 .yours ul { margin: .6rem 0; }
@@ -161,9 +155,6 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
   .open { padding-bottom: 1.6rem; }
   .open { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
   .button { margin: 0; padding-inline: .4rem; font-size: min(1rem, 4.2vw); text-align: center; white-space: nowrap; }
-  .key a { flex-basis: 45%; padding: .6rem .5rem; }
-  .key a:nth-child(3) { border-left: 0; }
-  .key a:nth-child(n+3) { border-top: 1px solid var(--edge); }
   .rack .t { --w: 1.5rem; --h: 5.4rem; }
   .means { margin-bottom: .8rem; }
   .means li { flex: 1 1 40%; }

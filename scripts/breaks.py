@@ -81,7 +81,7 @@ def _cause(c, n):
     esc = html.escape
     since = f", since Blood {esc(c.since)}" if c.since else ""
     diff = f"<pre>{esc(c.diff)}</pre>\n" if c.diff else ""
-    return f"""<section class="card" id="{esc(c.key.replace('_', '-'))}">
+    return f"""<section class="part" id="{esc(c.key.replace('_', '-'))}">
 <h2>{esc(c.title)}</h2>
 <p><strong>{count(n, 'project', 'projects')}</strong>{since}. The error says <code>{esc(c.error)}</code>.</p>
 <p>{c.why}</p>
@@ -106,7 +106,7 @@ def _body(version, projects):
         f"<h1>What breaks Blood code on {v}?</h1>",
         f"<p>We read the compiler's errors from {count(len(projects), 'project', 'projects')} that don't pass on Blood {v} on Linux. They include popular projects that aren't on our list. {hit} had at least one of the errors on this page, and {none} had none of them.</p>",
         "<p class=\"soft\">A project can have more than one of them. We only keep the start of each message, so the counts can be low. Blood may not be the reason every time, and a result here says nothing about a project's quality.</p>",
-        """<section class="card">
+        """<section class="part">
 <h2>Try this first</h2>
 <p>In your package's folder, run this. For some projects it's enough:</p>
 <pre>export BLOOD_TOOLCHAIN=local

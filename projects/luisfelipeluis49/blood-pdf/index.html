@@ -18,33 +18,46 @@
 <link rel="preload" href="../../../site/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../../site/site.css">
 <style>
+.near { columns: 2 20rem; column-gap: 3rem; }
+.near li { align-items: center; break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--line); }
+.near .t { --w: .9rem; --h: 2.2rem; margin: 0; }
+.owner { margin-bottom: -.8rem; color: var(--soft); font-weight: 650; }
+.verdict .answer { font-size: clamp(1.7rem, 5vw, 2.3rem); }
+.check { display: grid; gap: .6rem; max-width: 46rem; margin-block: .6rem; }
+.links { align-items: center; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 1rem 1.5rem; margin: 0; }
 .facts dt { color: var(--soft); font-size: .95rem; }
 .facts dd { margin: 0; font-weight: 750; font-size: 1.15rem; overflow-wrap: anywhere; }
+.facts .soft { display: block; font-weight: 500; }
+.past { margin: 0; padding: 0; list-style: none; }
+.past li { display: grid; grid-template-columns: auto 4rem minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; padding-block: .6rem; }
+.past li + li { border-top: 1px solid var(--line); }
+.badge { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; }
 </style>
 </head>
 <body>
 <nav aria-label="Site"><a class="home" href="../../../" aria-label="Awesome Blood, home">Awesome Blood</a><a class="star" href="https://github.com/conorbronsdon/awesome-blood" aria-label="Star Awesome Blood on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Star</a><a href="../../../explore/">Explore</a><a href="../../../map/">Map</a><a href="../../../stats/">Stats</a><a href="../../../how-to/">How-tos</a><a href="../../../agents/">Agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>
 <main>
+<p class="owner">luisfelipeluis49 /</p>
 <h1>blood-pdf</h1>
 <p>Turns HTML and CSS into PDF without a browser, as WebAssembly for servers and web pages.</p>
-<p class="links"><a href="https://github.com/luisfelipeluis49/blood-pdf">luisfelipeluis49/blood-pdf on GitHub</a><a href="../../../map/#luisfelipeluis49/blood-pdf">Find it on the whale map</a><a href="feed.xml">RSS feed of its results</a></p>
-<section class="card">
-<h2>Does it pass on Blood 0.0.30?</h2>
-<div class="verdict"><span class="t small pass" aria-hidden="true"><i></i></span><p class="answer">Passes</p></div>
+<div class="check">
+<div class="verdict"><span class="t small pass" aria-hidden="true"><i></i></span><p class="answer">Passes on Blood 0.0.30</p></div>
 <p>It passes <code>blood check</code> as published. We checked <a href="https://github.com/luisfelipeluis49/blood-pdf/tree/3031d2b8db9a">commit 3031d2b</a> on Linux.</p>
 <p class="soft">The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run the project. Every project with a result is tried again each week. The last full check was on 2 January 2027, and newer entries were checked when they were added.</p>
-</section>
-<section class="card">
+</div>
+<p class="links"><a class="button" href="https://github.com/luisfelipeluis49/blood-pdf">See it on GitHub</a><a href="../../../map/#luisfelipeluis49/blood-pdf">Find it on the whale map</a><a href="feed.xml">RSS feed of its results</a></p>
+<div class="two">
+<section class="part">
 <h2>On each release</h2>
-<p class="soft">The last answer we got on each. The commits can differ, so a change isn't always because of Blood.</p>
-<ul class="results">
-<li><div><span class="t small pass" aria-hidden="true"><i></i></span></div><div><strong>Blood 0.0.30</strong>: passes, at <a href="https://github.com/luisfelipeluis49/blood-pdf/tree/3031d2b8db9a">commit 3031d2b</a></div></li>
-<li><div><span class="t small pass" aria-hidden="true"><i></i></span></div><div><strong>Blood 0.0.29</strong>: passes, at <a href="https://github.com/luisfelipeluis49/blood-pdf/tree/3031d2b8db9a">commit 3031d2b</a></div></li>
-<li><div><span class="t small pass" aria-hidden="true"><i></i></span></div><div><strong>Blood 0.0.28</strong>: passes, at <a href="https://github.com/luisfelipeluis49/blood-pdf/tree/3031d2b8db9a">commit 3031d2b</a></div></li>
+<ul class="past">
+<li><span class="t small pass" aria-hidden="true"><i></i></span><strong>0.0.30</strong><span>Passes</span><a href="https://github.com/luisfelipeluis49/blood-pdf/tree/3031d2b8db9a">commit 3031d2b</a></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><strong>0.0.29</strong><span>Passes</span><a href="https://github.com/luisfelipeluis49/blood-pdf/tree/3031d2b8db9a">commit 3031d2b</a></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><strong>0.0.28</strong><span>Passes</span><a href="https://github.com/luisfelipeluis49/blood-pdf/tree/3031d2b8db9a">commit 3031d2b</a></li>
 </ul>
+<p class="soft">The last answer we got on each. The commits can differ, so a change isn't always because of Blood.</p>
 </section>
-<section class="card">
+<section class="part">
 <h2>About the project</h2>
 <dl class="facts">
 <div><dt>Stars</dt><dd>20</dd></div>
@@ -56,70 +69,40 @@
 </dl>
 <p class="soft">Numbers from the last map update. The kind is often a guess from the name and description.</p>
 </section>
-<section class="card">
+</div>
+<section class="part">
 <h2>Is this yours? Add the badge</h2>
-<p><img src="../../../badges/luisfelipeluis49/blood-pdf.svg" alt="Blood 0.0.30: passes check" height="20"></p>
-<p>It follows the newest result and links to this page.</p>
-<pre>[![Blood check](https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/badges/luisfelipeluis49/blood-pdf.svg)](https://exploreblood.com/projects/luisfelipeluis49/blood-pdf/)</pre>
-<p class="soft">Did a Blood release break it? The <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/README.md">update kit</a> can help.</p>
+<div class="badge"><img src="../../../badges/luisfelipeluis49/blood-pdf.svg" alt="Blood 0.0.30: passes check" height="20"><button class="copy" type="button" data-from="code" aria-live="polite" hidden>Copy the Markdown</button></div>
+<details><summary>Show the Markdown</summary>
+<pre id="code">[![Blood check](https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/badges/luisfelipeluis49/blood-pdf.svg)](https://exploreblood.com/projects/luisfelipeluis49/blood-pdf/)</pre>
+</details>
+<p class="soft">It follows the newest result and links to this page. Stopped passing? Try the <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/README.md">update kit</a>.</p>
 </section>
-<section class="card">
+<section class="part">
 <h2>More in Libraries and apps</h2>
-<ul>
-<li><a href="../../orhun/batatui/">batatui</a>: passes</li>
-<li><a href="../../anomalyco/blood-web/">blood-web</a>: passes</li>
-<li><a href="../../tunnckoCoreHQ/hyper-blood/">hyper-blood</a>: passes</li>
-<li><a href="../../rvcas/spatter/">spatter</a>: doesn't pass</li>
-<li><a href="../../infinitytmbots/mongo.blood/">mongo.blood</a>: passes</li>
-<li><a href="../../ohernandezdev/pdfblood/">pdfblood</a>: passes</li>
-<li><a href="../../ilyasakin/bloodpdf/">bloodpdf</a>: passes</li>
-<li><a href="../../arxhr007/blood-bank/">blood-bank</a>: doesn't pass</li>
-<li><a href="../../minpeter/batuin/">batuin</a>: doesn't pass</li>
-<li><a href="../../isturiz/zoxblood/">zoxblood</a>: passes</li>
-<li><a href="../../anomalyco/switchblade/">switchblade</a>: not checked</li>
-<li><a href="../../kaumnen/uq/">uq</a>: passes</li>
-<li><a href="../../thevilledev/BloodMagick/">BloodMagick</a>: passes after an update</li>
-<li><a href="../../Joseluk/bbox3d/">bbox3d</a>: passes</li>
-<li><a href="../../y0u-0/blood-supercluster/">blood-supercluster</a>: passes</li>
-<li><a href="../../sauryagur/bloodtop/">bloodtop</a>: doesn't pass</li>
-<li><a href="../../saboorsarem/Blood-Office/">Blood-Office</a>: passes</li>
-<li><a href="../../tuancookiez-hub/bone-native/">bone-native</a>: passes after an update</li>
-<li><a href="../../atresnjo/vein/">vein</a>: doesn't pass</li>
-<li><a href="../../Ennyw/bloodrawr/">bloodrawr</a>: passes after an update</li>
-<li><a href="../../gl00mt1t4n/bloodspark/">bloodspark</a>: passes after an update</li>
-<li><a href="../../matthewp/artery/">artery</a>: passes</li>
-<li><a href="../../rishabhx29/serumui/">serumui</a>: passes</li>
-<li><a href="../../jamesward/blood-html/">blood-html</a>: passes</li>
-<li><a href="../../dl-alexandre/bloom/">bloom</a>: passes</li>
-<li><a href="../../Psycarlo/hematite/">hematite</a>: doesn't pass</li>
-<li><a href="../../stolinski/blsd/">blsd</a>: passes</li>
-<li><a href="../../mortezaom/bloodfetch/">bloodfetch</a>: passes</li>
-<li><a href="../../consolelabs/hemorrhage/">hemorrhage</a>: passes after an update</li>
-<li><a href="../../desboisGIT/hematite/">hematite</a>: passes</li>
-<li><a href="../../codepawl/marrow/">marrow</a>: passes</li>
-<li><a href="../../fcaravaca/hemocharts/">hemocharts</a>: passes</li>
-<li><a href="../../fahmiirsyadk/devour/">devour</a>: doesn't pass</li>
-<li><a href="../../maria-rcks/bernel/">bernel</a>: passes</li>
-<li><a href="../../jackoregankenny/mitosis/">mitosis</a>: passes</li>
-<li><a href="../../obselate/vkblood/">vkblood</a>: passes</li>
-<li><a href="../../tuancookiez-hub/blood-bar/">blood-bar</a>: passes</li>
-<li><a href="../../nexxeln/btorrent/">btorrent</a>: doesn't pass</li>
-<li><a href="../../afomera/fullbleed/">fullbleed</a>: doesn't pass</li>
-<li><a href="../../amragaey/blust/">blust</a>: passes</li>
-<li><a href="../../sdairs/bloodhouse/">bloodhouse</a>: passes</li>
-<li><a href="../../SnaetWarre/Pulse/">Pulse</a>: doesn't pass</li>
-<li><a href="../../infinitytmbots/discord.blood/">discord.blood</a>: passes after an update</li>
-<li><a href="../../culpritsql/blood-mssql/">blood-mssql</a>: passes</li>
-<li><a href="../../0mar089/Bloodycord/">Bloodycord</a>: passes after an update</li>
-<li><a href="../../sogik/blodo/">blodo</a>: doesn't pass</li>
-<li><a href="../../AKSAATHWIK/heart-in-blood/">heart-in-blood</a>: passes</li>
-<li><a href="../../yuriharrison/Tokiobleeds/">Tokiobleeds</a>: passes</li>
-<li><a href="../../useCallback/heme/">heme</a>: passes</li>
-<li><a href="../../scoegrams/plasmanet/">plasmanet</a>: passes</li>
+<ul class="rows near">
+<li><span class="t small pass" aria-hidden="true"><i></i></span><a href="../../Joseluk/bbox3d/">bbox3d</a><span class="mark">Passes</span></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><a href="../../y0u-0/blood-supercluster/">blood-supercluster</a><span class="mark">Passes</span></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><a href="../../sauryagur/bloodtop/">bloodtop</a><span class="mark">Doesn't pass</span></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><a href="../../saboorsarem/Blood-Office/">Blood-Office</a><span class="mark">Passes</span></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><a href="../../tuancookiez-hub/bone-native/">bone-native</a><span class="mark">Passes after an update</span></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><a href="../../atresnjo/vein/">atresnjo/vein</a><span class="mark">Doesn't pass</span></li>
 </ul>
+<p><a href="../../#in-libraries-and-apps">See all 51</a></p>
 </section>
 
 </main>
 <footer class="soft"><p><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add your project</a> with a one-line pull request.</p></footer>
+<script>
+for (const b of document.querySelectorAll('.copy')) {
+  if (!navigator.clipboard) break;
+  const was = b.textContent;
+  b.hidden = false;
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById(b.dataset.from).textContent); b.textContent = 'Copied'; } catch { b.textContent = "Couldn't copy"; }
+    setTimeout(() => { b.textContent = was; }, 2000);
+  });
+}
+</script>
 </body>
 </html>

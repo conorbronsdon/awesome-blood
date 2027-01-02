@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Runs the release report on small lists: what it records, how it groups projects and what the page says."""
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -59,16 +60,21 @@ class Report(unittest.TestCase):
         self.check(kept=(A, "pass"), stop=(A, "older"), needs=(A, "update"), still=(A, "update"), lost=(A, "older"), never=(A, "older"), better=(A, "pass"))
         self.assertEqual({"kept": "kept", "stop": "stopped", "needs": "update", "still": "update", "lost": "stopped", "never": "neither", "better": "started"}, self.kinds())
         text = self.page()
-        self.assertIn("the same commit of 25 projects that passed <code>blood check</code> on Blood 0.0.28. On 0.0.29, 21 pass as published, 2 pass after <code>blood pkg update</code>, and 2 don't pass.", text)
-        self.assertIn("1 of these passed as published on 0.0.28, and 1 already needed the update there.", text)
-        self.assertIn("<h2>Fixed: 0</h2>", text)  # The same commit passing later isn't a fix.
+        self.assertIn("<p>23 of the 25 projects that passed on 0.0.28 still pass, and 2 don't. 1 now needs <code>blood pkg update</code>.</p>", text)
+        self.assertIn("the same commit of 25 projects on our list that passed <code>blood check</code> on Blood 0.0.28.", text)
+        self.assertEqual(["21", "2", "2", "0"], re.findall(r"<strong>(\d+)</strong>", text))
+        new, old = text.split("<details><summary>1 project already needed it on 0.0.28</summary>")
+        self.assertIn(">a/needs</a>", new.split("New on 0.0.29: 1 needs an update")[1])
+        self.assertNotIn(">a/still</a>", new)
+        self.assertIn(">a/still</a>", old)
+        self.assertNotIn("<h2>Fixed", text)  # The same commit passing later isn't a fix.
 
     def test_another_commit_is_never_put_down_to_the_release(self):
         self.start(moved=("pass", A))
         self.check(moved=(B, "older"))
         self.assertEqual({"moved": "changed"}, self.kinds())
         text = self.page()
-        self.assertIn("<h2>Stopped passing: 0</h2>", text)
+        self.assertNotIn("<h2>Stopped passing", text)
         self.assertIn("1 project was at another commit by the time we tried 0.0.29. 0 pass, 0 pass after an update and 1 don't pass.", text)
 
     def test_no_answer_is_counted_apart_and_never_uses_the_old_result(self):
@@ -78,7 +84,7 @@ class Report(unittest.TestCase):
         text = self.page()
         self.assertIn("the same commit of 20 projects", text)
         self.assertIn("4 projects haven't given an answer on 0.0.29 yet: 1 ran out of time, 1 couldn't be downloaded, and 2 had another problem.", text)
-        self.assertIn("<h2>Stopped passing: 0</h2>", text)
+        self.assertNotIn("<h2>Stopped passing", text)
 
     def test_an_answer_that_comes_later_counts_and_a_later_silence_does_not(self):
         self.start(slow=("pass", A))
@@ -171,8 +177,8 @@ class Report(unittest.TestCase):
             text = self.page()
             self.assertIn(said, text)
             self.assertIn("the same commit of 20 projects", text)
-            self.assertIn("<h2>Stopped passing: 0</h2>", text)
-            self.assertIn("<h2>Fixed: 0</h2>", text)
+            self.assertNotIn("<h2>Stopped passing", text)
+            self.assertNotIn("<h2>Fixed", text)
             self.assertNotIn("a/new", text)
 
     def test_the_page_says_when_the_latest_check_gave_no_answer(self):
