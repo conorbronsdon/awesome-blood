@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Tests for check_how_to.py, with a stand-in for `blood`."""
+import contextlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).parent))
+import check_how_to
+
+BLOOD = """#!/bin/sh
+echo "$*" >> calls
+case "$1" in
+  pkg) touch package.lock ;;
+  check|test) [ ! -e broken-$1 ] ;;
+  run) shift; [ "$1" != -- ] || shift; sh ./program "$@" ;;
+esac
+"""
+
+
+class CheckHowTo(unittest.TestCase):
+    def setUp(self):
+        made = tempfile.TemporaryDirectory()
+        self.addCleanup(made.cleanup)
+        self.root = Path(made.name)
+        (self.root / "bin").mkdir()
+        (self.root / "bin/blood").write_text(BLOOD)
+        (self.root / "bin/blood").chmod(0o755)
+        for name, value in (("ROOT", self.root), ("HOW", self.root / "how-to")):
+            patch = mock.patch.object(check_how_to, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        patch = mock.patch.dict(os.environ, PATH=f"{self.root / 'bin'}:{os.environ['PATH']}")
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def guide(self, program, **more):
+        folder = self.root / "how-to/one"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "program").write_text(program)
+        guide = {"folder": "one", "manifest": "All of it.", "run": "blood run", "output": "hi"} | more
+        (self.root / "how-to/guides.json").write_text(json.dumps([guide]))
+        return folder
+
+    def go(self, *args):
+        out, code = io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out), mock.patch.object(sys, "argv", ["check_how_to.py", *args]):
+            try:
+                check_how_to.main()
+            except SystemExit as stop:
+                code = stop.code
+        return code, out.getvalue()
+
+    def test_a_program_that_prints_what_its_page_says_passes_and_its_folder_stays_the_same(self):
+        folder = self.guide("echo hi")
+        self.assertEqual((0, "pass one\n"), self.go())
+        self.assertEqual(["program"], [p.name for p in folder.iterdir()])
+
+    def test_another_answer_fails(self):
+        self.guide("echo hello")
+        code, out = self.go()
+        self.assertEqual("1 how-to programs don't do what their page says", code)
+        self.assertIn("FAIL one: blood run: it printed\nhello\nbut the page says\nhi", out)
+
+    def test_every_step_has_to_pass(self):
+        for step in ("check", "test"):
+            folder = self.guide("echo hi")
+            (folder / f"broken-{step}").touch()
+            self.assertIn(f"FAIL one: blood {step}: exit code 1", self.go()[1])
+            (folder / f"broken-{step}").unlink()
+        self.guide("echo hi; exit 3")
+        self.assertIn("FAIL one: blood run: exit code 3", self.go()[1])
+
+    def test_packages_are_locked_when_the_page_says_so(self):
+        self.guide('[ -e package.lock ] && echo hi')
+        self.assertIn("FAIL", self.go()[1])
+        self.guide('[ -e package.lock ] && echo hi', manifest="After writing it, run `blood pkg lock`.")
+        self.assertEqual((0, "pass one\n"), self.go())
+
+    def test_the_second_command_is_checked_too(self):
+        self.guide('echo "${1:-hi}"', extra=["blood run -- 'a b'", "a b"])
+        self.assertEqual(0, self.go()[0])
+        self.guide('echo "${1:-hi}"', extra=["blood run -- 'a b'", "a"])
+        self.assertIn("FAIL", self.go()[1])
+
+    def test_answers_that_vary(self):
+        self.guide("echo anything", check="any")
+        self.assertEqual(0, self.go()[0])
+        self.guide("true", check="any")
+        self.assertIn("it printed nothing", self.go()[1])
+        self.guide("exit 1", check="tests")
+        self.assertEqual(0, self.go()[0])
+        self.guide("echo hi", check="sometimes")
+        self.assertIn("unknown check 'sometimes'", self.go()[1])
+
+    def test_a_server_runs_until_it_has_answered(self):
+        serve = "echo hi; touch up; exec sleep 60"
+        self.guide(serve, check="server", extra=["cat up", ""])
+        self.assertEqual((0, "pass one\n"), self.go())
+        self.guide("echo no; exit 1", check="server", extra=["cat up", ""])
+        self.assertIn("FAIL one: blood run: it stopped\nno", self.go()[1])
+
+    def test_a_pass_is_recorded_once_and_only_for_the_programs_that_ran(self):
+        def git(*args):
+            return subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a@b.c", *args], cwd=self.root, check=True, capture_output=True, text=True).stdout.strip()
+        self.guide("echo hi")
+        told = self.root / "how-to/tested.json"
+        told.write_text('{"blood": "0.0.30", "date": "2027-01-01"}\n')
+        git("init", "-q"); git("add", "-A"); git("commit", "-qm", "one")
+        ran = git("rev-parse", "HEAD")
+        self.assertEqual((0, ""), self.go("passed", "0.0.30", "2027-01-08", ran))
+        self.assertIn("2027-01-01", told.read_text())
+        self.guide("echo changed")
+        code, out = self.go("passed", "0.0.31", "2027-01-08", ran)
+        self.assertIn("changed during the check", out)
+        self.assertIn("0.0.30", told.read_text())
+        git("checkout", "-q", ".")
+        self.assertEqual((0, "\nEvery how-to program passes on Blood 0.0.31.\n"), self.go("passed", "0.0.31", "2027-01-08", ran))
+        self.assertEqual({"blood": "0.0.31", "date": "2027-01-08"}, json.loads(told.read_text()))
+        self.assertEqual("bad version or commit", self.go("passed", "0.0.31; x", "2027-01-08", ran)[0])
+
+
+if __name__ == "__main__":
+    unittest.main()
