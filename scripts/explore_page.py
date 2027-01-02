@@ -149,11 +149,13 @@ function detail(projects, lines) {
 const MANY = 100; // Names in a link, so that it isn't too long for a browser or a message
 // The filters as the end of an address, and back. Anything the address has that we don't know is left out.
 // MINE has what this browser saved. The address names those projects, because nobody else's browser knows them.
+// Saved projects show with any amount of Blood unless somebody chose one, so an address says it only if they did.
+const usual = named => named ? SHARES : DEFAULT.blood;
 function write(s, mine = new Set()) {
   const a = new URLSearchParams();
   if (s.q.trim()) a.set('q', s.q.trim());
   if (s.result.length) a.set('result', s.result.join(' '));
-  if (s.blood.join() !== DEFAULT.blood.join()) a.set('blood', s.blood.join(' ') || 'none');
+  if (s.blood.join() !== usual(s.saved || s.these.length).join()) a.set('blood', s.blood.join(' ') || 'none');
   if (s.kind.length) a.set('kind', s.kind.join(' '));
   for (const key of ['stars', 'pushed', 'sort']) if (s[key]) a.set(key, s[key]);
   for (const key of ['list', 'fresh']) if (s[key]) a.set(key, 1);
@@ -165,8 +167,8 @@ function readAddress(text, allowed, mine = new Set()) {
   const a = new URLSearchParams(text), some = (key, known) => { const has = (a.get(key) || '').split(' '); return known.filter(one => has.includes(String(one))); };
   const one = (key, known) => known.find(value => String(value) === a.get(key));
   const names = [...new Set((a.get('saved') || '').toLowerCase().split(' ').filter(name => /^[\w.-]+\/[\w.-]+$/.test(name)))].slice(0, MANY);
-  const own = a.get('saved') === '1' || names.length > 0 && names.length === Math.min(mine.size, MANY) && names.every(name => mine.has(name)); // Our own address, after a reload
-  return { q: (a.get('q') || '').slice(0, 300), result: some('result', RESULTS), blood: a.get('blood') === 'none' ? [] : some('blood', SHARES).length ? some('blood', SHARES) : [...DEFAULT.blood], kind: some('kind', allowed.kind),
+  const own = a.get('saved') === '1' || names.length > 0 && [...mine].slice(0, MANY).sort().join() === [...names].sort().join(); // Our own address, after a reload
+  return { q: (a.get('q') || '').slice(0, 300), result: some('result', RESULTS), blood: a.get('blood') === 'none' ? [] : some('blood', SHARES).length ? some('blood', SHARES) : [...usual(own || names.length)], kind: some('kind', allowed.kind),
     stars: one('stars', allowed.stars) || 0, pushed: one('pushed', allowed.pushed) || 0, sort: one('sort', allowed.sort) || '', list: a.get('list') === '1', fresh: a.get('fresh') === '1', saved: own, these: own ? [] : names };
 }
 const before = (day, days) => new Date(Date.parse(day + 'T00:00Z') - days * 864e5).toISOString().slice(0, 10);
@@ -237,7 +239,7 @@ function row(p) {
   title.append(link, ' ', make('span', owner)); keep.type = 'button';
   keep.addEventListener('click', () => {
     const done = save(p);
-    if (state.saved) again(true); else { li.sync(); tally(); }
+    if (state.saved) again(true); else { li.sync(); tally(); picked(); }
     if (!done) { $('note').hidden = false; $('note').textContent = "This browser doesn't let us save projects."; }
   });
   li.sync = () => {
@@ -285,6 +287,15 @@ function controls() {
   $('active').textContent = [...boxes.filter(box => box.checked).map(name), state.stars && `${state.stars} or more stars`, state.pushed && `Pushed in the ${$('pushed').selectedOptions[0].textContent.toLowerCase()}`, state.these.length && 'Projects from a link'].filter(Boolean).join(' \u00b7 ');
   $('open').textContent = n ? `Filters (${n})` : 'Filters'; $('clear').hidden = !n && !state.q;
 }
+// The line above a list that came with a link.
+function picked() {
+  if ($('from').hidden = !state.these.length) return;
+  const there = linked(), gone = state.these.length - there.length, left = there.filter(p => !saved.has(p.key)).length;
+  const words = !there.length ? "None of the projects in this link are on this site now." : `${count(there.length, 'project')} picked by whoever made this link.${gone ? ` ${number(gone)} more ${gone === 1 ? "isn't" : "aren't"} on this site now.` : ''}`;
+  const all = there.length && !left ? words + ' All of them are saved in this browser.' : words, line = $('from').querySelector('p');
+  if (line.textContent !== all) line.textContent = all; // A screen reader says it again after every change
+  $('keep').textContent = left ? 'Save all in this browser' : 'All saved'; $('keep').setAttribute('aria-disabled', String(!left)); $('keep').hidden = !there.length;
+}
 // `keep` leaves the list as long as it was, for changes that the reader didn't ask for.
 function show(keep) {
   controls();
@@ -303,11 +314,7 @@ function show(keep) {
   while (list.children.length > same) list.lastElementChild.remove();
   list.append(...next.slice(same));
   $('none').replaceChildren(...hits.length ? [] : [nothing(got.without)]);
-  if (!($('from').hidden = !state.these.length)) {
-    const there = linked(), gone = state.these.length - there.length, left = there.filter(p => !saved.has(p.key)).length;
-    $('from').querySelector('p').textContent = !there.length ? "None of the projects in this link are on this site now." : `${count(there.length, 'project')} picked by whoever made this link.${gone ? ` ${number(gone)} more ${gone === 1 ? "isn't" : "aren't"} on this site now.` : ''}`;
-    $('keep').textContent = left ? 'Save all in this browser' : 'All saved'; $('keep').setAttribute('aria-disabled', String(!left)); $('keep').hidden = !there.length;
-  }
+  picked();
   const unknown = state.pushed && state.blood.some(one => one !== 'most');
   $('note').hidden = !found.close && !unknown && !(late && dated === 'failed');
   $('note').textContent = [late && dated === 'failed' && "The dates and new stars didn't load. Reload the page to try again.", found.close && 'Nothing has all of those words. These come close.', unknown && "We don't know the last push of projects that are less than half Blood, so they're left out."].filter(Boolean).join(' ');

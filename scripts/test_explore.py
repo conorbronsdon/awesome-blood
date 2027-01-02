@@ -62,7 +62,11 @@ class Test(unittest.TestCase):
             self.assertTrue(run(f"const s = {{ ...base, ...{change} }}; return JSON.stringify(readAddress(write(s), allowed)) === JSON.stringify({{ ...readAddress('', allowed), ...s }})"), change)
         # A link to saved projects has their names. They're still "saved" in the browser that saved them, and somebody's choice in any other.
         mine = "new Set(['a/b', 'c/d'])"
-        self.assertEqual("?saved=a/b+c/d", run(f"return write({{ ...base, saved: true }}, {mine})"))
+        self.assertEqual("?saved=a/b+c/d", run(f"return write({{ ...base, saved: true, blood: [...SHARES] }}, {mine})"))
+        self.assertEqual("?blood=most&saved=a/b+c/d", run(f"return write({{ ...base, saved: true }}, {mine})"))
+        self.assertEqual([["most", "part", "little"]] * 2 + [["most"]], run("return ['?saved=1', '?saved=a/b', '?blood=most&saved=a/b'].map(to => readAddress(to, allowed).blood)"))
+        # Someone who saved more than fit in an address, and a link with a hundred others of theirs
+        self.assertEqual(False, run("const many = new Set([...Array(300).keys()].map(n => 'a/' + n)); return readAddress('?saved=' + [...many].slice(50, 150).join('+'), allowed, many).saved"))
         for other, want in ((mine, [True, []]), ("new Set()", [False, ["a/b", "c/d"]]), ("new Set(['a/b'])", [False, ["a/b", "c/d"]]), ("new Set(['a/b', 'x/y'])", [False, ["a/b", "c/d"]])):
             self.assertEqual(want, run(f"const s = readAddress('?saved=a/b+c/d', allowed, {other}); return [s.saved, s.these]"), other)
         self.assertEqual([100, True], run("const many = new Set([...Array(300).keys()].map(n => 'a/' + n)), to = write({ ...base, saved: true }, many); return [to.split('+').length, readAddress(to, allowed, many).saved]"))
