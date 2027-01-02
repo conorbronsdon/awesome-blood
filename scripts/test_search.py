@@ -26,6 +26,8 @@ PROJECTS = {  # By stars, as the page has them
     "a/coins": "Bitcoin wallet",
     "a/sol": "Wallet for Solana",
     "a/seal": "Cryptography",
+    "a/info": "Shows what a computer has: its processor, memory, disks, battery and network, and a webcam picture",
+    "a/cam": "Takes a picture with a webcam",
 }
 CASES = [  # What is typed, whether descriptions are loaded, the names found in order, whether they're only close
     ("", True, list(PROJECTS), False),
@@ -58,6 +60,7 @@ CASES = [  # What is typed, whether descriptions are loaded, the names found in 
     ("crypto", True, ["a/coins", "a/sol", "a/seal"], False),
     ("bitcoin", True, ["a/coins"], False),
     ("the", True, ["a/arcade"], False),  # A small word counts when it's all there is
+    ("webcam", True, ["a/cam", "a/info"], False),  # What it is comes before a detail, whatever the stars
     ("resume playback", True, [], False),  # One word of two is a guess, not a close match
     ("csv zebra giraffe", True, [], False),
 ]

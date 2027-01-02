@@ -38,10 +38,10 @@ class Test(unittest.TestCase):
         self.assertEqual("", run("describe(all, 5, ['1', 'Of', 'another week']); return all.find(p => p.repo === 'a/old').about"))
 
     def test_filters(self):
-        mostly = ["a/old", "a/both", "a/new", "a/off"]  # Ours count whatever their share
-        for change, names in [("{}", mostly), ("{ blood: ['part'] }", ["a/part", "a/twice"]), ("{ blood: ['little'] }", ["a/both"]), ("{ blood: [] }", []), ("{ result: ['pass', 'older'] }", ["a/old", "a/both"]),
-                              ("{ kind: [2] }", ["a/off"]), ("{ stars: 5 }", ["a/old", "a/both"]), ("{ list: true }", ["a/both", "a/off"]), ("{ fresh: true }", ["a/both", "a/new"]), ("{ saved: true }", ["a/new"]),
-                              ("{ sort: 'name' }", ["a/both", "a/new", "a/off", "a/old"]), ("{ sort: 'new' }", ["a/new", "a/both", "a/old", "a/off"]), ("{ pushed: 7 }", [])]:
+        mostly = ["a/old", "a/new", "a/off"]  # One of ours with 4% is a little Blood, like any other
+        for change, names in [("{}", mostly), ("{ blood: ['part'] }", ["a/part", "a/twice"]), ("{ blood: ['little'] }", ["a/both"]), ("{ blood: [] }", []), ("{ result: ['pass', 'older'] }", ["a/old"]),
+                              ("{ kind: [2] }", ["a/off"]), ("{ stars: 5 }", ["a/old"]), ("{ list: true }", ["a/off"]), ("{ list: true, blood: SHARES }", ["a/both", "a/off"]), ("{ fresh: true }", ["a/new"]), ("{ saved: true }", ["a/new"]),
+                              ("{ sort: 'name' }", ["a/new", "a/off", "a/old"]), ("{ sort: 'new' }", ["a/new", "a/old", "a/off"]), ("{ pushed: 7 }", [])]:
             self.assertEqual(names, run(f"return names({change})"), change)
         self.assertEqual(["a/old"], run("detail(all, ['name', 'a/old\\t\\t\\t\\t2027-01-07\\t\\t', 'a/new\\t\\t\\t\\t2027-01-06\\t\\t']); return names({ pushed: 1 })"))
 

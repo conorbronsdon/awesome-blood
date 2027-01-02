@@ -358,9 +358,9 @@ class Test(unittest.TestCase):
     def test_one_on_our_list_can_be_in_both_files(self):
         self.map((0, 1, 9, "a/one", "", "One."), (0, 1, 9, "A/One", 30, "One."))
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))
-        self.assertIn("<strong>1</strong> <span>Blood projects", self.read("index.html"))
+        self.assertIn("<strong>0</strong> <span>Blood projects", self.read("index.html"))  # 30% isn't mostly Blood, on our list or not
         self.assertEqual(["30.0"], [a["data-share"] for t, a in Tags(self.read("index.html")).tags if "data-share" in a])
-        self.assertEqual("1", self.key()["pass"])  # Our list shows from the start, however much is Blood
+        self.assertEqual("0", self.key()["pass"])
 
     def test_the_map_job_publishes_every_file_this_writes(self):
         self.build(("S", "a/one", ".", "pass", "a" * 12, "Does it."))

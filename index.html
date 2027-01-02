@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Awesome Blood: 7,570 Blood projects, and which pass on 0.0.30</title>
-<meta name="description" content="Search 7,570 projects written in the Blood programming language, and see which ones pass blood check on Blood 0.0.30, the newest release we&#x27;ve tried.">
+<title>Awesome Blood: 7,548 Blood projects, and which pass on 0.0.30</title>
+<meta name="description" content="Search 7,548 projects written in the Blood programming language, and see which ones pass blood check on Blood 0.0.30, the newest release we&#x27;ve tried.">
 <link rel="canonical" href="https://exploreblood.com/">
-<meta property="og:title" content="Awesome Blood: 7,570 Blood projects, and which pass on 0.0.30">
-<meta property="og:description" content="Search 7,570 projects written in the Blood programming language, and see which ones pass blood check on Blood 0.0.30, the newest release we&#x27;ve tried.">
+<meta property="og:title" content="Awesome Blood: 7,548 Blood projects, and which pass on 0.0.30">
+<meta property="og:description" content="Search 7,548 projects written in the Blood programming language, and see which ones pass blood check on Blood 0.0.30, the newest release we&#x27;ve tried.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://exploreblood.com/">
 <meta property="og:image" content="https://exploreblood.com/art/card.jpg">
@@ -155,7 +155,7 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <section class="hero">
 <div class="whale" id="whale"><picture><source media="(max-width: 44rem)" srcset="art/whale-dark-phone.webp"><img src="art/whale-dark-1600.webp" srcset="art/whale-dark-1600.webp 1600w, art/whale-dark-2560.webp 2560w" sizes="max(100vw, min(176vh, 110rem))" width="1600" height="900" alt="" fetchpriority="high"></picture></div>
 <div class="in top">
-<h1><span>Explore</span> <strong>7,570</strong> <span>Blood projects</span></h1>
+<h1><span>Explore</span> <strong>7,548</strong> <span>Blood projects</span></h1>
 <div><p>See which ones pass <code>blood check</code> on the newest release. We try our list and many popular projects each time Blood has a new version. We read the code. We don't run it.</p>
 <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name or what it does" aria-label="Search Blood projects"></div>
 </div>
@@ -164,12 +164,12 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 <section class="tested" aria-labelledby="now">
 <div class="now"><h2 id="now">What passes on Blood 0.0.30?</h2>
 <div><p>We compared 70 projects on our list that passed on 0.0.29 and hadn't changed since. With 0.0.30, none stopped passing, 41 still pass as published and 29 need <code>blood pkg update</code>, as 27 already did. <a href="releases/0.0.30/">See what changed</a></p>
-<p class="soft">476 of these projects have a result on 0.0.30, and so do 121 projects that are less than half Blood. Last full check: 2 January 2027, on Linux. It looks for type and ownership errors, and says nothing about security or quality.</p></div></div>
+<p class="soft">457 of these projects have a result on 0.0.30, and so do 140 projects that are less than half Blood. Last full check: 2 January 2027, on Linux. It looks for type and ownership errors, and says nothing about security or quality.</p></div></div>
 <div class="key" role="group" aria-label="Show one result">
-<button type="button" value="pass" aria-pressed="false"><span class="t small pass" aria-hidden="true"><i></i></span><span><strong>184</strong> Passes</span></button>
-<button type="button" value="update" aria-pressed="false"><span class="t small update" aria-hidden="true"><i></i></span><span><strong>74</strong> Passes after an update</span></button>
-<button type="button" value="older" aria-pressed="false"><span class="t small older" aria-hidden="true"><i></i></span><span><strong>218</strong> Doesn't pass</span></button>
-<button type="button" value="untested" aria-pressed="false"><span class="t small untested" aria-hidden="true"><i></i></span><span><strong>7,094</strong> No result yet</span></button>
+<button type="button" value="pass" aria-pressed="false"><span class="t small pass" aria-hidden="true"><i></i></span><span><strong>172</strong> Passes</span></button>
+<button type="button" value="update" aria-pressed="false"><span class="t small update" aria-hidden="true"><i></i></span><span><strong>69</strong> Passes after an update</span></button>
+<button type="button" value="older" aria-pressed="false"><span class="t small older" aria-hidden="true"><i></i></span><span><strong>216</strong> Doesn't pass</span></button>
+<button type="button" value="untested" aria-pressed="false"><span class="t small untested" aria-hidden="true"><i></i></span><span><strong>7,091</strong> No check result</span></button>
 </div>
 <div class="pick"><label><input type="checkbox" id="listed"> Awesome list</label><label><input type="checkbox" id="new"> New this week</label><fieldset><legend>How much Blood</legend><label><input type="checkbox" name="share" value="most" checked> Mostly Blood <span class="soft">50% or more</span></label><label><input type="checkbox" name="share" value="part"> Partly <span class="soft">10 to 49%</span></label><label><input type="checkbox" name="share" value="little"> A little <span class="soft">under 10%</span></label></fieldset><select id="kind" aria-label="Kind of project"><option value="">Every kind</option><option value="AI and agents">AI and agents</option><option value="Audio, video and design">Audio, video and design</option><option value="Libraries">Libraries</option><option value="Desktop and mobile apps">Desktop and mobile apps</option><option value="Developer and command-line tools">Developer and command-line tools</option><option value="Web, data and networking">Web, data and networking</option><option value="Systems and hardware">Systems and hardware</option><option value="Games">Games</option><option value="Learning">Learning</option></select><p id="count" role="status"></p></div>
 <p id="rest" class="soft" hidden>The rest of the map didn't load, so this only covers the projects with a tube.</p>
@@ -1544,7 +1544,9 @@ function terms(text) {
 const trim = word => word.replace(/^["'(\[{,;:?!]+|["')\]},;:?!.]+$/g, '');
 // 0 for the words themselves, 1 for another name of the same thing, 2 for a part of a longer word, and nothing if it isn't there.
 const rank = (term, words) => !term.hints.some(hint => words.includes(hint)) ? undefined : term.exact.test(words) ? 0 : term.alike?.test(words) ? 1 : term.parts.every(part => words.includes(part)) ? 2 : undefined;
-// The best matches first, in the order they came. If nothing has all the words, and `near` is set, those with the most telling ones, and at least two.
+// What a project is usually comes first in its description. A word further on is often a detail.
+const early = (wanted, p) => { const words = p.words.slice(0, p.repo.length + 70); return wanted.every(term => rank(term, words) < 2); };
+// The best matches first, and otherwise in the order they came. If nothing has all the words, and `near` is set, those with the most telling ones, and at least two.
 function search(projects, text, near) {
   const wanted = terms(text);
   if (!wanted.length) return { hits: projects, close: false };
@@ -1557,7 +1559,7 @@ function search(projects, text, near) {
     }
     if (worst < 3) levels[worst].push(p);
   }
-  const all = levels.flat();
+  const first = levels.slice(0, 2).map(level => { const near = new Set(level.filter(p => early(wanted, p))); return [...near, ...level.filter(p => !near.has(p))]; }), all = [...first, levels[2]].flat();
   if (all.length || !near || wanted.length < 3) return { hits: all, close: false };
   const ranked = projects.map(p => ({ p, ranks: wanted.map(term => rank(term, p.words)) }));
   // A word that few projects have tells more. Parts of longer words don't count here.
@@ -1623,7 +1625,7 @@ function line(p) {
 // `keep` leaves the chosen project in place, for changes that the reader didn't ask for.
 function show(keep) {
   const text = $('q').value, kind = $('kind').value, shares = new Set(boxes.filter(box => box.checked).map(box => box.value));
-  const open = projects.filter(p => (!boxes.length || shares.has(amount(p.share)) || (p.listed && shares.has('most'))) && (!$('listed').checked || p.listed) && (!$('new').checked || p.new) && (!kind || p.kind === kind));
+  const open = projects.filter(p => (!boxes.length || shares.has(amount(p.share))) && (!$('listed').checked || p.listed) && (!$('new').checked || p.new) && (!kind || p.kind === kind));
   const { hits: near, close } = search(open, text, described);
   const hits = result ? near.filter(p => p.result === result) : near, found = new Set(hits);
   for (const key of keys) {

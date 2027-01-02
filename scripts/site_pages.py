@@ -193,7 +193,9 @@ function terms(text) {
 const trim = word => word.replace(/^["'(\[{,;:?!]+|["')\]},;:?!.]+$/g, '');
 // 0 for the words themselves, 1 for another name of the same thing, 2 for a part of a longer word, and nothing if it isn't there.
 const rank = (term, words) => !term.hints.some(hint => words.includes(hint)) ? undefined : term.exact.test(words) ? 0 : term.alike?.test(words) ? 1 : term.parts.every(part => words.includes(part)) ? 2 : undefined;
-// The best matches first, in the order they came. If nothing has all the words, and `near` is set, those with the most telling ones, and at least two.
+// What a project is usually comes first in its description. A word further on is often a detail.
+const early = (wanted, p) => { const words = p.words.slice(0, p.repo.length + 70); return wanted.every(term => rank(term, words) < 2); };
+// The best matches first, and otherwise in the order they came. If nothing has all the words, and `near` is set, those with the most telling ones, and at least two.
 function search(projects, text, near) {
   const wanted = terms(text);
   if (!wanted.length) return { hits: projects, close: false };
@@ -206,7 +208,7 @@ function search(projects, text, near) {
     }
     if (worst < 3) levels[worst].push(p);
   }
-  const all = levels.flat();
+  const first = levels.slice(0, 2).map(level => { const near = new Set(level.filter(p => early(wanted, p))); return [...near, ...level.filter(p => !near.has(p))]; }), all = [...first, levels[2]].flat();
   if (all.length || !near || wanted.length < 3) return { hits: all, close: false };
   const ranked = projects.map(p => ({ p, ranks: wanted.map(term => rank(term, p.words)) }));
   // A word that few projects have tells more. Parts of longer words don't count here.
@@ -275,7 +277,7 @@ function line(p) {
 // `keep` leaves the chosen project in place, for changes that the reader didn't ask for.
 function show(keep) {
   const text = $('q').value, kind = $('kind').value, shares = new Set(boxes.filter(box => box.checked).map(box => box.value));
-  const open = projects.filter(p => (!boxes.length || shares.has(amount(p.share)) || (p.listed && shares.has('most'))) && (!$('listed').checked || p.listed) && (!$('new').checked || p.new) && (!kind || p.kind === kind));
+  const open = projects.filter(p => (!boxes.length || shares.has(amount(p.share))) && (!$('listed').checked || p.listed) && (!$('new').checked || p.new) && (!kind || p.kind === kind));
   const { hits: near, close } = search(open, text, described);
   const hits = result ? near.filter(p => p.result === result) : near, found = new Set(hits);
   for (const key of keys) {
@@ -419,7 +421,7 @@ def home(items, world, blood, day, report, answers, own):
     rack = "".join(f'<section style="--cap:{CAPS[i]}"><h2>{kind}</h2><div>\n{tubes}</div></section>\n' for i, (kind, tubes) in enumerate(shelves.items()) if tubes)
     kinds = "".join(f'<option value="{kind}">{kind}</option>' for kind in everything.REGIONS)
     near = [p for p in every if everything.mostly(p)]
-    labels = [answers[s][0] for s in ORDER[:3]] + ["No result yet"]
+    labels = [answers[s][0] for s in ORDER[:3]] + ["No check result"]
     key = "".join(f'<button type="button" value="{s}" aria-pressed="false"><span class="t small {s}" aria-hidden="true"><i></i></span><span><strong>{sum(p["result"] == s for p in near):,}</strong> {label}</span></button>\n' for s, label in zip(ORDER, labels))
     shares = "".join(f'<label><input type="checkbox" name="share" value="{k}"{" checked" if k == "most" else ""}> {name} <span class="soft">{what}</span></label>' for k, name, what, _ in everything.SHARES)
     shares = f'<fieldset><legend>How much Blood</legend>{shares}</fieldset>' if world["shares"] else ""

@@ -24,6 +24,7 @@ main { gap: 0; }
 .where { margin: 0; }
 .where canvas { display: block; width: 100%; aspect-ratio: 15 / 6; }
 .where figcaption { min-height: 1.5rem; text-align: right; }
+.where a { white-space: nowrap; }
 .ask { display: flex; gap: .8rem; margin-top: 1.2rem; }
 #q { flex: 1; min-width: 0; height: 3.7rem; padding: 0 1.2rem; border: 0; border-radius: .6rem; background: var(--ink); color: #240d12; font-weight: 600; font-size: 1.15rem; }
 #q::placeholder { color: #7a5550; }
@@ -39,6 +40,7 @@ main { gap: 0; }
 .row input { min-height: 0; width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--hot); cursor: pointer; }
 .row b { font-weight: 500; font-size: .9rem; color: var(--soft); font-variant-numeric: tabular-nums; }
 .row.zero:not(:has(:checked)) { opacity: .55; }
+.row span:has(.cap) { padding-left: 1.3rem; text-indent: -1.3rem; }
 .cap { display: inline-block; width: .8rem; height: .55rem; margin-right: .5rem; border-radius: .15rem; background: var(--cap); }
 .bar { position: sticky; z-index: 2; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding-block: .8rem; border-bottom: 3px solid var(--ink); background: var(--bg); }
 .bar strong { font-weight: 850; font-stretch: 70%; font-size: 1.9rem; line-height: 1; }
@@ -47,6 +49,7 @@ main { gap: 0; }
 #clear:hover { color: var(--ink); }
 .bar label { display: flex; align-items: center; gap: .6rem; }
 .bar select { padding-inline: .6rem; }
+#active { flex-basis: 100%; margin-top: -.3rem; font-size: .95rem; }
 #open, #done, .title { display: none; }
 #note { padding-top: .9rem; }
 .hits { margin: 0; padding: 0; list-style: none; }
@@ -58,6 +61,7 @@ main { gap: 0; }
 .hits h2 span { margin-left: .35rem; color: var(--soft); font-weight: 450; font-size: 1rem; font-stretch: 100%; }
 .hits p { max-width: 46rem; }
 .hits .what { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-block: .15rem .3rem; }
+.facts span { white-space: nowrap; }
 .hits .said { color: var(--ink); font-weight: 700; }
 .keep { min-width: 5.4rem; background: none; }
 .keep[aria-pressed=true] { border-color: var(--ink); background: var(--ink); color: #240d12; }
@@ -81,7 +85,12 @@ main { gap: 0; }
   .row { min-height: 2.75rem; }
 }
 @media (max-width: 44rem) {
-  .head .soft { font-size: .95rem; }
+  .head h1 { font-size: 2.5rem; }
+  .head .soft { font-size: .95rem; margin-top: .5rem; }
+  .head { gap: .6rem; }
+  .where canvas { height: 6.6rem; aspect-ratio: auto; }
+  .ask { margin-top: .8rem; }
+  .find { margin-top: .4rem; }
   #q { height: 3.3rem; padding-inline: 1rem; font-size: 1rem; }
   .bar { gap: .5rem .7rem; }
   .sum { width: 100%; justify-content: space-between; }
@@ -91,7 +100,13 @@ main { gap: 0; }
   .bar label span { position: absolute; clip-path: inset(50%); }
   .hits li { gap: 0 .9rem; padding-inline: 0; align-items: start; }
   .hits .t { margin-top: .2rem; }
-  .keep { min-width: 0; padding-inline: .7rem; }
+  .hits li > div { display: contents; }
+  .hits li .t { grid-row: 1 / 4; }
+  .hits h2 { grid-column: 2; }
+  .hits h2 span { display: block; margin: .1rem 0 0; font-size: .95rem; }
+  .hits p { grid-column: 2 / 4; }
+  .hits .facts { font-size: .95rem; }
+  .keep { grid-column: 3; grid-row: 1; min-width: 0; padding-inline: .7rem; }
 }"""
 
 # What the page does with the data. It knows nothing about the page itself, so test_explore.py can run it by itself.
@@ -151,7 +166,7 @@ const BY = { gained: (a, b) => b.gained - a.gained, pushed: (a, b) => a.pushed <
 function choose(found, s, { saved, day, since }) {
   const since_ = s.pushed ? before(day, s.pushed) : '', tests = [
     ['result', p => !s.result.length || s.result.includes(p.result)],
-    ['blood', p => s.blood.includes(amount(p.share)) || (p.listed && s.blood.includes('most'))], // One on our list always counts as mostly Blood
+    ['blood', p => s.blood.includes(amount(p.share))],
     ['kind', p => !s.kind.length || s.kind.includes(p.kind)],
     ['stars', p => p.stars >= s.stars || !s.stars],
     ['pushed', p => !s.pushed || p.pushed >= since_],
@@ -166,7 +181,7 @@ function choose(found, s, { saved, day, since }) {
     const only = failed[0], other = name => !only || only === name;
     if (!only) hits.push(p); else add(without, only);
     if (other('result')) add(counts.result, p.result);
-    if (other('blood')) { const own = amount(p.share); add(counts.blood, own); if (p.listed && own !== 'most') add(counts.blood, 'most'); }
+    if (other('blood')) add(counts.blood, amount(p.share));
     if (other('kind')) add(counts.kind, p.kind);
     if (other('list') && p.listed) counts.list++;
     if (other('fresh') && p.hours > since) counts.fresh++;
@@ -197,7 +212,7 @@ addEventListener('storage', e => { if (e.key === KEY) { saved = kept(); show(tru
 
 function row(p) {
   if (p.row) { p.row.sync(); return p.row; }
-  const li = p.row = make('li'), [owner, name] = p.repo.split('/'), tube = make('span', '', `t small ${p.result}`), box = make('div'), title = make('h2'), link = make('a', name), what = make('p', '', 'soft what'), facts = make('p', '', 'soft'), keep = make('button', '', 'keep');
+  const li = p.row = make('li'), [owner, name] = p.repo.split('/'), tube = make('span', '', `t small ${p.result}`), box = make('div'), title = make('h2'), link = make('a', name), what = make('p', '', 'soft what'), facts = make('p', '', 'soft facts'), keep = make('button', '', 'keep');
   tube.append(make('i')); tube.setAttribute('aria-hidden', 'true'); tube.style.setProperty('--cap', DATA.caps[p.kind]);
   link.href = p.page ? `../projects/${p.page}/` : '../projects/any/#' + p.repo;
   title.append(link, ' ', make('span', owner)); keep.type = 'button';
@@ -205,8 +220,8 @@ function row(p) {
   li.sync = () => {
     const share = p.share === '' ? p.percent : p.share, on = saved.has(p.key);
     what.textContent = p.about; what.hidden = !p.about;
-    facts.replaceChildren(make('span', p.result === 'untested' ? p.said : DATA.says[p.result], 'said'), [p.stars >= 0 && count(p.stars, 'star'), state.sort === 'gained' && p.gained > 0 && `+${number(p.gained)} since the last count`, share !== undefined && `${share}% Blood`, DATA.kinds[p.kind],
-      p.pushed && `pushed ${new Date(p.pushed + 'T00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}`, p.listed && 'on our list'].filter(Boolean).map(text => ' \u00b7 ' + text).join(''));
+    facts.replaceChildren(make('span', p.result === 'untested' ? p.said : DATA.says[p.result], 'said'), ...[p.stars >= 0 && count(p.stars, 'star'), state.sort === 'gained' && p.gained > 0 && `+${number(p.gained)} since the last count`, share !== undefined && `${share}% Blood`, DATA.kinds[p.kind],
+      p.pushed && `pushed ${new Date(p.pushed + 'T00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}`, p.listed && 'on our list'].filter(Boolean).flatMap(text => [' \u00b7 ', make('span', text)]));
     keep.textContent = on ? 'Saved' : 'Save'; keep.setAttribute('aria-pressed', String(on)); keep.setAttribute('aria-label', `Save ${p.repo}`);
   };
   li.addEventListener('pointerenter', () => whale.point(p)); li.addEventListener('pointerleave', () => whale.point(null));
@@ -220,7 +235,7 @@ function nothing(without) {
   const box = make('div', '', 'none'), ways = make('div'), change = (text, next) => { const b = make('button', text); b.type = 'button'; b.addEventListener('click', () => { state = { ...state, ...next }; again(); $('q').focus(); }); ways.append(b); };
   box.append(make('p', state.saved && !saved.size ? 'You have no saved projects yet. Press Save next to one, and it stays in this browser.' : state.q.trim() && !found.hits.length ? `No project has “${state.q.trim()}” in its name or description.` : 'Nothing matches all of these filters.'));
   for (const [name, n] of Object.entries(without).sort((a, b) => b[1] - a[1]).slice(0, 3)) change(`Show ${NAMES[name]} (${number(n)})`, { [name]: wider[name] });
-  change('Clear everything', { ...DEFAULT, sort: state.sort });
+  change('Clear all', { ...DEFAULT, sort: state.sort });
   box.append(ways);
   return box;
 }
@@ -242,7 +257,8 @@ function controls() {
   const [best, stars] = $('sort').options, typed_ = Boolean(state.q.trim());
   best.textContent = typed_ ? 'Best match' : 'Most stars'; stars.hidden = stars.disabled = !typed_;
   $('sort').value = typed_ || state.sort !== 'stars' ? state.sort : '';
-  const n = active();
+  const n = active(), name = box => [...box.nextElementSibling.childNodes].filter(one => one.nodeType === 3).map(one => one.data).join('').trim();
+  $('active').textContent = [...boxes.filter(box => box.checked).map(name), state.stars && `${state.stars} or more stars`, state.pushed && `Pushed in the ${$('pushed').selectedOptions[0].textContent.toLowerCase()}`].filter(Boolean).join(' \u00b7 ');
   $('open').textContent = n ? `Filters (${n})` : 'Filters'; $('clear').hidden = !n && !state.q;
 }
 // `keep` leaves the list as long as it was, for changes that the reader didn't ask for.
@@ -296,7 +312,8 @@ const whale = {
     if (!box.width) return;
     this.canvas.width = box.width * d; this.canvas.height = box.height * d;
     const [left, right] = this.wide, [low, top] = this.high, edge = 9 * d, k = Math.min((this.canvas.width - 2 * edge) / (right - left), (this.canvas.height - 2 * edge) / (top - low));
-    this.place = ([x, y]) => [this.canvas.width - edge - (right - x) * k, this.canvas.height / 2 - (y - (top + low) / 2) * k];
+    const space = narrow.matches ? (this.canvas.width - (right - left) * k) / 2 : edge;
+    this.place = ([x, y]) => [this.canvas.width - space - (right - x) * k, this.canvas.height / 2 - (y - (top + low) / 2) * k];
     // The body doesn't change, so it's drawn once.
     const back = this.back = document.createElement('canvas'), g = back.getContext('2d');
     back.width = this.canvas.width; back.height = this.canvas.height; g.fillStyle = '#8f525766';
@@ -307,7 +324,7 @@ const whale = {
     const on = new Set(hits);
     let n = 0;
     this.all.forEach((p, i) => { this.want[i] = on.has(p) ? 1 : 0; n += this.want[i]; });
-    this.said = n === this.all.length ? 'Every project on the whale map' : n ? `${number(n)} of these ${n === 1 ? 'is' : 'are'} on the whale map` : 'None of these is on the whale map';
+    this.said = !hits.length ? '' : n === hits.length ? n === 1 ? 'On the map' : `All ${number(n)} on the map` : `${number(n)} of ${number(hits.length)} on the map`;
     this.say(); this.start = performance.now(); this.from = this.glow.slice();
     cancelAnimationFrame(this.frame);
     const step = now => { const s = still.matches ? 1 : Math.min(1, (now - this.start) / 450), e = 1 - (1 - s) ** 3; this.glow.forEach((_, i) => { this.glow[i] = this.from[i] + (this.want[i] - this.from[i]) * e; }); this.draw(); if (s < 1) this.frame = requestAnimationFrame(step); };
@@ -326,8 +343,8 @@ const whale = {
     const spot = this.ring && this.spots.get(this.ring);
     if (spot) { const [x, y] = this.place(spot); g.strokeStyle = '#f6ece2'; g.lineWidth = 2 * d; g.beginPath(); g.arc(x, y, 8 * d, 0, 7); g.stroke(); }
   },
-  say(text) { $('said').textContent = text || this.said || ''; },
-  point(p) { if (!this.spots || this.ring === p) return; this.ring = p; this.say(p && (this.spots.has(p) ? p.repo.split('/')[1] : `${p.repo.split('/')[1]} isn't on the whale map`)); this.draw(); },
+  say(text) { const said = text || this.said; $('said').textContent = said ? said + ' \u00b7 ' : ''; },
+  point(p) { if (!this.spots || this.ring === p) return; this.ring = p; this.say(p && (this.spots.has(p) ? p.repo.split('/')[1] : `${p.repo.split('/')[1]} isn't on the map`)); this.draw(); },
   near(e) {
     if (!this.spots) return null;
     const box = this.canvas.getBoundingClientRect(), d = this.canvas.width / box.width, x = (e.clientX - box.left) * d, y = (e.clientY - box.top) * d;
@@ -426,8 +443,8 @@ def pages(root, world, blood, day, answers, page, own):
         owner, name = p["repo"].split("/")
         facts = [f'{p["stars"]:,} star{"" if p["stars"] == 1 else "s"}' if p["stars"] is not None else "", p["kind"], "on our list" if p["listed"] else ""]
         first += (f'<li><span class="t small {p["result"]}" style="--cap:{site_pages.CAPS[everything.REGIONS.index(p["kind"])]}" aria-hidden="true"><i></i></span><div><h2><a href="../{project_pages.address(p["repo"], own)}">{html.escape(name)}</a> <span>{html.escape(owner)}</span></h2>'
-                  f'<p class="soft what">{p["about"]}</p><p class="soft"><span class="said">{said(p)}</span>{"".join(f" · {f}" for f in facts if f)}</p></div></li>\n')
-    labels = {**{s: a[0] for s, a in answers.items()}, "untested": "No result yet"}
+                  f'<p class="soft what">{p["about"]}</p><p class="soft facts"><span class="said">{said(p)}</span>{"".join(f" · <span>{f}</span>" for f in facts if f)}</p></div></li>\n')
+    labels = {**{s: a[0] for s, a in answers.items()}, "untested": "No check result"}
     number = lambda key, value: sum(p[key] == value for p in near)
     shares = [(k, f'{name} <span class="soft">{what}</span>', k == "most", len(near) if k == "most" else sum(p["share"] is not None and everything.amount(p["share"]) == k for p in world["all"])) for k, name, what, _ in everything.SHARES]
     results = boxes("result", [(s, labels[s], False, number("result", s)) for s in site_pages.ORDER])
@@ -436,10 +453,10 @@ def pages(root, world, blood, day, answers, page, own):
     stars = "".join(f'<option value="{n}">{n} or more</option>' for n in STARS)
     days = "".join(f'<option value="{d}">{name}</option>' for d, name in DAYS)
     sorts = "".join(f'<option value="{key}">{name}</option>' for key, name in SORTS)
-    body = f"""<noscript><style>.ask, .where, #filters, .bar > :not(.sum), #more {{ display: none !important; }}</style></noscript>
+    body = f"""<noscript><style>.ask, .where, #filters, .bar > :not(.sum, #active), #more {{ display: none !important; }}</style></noscript>
 <div class="head"><div><h1>Explore Blood projects</h1>
-<p class="soft">A full tube passes <code>blood check</code> on {blood}. That's types and ownership, and nothing about quality or security. Being here isn't a recommendation.</p></div>
-<figure class="where" id="where" hidden><canvas id="whale" role="img" aria-label="A small picture of the whale map, with the projects found lit up"></canvas><figcaption class="soft"><span id="said"></span> <a href="../map/">Open the map</a></figcaption></figure></div>
+<p class="soft">The colour of a cap is the kind of project. A full tube passes <code>blood check</code> on {blood}, which looks at types and ownership only. Being here isn't a recommendation.</p></div>
+<figure class="where" id="where" hidden><canvas id="whale" role="img" aria-label="A small picture of the whale map, with the projects found lit up"></canvas><figcaption class="soft"><span id="said"></span><a href="../map/">Open the map</a></figcaption></figure></div>
 <div class="ask"><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name or what it does" aria-label="Search Blood projects"></div>
 <div class="find">
 <form id="filters" aria-label="Filters" onsubmit="return false">
@@ -457,7 +474,7 @@ def pages(root, world, blood, day, answers, page, own):
 <button id="done" type="button">Show projects</button>
 </form>
 <section id="results" aria-label="Projects">
-<div class="bar"><div class="sum"><p id="count" role="status"><strong>{len(near):,}</strong> projects</p><button id="clear" type="button" hidden>Clear all</button></div><button id="open" type="button" aria-expanded="false" aria-controls="filters">Filters</button><label><span>Sort by</span><select id="sort" aria-label="Sort by"><option value="">Most stars</option><option value="stars" hidden>Most stars</option>{sorts}</select></label><button id="copy" type="button">Copy link</button></div>
+<div class="bar"><div class="sum"><p id="count" role="status"><strong>{len(near):,}</strong> projects</p><button id="clear" type="button" hidden>Clear all</button></div><button id="open" type="button" aria-expanded="false" aria-controls="filters">Filters</button><label><span>Sort by</span><select id="sort" aria-label="Sort by"><option value="">Most stars</option><option value="stars" hidden>Most stars</option>{sorts}</select></label><button id="copy" type="button">Copy link</button><p id="active" class="soft">Mostly Blood</p></div>
 <p id="note" class="soft" role="status" hidden></p>
 <div id="failed" class="none" hidden><p>The list of projects didn't load. These are the most popular ones.</p><div><button id="retry" type="button">Try again</button></div></div>
 <ul id="hits" class="hits">
