@@ -40,7 +40,7 @@ class Test(unittest.TestCase):
     def test_filters(self):
         mostly = ["a/old", "a/new", "a/off"]  # One of ours with 4% is a little Blood, like any other
         for change, names in [("{}", mostly), ("{ blood: ['part'] }", ["a/part", "a/twice"]), ("{ blood: ['little'] }", ["a/both"]), ("{ blood: [] }", []), ("{ result: ['pass', 'older'] }", ["a/old"]),
-                              ("{ kind: [2] }", ["a/off"]), ("{ stars: 5 }", ["a/old"]), ("{ list: true }", ["a/off"]), ("{ list: true, blood: SHARES }", ["a/both", "a/off"]), ("{ fresh: true }", ["a/new"]), ("{ saved: true }", ["a/new"]),
+                              ("{ kind: [2] }", ["a/off"]), ("{ stars: 5 }", ["a/old"]), ("{ list: true }", ["a/off"]), ("{ list: true, blood: SHARES }", ["a/both", "a/off"]), ("{ fresh: true }", ["a/new"]), ("{ saved: true }", ["a/new"]), ("{ these: ['a/new', 'a/both', 'x/gone'] }", ["a/new"]), ("{ these: ['a/new', 'a/both'], blood: SHARES }", ["a/both", "a/new"]),
                               ("{ sort: 'name' }", ["a/new", "a/off", "a/old"]), ("{ sort: 'new' }", ["a/new", "a/old", "a/off"]), ("{ pushed: 7 }", [])]:
             self.assertEqual(names, run(f"return names({change})"), change)
         self.assertEqual(["a/old"], run("detail(all, ['name', 'a/old\\t\\t\\t\\t2027-01-07\\t\\t', 'a/new\\t\\t\\t\\t2027-01-06\\t\\t']); return names({ pushed: 1 })"))
@@ -58,11 +58,14 @@ class Test(unittest.TestCase):
 
     def test_an_address_keeps_the_filters(self):
         self.assertEqual("?q=x", run("Object.defineProperty(URLSearchParams.prototype, 'size', { value: undefined }); return write({ ...base, q: 'x' })"))
-        for change in ("{}", "{ q: 'a & b=c #1 <i>' }", "{ result: ['pass', 'update'], kind: [0, 2], stars: 100, pushed: 7, sort: 'new' }", "{ blood: ['most', 'part', 'little'], list: true, fresh: true, saved: true }", "{ blood: [] }"):
+        for change in ("{}", "{ q: 'a & b=c #1 <i>' }", "{ result: ['pass', 'update'], kind: [0, 2], stars: 100, pushed: 7, sort: 'new' }", "{ blood: ['most', 'part', 'little'], list: true, fresh: true, saved: true }", "{ these: ['a/b', 'c.d/e_f'], blood: [...SHARES] }", "{ blood: [] }"):
             self.assertTrue(run(f"const s = {{ ...base, ...{change} }}; return JSON.stringify(readAddress(write(s), allowed)) === JSON.stringify({{ ...readAddress('', allowed), ...s }})"), change)
+        self.assertEqual("?these=a/b", run("return write({ ...base, these: ['a/b'] })"))
         self.assertEqual("", run("return write(base)"))
         # Anything we don't know is left out.
         self.assertTrue(run("return JSON.stringify(readAddress('?result=x&kind=9+__proto__&stars=7&pushed=-1&sort=toString&blood=all&list=yes&saved=0', allowed)) === JSON.stringify(readAddress('', allowed))"))
+        self.assertEqual(["a/b", "c/d"], run("return readAddress('?these=A/B+c/d+a/b+<b>/x+/x+a/b/c+__proto__', allowed).these"))
+        self.assertEqual(100, run("return readAddress('?these=' + [...Array(300).keys()].map(n => 'a/' + n).join('+'), allowed).these.length"))
         self.assertEqual(300, run("return readAddress('?q=' + 'x'.repeat(9999), allowed).q.length"))
 
     def test_saved_projects_remember_the_release_before(self):

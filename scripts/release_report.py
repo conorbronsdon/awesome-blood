@@ -103,9 +103,10 @@ def fixed(p):
     """It passes on this release, at another commit than the one that didn't pass on the release before, when we first tried this
     one, or that passed before and doesn't on this one.
 
-    A commit that failed and then passed on this release wasn't fixed by a later one. A project with no result on the release
+    A commit that failed and then passed on this release wasn't fixed by a later one, and neither was a project that went back to
+    the commit from before. A project with no result on the release
     before is never called fixed."""
-    if not p["before"] or "now" not in p or p["now"][0] not in PASSING:
+    if not p["before"] or "now" not in p or p["now"][0] not in PASSING or p["now"][1] == p["before"][1]:
         return False
     failed = [p["first"], p["before"] if p.get("same") not in PASSING else None, ["older", p["before"][1]] if p.get("same") == "older" else None]
     return any(old and old[0] == "older" and old[1] != p["now"][1] for old in failed)
@@ -237,7 +238,7 @@ blood check --all-errors</pre>
 <details><summary>Not in the counts above, and why</summary>
 <p>These hadn't passed, had changed or gave no answer. We use the last answer we got:</p>
 <ul>
-<li>{count(size["changed"], "project was", "projects were")} at another commit by the time we tried {blood}. {now.count("pass")} pass, {now.count("update")} pass after an update and {now.count("older")} don't pass. {lost} of those that don't pass did on {before}, and either the release or the project's own changes could be why.</li>
+<li>{count(size["changed"], "project was", "projects were")} at another commit by the time we tried {blood}. {now.count("pass")} pass, {now.count("update")} pass after an update and {now.count("older")} {"doesn't" if now.count("older") == 1 else "don't"} pass. {lost} of those that don't pass did on {before}, and either the release or the project's own changes could be why.</li>
 <li>{count(size["neither"], "project doesn't", "projects don't")} pass on either release, at the same commit.</li>
 {f'<li>{count(size["started"], "project", "projects")} passed on {blood} but not on {before}, at the same commit.</li>{chr(10)}' if size["started"] else ""}<li>{count(size["new"], "project", "projects")} had no result on {before} that we can compare, or joined this report after our first check of {blood}.</li>
 <li>{count(len(quiet), "project hasn't", "projects haven't")} given an answer on {blood} yet: {quiet.count("timed-out")} ran out of time, {quiet.count("clone-failed")} couldn't be downloaded, and {len(quiet) - quiet.count("timed-out") - quiet.count("clone-failed")} had another problem.</li>

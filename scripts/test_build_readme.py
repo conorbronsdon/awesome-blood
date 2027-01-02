@@ -99,6 +99,9 @@ class Test(unittest.TestCase):
                           "a/silent": ("untested", None, "cmd/tool"), "a/never": ("untested", None, None)}, found)
         self.assertEqual("Does it.", data["projects"][0]["description"])
         self.assertEqual(set(data["results"]), set(data["next"]))
+        every = json.loads(self.read("agents/checked.json"))
+        self.assertEqual({"a/pass", "a/update", "a/older"}, {p["repo"] for p in every["projects"]})
+        self.assertEqual(set(every["results"]), set(every["next"]))
         self.assertIn("- [a/silent](https://github.com/a/silent): No result. Does it.\n", self.read("llms.txt"))
         self.assertNotIn("a/other", self.read("llms.txt") + self.read("index.html"))
 
@@ -319,6 +322,23 @@ class Test(unittest.TestCase):
         self.assertNotIn("what-breaks", self.page("a/moved"))  # The message is about another commit
         for name in ("known", "rare", "moved"):
             self.assertNotIn("secret", self.page(f"a/{name}"))
+
+    def test_agents_get_every_result_we_have(self):
+        self.map(*self.MAP)
+        self.popular(good="pass", bad="older", quiet="untested")
+        (self.root / "errors").mkdir()
+        say = lambda repo, commit: {"repo": repo, "commit": commit, "message": f"{repo} \u201c<b>odd</b>\n"}
+        mine = [("S", "a/mine", ".", "older", "b" * 12, "Does it."), ("S", "a/moved", ".", "older", "c" * 12, "Does it.")]
+        names = {r["repo"].split("/")[1]: r for r in json.loads((self.root / "popular.json").read_text())["projects"]}
+        (self.root / "errors/0.0.29.json").write_text(json.dumps({"blood": "0.0.29", "projects": [say(names["bad"]["repo"], names["bad"]["commit"]), say("a/mine", "b" * 12), say("a/moved", "d" * 12)]}))
+        self.build(*mine)
+        found = {p["repo"].split("/")[1]: p for p in json.loads(self.read("agents/checked.json"))["projects"]}
+        self.assertEqual({"good": False, "bad": False, "mine": True, "moved": True}, {n: p["listed"] for n, p in found.items()})
+        self.assertEqual({"bad", "mine"}, {n for n, p in found.items() if "error" in p})  # The other message is about another commit
+        self.assertTrue(found["mine"]["page"].endswith("/projects/a/mine/"))
+        self.popular(blood="0.0.28", good="pass")
+        self.build(*mine)
+        self.assertEqual({"a/mine", "a/moved"}, {p["repo"] for p in json.loads(self.read("agents/checked.json"))["projects"]})
 
     def test_results_of_another_release_are_not_shown(self):
         self.map(*self.MAP)
