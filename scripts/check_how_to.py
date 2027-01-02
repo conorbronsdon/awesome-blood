@@ -9,11 +9,14 @@ Usage: check_how_to.py [FOLDER ...]                (default: all of them; each r
   any     it has to print something
   server  leave it running while the second command asks it something
 """
+import contextlib
 import datetime
 import json
+import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -48,7 +51,7 @@ def server(guide, folder):
     command, answer = guide["extra"]
     log = folder / "server.log"
     with log.open("w") as out:
-        running = subprocess.Popen(shlex.split(guide["run"]), cwd=folder, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT)
+        running = subprocess.Popen(shlex.split(guide["run"]), cwd=folder, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
     try:
         for left in range(60, -1, -1):
             if running.poll() is not None:
@@ -63,11 +66,9 @@ def server(guide, folder):
         if guide["output"] not in log.read_text(encoding="utf-8", errors="replace"):
             raise Failed(f"{guide['run']}: it didn't print {guide['output']!r}")
     finally:
-        running.terminate()
-        try:
-            running.wait(10)
-        except subprocess.TimeoutExpired:
-            running.kill()
+        with contextlib.suppress(ProcessLookupError):  # `blood run` starts the server as another process, so stop them all
+            os.killpg(running.pid, signal.SIGKILL)
+        running.wait()
 
 
 def check(guide, work):
@@ -76,6 +77,8 @@ def check(guide, work):
         follow(guide, Path(work) / guide["folder"])
     except Failed as why:
         return str(why)
+    except (OSError, KeyError) as why:  # Such as a command that isn't installed
+        return repr(why)
 
 
 def follow(guide, folder):

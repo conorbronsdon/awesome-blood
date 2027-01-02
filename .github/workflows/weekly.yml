@@ -94,7 +94,8 @@ jobs:
           name: checked-list
           path: ${{ runner.temp }}/checked
 
-  # Runs our own how-to programs. If one fails, this job does too, and the pages keep the last release they passed on.
+  # Runs our own how-to programs and the packages they use, which come from Blood's makers.
+  # If one fails, this job does too, and the pages keep the last release they passed on.
   how-to:
     needs: choose
     if: needs.choose.outputs.due == 'yes'
@@ -110,6 +111,7 @@ jobs:
         env:
           VERSION: ${{ needs.choose.outputs.version }}
       - run: python3 scripts/check_how_to.py
+        timeout-minutes: 15 # Before the job's own limit, so a program that hangs is a failure and not a cancelled job
         env:
           BLOOD_TOOLCHAIN: local
 

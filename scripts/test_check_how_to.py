@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -100,13 +101,27 @@ class CheckHowTo(unittest.TestCase):
         self.assertIn("unknown check 'sometimes'", self.go()[1])
 
     def test_a_server_runs_until_it_has_answered(self):
-        serve = "echo hi; touch up; exec sleep 60"
+        serve = f"echo hi; echo $$ > {self.root}/server; touch up; exec sleep 60"
         self.guide(serve, check="server", extra=["cat up", ""])
         self.assertEqual((0, "pass one\n"), self.go())
+        state = Path(f"/proc/{(self.root / 'server').read_text().strip()}/stat")
+        for _ in range(50):  # It can take a moment to go
+            try:
+                if state.read_text().rsplit(")", 1)[1].split()[0] == "Z":
+                    break
+            except (FileNotFoundError, ProcessLookupError):
+                break
+            time.sleep(.1)
+        else:
+            self.fail("the server is still running")
         self.guide("echo no; exit 1", check="server", extra=["cat up", ""])
         self.assertIn("FAIL one: blood run: it stopped\nno", self.go()[1])
 
-    def test_a_pass_is_recorded_once_and_only_for_the_programs_that_ran(self):
+    def test_a_missing_command_is_a_failure_like_any_other(self):
+        self.guide("echo hi", run="nothing-like-this")
+        self.assertIn("FAIL one: FileNotFoundError", self.go()[1])
+
+    def test_a_pass_is_recorded_once_and_not_for_pages_that_changed_since(self):
         def git(*args):
             return subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a@b.c", *args], cwd=self.root, check=True, capture_output=True, text=True).stdout.strip()
         self.guide("echo hi")
