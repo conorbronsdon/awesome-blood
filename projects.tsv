@@ -20,7 +20,7 @@ Video and motion	Illyism/bloodtorrent	.	older	e6f5c41db02d	BitTorrent client tha
 Video and motion	rvben/vision.blood	.	pass	d5bde0fab1b8	Library for processing images, detecting motion and tracking objects.
 Video and motion	osfv/basalt	.	pass	9c9b10488444	3D terrain engine that renders on the CPU. Downloads are for Windows.
 Video and motion	bjarneo/b2d	.	update	19f9d4460562	2D and 3D game engine for Linux, Windows, Android and the web.
-Video and motion	Skeegan123/bloodspatial	.	older	3a10e05e44e1	Rebuilds a 3D scene from photos or 360-degree video, with Gaussian splats. Very early.
+Video and motion	Skeegan123/bloodspatial	.	older	58636320200d	Rebuilds a 3D scene from photos or 360-degree video, with Gaussian splats. Very early.
 Video and motion	spinualexandru/raylib-blood	.	pass	37f54aeb91ac	The raylib game library for Linux desktops, over its C backend.
 Video and motion	gensprite-org/systole	.	older	621523a81e51	Small 2D and 3D game engine for coding agents, with scenes in JSON. Experimental.
 Video and motion	NovusEdge/serum	.	update	83e8dc17d252	Looping shaders for Blood's shader package, with labelled controls.
@@ -82,7 +82,7 @@ Porting and developer tools	anveld-dev/bandage	.	update	dc3864e9cc67	Linter that
 Porting and developer tools	Artemis-Development-Group/slice	.	pass	91339d14d920	Rewrite of Soong, the Android build system, that writes Ninja build files.
 Libraries and apps	orhun/batatui	.	pass	95bb3ad728cc	Terminal interfaces, rewritten from Ratatui.
 Libraries and apps	anomalyco/blood-web	pkg/web	pass	3d09b9d3a209	Official web framework.
-Libraries and apps	tunnckoCoreHQ/hyper-blood	pkg/hyper	pass	5b9d3742efa9	Web framework that also generates OpenAPI, an MCP server and typed clients.
+Libraries and apps	tunnckoCoreHQ/hyper-blood	pkg/hyper	pass	740ca8553987	Web framework that also generates OpenAPI, an MCP server and typed clients.
 Libraries and apps	rvcas/spatter	.	older	7e1a68dfb01d	Typed SQL query builder.
 Libraries and apps	infinitytmbots/mongo.blood	.	pass	460fde2e41b5	MongoDB client.
 Libraries and apps	ohernandezdev/pdfblood	.	pass	05b1c0771b94	Reads, edits and fills PDFs, with Markdown and table output.
@@ -110,7 +110,7 @@ Libraries and apps	Psycarlo/hematite	.	older	ed60920e627c	Bitcoin index server f
 Libraries and apps	stolinski/blsd	.	pass	74ac3e258143	Lists files in the terminal with colors and icons, like lsd.
 Libraries and apps	mortezaom/bloodfetch	.	pass	5f51f6f9b24d	Shows your system's details in the terminal, on Windows, macOS and Linux.
 Libraries and apps	consolelabs/hemorrhage	.	update	bf4bb943fc38	Disk cleaner for the Mac terminal that asks before it deletes anything.
-Libraries and apps	desboisGIT/hematite	.	pass	a57d290e9c36	Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.
+Libraries and apps	desboisGIT/hematite	.	pass	e5a787a42790	Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.
 Libraries and apps	codepawl/marrow	.	pass	614f9910d160	Trains and runs models on the CPU, CUDA and Apple Metal.
 Libraries and apps	fcaravaca/hemocharts	.	pass	0a662e83018f	Library for drawing statistical charts. Still changing before its first stable version.
 Libraries and apps	fahmiirsyadk/devour	blood	older	8dec86cc8a05	Monitoring server for Linux and macOS that collects telemetry and checks uptime, stored in SQLite.
