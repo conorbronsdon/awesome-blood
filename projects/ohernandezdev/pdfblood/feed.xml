@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>pdfblood on Blood</title>
+<link>https://exploreblood.com/projects/ohernandezdev/pdfblood/</link>
+<description>Whether ohernandezdev/pdfblood passes blood check on each Blood release.</description>
+<item><title>pdfblood now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/ohernandezdev/pdfblood/</link><guid isPermaLink="false">ohernandezdev/pdfblood@0.0.30/now/pass</guid><description>ohernandezdev/pdfblood passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>pdfblood doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/ohernandezdev/pdfblood/</link><guid isPermaLink="false">ohernandezdev/pdfblood@0.0.30/first/older</guid><description>ohernandezdev/pdfblood doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>pdfblood doesn&#x27;t pass on Blood 0.0.29</title><link>https://exploreblood.com/projects/ohernandezdev/pdfblood/</link><guid isPermaLink="false">ohernandezdev/pdfblood@0.0.29/first/older</guid><description>ohernandezdev/pdfblood doesn&#x27;t pass blood check on Blood 0.0.29, on Linux.</description></item>
+</channel></rss>

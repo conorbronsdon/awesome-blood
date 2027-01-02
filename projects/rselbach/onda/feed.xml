@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>onda on Blood</title>
+<link>https://exploreblood.com/projects/rselbach/onda/</link>
+<description>Whether rselbach/onda passes blood check on each Blood release.</description>
+<item><title>onda passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/rselbach/onda/</link><guid isPermaLink="false">rselbach/onda@0.0.30/first/pass</guid><description>rselbach/onda passes blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

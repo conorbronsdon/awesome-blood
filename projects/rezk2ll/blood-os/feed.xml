@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>blood-os on Blood</title>
+<link>https://exploreblood.com/projects/rezk2ll/blood-os/</link>
+<description>Whether rezk2ll/blood-os passes blood check on each Blood release.</description>
+<item><title>blood-os doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/rezk2ll/blood-os/</link><guid isPermaLink="false">rezk2ll/blood-os@0.0.30/first/older</guid><description>rezk2ll/blood-os doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

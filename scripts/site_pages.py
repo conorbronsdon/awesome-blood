@@ -8,6 +8,7 @@ import re
 
 import everything
 import popular
+import project_pages
 import release_report
 
 RAW = "https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/"
@@ -226,7 +227,7 @@ const projects = [...list.children].map((item, i) => {
 });
 function pick(p, open) {
   for (const tube of tubes) tube.classList.toggle('on', tube === p.tube);
-  const link = make('a', p.listed ? 'Open the full result' : 'Open on GitHub'), close = make('button', '\\u00d7');
+  const link = make('a', 'Open its page'), close = make('button', '\\u00d7');
   link.href = p.link.href; close.type = 'button'; close.setAttribute('aria-label', 'Close');
   close.addEventListener('click', () => { p.tube.focus({ preventScroll: true }); $('slip').classList.remove('open-slip'); });
   const stars = p.item.querySelector('.stars').textContent;
@@ -262,9 +263,9 @@ document.querySelector('.lab').addEventListener('focusout', e => { if (e.related
 function line(p) {
   if (p.item) return p.item;
   const item = p.item = make('li', ''), tube = make('span', '', 't small untested');
-  p.link = make('a', p.repo.split('/')[1]); p.link.href = 'https://github.com/' + p.repo; p.link.title = p.repo;
+  p.link = make('a', p.repo.split('/')[1]); p.link.href = 'projects/any/#' + p.repo; p.link.title = p.repo;
   tube.append(make('i', '')); tube.setAttribute('aria-hidden', 'true');
-  item.append(tube, p.link, make('span', 'Not tried yet', 'mark'), make('p', p.about, 'soft'), make('span', count(p.stars, 'star'), 'stars soft'));
+  item.append(tube, p.link, make('span', 'Not in our checks', 'mark'), make('p', p.about, 'soft'), make('span', count(p.stars, 'star'), 'stars soft'));
   return item;
 }
 // `keep` leaves the chosen project in place, for changes that the reader didn't ask for.
@@ -379,18 +380,13 @@ def release(report, listed):
             f'<a href="releases/{report["blood"]}/">See what changed</a></p>\n')
 
 
-def short(rows, name, head, note, say):
+def short(rows, name, head, note, say, own):
     """A short list of links."""
-    lines = "".join(f'<li><a href="{address(p)}">{html.escape(p["repo"].split("/")[1])}</a><span class="stars">{say(p)}</span><p class="soft">{p["about"]}</p></li>\n' for p in rows[:6])
+    lines = "".join(f'<li><a href="{project_pages.address(p["repo"], own)}">{html.escape(p["repo"].split("/")[1])}</a><span class="stars">{say(p)}</span><p class="soft">{p["about"]}</p></li>\n' for p in rows[:6])
     return f'<section aria-labelledby="{name}"><h2 id="{name}">{head}</h2><p class="soft">{note}</p><ol>\n{lines}</ol></section>\n' if rows else ""
 
 
-def address(p):
-    """Our page for a project on our list. The others have none, because nobody submitted them."""
-    return f"projects/{html.escape(p['repo'])}/" if p["listed"] else f"https://github.com/{html.escape(p['repo'])}"
-
-
-def home(items, world, blood, day, report, answers):
+def home(items, world, blood, day, report, answers, own):
     rows, every = world["rows"], world["all"]
     names = [p["repo"].split("/")[1].lower() for p in rows]
     def title(p):  # Two projects can have one name, and then the owner tells them apart.
@@ -398,6 +394,7 @@ def home(items, world, blood, day, report, answers):
         return html.escape(p["repo"] if names.count(name.lower()) > 1 else name)
     def said(p):
         return p["said"] if p["result"] == "untested" else answers[p["result"]][0]
+    address = lambda p: project_pages.address(p["repo"], own)
     lines = ""
     shelves = {kind: "" for kind in everything.REGIONS}
     for n, p in enumerate(rows):
@@ -414,8 +411,8 @@ def home(items, world, blood, day, report, answers):
     shares = f'<fieldset><legend>How much Blood</legend>{shares}</fieldset>' if world["shares"] else ""
     tried = sum(p["result"] != "untested" for p in rows)
     before = world["before"]
-    gaining = short(world["gaining"], "gaining", "Gaining stars", f"The most new stars since {before.day} {before:%B}." if before else "", lambda p: f"+{p['gained']:,}")
-    fresh = short(world["fresh"], "fresh", "New this week", "Started in the seven days before the last map update, most stars first.", lambda p: count(p["stars"], "star", "stars"))
+    gaining = short(world["gaining"], "gaining", "Gaining stars", f"The most new stars since {before.day} {before:%B}." if before else "", lambda p: f"+{p['gained']:,}", own)
+    fresh = short(world["fresh"], "fresh", "New this week", "Started in the seven days before the last map update, most stars first.", lambda p: count(p["stars"], "star", "stars"), own)
     return f"""<noscript><style>#q, .key, .pick, #slip, #more {{ display: none; }}</style></noscript>
 <section class="hero">
 <div class="whale" id="whale"><picture><source media="(max-width: 44rem)" srcset="art/whale-dark-phone.webp"><img src="art/whale-dark-1600.webp" srcset="art/whale-dark-1600.webp 1600w, art/whale-dark-2560.webp 2560w" sizes="max(100vw, min(176vh, 110rem))" width="1600" height="900" alt="" fetchpriority="high"></picture></div>
@@ -447,7 +444,7 @@ def home(items, world, blood, day, report, answers):
 <button id="more" type="button" hidden>Show more</button>
 </section>
 <section class="more">
-<div><h2><a href="projects/">Our list</a></h2><p class="soft">{len(items)} projects, each with a page for its result and a badge.</p></div>
+<div><h2><a href="projects/">Our list</a></h2><p class="soft">{len(items)} projects, each with a badge for its result.</p></div>
 <div><h2><a href="{BLOB}CONTRIBUTING.md">Add your project</a></h2><p class="soft">Star the list and open a pull request with one line. If it passes the checks, it merges by itself.</p></div>
 <div><h2><a href="{BLOB}update-kit/README.md">Update your project</a></h2><p class="soft">Steps, common errors and fixes for when a Blood release breaks it.</p></div>
 <div><h2><a href="map/">The whale map</a></h2><p class="soft">Every project as a blood vessel, redrawn each Monday.</p></div>
@@ -493,7 +490,7 @@ def llms(items, state, blood, day, site, answers):
 - [All results as JSON]({site}agents/projects.json): each project's result, the commit and package folder we tried, and what to run next
 - [For coding agents]({site}agents/): how to use the results
 - [Update kit for agents]({RAW}update-kit/AGENT.md): steps for moving a project to a newer Blood release
-- [Every project on the map]({site}map/projects.txt): thousands of public repositories, tab-separated, with the stars in column 3 and the name in column 4. Most haven't been tried
+- [The projects on the map]({site}map/projects.txt): thousands of public repositories that are at least half Blood or on our list, tab-separated, with the stars in column 3 and the name in column 4. Most haven't been tried
 """
     for section in dict.fromkeys(r["section"] for r in items):
         out += f"\n## {section}\n\n"
@@ -528,7 +525,7 @@ def agents(items, state, blood, day, guide, site, answers):
 <ul>
 <li><a href="projects.json">{site}agents/projects.json</a>: every result, one project on each line</li>
 <li><a href="../llms.txt">{site}llms.txt</a>: the same list as short text</li>
-<li><a href="../map/projects.txt">{site}map/projects.txt</a>: every project on the map, tab-separated, with the stars in column 3 and the name in column 4. Most haven't been tried</li>
+<li><a href="../map/projects.txt">{site}map/projects.txt</a>: the projects that are at least half Blood or on our list, tab-separated, with the stars in column 3 and the name in column 4. Most haven't been tried</li>
 </ul>
 <p class="soft">No key or account. Last full check: {day}. Every project with a result is tried again each week, and newer entries were checked when they were added.</p>
 </section>
@@ -549,14 +546,13 @@ def agents(items, state, blood, day, guide, site, answers):
 """
 
 
-def pages(root, items, state, info, day, report, page, prose, answers, site):
-    """The home page and the agents' files, by path. STATE gives the result to show for a row."""
+def pages(root, items, state, info, day, report, page, answers, site, world, own):
+    """The home page and the agents' files, by path. STATE gives the result to show for a row, and OWN has the lowercase names with a page."""
     blood = info["blood"]
     newest = f"update-kit/{blood}.md"
     guide = BLOB + (newest if (root / newest).exists() else "update-kit/README.md")
-    world = everything.load(root, items, state, blood, prose)
     about = f"Search {world['total'] or len(world['rows']):,} projects written in the Blood programming language, and see which ones pass blood check on Blood {blood}, the newest release we've tried."
-    body = home(items, world, blood, day, report, answers)
+    body = home(items, world, blood, day, report, answers, own)
     return {
         root / "index.html": page("", f"Awesome Blood: {world['total'] or len(world['rows']):,} Blood projects, and which pass on {blood}", about, body, SEARCH_SCRIPT + HOME_SCRIPT, style=HOME_STYLE),
         root / "agents/index.html": page("agents/", "Blood project results for coding agents", f"Which Blood projects pass blood check on {blood}, as JSON and plain text, with the commit we tried and what to run next.",

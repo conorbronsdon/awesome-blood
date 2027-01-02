@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>olostep-blood on Blood</title>
+<link>https://exploreblood.com/projects/olostep-api/olostep-blood/</link>
+<description>Whether olostep-api/olostep-blood passes blood check on each Blood release.</description>
+<item><title>olostep-blood doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/olostep-api/olostep-blood/</link><guid isPermaLink="false">olostep-api/olostep-blood@0.0.30/first/older</guid><description>olostep-api/olostep-blood doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>oneg on Blood</title>
+<link>https://exploreblood.com/projects/moinulmoin/oneg/</link>
+<description>Whether moinulmoin/oneg passes blood check on each Blood release.</description>
+<item><title>oneg doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/moinulmoin/oneg/</link><guid isPermaLink="false">moinulmoin/oneg@0.0.30/first/older</guid><description>moinulmoin/oneg doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

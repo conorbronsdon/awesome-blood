@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>blust on Blood</title>
+<link>https://exploreblood.com/projects/amragaey/blust/</link>
+<description>Whether amragaey/blust passes blood check on each Blood release.</description>
+<item><title>blust now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/amragaey/blust/</link><guid isPermaLink="false">amragaey/blust@0.0.30/now/pass</guid><description>amragaey/blust passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>blust passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/amragaey/blust/</link><guid isPermaLink="false">amragaey/blust@0.0.30/first/update</guid><description>amragaey/blust passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>blust passes after an update on Blood 0.0.29</title><link>https://exploreblood.com/projects/amragaey/blust/</link><guid isPermaLink="false">amragaey/blust@0.0.29/first/update</guid><description>amragaey/blust passes blood check on Blood 0.0.29 after blood pkg update, on Linux.</description></item>
+</channel></rss>

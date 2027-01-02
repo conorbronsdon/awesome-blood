@@ -2,7 +2,7 @@
 """The popular projects that aren't on our list: choose them, find their package, and record what check.sh found.
 
 Nobody submitted or vetted these. They are tried only because they have stars on the map, which recommends nothing. So they stay
-out of projects.tsv, and get no badge and no page.
+out of projects.tsv and get no badge, and their pages say so.
 
 Usage: popular.py due VERSION                                say if VERSION is newer than our results, and not waiting for a person
        popular.py select                                     print each project, what to do with it and in which job (needs GH_TOKEN)

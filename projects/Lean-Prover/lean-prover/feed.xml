@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>lean-prover on Blood</title>
+<link>https://exploreblood.com/projects/Lean-Prover/lean-prover/</link>
+<description>Whether Lean-Prover/lean-prover passes blood check on each Blood release.</description>
+<item><title>lean-prover passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/Lean-Prover/lean-prover/</link><guid isPermaLink="false">Lean-Prover/lean-prover@0.0.30/first/pass</guid><description>Lean-Prover/lean-prover passes blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

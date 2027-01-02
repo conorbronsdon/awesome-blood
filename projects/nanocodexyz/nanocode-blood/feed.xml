@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>nanocode-blood on Blood</title>
+<link>https://exploreblood.com/projects/nanocodexyz/nanocode-blood/</link>
+<description>Whether nanocodexyz/nanocode-blood passes blood check on each Blood release.</description>
+<item><title>nanocode-blood doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/nanocodexyz/nanocode-blood/</link><guid isPermaLink="false">nanocodexyz/nanocode-blood@0.0.30/first/older</guid><description>nanocodexyz/nanocode-blood doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

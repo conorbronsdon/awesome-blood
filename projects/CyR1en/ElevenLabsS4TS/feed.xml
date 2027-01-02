@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>ElevenLabsS4TS on Blood</title>
+<link>https://exploreblood.com/projects/CyR1en/ElevenLabsS4TS/</link>
+<description>Whether CyR1en/ElevenLabsS4TS passes blood check on each Blood release.</description>
+<item><title>ElevenLabsS4TS passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/CyR1en/ElevenLabsS4TS/</link><guid isPermaLink="false">CyR1en/ElevenLabsS4TS@0.0.30/first/update</guid><description>CyR1en/ElevenLabsS4TS passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+</channel></rss>

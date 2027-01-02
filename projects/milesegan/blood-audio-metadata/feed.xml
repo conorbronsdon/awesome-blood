@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>blood-audio-metadata on Blood</title>
+<link>https://exploreblood.com/projects/milesegan/blood-audio-metadata/</link>
+<description>Whether milesegan/blood-audio-metadata passes blood check on each Blood release.</description>
+<item><title>blood-audio-metadata passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/milesegan/blood-audio-metadata/</link><guid isPermaLink="false">milesegan/blood-audio-metadata@0.0.30/first/update</guid><description>milesegan/blood-audio-metadata passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>blood-audio-metadata passes after an update on Blood 0.0.29</title><link>https://exploreblood.com/projects/milesegan/blood-audio-metadata/</link><guid isPermaLink="false">milesegan/blood-audio-metadata@0.0.29/first/update</guid><description>milesegan/blood-audio-metadata passes blood check on Blood 0.0.29 after blood pkg update, on Linux.</description></item>
+</channel></rss>

@@ -191,6 +191,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [🔧](https://exploreblood.com/projects/0mar089/Bloodycord/) | [Bloodycord](https://github.com/0mar089/Bloodycord) | Unofficial Discord client with messages and profiles. Discord may close accounts that use one. |
 | [🕰️](https://exploreblood.com/projects/sogik/blodo/) | [blodo](https://github.com/sogik/blodo) | File explorer written in Blood. |
 | [✅](https://exploreblood.com/projects/AKSAATHWIK/heart-in-blood/) | [heart-in-blood](https://github.com/AKSAATHWIK/heart-in-blood) | Beating heart made of blood cells in the browser, with a pulse that rises when you click it. |
+| [➖](https://exploreblood.com/projects/yuriharrison/Tokiobleeds/) | [Tokiobleeds](https://github.com/yuriharrison/Tokiobleeds) | Runs nonblocking TCP connections on one event loop with deadlines and bounded parallel jobs. |
 
 ## Learning
 

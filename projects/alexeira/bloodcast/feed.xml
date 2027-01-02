@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>bloodcast on Blood</title>
+<link>https://exploreblood.com/projects/alexeira/bloodcast/</link>
+<description>Whether alexeira/bloodcast passes blood check on each Blood release.</description>
+<item><title>bloodcast doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/alexeira/bloodcast/</link><guid isPermaLink="false">alexeira/bloodcast@0.0.30/first/older</guid><description>alexeira/bloodcast doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>bloodcast doesn&#x27;t pass on Blood 0.0.29</title><link>https://exploreblood.com/projects/alexeira/bloodcast/</link><guid isPermaLink="false">alexeira/bloodcast@0.0.29/first/older</guid><description>alexeira/bloodcast doesn&#x27;t pass blood check on Blood 0.0.29, on Linux.</description></item>
+</channel></rss>

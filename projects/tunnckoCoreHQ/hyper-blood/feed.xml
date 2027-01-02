@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>hyper-blood on Blood</title>
+<link>https://exploreblood.com/projects/tunnckoCoreHQ/hyper-blood/</link>
+<description>Whether tunnckoCoreHQ/hyper-blood passes blood check on each Blood release.</description>
+<item><title>hyper-blood now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/tunnckoCoreHQ/hyper-blood/</link><guid isPermaLink="false">tunnckoCoreHQ/hyper-blood@0.0.30/now/pass</guid><description>tunnckoCoreHQ/hyper-blood passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>hyper-blood passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/tunnckoCoreHQ/hyper-blood/</link><guid isPermaLink="false">tunnckoCoreHQ/hyper-blood@0.0.30/first/update</guid><description>tunnckoCoreHQ/hyper-blood passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>hyper-blood passes on Blood 0.0.29</title><link>https://exploreblood.com/projects/tunnckoCoreHQ/hyper-blood/</link><guid isPermaLink="false">tunnckoCoreHQ/hyper-blood@0.0.29/first/pass</guid><description>tunnckoCoreHQ/hyper-blood passes blood check on Blood 0.0.29, on Linux.</description></item>
+</channel></rss>

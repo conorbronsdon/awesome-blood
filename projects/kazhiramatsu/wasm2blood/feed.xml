@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>wasm2blood on Blood</title>
+<link>https://exploreblood.com/projects/kazhiramatsu/wasm2blood/</link>
+<description>Whether kazhiramatsu/wasm2blood passes blood check on each Blood release.</description>
+<item><title>wasm2blood passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/kazhiramatsu/wasm2blood/</link><guid isPermaLink="false">kazhiramatsu/wasm2blood@0.0.30/first/pass</guid><description>kazhiramatsu/wasm2blood passes blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>
