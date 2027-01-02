@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>How do I read and write JSON in Blood?</title>
+<meta name="description" content="A small Blood program that reads a JSON settings file into a struct, changes it and writes it back.">
+<link rel="canonical" href="https://exploreblood.com/how-to/read-and-write-json/">
+<meta property="og:title" content="How do I read and write JSON in Blood?">
+<meta property="og:description" content="A small Blood program that reads a JSON settings file into a struct, changes it and writes it back.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://exploreblood.com/how-to/read-and-write-json/">
+<meta property="og:image" content="https://exploreblood.com/art/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../map/icon.svg">
+<meta name="theme-color" content="#261016">
+<link rel="preload" href="../../site/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../site/site.css">
+<style>
+code, pre { font-family: ui-monospace, Consolas, Menlo, monospace, monospace; }
+pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-height: 1.55; tab-size: 4; }
+.file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; }
+.step { font-weight: 650; }
+.code b { color: #ff8d80; font-weight: 600; } .code i { color: #b79a92; font-style: normal; } .code .str { color: #f0cf85; }
+#said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<nav aria-label="Site"><a class="home" href="../../" aria-label="Awesome Blood, home">Awesome Blood</a><a class="star" href="https://github.com/conorbronsdon/awesome-blood" aria-label="Star Awesome Blood on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Star</a><a href="../../projects/">Results</a><a href="../../map/">Map</a><a href="../../stats/">Stats</a><a href="../../agents/">Agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>
+<main>
+<h1>How do I read and write JSON in Blood?</h1>
+<p>Add <code>@derive(std.Json)</code> to a struct. <code>std.json.decode</code> turns text into the struct, and <code>std.json.encode_pretty</code> turns it back. There&#x27;s no package to add.</p>
+<p class="soft">We ran this program and its tests on Blood 0.0.30 on 1 January 2027, on Linux.</p>
+<section class="card">
+<h2>The program</h2>
+<p>This is the whole <code>package.blood</code>.</p>
+<div class="file"><code>package.blood</code><button data-copy="c1" aria-label="Copy package.blood" hidden>Copy</button></div>
+<pre class="code" id="c1" tabindex="0">Package { name: <span class="str">&quot;prefs&quot;</span>, entry: <span class="str">&quot;prefs.main&quot;</span> }</pre>
+<div class="file"><code>src/prefs.blood</code><button data-copy="c2" aria-label="Copy src/prefs.blood" hidden>Copy</button></div>
+<pre class="code" id="c2" tabindex="0"><b>namespace</b> prefs
+
+<b>@derive</b>(std.Json)
+<b>struct</b> Settings {
+    name: str,
+    port: u64 = 8080,
+    tags: Vec&lt;str&gt;,
+}
+
+<b>pub</b> <b>fn</b> main() <b>needs</b> { std.sys.Env, std.sys.Fs, std.sys.Stdio } <b>fails</b> { std.sys.IoError, std.Malformed, std.json.Bad } {
+    <b>let</b> args = std.os.args()
+    <b>let</b> path = args[0]
+    <b>let</b> settings = std.json.decode&lt;Settings&gt;(std.sys.Fs.read_text(path)?)?
+    settings.port += 1
+    settings.tags.push(<span class="str">&quot;new&quot;</span>)
+    <b>let</b> json = std.json.encode_pretty(settings)
+    std.sys.Fs.write(path, std.bytes.of_str(json))?
+    std.sys.Stdio.write_out(<span class="str">&quot;$json\n&quot;</span>)?
+}
+
+<b>test</b> <span class="str">&quot;a missing port gets the default&quot;</span> {
+    <b>let</b> s = std.json.decode&lt;Settings&gt;(<span class="str">r#&quot;{&quot;name&quot;: &quot;demo&quot;, &quot;tags&quot;: [&quot;a&quot;]}&quot;#</span>)?
+    <b>assert</b> s.port == 8080
+    <b>assert</b> s.tags[0] == <span class="str">&quot;a&quot;</span>
+}
+
+<b>test</b> <span class="str">&quot;a port that isn&#x27;t a number is refused&quot;</span> {
+    <b>let</b> refused = <b>try</b> {
+        std.json.decode&lt;Settings&gt;(<span class="str">r#&quot;{&quot;name&quot;: &quot;demo&quot;, &quot;port&quot;: &quot;x&quot;, &quot;tags&quot;: []}&quot;#</span>)?
+        <b>false</b>
+    } <b>catch</b> {
+        std.json.Bad { .. } =&gt; <b>true</b>,
+    }
+    <b>assert</b> refused
+}</pre>
+<p><a href="https://github.com/conorbronsdon/awesome-blood/tree/main/how-to/read-and-write-json">All the files on GitHub</a></p>
+</section>
+<section class="card">
+<h2>Run it</h2>
+<p>Run these in the folder that has <code>package.blood</code>.</p>
+<p>With this <code>settings.json</code>:</p>
+<pre class="code" tabindex="0">{&quot;name&quot;: &quot;demo&quot;, &quot;tags&quot;: [&quot;a&quot;, &quot;b&quot;]}</pre>
+<pre class="code" tabindex="0">blood run -- settings.json</pre>
+<p>It changes the file and prints what it wrote:</p>
+<pre class="code" tabindex="0">{
+  &quot;name&quot;: &quot;demo&quot;,
+  &quot;port&quot;: 8081,
+  &quot;tags&quot;: [
+    &quot;a&quot;,
+    &quot;b&quot;,
+    &quot;new&quot;
+  ]
+}</pre>
+<p><code>blood test</code> runs its tests.</p>
+</section>
+<section class="card">
+<h2>Good to know</h2>
+<ul>
+<li>Every run changes the file again, so the port goes up by one and <code>tags</code> gets another <code>new</code> each time.</li>
+<li>Anything in the file that isn&#x27;t in your struct is ignored when you read it, so it&#x27;s gone once you write the file back.</li>
+<li><code>port: u64 = 8080</code> gives a default. A field without one has to be in the file.</li>
+<li>Use <code>std.json.encode</code> for the same JSON on one line.</li>
+<li>Broken JSON or a wrong type fails with <code>std.json.Bad</code>. This program then stops before it touches the file.</li>
+</ul>
+</section>
+<section class="card">
+<h2>See it in larger projects</h2>
+<p>Projects on our list that use <code>std.json</code>.</p>
+<ul>
+<li><a href="https://github.com/LordEmonad/bloodsynth">LordEmonad/bloodsynth</a>: a sound design studio for Macs.</li>
+<li><a href="https://github.com/Thimorrow/bloodwright">Thimorrow/bloodwright</a>: a browser driver and test runner.</li>
+</ul>
+</section>
+<p id="said" role="status"></p>
+<section class="card">
+<h2>More how-tos</h2>
+<ul>
+<li><a href="../add-up-a-csv-column/">Add up a CSV column</a></li>
+<li><a href="../command-line-options/">Read command-line options</a></li>
+<li><a href="../call-a-json-api/">Call a JSON API</a></li>
+<li><a href="../run-a-web-server/">Run a web server</a></li>
+<li><a href="../read-files-in-parallel/">Read several files at once</a></li>
+<li><a href="../list-files-by-size/">List files by size</a></li>
+<li><a href="../store-data-in-sqlite/">Store data in SQLite</a></li>
+<li><a href="../run-another-program/">Run another program</a></li>
+</ul>
+</section>
+
+</main>
+<script>
+for (const button of document.querySelectorAll('button[data-copy]')) {
+  button.hidden = !navigator.clipboard;
+  button.onclick = async () => {
+    const said = document.getElementById('said');
+    try { await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent + '\n'); button.textContent = said.textContent = 'Copied'; }
+    catch { button.textContent = said.textContent = 'Select the code to copy it'; }
+    setTimeout(() => { button.textContent = 'Copy'; said.textContent = ''; }, 2000);
+  };
+}
+</script>
+</body>
+</html>

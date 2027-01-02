@@ -1,0 +1,40 @@
+namespace notes
+
+@derive(sql.Row)
+struct Note {
+    id: i64,
+    body: str,
+}
+
+fn setup() needs { sql.Db } fails { sql.Error } {
+    sql.exec_script("CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY, body TEXT NOT NULL)")?
+}
+
+fn add(body: str) -> Note needs { sql.Db } fails { sql.Error } {
+    sql"INSERT INTO notes (body) VALUES ($body) RETURNING id, body".returning_one<Note>()?
+}
+
+fn all() -> Vec<Note> needs { sql.Db } fails { sql.Error } {
+    sql"SELECT id, body FROM notes ORDER BY id".query_as<Note>()?
+}
+
+pub fn main() fails { std.sys.IoError, sql.Error } {
+    provide { std.sys.Host, sql.sqlite.Open("notes.db", .{}) } {
+        setup()?
+        for body in std.os.args() { add(body)? }
+        for note in all()? {
+            std.sys.Stdio.write_out("${note.id} ${note.body}\n")?
+        }
+    }
+}
+
+test "keeps quotes as they are" {
+    provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, sql.sqlite.Memory } {
+        setup()?
+        assert add("first")?.id == 1
+        add("it's Ada's")?
+        let notes = all()?
+        assert notes.len() == 2
+        assert notes[1].body == "it's Ada's"
+    }
+}

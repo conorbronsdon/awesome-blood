@@ -189,5 +189,94 @@
         "a disk cleaner for the Mac terminal."
       ]
     ]
+  },
+  {
+    "folder": "store-data-in-sqlite",
+    "title": "How do I use SQLite in Blood?",
+    "short": "Store data in SQLite",
+    "about": "A small Blood program that keeps notes in a SQLite file, and a test that uses a database in memory.",
+    "intro": "Use Blood's `sql` and `sql.sqlite` packages. They're written in Blood, so you don't need to install SQLite.",
+    "file": "src/notes.blood",
+    "manifest": "Blood wants you to allow what each package can use. This is the whole `package.blood`. After writing it, run `blood pkg lock`.",
+    "run": "blood run -- \"buy milk\" \"call Ada\"",
+    "output": "1 buy milk\n2 call Ada",
+    "then": "The notes are in `notes.db` now, so they're still there the next time:",
+    "extra": [
+      "blood run",
+      "1 buy milk\n2 call Ada"
+    ],
+    "notes": [
+      "`sql\"... $body\"` sends the value separately from the SQL, so quotes in a note can't break the query or change what it does.",
+      "`@derive(sql.Row)` fills the struct from columns with the same names as its fields.",
+      "The test swaps in `sql.sqlite.Memory`. The functions only ask for `sql.Db`, so they don't know the difference.",
+      "This is a new engine that reads and writes SQLite files, not the original SQLite library. Before other programs use the same file, read [File access and limits](https://github.com/anomalyco/blood/blob/v0.0.30/pkg/bsqlite/README.md#file-access-and-limits) in the README of its `bsqlite` package."
+    ],
+    "more": "A project on our list that uses `sql.sqlite`.",
+    "projects": [
+      [
+        "anomalyco/blood-web",
+        "the official web framework."
+      ]
+    ]
+  },
+  {
+    "folder": "read-and-write-json",
+    "title": "How do I read and write JSON in Blood?",
+    "short": "Read and write JSON",
+    "about": "A small Blood program that reads a JSON settings file into a struct, changes it and writes it back.",
+    "intro": "Add `@derive(std.Json)` to a struct. `std.json.decode` turns text into the struct, and `std.json.encode_pretty` turns it back. There's no package to add.",
+    "file": "src/prefs.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "input": "settings.json",
+    "run": "blood run -- settings.json",
+    "says": "It changes the file and prints what it wrote:",
+    "output": "{\n  \"name\": \"demo\",\n  \"port\": 8081,\n  \"tags\": [\n    \"a\",\n    \"b\",\n    \"new\"\n  ]\n}",
+    "notes": [
+      "Every run changes the file again, so the port goes up by one and `tags` gets another `new` each time.",
+      "Anything in the file that isn't in your struct is ignored when you read it, so it's gone once you write the file back.",
+      "`port: u64 = 8080` gives a default. A field without one has to be in the file.",
+      "Use `std.json.encode` for the same JSON on one line.",
+      "Broken JSON or a wrong type fails with `std.json.Bad`. This program then stops before it touches the file."
+    ],
+    "more": "Projects on our list that use `std.json`.",
+    "projects": [
+      [
+        "LordEmonad/bloodsynth",
+        "a sound design studio for Macs."
+      ],
+      [
+        "Thimorrow/bloodwright",
+        "a browser driver and test runner."
+      ]
+    ]
+  },
+  {
+    "folder": "run-another-program",
+    "title": "How do I run another program from Blood?",
+    "short": "Run another program",
+    "about": "A small Blood program that runs Git, reads what it printed, and handles a missing program, a failure and a time limit.",
+    "intro": "Build a `std.sys.command`, add its arguments one at a time, and pass it to `std.sys.Process.run_status`. There's no package to add.",
+    "file": "src/version.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run",
+    "says": "It prints your version of Git, such as:",
+    "output": "Found git version 2.43.0",
+    "notes": [
+      "No shell is involved, so spaces and symbols in an argument reach the program as they are.",
+      "The time limit is in nanoseconds. When it runs out, `run_status` fails with `.TimedOut`.",
+      "`run_status` also gives you the output when the program fails. `std.sys.Process.run` fails for any exit code but 0.",
+      "`answer` only looks at a finished result, so the test doesn't need to run anything."
+    ],
+    "more": "Projects on our list that run other programs.",
+    "projects": [
+      [
+        "anomalyco/switchblade",
+        "a keyboard launcher from the makers of Blood."
+      ],
+      [
+        "Illyism/bloodtorrent",
+        "a BitTorrent client."
+      ]
+    ]
   }
 ]
