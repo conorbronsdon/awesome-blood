@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Write the results in README.md, a badge and a page for each Blood project, a page for each
-release and sitemap.xml, from projects.tsv, checked.json and releases/.
+"""Write the results in README.md, a badge for each project on the list, a page for each of those and each popular project, a page for each
+release, the home page, the files for coding agents and sitemap.xml, from projects.tsv,
+checked.json, popular.json, releases/ and the data in map/.
 
 --check fails if they differ or a row is malformed.
 """
@@ -12,14 +13,19 @@ import re
 import sys
 from pathlib import Path
 
+import breaks
+import everything
+import how_to
+import project_pages
 import release_report
+import site_pages
 
 ROOT = Path(__file__).resolve().parent.parent
 MARKS = {"pass": "✅", "update": "🔧", "older": "🕰️", "untested": "➖", "other": "➖"}
 BADGES = {"pass": ("passes check", "#1a7f37"), "update": ("passes after update", "#1a7f37"), "older": ("doesn't pass", "#6e7781"), "untested": ("not checked", "#6e7781")}
 START, END = "<!-- projects:start -->\n", "<!-- projects:end -->"
 CHECKED = "<!-- checked:start -->\n", "<!-- checked:end -->"
-SITE = "https://conorbronsdon.github.io/awesome-blood/"
+SITE = "https://exploreblood.com/"
 # What a page says about each result: the short answer, then what it means.
 ANSWERS = {
     "pass": ("Passes", "It passes <code>blood check</code> as published."),
@@ -27,33 +33,6 @@ ANSWERS = {
     "older": ("Doesn't pass", "It doesn't pass <code>blood check</code> on this release on Linux. It may be fine on the release or system it was written for, so check its README."),
     "untested": ("Not checked", "We have no result for this release."),
 }
-STYLE = """:root { color-scheme: light; --soft: #5d4644; --line: #d9ccc0; font-family: Inter, system-ui, sans-serif; color: #14090b; background: #efe6d6; }
-* { box-sizing: border-box; }
-body { margin: 0 auto; max-width: 52rem; padding: 1.5rem 1rem 3rem; line-height: 1.5; }
-h1, h2, p, ul { margin: 0; }
-h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); letter-spacing: -.025em; line-height: 1.1; overflow-wrap: anywhere; }
-h2 { font-size: 1.1rem; }
-a { color: #85091a; text-underline-offset: .15em; }
-:focus-visible { outline: 3px solid #9b0a1d; outline-offset: 2px; }
-nav, .links { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
-nav { margin-bottom: 1.4rem; }
-main, .card { display: grid; gap: .8rem; }
-.card { background: #fbf7f0; border-radius: .75rem; padding: 1.1rem 1.2rem; gap: .5rem; min-width: 0; }
-.soft { color: var(--soft); font-size: .92rem; }
-.answer { font-size: 1.6rem; font-weight: 650; letter-spacing: -.02em; }
-pre { margin: 0; padding: .7rem .8rem; border-radius: .5rem; background: #efe6d6; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
-ul { padding-left: 1.2rem; }
-li { overflow-wrap: anywhere; }"""
-# Stars change without a new result, so the page looks them up in the weekly map.
-STARS = """fetch('../../../map/projects.txt').then(r => r.ok ? r.text() : '').then(text => {
-  const name = document.body.dataset.repo.toLowerCase();
-  const row = text.split('\\n').map(line => line.trim().split('\\t')).find(r => (r[3] || '').toLowerCase() === name);
-  if (!row || !/^\\d+$/.test(row[2])) return;
-  document.getElementById('stars').textContent = `${Number(row[2]).toLocaleString('en-US')} ${row[2] === '1' ? 'star' : 'stars'} at the last map update`;
-  const link = document.getElementById('map');
-  link.href = '../../../map/#' + row[3];
-  link.textContent = 'Find it on the whale map';
-}).catch(() => {});"""
 
 
 def rows():
@@ -67,8 +46,8 @@ def rows():
             sys.exit(f"projects.tsv: bad or repeated repo: {r['repo']}")
         if r["status"] not in MARKS or not re.fullmatch(r"[0-9a-f]{12}" + "|-" * (r["status"] == "untested"), r["commit"]) or "|" in r["description"]:
             sys.exit(f"projects.tsv: bad status, commit or description: {r['repo']}")
-        if r["status"] in BADGES and re.search(r"(^|/)[._]", r["repo"]):
-            sys.exit(f"projects.tsv: GitHub Pages leaves out folders that start with a dot or underscore: {r['repo']}")
+        if r["status"] in BADGES and project_pages.AWKWARD.search(r["repo"]):
+            sys.exit(f"projects.tsv: GitHub Pages or Windows can't have a folder with this name: {r['repo']}")
         seen.add(r["repo"].lower())
     return out
 
@@ -132,8 +111,28 @@ def prose(text):
     return re.sub(r"`([^`]+)`", r"<code>\1</code>", re.sub(r"\*([^*]+)\*", r"<em>\1</em>", text))
 
 
-def page(where, title, about, body, script="", repo=""):
-    up = "../" * (where.count("/"))
+# The button to this repository, with the same mark as the map's. stats/index.html has it too.
+STAR = ('<a class="star" href="https://github.com/conorbronsdon/awesome-blood" aria-label="Star Awesome Blood on GitHub">'
+        '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>'
+        'Star</a>')
+
+
+def menu(where):
+    """The links at the top of every page. stats/index.html has the same ones."""
+    up = "../" * where.count("/")
+    links = [("projects/", "Results"), ("map/", "Map"), ("stats/", "Stats"), ("agents/", "Agents")]
+    return (f'<nav aria-label="Site"><a class="home" href="{up or "./"}" aria-label="Awesome Blood, home"{"" if where else " aria-current=page"}>Awesome Blood</a>{STAR}'
+            + "".join(f'<a href="{up}{to}"{" aria-current=page" if to == where else ""}>{name}</a>' for to, name in links)
+            + '<a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>')
+
+
+def tube(state):
+    """The small picture of a result. The words beside it say the same."""
+    return f'<span class="t small {state}" aria-hidden="true"><i></i></span>'
+
+
+def page(where, title, about, body, script="", style=""):
+    up = "../" * where.count("/")
     title, about, link = html.escape(title), html.escape(about), html.escape(SITE + where)
     return f"""<!doctype html>
 <html lang="en">
@@ -151,12 +150,12 @@ def page(where, title, about, body, script="", repo=""):
 <meta property="og:image" content="{SITE}art/card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{up}map/icon.svg">
-<style>
-{STYLE}
-</style>
-</head>
-<body{f' data-repo="{html.escape(repo)}"' if repo else ""}>
-<nav aria-label="Site"><a href="{up}projects/">All results</a><a href="{up}map/">The whale map</a><a href="{up}stats/">Stats</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add your project</a></nav>
+<meta name="theme-color" content="#261016">
+<link rel="preload" href="{up}site/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{up}site/site.css">
+{f"<style>{chr(10)}{style}{chr(10)}</style>{chr(10)}" if style else ""}</head>
+<body>
+{menu(where)}
 <main>
 {body}
 </main>
@@ -166,65 +165,43 @@ def page(where, title, about, body, script="", repo=""):
 
 
 def pages(items):
-    """The pages, by path: one for each Blood program on the list, one that lists them all, one for each release, and the sitemap."""
+    """The pages, by path: one for each Blood program on the list and each popular project, one that lists ours, one for each release, the home page, the files for agents, and the sitemap."""
     info, day = last_check()
     blood, items = info["blood"], [r for r in items if r["status"] in BADGES]
     out = {}
-    note = "The check reads the code for errors. It says nothing about security or quality, and we may not have run the project."
-    for r in items:
-        repo, name, state = html.escape(r["repo"]), r["repo"].split("/")[1], result(r, info)
-        short, long = ANSWERS[state]
-        commit = f'<a href="https://github.com/{repo}/tree/{r["commit"]}">commit {r["commit"][:7]}</a>'
-        if state == "untested":
-            commit = f" The package we check is in <code>{html.escape(r['package'])}</code>." if r["package"] not in (".", "-") else ""
-        elif r["package"] == ".":
-            commit = f" We checked {commit} on Linux."
-        else:
-            commit = f" We checked only the package in <code>{html.escape(r['package'])}</code>, at {commit} on Linux."
-        near = [o for o in items if o["section"] == r["section"] and o is not r]
-        others = "".join(f'<li><a href="../../{html.escape(o["repo"])}/">{html.escape(o["repo"].split("/")[1])}</a>: {ANSWERS[result(o, info)][0].lower()}</li>\n' for o in near)
-        badge_text = f"[![Blood check](https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/badges/{r['repo']}.svg)]({SITE}projects/{r['repo']}/)"
-        body = f"""<h1>{html.escape(name)}</h1>
-<p>{prose(r["description"])}</p>
-<p class="links"><a href="https://github.com/{repo}">{repo} on GitHub</a><a id="map" href="../../../map/">The whale map</a><span id="stars" class="soft"></span></p>
-<section class="card">
-<h2>Does it work on Blood {blood}?</h2>
-<p class="answer">{short}</p>
-<p>{long}{commit}</p>
-<p class="soft">{note} Every project with a result is tried again each week. The last full check was on {day}, and newer entries were checked when they were added.</p>
-</section>
-<section class="card">
-<h2>Is this yours? Add the badge</h2>
-<p><img src="../../../badges/{repo}.svg" alt="Blood {blood}: {BADGES[state][0]}" height="20"></p>
-<p>It follows the newest result and links to this page.</p>
-<pre>{html.escape(badge_text)}</pre>
-<p class="soft">Did a Blood release break it? The <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/README.md">update kit</a> can help.</p>
-</section>
-"""
-        if others:
-            body += f'<section class="card">\n<h2>More in {html.escape(r["section"])}</h2>\n<ul>\n{others}</ul>\n</section>\n'
-        where = f"projects/{r['repo']}/"
-        about = f"{re.sub('[*`]', '', r['description'])} Blood {blood}: {BADGES[state][0]}."
-        out[ROOT / where / "index.html"] = page(where, f"{name}: does it work on Blood {blood}?", about, body, STARS, r["repo"])
-
     releases = release_report.pages(ROOT, {r["repo"]: r["package"] for r in items}, page)
     out |= releases
     report = ROOT / f"releases/{blood}/index.html" in releases
+    try:
+        causes = breaks.pages(ROOT, blood, page)
+    except ValueError as e:  # Nobody's submission should wait for this page.
+        causes = {}
+        print(f"Left out the page about errors: {e}", file=sys.stderr)
+    releases |= causes
+    out |= causes
     states = [result(r, info) for r in items]
-    body = f"""<h1>Which Blood projects work on {blood}?</h1>
+    body = f"""<h1>Which Blood projects pass on {blood}?</h1>
 <p>{states.count("pass")} of the {len(items)} Blood projects on our list pass <code>blood check</code> as published, and {states.count("update")} more pass after <code>blood pkg update</code>. {states.count("older")} don't pass on Linux, and {states.count("untested")} have no result.</p>
 <p class="soft">Every project with a result is tried again each week. The last full check was on {day}, and newer entries were checked when they were added. The check reads the code for errors. It says nothing about security or quality, and we may not have run a project.</p>
 """
     if report:
         body += f'<p><a href="../releases/{blood}/">What changed with Blood {blood}</a>: the projects that stopped passing, the ones that only need an update, and the ones that were fixed.</p>\n'
+    if causes:
+        body += f'<p><a href="../{breaks.WHERE}">What breaks Blood code on {blood}</a>: the most common errors, and how to fix them.</p>\n'
     for section in dict.fromkeys(r["section"] for r in items):
-        body += f'<section class="card">\n<h2>{html.escape(section)}</h2>\n<ul>\n'
+        body += f'<section class="card">\n<h2>{html.escape(section)}</h2>\n<ul class="results">\n'
         for r in items:
             if r["section"] == section:
-                body += f'<li><a href="{html.escape(r["repo"])}/">{html.escape(r["repo"].split("/")[1])}</a>: {ANSWERS[result(r, info)][0].lower()}. <span class="soft">{prose(r["description"])}</span></li>\n'
+                body += f'<li>{tube(result(r, info))}<div><a href="{html.escape(r["repo"])}/">{html.escape(r["repo"].split("/")[1])}</a>: {ANSWERS[result(r, info)][0].lower()}. <span class="soft">{prose(r["description"])}</span></div></li>\n'
         body += "</ul>\n</section>\n"
-    out[ROOT / "projects/index.html"] = page("projects/", f"Which Blood projects work on {blood}?", f"Compile results for {len(items)} projects written in the Blood programming language, tried again every week on the current release.", body)
-    links = ["", "map/", "stats/", "projects/", *(f"{p.parent.relative_to(ROOT).as_posix()}/" for p in releases), *(f"projects/{r['repo']}/" for r in items)]
+    out[ROOT / "projects/index.html"] = page("projects/", f"Which Blood projects pass on {blood}?", f"What blood check says about {len(items)} projects written in the Blood programming language, tried again every week on the current release.", body)
+    world = everything.load(ROOT, items, lambda r: result(r, info), blood, prose)
+    out |= project_pages.pages(ROOT, items, world, info, day, bool(causes), (page, prose, tube, lambda r: result(r, info), ANSWERS, BADGES, SITE))
+    own = sorted({p.parent.relative_to(ROOT).as_posix()[len("projects/"):] for p in out if p.name == "feed.xml"}, key=str.lower)
+    out |= site_pages.pages(ROOT, items, lambda r: result(r, info), info, day, next((r for r in release_report.reports(ROOT) if r["blood"] == blood), None), page, ANSWERS, SITE, world, {name.lower() for name in own})
+    guides = how_to.pages(ROOT, page)
+    out |= guides
+    links = ["", "map/", "stats/", "projects/", "agents/", *(f"{p.parent.relative_to(ROOT).as_posix()}/" for p in [*releases, *guides]), *(f"projects/{name}/" for name in own)]
     out[ROOT / "sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                  + "".join(f"  <url><loc>{SITE}{link}</loc></url>\n" for link in links) + "</urlset>\n")
     return out
@@ -240,7 +217,8 @@ def main():
     old = path.read_text(encoding="utf-8")
     new = put(put(old, CHECKED, checked()), (START, END), "\n" + tables(rows()))
     files = badges(rows()) | pages(rows())
-    there = {p for kind in ("badges/*/*.svg", "projects/*/*/index.html", "projects/index.html", "releases/*/index.html", "sitemap.xml") for p in ROOT.glob(kind)}
+    # Everything in projects/ is ours. A project can have any name, so its path says nothing about what a file is.
+    there = {p for kind in ("badges/*/*.svg", "projects/**/*", "releases/*/index.html", "how-to/index.html", "how-to/*/index.html", "index.html", "agents/*", "llms.txt", "sitemap.xml") for p in ROOT.glob(kind) if p.is_file()}
     if "--check" in sys.argv[1:]:
         if new != old or there != set(files) or any(p.read_text(encoding="utf-8") != text for p, text in files.items()):
             sys.exit("README.md, a badge or a page is out of date: run python3 scripts/build_readme.py")

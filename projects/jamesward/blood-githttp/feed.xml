@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>blood-githttp on Blood</title>
+<link>https://exploreblood.com/projects/jamesward/blood-githttp/</link>
+<description>Whether jamesward/blood-githttp passes blood check on each Blood release.</description>
+<item><title>blood-githttp now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/jamesward/blood-githttp/</link><guid isPermaLink="false">jamesward/blood-githttp@0.0.30/now/pass</guid><description>jamesward/blood-githttp passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>blood-githttp passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/jamesward/blood-githttp/</link><guid isPermaLink="false">jamesward/blood-githttp@0.0.30/first/update</guid><description>jamesward/blood-githttp passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+</channel></rss>

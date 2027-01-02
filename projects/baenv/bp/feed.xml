@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>bp on Blood</title>
+<link>https://exploreblood.com/projects/baenv/bp/</link>
+<description>Whether baenv/bp passes blood check on each Blood release.</description>
+<item><title>bp passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/baenv/bp/</link><guid isPermaLink="false">baenv/bp@0.0.30/first/update</guid><description>baenv/bp passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+</channel></rss>

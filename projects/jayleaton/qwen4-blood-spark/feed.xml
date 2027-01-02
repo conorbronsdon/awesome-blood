@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>qwen4-blood-spark on Blood</title>
+<link>https://exploreblood.com/projects/jayleaton/qwen4-blood-spark/</link>
+<description>Whether jayleaton/qwen4-blood-spark passes blood check on each Blood release.</description>
+<item><title>qwen4-blood-spark doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/jayleaton/qwen4-blood-spark/</link><guid isPermaLink="false">jayleaton/qwen4-blood-spark@0.0.30/first/older</guid><description>jayleaton/qwen4-blood-spark doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

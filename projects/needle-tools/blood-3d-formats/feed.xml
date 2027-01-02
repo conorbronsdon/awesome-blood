@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>blood-3d-formats on Blood</title>
+<link>https://exploreblood.com/projects/needle-tools/blood-3d-formats/</link>
+<description>Whether needle-tools/blood-3d-formats passes blood check on each Blood release.</description>
+<item><title>blood-3d-formats passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/needle-tools/blood-3d-formats/</link><guid isPermaLink="false">needle-tools/blood-3d-formats@0.0.30/first/pass</guid><description>needle-tools/blood-3d-formats passes blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

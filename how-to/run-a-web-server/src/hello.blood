@@ -1,0 +1,33 @@
+namespace hello
+
+@derive(std.Json)
+struct Greeting {
+    message: str,
+}
+
+layer HelloApp: http.App {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        b.add(.Get, "/hello/{name}", 1)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        let .Some(name) = req.param(0) else { return http.Response.status(404) }
+        http.Response.json(200, Greeting { message: "Hello, $name" })
+    }
+}
+
+pub fn main() needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, http.RouteConflict } {
+    std.sys.Stdio.write_out("Listening on http://localhost:8080\n")?
+    provide { HelloApp } {
+        http.serve(8080)?
+    }
+}
+
+test "greets by name" {
+    provide { HelloApp } {
+        let res = http.call_req(http.TestReq.get("/hello/Ada"))
+        assert res.status == 200
+        assert res.body_text()? == r#"{"message":"Hello, Ada"}"#
+        assert http.call(.Get, "/nope").status == 404
+    }
+}

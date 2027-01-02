@@ -1,4 +1,6 @@
 bloodcells
 cover
+/release
 frames/
 *.mp4
+!whale-loop.mp4

@@ -190,7 +190,7 @@ def publish(number, repo, commit, status):
             info["unanswered"] = sorted({*info.get("unanswered", []), repo})
             (ROOT / "checked.json").write_text(json.dumps(info) + "\n", encoding="utf-8")
         run(sys.executable, "scripts/build_readme.py")
-        git("add", "README.md", "projects.tsv", "checked.json", "badges", "projects", "sitemap.xml", *["releases"] * (ROOT / "releases").is_dir())
+        git("add", "README.md", "projects.tsv", "checked.json", "badges", "projects", "index.html", "agents", "llms.txt", "sitemap.xml", *["releases"] * (ROOT / "releases").is_dir())
         if not git("diff", "--cached", "--name-only"):
             return
         git("commit", "-q", "-m", f"Publish {repo} (#{number})")
@@ -237,7 +237,7 @@ def on_map(repo):
     rows = table.read_text(encoding="utf-8").splitlines() if table.exists() else []
     if repo.lower() not in {row.split("\t")[3].strip().lower() for row in rows if row.count("\t") >= 3}:
         return ""
-    return f" It's on the Blood ecosystem map too: https://conorbronsdon.github.io/awesome-blood/map/#{repo}"
+    return f" It's on the Blood ecosystem map too: https://exploreblood.com/map/#{repo}"
 
 
 def finish(number, sha):
@@ -260,7 +260,7 @@ def finish(number, sha):
     publish(number, repo, commit, status)
     how = f"It passes `blood check` on Blood {os.environ['TESTED']}" + ("" if status == "pass" else " after `blood pkg update`")
     comment(number, sha, f"Added, thank you. {how}. The list tries every project again each week.\n\n"
-            f"Your project's page has the result and a badge you can use: https://conorbronsdon.github.io/awesome-blood/projects/{repo}/{on_map(repo)}")
+            f"Your project's page has the result and a badge you can use: https://exploreblood.com/projects/{repo}/{on_map(repo)}")
     return f"Merged {repo}: {status}"
 
 

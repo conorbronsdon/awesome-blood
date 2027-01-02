@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>b3code on Blood</title>
+<link>https://exploreblood.com/projects/maria-rcks/b3code/</link>
+<description>Whether maria-rcks/b3code passes blood check on each Blood release.</description>
+<item><title>b3code now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/maria-rcks/b3code/</link><guid isPermaLink="false">maria-rcks/b3code@0.0.30/now/pass</guid><description>maria-rcks/b3code passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>b3code doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/maria-rcks/b3code/</link><guid isPermaLink="false">maria-rcks/b3code@0.0.30/first/older</guid><description>maria-rcks/b3code doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

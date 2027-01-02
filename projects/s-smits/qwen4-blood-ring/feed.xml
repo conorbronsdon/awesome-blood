@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>qwen4-blood-ring on Blood</title>
+<link>https://exploreblood.com/projects/s-smits/qwen4-blood-ring/</link>
+<description>Whether s-smits/qwen4-blood-ring passes blood check on each Blood release.</description>
+<item><title>qwen4-blood-ring doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/s-smits/qwen4-blood-ring/</link><guid isPermaLink="false">s-smits/qwen4-blood-ring@0.0.30/first/older</guid><description>s-smits/qwen4-blood-ring doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

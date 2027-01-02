@@ -1,0 +1,42 @@
+namespace lines
+
+/// A last line without a line break still counts.
+fn count_lines(data: [u8]) -> u64 {
+    let n: u64 = 0
+    for b in data {
+        if b == 10 { n += 1 }
+    }
+    if data.len() > 0 && data[data.len() - 1] != 10 { n += 1 }
+    n
+}
+
+fn count_file(path: str) -> Result<u64, std.sys.IoError> needs { std.sys.Fs } {
+    let data = std.sys.Fs.read(path) catch { e => return .Err(e) }
+    .Ok(count_lines(data))
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    let files = std.os.args()
+    provide { std.tasks.PoolTasks } {
+        let counts = std.tasks.par_map(files, { file => count_file(file) })
+        let failed: u8 = 0
+        let i: u64 = 0
+        for count in counts {
+            match count {
+                .Ok(n) => std.sys.Stdio.write_out("$n ${files[i]}\n")?,
+                .Err(_) => {
+                    std.sys.Stdio.eprintln("can't read ${files[i]}")
+                    failed = 1
+                }
+            }
+            i += 1
+        }
+        failed
+    }
+}
+
+test "counts lines" {
+    assert count_lines(b"one\ntwo\nthree") == 3
+    assert count_lines(b"one\ntwo\n") == 2
+    assert count_lines(b"") == 0
+}

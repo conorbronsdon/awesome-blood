@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>sqlitepp on Blood</title>
+<link>https://exploreblood.com/projects/HMH-3080/sqlitepp/</link>
+<description>Whether HMH-3080/sqlitepp passes blood check on each Blood release.</description>
+<item><title>sqlitepp doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/HMH-3080/sqlitepp/</link><guid isPermaLink="false">HMH-3080/sqlitepp@0.0.30/first/older</guid><description>HMH-3080/sqlitepp doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

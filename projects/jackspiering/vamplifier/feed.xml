@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>vamplifier on Blood</title>
+<link>https://exploreblood.com/projects/jackspiering/vamplifier/</link>
+<description>Whether jackspiering/vamplifier passes blood check on each Blood release.</description>
+<item><title>vamplifier now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/jackspiering/vamplifier/</link><guid isPermaLink="false">jackspiering/vamplifier@0.0.30/now/pass</guid><description>jackspiering/vamplifier passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>vamplifier passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/jackspiering/vamplifier/</link><guid isPermaLink="false">jackspiering/vamplifier@0.0.30/first/update</guid><description>jackspiering/vamplifier passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+</channel></rss>

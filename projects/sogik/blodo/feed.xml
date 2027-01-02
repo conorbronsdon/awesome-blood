@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>blodo on Blood</title>
+<link>https://exploreblood.com/projects/sogik/blodo/</link>
+<description>Whether sogik/blodo passes blood check on each Blood release.</description>
+<item><title>blodo doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/sogik/blodo/</link><guid isPermaLink="false">sogik/blodo@0.0.30/first/older</guid><description>sogik/blodo doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>blodo doesn&#x27;t pass on Blood 0.0.29</title><link>https://exploreblood.com/projects/sogik/blodo/</link><guid isPermaLink="false">sogik/blodo@0.0.29/first/older</guid><description>sogik/blodo doesn&#x27;t pass blood check on Blood 0.0.29, on Linux.</description></item>
+</channel></rss>

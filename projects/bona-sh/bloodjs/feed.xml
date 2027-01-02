@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>bloodjs on Blood</title>
+<link>https://exploreblood.com/projects/bona-sh/bloodjs/</link>
+<description>Whether bona-sh/bloodjs passes blood check on each Blood release.</description>
+<item><title>bloodjs passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/bona-sh/bloodjs/</link><guid isPermaLink="false">bona-sh/bloodjs@0.0.30/first/update</guid><description>bona-sh/bloodjs passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+</channel></rss>

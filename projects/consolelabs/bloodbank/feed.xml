@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>bloodbank on Blood</title>
+<link>https://exploreblood.com/projects/consolelabs/bloodbank/</link>
+<description>Whether consolelabs/bloodbank passes blood check on each Blood release.</description>
+<item><title>bloodbank passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/consolelabs/bloodbank/</link><guid isPermaLink="false">consolelabs/bloodbank@0.0.30/first/pass</guid><description>consolelabs/bloodbank passes blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

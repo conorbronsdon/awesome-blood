@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>onnxrt-blood on Blood</title>
+<link>https://exploreblood.com/projects/spinualexandru/onnxrt-blood/</link>
+<description>Whether spinualexandru/onnxrt-blood passes blood check on each Blood release.</description>
+<item><title>onnxrt-blood now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/spinualexandru/onnxrt-blood/</link><guid isPermaLink="false">spinualexandru/onnxrt-blood@0.0.30/now/pass</guid><description>spinualexandru/onnxrt-blood passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>onnxrt-blood passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/spinualexandru/onnxrt-blood/</link><guid isPermaLink="false">spinualexandru/onnxrt-blood@0.0.30/first/update</guid><description>spinualexandru/onnxrt-blood passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+</channel></rss>

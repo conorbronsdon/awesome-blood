@@ -1,10 +1,356 @@
-1354324628
+3421496415
+Memory and search
+Running models
+Coding agents
+Other
+AI helpers
+Music, video and media
+
+Other
+Other
+Images, design and drawing
+Tests, linters and security
+AI helpers
+Notes, writing and documents
+APIs, messaging and sign-in
+Running many agents
+AI helpers
+Files, terminals and code
+Files and data formats
+Servers, proxies and protocols
+Other
+Terminals, shells and editors
+Audio, images and video
+Web frameworks and sites
+Tests, linters and security
+Other
+Terminals, shells and editors
+Web apps and services
+Crypto and blockchain
+Systems, servers and containers
+Other
+Other
+Other
+Coding agents
+Engines and game tools
+Files, search and text
+Screenshots, voice and keyboard
+Strategy and simulations
+Web frameworks and sites
+Assistants and automation
+Tests, linters and security
+Coding agents
+Systems, servers and containers
+Web apps and services
+Systems, servers and containers
+Files, terminals and code
+Systems, servers and containers
+Other
+Tools for coding agents
+AI helpers
+Coding agents
+Launchers, windows and desktops
+MCP servers and skills
+Web frameworks and sites
+Files, terminals and code
+Other
+Minecraft and mods
+APIs, messaging and sign-in
+Files, search and text
+Screenshots, voice and keyboard
+Systems, servers and containers
+Notes, writing and documents
+Systems, servers and containers
+Other
+Screenshots, voice and keyboard
+Assistants and automation
+Engines and game tools
+Other
+Coding agents
+Other
+AI helpers
+System monitors and cleanup
+Other
+Other
+AI helpers
+Screenshots, voice and keyboard
+Files, search and text
+Data and web tools
+
+Files, search and text
+Systems, servers and containers
+Notes, writing and documents
+Files, terminals and code
+Other
+Files, terminals and code
+Images, design and drawing
+
+APIs, messaging and sign-in
+Git and code review
+
+Other
+Systems, servers and containers
+Systems, servers and containers
+Other
+Other
+Tools for coding agents
+Tools for coding agents
+Other
+Other
+Chat, mail and browsers
+Other
+Other
+System monitors and cleanup
+Other
+Screenshots, voice and keyboard
+Notes, writing and documents
+Coding agents
+Other
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Engines and game tools
+Minecraft and mods
+Music, video and media
+Images, design and drawing
+Systems, servers and containers
+
+Emulators and classic ports
+Files, terminals and code
+Other
+Coding agents
+Files, search and text
+Other
+AI helpers
+Data and web tools
+Notes, writing and documents
+Web apps and services
+Tools for coding agents
+Assistants and automation
+Other
+Files, search and text
+Launchers, windows and desktops
+AI helpers
+Systems, servers and containers
+Notes, writing and documents
+Music, video and media
+Screenshots, voice and keyboard
+Files, terminals and code
+Files, terminals and code
+Terminals, shells and editors
+Other
+Screenshots, voice and keyboard
+Notes, writing and documents
+Video and film
+Files, terminals and code
+Chat, mail and browsers
+Text and file formats
+APIs, messaging and sign-in
+Screenshots, voice and keyboard
+Git and code review
+Terminals, shells and editors
+
+Git and code review
+Other
+Screenshots, voice and keyboard
+System monitors and cleanup
+Screenshots, voice and keyboard
+APIs, messaging and sign-in
+Other
+Git and code review
+Data and web tools
+APIs, messaging and sign-in
+Coding agents
+Other
+Other
+MCP servers and skills
+Terminals, shells and editors
+Other
+Puzzles, cards and board games
+Other
+Servers, proxies and protocols
+Tests, linters and security
+Other
+AI helpers
+Other
+Other
+APIs, messaging and sign-in
+Files, search and text
+Memory and search
+APIs, messaging and sign-in
+Coding agents
+AI helpers
+Other
+Engines and game tools
+Other
+Other
+Memory and search
+Video and film
+Other
+Text and file formats
+Files, terminals and code
+Coding agents
+Running many agents
+APIs, messaging and sign-in
+Other
+Other
+Coding agents
+Other
+Other
+Other
+Web apps and services
+Coding agents
+Memory and search
+Files, search and text
+Tests, linters and security
+Coding agents
+Terminals, shells and editors
+Languages, builds and packages
+Files, search and text
+Terminals, shells and editors
+Running models
+Launchers, windows and desktops
+Files, terminals and code
+Terminals, shells and editors
+Files, terminals and code
+Servers, proxies and protocols
+Files, search and text
+Files, search and text
+AI
+Git and code review
+Other
+Other
+Other
+Other
+Other
+Tools for coding agents
+Other
+Interfaces and graphics
+Strategy and simulations
+Coding agents
+Music, video and media
+Other
+Terminals, shells and editors
+Data and web tools
+Other
+Music, video and media
+Other
+Running many agents
+Terminals, shells and editors
+AI helpers
+MCP servers and skills
+AI helpers
+Systems, servers and containers
+Other
+Chat, mail and browsers
+
+Other
+Other
+Launchers, windows and desktops
+Notes, writing and documents
+Git and code review
+Other
+Git and code review
+Data and web tools
+Databases and search
+Other
+Launchers, windows and desktops
+Files, search and text
+Other
+Other
+Files, search and text
+Other
+Other
+Launchers, windows and desktops
+Engines and game tools
+Files, terminals and code
+Languages, builds and packages
+Languages, builds and packages
+Other
+Other
+Screenshots, voice and keyboard
+Notes, writing and documents
+Running models
+
+Images, design and drawing
+Puzzles, cards and board games
+AI helpers
+Chat, mail and browsers
+Screenshots, voice and keyboard
+Other
+Other
+Files, search and text
+Coding agents
+Screenshots, voice and keyboard
+Launchers, windows and desktops
+Web frameworks and sites
+Other
+Other
+Coding agents
+Other
+Other
+Other
+Servers, proxies and protocols
+Notes, writing and documents
+Engines and game tools
+System monitors and cleanup
+Memory and search
+Files, search and text
+AI helpers
+MCP servers and skills
+Other
+Git and code review
+Data and web tools
+Other
+Files, terminals and code
+AI helpers
+Video and film
+Web frameworks and sites
+Other
+Terminals, shells and editors
+Languages, builds and packages
+Coding agents
+Screenshots, voice and keyboard
+Files, search and text
+Coding agents
+Notes, writing and documents
+Interfaces and graphics
+Engines and game tools
+Safety and sandboxes
+Servers, proxies and protocols
+Screenshots, voice and keyboard
 Other
 
 Music and sound
+Languages, builds and packages
+Other
 Systems, servers and containers
 Coding agents
 Other
+
 Web apps and services
 Web frameworks and sites
 Screenshots, voice and keyboard
@@ -14,9 +360,12 @@ Tests, linters and security
 Music and sound
 Coding agents
 Launchers, windows and desktops
+Launchers, windows and desktops
 Coding agents
 Video and film
+Phone apps
 Building blocks
+Other
 Coding agents
 Building blocks
 Running many agents
@@ -24,23 +373,30 @@ Running many agents
 Languages, builds and packages
 Engines and game tools
 Systems, servers and containers
+Music, video and media
 Systems, servers and containers
 Other
 Music and sound
 Data and web tools
 MCP servers and skills
+Coding agents
 Notes, writing and documents
 Interfaces and graphics
 Engines and game tools
 Other
+Running many agents
 Files, terminals and code
 Emulators and classic ports
+Other
+Coding agents
 Files, search and text
 Systems, servers and containers
 Phone apps
 Other
 Network and services
 Interfaces and graphics
+Files, terminals and code
+Notes, writing and documents
 Text and file formats
 System monitors and cleanup
 Coding agents
@@ -52,16 +408,21 @@ Servers, proxies and protocols
 Music, video and media
 Video and film
 Safety and sandboxes
+Files, terminals and code
 AI helpers
 Git and code review
 Memory and search
 Strategy and simulations
 Systems, servers and containers
 3D and CAD
+Languages, builds and packages
 Screenshots, voice and keyboard
+Memory and search
 Tests, linters and security
 Servers, proxies and protocols
+Coding agents
 Images, design and drawing
+Git and code review
 Databases and search
 Emulators and classic ports
 Action, racing and arcade
@@ -96,10 +457,14 @@ Web apps and services
 Web frameworks and sites
 Interfaces and graphics
 System monitors and cleanup
+
+AI helpers
 Engines and game tools
 Interfaces and graphics
 Running many agents
 3D and CAD
+Network and services
+Languages, builds and packages
 Notes, writing and documents
 Files, search and text
 Systems, servers and containers
@@ -117,7 +482,10 @@ Building blocks
 Text and file formats
 APIs, messaging and sign-in
 APIs, messaging and sign-in
+APIs, messaging and sign-in
 Tests, linters and security
+Web apps and services
+Web frameworks and sites
 Web frameworks and sites
 Coding agents
 Tools for coding agents
@@ -128,16 +496,22 @@ Languages, builds and packages
 Data and web tools
 Systems, servers and containers
 Files, search and text
+Other
 Video and film
 Languages, builds and packages
 Languages, builds and packages
+Engines and game tools
 Text and file formats
+Files, search and text
+Music and sound
 APIs, messaging and sign-in
 Files, search and text
 Text and file formats
 
 Text and file formats
+Other
 Databases and search
+Other
 Emulators and classic ports
 AI
 Launchers, windows and desktops
@@ -151,6 +525,7 @@ Systems, servers and containers
 Video and film
 Servers, proxies and protocols
 Video and film
+AI
 AI
 AI
 AI
@@ -171,6 +546,7 @@ Other
 Data and web tools
 Video and film
 Launchers, windows and desktops
+Launchers, windows and desktops
 Screenshots, voice and keyboard
 Files, search and text
 Building blocks
@@ -178,23 +554,32 @@ Building blocks
 Building blocks
 Text and file formats
 Emulators and classic ports
+Engines and game tools
 Building blocks
+Git and code review
 Data and web tools
+Text and file formats
 Databases and search
+Servers, proxies and protocols
 Git and code review
 Files, terminals and code
 
-AI
+Text and file formats
+Other
+Web apps and services
+MCP servers and skills
 Files, search and text
 Text and file formats
 Terminals, shells and editors
 Terminals, shells and editors
 Coding agents
-Files, terminals and code
 Action, racing and arcade
+Launchers, windows and desktops
+Interfaces and graphics
 Servers, proxies and protocols
 Systems, servers and containers
 Data and web tools
+Languages, builds and packages
 Web frameworks and sites
 Terminals, shells and editors
 Security and cryptography
@@ -202,16 +587,21 @@ Servers, proxies and protocols
 Running models
 Systems, servers and containers
 Chat, mail and browsers
-Music, video and media
+Other
 
+Engines and game tools
 Engines and game tools
 Languages, builds and packages
 Git and code review
+Assistants and automation
 Terminals, shells and editors
+Data and web tools
 Running many agents
 Languages, builds and packages
 Files and data formats
+Languages, builds and packages
 Files, search and text
+
 Engines and game tools
 Action, racing and arcade
 Web frameworks and sites
@@ -224,6 +614,8 @@ Screenshots, voice and keyboard
 Action, racing and arcade
 Notes, writing and documents
 Engines and game tools
+Engines and game tools
+Web frameworks and sites
 Notes, writing and documents
 
 Servers, proxies and protocols
@@ -238,6 +630,7 @@ Files, terminals and code
 Tests, linters and security
 Interfaces and graphics
 Systems, servers and containers
+Files, search and text
 
 Launchers, windows and desktops
 Text and file formats
@@ -256,36 +649,52 @@ Interfaces and graphics
 Databases and search
 Text and file formats
 Storage and state
+Languages, builds and packages
 Git and code review
 
+Other
+Interfaces and graphics
 Puzzles, cards and board games
+Other
+Files, search and text
+Files, search and text
+Math, science and money
 Systems, servers and containers
 Files, terminals and code
 Tests, linters and security
 AI
 Notes, writing and documents
 Data and web tools
+Video and film
 Tests, linters and security
 Text and file formats
 Git and code review
 Minecraft and mods
 Minecraft and mods
 Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
 Interfaces and graphics
 APIs, messaging and sign-in
+Files and data formats
 Minecraft and mods
 Music, video and media
+Languages, builds and packages
 Text and file formats
 Model gateways and usage
+Network and services
+Tests, linters and security
 Interfaces and graphics
 Math, science and money
 Other
+Tools for coding agents
 AI
+Memory and search
 Servers, proxies and protocols
 Files, search and text
 Text and file formats
 APIs, messaging and sign-in
-Other
 Running models
 Storage and state
 Other
@@ -296,16 +705,18 @@ Action, racing and arcade
 Music and sound
 Files, search and text
 Servers, proxies and protocols
-Engines and game tools
+Other
 3D and CAD
 
 Coding agents
 Git and code review
 APIs, messaging and sign-in
 Running models
+Interfaces and graphics
 Servers, proxies and protocols
 MCP servers and skills
 Interfaces and graphics
+Running models
 Databases and search
 Files, terminals and code
 Databases and search
@@ -313,17 +724,20 @@ Tools for coding agents
 Files, search and text
 Files and data formats
 Interfaces and graphics
+Other
 Terminals, shells and editors
 Notes, writing and documents
 Interfaces and graphics
 Storage and state
 Git and code review
+Files and data formats
 MCP servers and skills
 Text and file formats
 Tests, linters and security
 Minecraft and mods
 Files and data formats
 Coding agents
+Tests, linters and security
 Files, search and text
 Web apps and services
 Launchers, windows and desktops
@@ -333,6 +747,8 @@ Systems, servers and containers
 Databases and search
 Running many agents
 Coding agents
+Running models
+Notes, writing and documents
 Engines and game tools
 Terminals, shells and editors
 Languages, builds and packages
@@ -340,11 +756,14 @@ Music and sound
 Memory and search
 Notes, writing and documents
 Interfaces and graphics
+Other
 Security and cryptography
+Notes, writing and documents
 
 Storage and state
 APIs, messaging and sign-in
 Web apps and services
+Building blocks
 Systems, servers and containers
 System monitors and cleanup
 Images, design and drawing
@@ -359,10 +778,12 @@ Web apps and services
 Action, racing and arcade
 Other
 Languages, builds and packages
+Other
 
 
 Systems, servers and containers
 
+Files, search and text
 Running models
 
 Files, terminals and code
@@ -390,6 +811,7 @@ Git and code review
 Building blocks
 Launchers, windows and desktops
 Terminals, shells and editors
+Servers, proxies and protocols
 Interfaces and graphics
 Files and data formats
 Puzzles, cards and board games
@@ -399,6 +821,7 @@ Git and code review
 Data and web tools
 Git and code review
 Launchers, windows and desktops
+Other
 Languages, builds and packages
 Security and cryptography
 Terminals, shells and editors
@@ -406,6 +829,7 @@ Interfaces and graphics
 Video and film
 Terminals, shells and editors
 Files, search and text
+Files, terminals and code
 Languages, builds and packages
 Interfaces and graphics
 Files, search and text
@@ -419,6 +843,7 @@ Notes, writing and documents
 Music, video and media
 Screenshots, voice and keyboard
 Video and film
+Video and film
 Text and file formats
 Text and file formats
 AI
@@ -435,13 +860,16 @@ Databases and search
 Files and data formats
 Databases and search
 Building blocks
+Text and file formats
 Git and code review
 Databases and search
 Databases and search
+Action, racing and arcade
 System monitors and cleanup
 Math, science and money
 AI
 Storage and state
+Files, terminals and code
 Math, science and money
 Terminals, shells and editors
 Systems, servers and containers
@@ -459,12 +887,14 @@ Languages, builds and packages
 Running models
 APIs, messaging and sign-in
 Systems, servers and containers
+Files and data formats
 Files, search and text
 Images, design and drawing
 Action, racing and arcade
 Action, racing and arcade
 Other
 Engines and game tools
+Network and services
 Tests, linters and security
 Interfaces and graphics
 Text and file formats
@@ -473,9 +903,12 @@ Data and web tools
 Interfaces and graphics
 Engines and game tools
 Interfaces and graphics
+Coding agents
 Interfaces and graphics
 Interfaces and graphics
 Terminals, shells and editors
+Minecraft and mods
+Servers, proxies and protocols
 Security and cryptography
 
 Interfaces and graphics
@@ -491,9 +924,12 @@ Files, search and text
 Video and film
 APIs, messaging and sign-in
 Text and file formats
-Terminals, shells and editors
 
-Servers, proxies and protocols
+Terminals, shells and editors
+Other
+
+3D and CAD
+AI helpers
 Tests, linters and security
 Engines and game tools
 Tests, linters and security
@@ -504,8 +940,11 @@ Databases and search
 Databases and search
 Languages, builds and packages
 Music, video and media
+Web frameworks and sites
 Interfaces and graphics
 Servers, proxies and protocols
+AI
+Other
 Security and cryptography
 
 Languages, builds and packages
@@ -514,9 +953,10 @@ APIs, messaging and sign-in
 Audio, images and video
 3D and CAD
 Notes, writing and documents
+Files, terminals and code
 Building blocks
 Music, video and media
-Terminals, shells and editors
+Files, terminals and code
 Systems, servers and containers
 Files, search and text
 Web apps and services
@@ -527,6 +967,7 @@ MCP servers and skills
 APIs, messaging and sign-in
 3D and CAD
 Music, video and media
+Action, racing and arcade
 Languages, builds and packages
 Files, search and text
 Databases and search
@@ -534,6 +975,7 @@ Audio, images and video
 Building blocks
 Other
 Terminals, shells and editors
+Building blocks
 Text and file formats
 Files and data formats
 Text and file formats
@@ -542,12 +984,16 @@ Storage and state
 Building blocks
 Other
 Servers, proxies and protocols
+Building blocks
 Coding agents
 Tests, linters and security
+Terminals, shells and editors
 Data and web tools
 Text and file formats
 Chat, mail and browsers
+Other
 Engines and game tools
+Web apps and services
 Storage and state
 Network and services
 Engines and game tools
@@ -569,12 +1015,17 @@ Emulators and classic ports
 Files and data formats
 Tests, linters and security
 Languages, builds and packages
+Tools for coding agents
+Building blocks
 Languages, builds and packages
 Systems, servers and containers
 Git and code review
 Servers, proxies and protocols
+Interfaces and graphics
 Network and services
+
 Model gateways and usage
+Interfaces and graphics
 
 Memory and search
 System monitors and cleanup
@@ -583,11 +1034,14 @@ Video and film
 System monitors and cleanup
 Storage and state
 Building blocks
+Launchers, windows and desktops
+Data and web tools
 Data and web tools
 Databases and search
 Interfaces and graphics
 Web apps and services
 Text and file formats
+Running many agents
 Video and film
 Emulators and classic ports
 Math, science and money
@@ -631,6 +1085,8 @@ Files, search and text
 Storage and state
 Interfaces and graphics
 Action, racing and arcade
+Emulators and classic ports
+Building blocks
 APIs, messaging and sign-in
 Files, search and text
 Other
@@ -638,8 +1094,10 @@ Launchers, windows and desktops
 Files, terminals and code
 Interfaces and graphics
 Minecraft and mods
+Network and services
 Data and web tools
 Screenshots, voice and keyboard
+Other
 Tests, linters and security
 Emulators and classic ports
 Action, racing and arcade
@@ -648,16 +1106,24 @@ Other
 Notes, writing and documents
 
 Files, terminals and code
+Interfaces and graphics
+Tests, linters and security
 Files and data formats
 Notes, writing and documents
 Languages, builds and packages
 Text and file formats
+Other
 AI helpers
+Other
 Other
 Emulators and classic ports
 Git and code review
 Tests, linters and security
 Chat, mail and browsers
+Systems, servers and containers
+Systems, servers and containers
+Files, terminals and code
+Music and sound
 Chat, mail and browsers
 Web frameworks and sites
 Building blocks
@@ -666,11 +1132,13 @@ Servers, proxies and protocols
 APIs, messaging and sign-in
 Files, terminals and code
 Data and web tools
+Action, racing and arcade
 Engines and game tools
 Launchers, windows and desktops
 Network and services
 Git and code review
 Images, design and drawing
+Data and web tools
 Git and code review
 Action, racing and arcade
 Databases and search
@@ -680,12 +1148,14 @@ Files and data formats
 Strategy and simulations
 
 Music, video and media
+Languages, builds and packages
+Interfaces and graphics
 Notes, writing and documents
 System monitors and cleanup
 Files, terminals and code
-Chat, mail and browsers
 Files, terminals and code
 Model gateways and usage
+Databases and search
 Network and services
 Text and file formats
 Files and data formats
@@ -693,10 +1163,12 @@ Files and data formats
 Files and data formats
 Text and file formats
 Music, video and media
+Storage and state
 Assistants and automation
 Storage and state
 Emulators and classic ports
-Screenshots, voice and keyboard
+Other
+APIs, messaging and sign-in
 AI helpers
 Storage and state
 Interfaces and graphics
@@ -704,6 +1176,7 @@ Files, search and text
 Servers, proxies and protocols
 Servers, proxies and protocols
 Notes, writing and documents
+Launchers, windows and desktops
 Launchers, windows and desktops
 Interfaces and graphics
 Git and code review
@@ -721,6 +1194,7 @@ Other
 Network and services
 Audio, images and video
 Git and code review
+Text and file formats
 Action, racing and arcade
 Files, search and text
 Git and code review
@@ -758,10 +1232,13 @@ Interfaces and graphics
 Languages, builds and packages
 Interfaces and graphics
 Languages, builds and packages
+Emulators and classic ports
+Notes, writing and documents
 Terminals, shells and editors
 Math, science and money
 Math, science and money
 APIs, messaging and sign-in
+Screenshots, voice and keyboard
 Screenshots, voice and keyboard
 
 Interfaces and graphics
@@ -770,6 +1247,7 @@ Building blocks
 Interfaces and graphics
 
 Screenshots, voice and keyboard
+Other
 Files, terminals and code
 Engines and game tools
 System monitors and cleanup
@@ -777,12 +1255,17 @@ Building blocks
 Images, design and drawing
 Action, racing and arcade
 
+Text and file formats
 Engines and game tools
 Math, science and money
 Files and data formats
+Building blocks
+Languages, builds and packages
+Languages, builds and packages
 Data and web tools
 Text and file formats
 
+AI
 Music and sound
 Files, search and text
 Files, search and text
@@ -792,6 +1275,7 @@ Languages, builds and packages
 Text and file formats
 Databases and search
 Files and data formats
+Languages, builds and packages
 Interfaces and graphics
 Terminals, shells and editors
 Tests, linters and security
@@ -801,10 +1285,13 @@ Images, design and drawing
 Text and file formats
 Databases and search
 Chat, mail and browsers
+AI
 Notes, writing and documents
 Servers, proxies and protocols
 Interfaces and graphics
 Running models
+
+Notes, writing and documents
 Systems, servers and containers
 Terminals, shells and editors
 Interfaces and graphics
@@ -814,6 +1301,7 @@ Running many agents
 Files and data formats
 
 Systems, servers and containers
+Other
 Chat, mail and browsers
 Servers, proxies and protocols
 Servers, proxies and protocols
@@ -824,33 +1312,45 @@ Web apps and services
 Puzzles, cards and board games
 AI helpers
 Images, design and drawing
+Tools for coding agents
 Systems, servers and containers
+Other
 Files, terminals and code
 Images, design and drawing
 System monitors and cleanup
 Storage and state
 Music and sound
+Video and film
 Music, video and media
 Minecraft and mods
+Running models
 Memory and search
 APIs, messaging and sign-in
+Crypto and blockchain
 APIs, messaging and sign-in
 Memory and search
 Building blocks
 
 Web frameworks and sites
-Launchers, windows and desktops
+Files, search and text
+Files, terminals and code
+Web frameworks and sites
 MCP servers and skills
 Languages, builds and packages
 Tests, linters and security
 Building blocks
 Servers, proxies and protocols
 Files, search and text
+Action, racing and arcade
+Languages, builds and packages
 Images, design and drawing
+Coding agents
 Files, search and text
 Launchers, windows and desktops
+Crypto and blockchain
 
 Files and data formats
+3D and CAD
 Coding agents
 Interfaces and graphics
 Interfaces and graphics
@@ -872,12 +1372,14 @@ Terminals, shells and editors
 System monitors and cleanup
 Databases and search
 AI
+Servers, proxies and protocols
 Systems, servers and containers
 Files, terminals and code
 Running many agents
 Screenshots, voice and keyboard
 Coding agents
 Strategy and simulations
+Security and cryptography
 Files, search and text
 Launchers, windows and desktops
 Audio, images and video
@@ -887,6 +1389,7 @@ Engines and game tools
 AI helpers
 System monitors and cleanup
 Engines and game tools
+Other
 Emulators and classic ports
 APIs, messaging and sign-in
 
@@ -899,6 +1402,7 @@ Chat, mail and browsers
 AI helpers
 3D and CAD
 MCP servers and skills
+Text and file formats
 Security and cryptography
 Servers, proxies and protocols
 Building blocks
@@ -908,12 +1412,16 @@ Network and services
 3D and CAD
 Databases and search
 System monitors and cleanup
+Files, search and text
 Web apps and services
 Files, terminals and code
 Git and code review
+Music and sound
+Action, racing and arcade
 Launchers, windows and desktops
 Running models
 Notes, writing and documents
+Files, terminals and code
 3D and CAD
 Notes, writing and documents
 Tools for coding agents
@@ -923,15 +1431,17 @@ Languages, builds and packages
 Assistants and automation
 Data and web tools
 Action, racing and arcade
+Files, search and text
 Interfaces and graphics
 Interfaces and graphics
 Files, terminals and code
 Languages, builds and packages
 Chat, mail and browsers
+Servers, proxies and protocols
 Text and file formats
 Git and code review
 Databases and search
-Files and data formats
+Crypto and blockchain
 Security and cryptography
 Interfaces and graphics
 Network and services
@@ -942,6 +1452,7 @@ Minecraft and mods
 Launchers, windows and desktops
 Terminals, shells and editors
 Running models
+Notes, writing and documents
 Files, search and text
 Languages, builds and packages
 Files, search and text
@@ -950,9 +1461,12 @@ Assistants and automation
 APIs, messaging and sign-in
 Data and web tools
 Languages, builds and packages
+Text and file formats
 Other
 Languages, builds and packages
+Languages, builds and packages
 Interfaces and graphics
+Engines and game tools
 Action, racing and arcade
 Action, racing and arcade
 Text and file formats
@@ -969,20 +1483,25 @@ Text and file formats
 Phone apps
 Data and web tools
 Databases and search
+Languages, builds and packages
 Network and services
 Action, racing and arcade
+Servers, proxies and protocols
 Languages, builds and packages
 Tests, linters and security
 Other
 Terminals, shells and editors
 Building blocks
 
+Other
 Launchers, windows and desktops
 Music, video and media
 Launchers, windows and desktops
+MCP servers and skills
 Chat, mail and browsers
 Running models
 Other
+Screenshots, voice and keyboard
 Systems, servers and containers
 Interfaces and graphics
 Text and file formats
@@ -991,16 +1510,21 @@ Servers, proxies and protocols
 Emulators and classic ports
 Engines and game tools
 Databases and search
+Video and film
 Interfaces and graphics
 Terminals, shells and editors
 AI helpers
+3D and CAD
 Git and code review
 Notes, writing and documents
 Building blocks
 Terminals, shells and editors
+Servers, proxies and protocols
 Files, search and text
 Files, search and text
-Notes, writing and documents
+Other
+Other
+Other
 Files, terminals and code
 System monitors and cleanup
 System monitors and cleanup
@@ -1010,12 +1534,14 @@ Languages, builds and packages
 Languages, builds and packages
 Running many agents
 Languages, builds and packages
+3D and CAD
 Engines and game tools
-Engines and game tools
+Other
 Emulators and classic ports
 3D and CAD
 AI helpers
 3D and CAD
+Servers, proxies and protocols
 MCP servers and skills
 Storage and state
 Network and services
@@ -1025,6 +1551,8 @@ Launchers, windows and desktops
 Data and web tools
 Images, design and drawing
 Minecraft and mods
+
+Web frameworks and sites
 APIs, messaging and sign-in
 Systems, servers and containers
 Images, design and drawing
@@ -1038,10 +1566,13 @@ AI helpers
 AI
 AI
 Launchers, windows and desktops
+Other
 Files, search and text
+3D and CAD
 Files, search and text
 Strategy and simulations
 Action, racing and arcade
+Images, design and drawing
 Strategy and simulations
 Text and file formats
 Text and file formats
@@ -1051,17 +1582,20 @@ Other
 Chat, mail and browsers
 
 Systems, servers and containers
+
 Files and data formats
 Files, terminals and code
 Interfaces and graphics
 Data and web tools
 Network and services
 Languages, builds and packages
+Web apps and services
 System monitors and cleanup
 Memory and search
 Tests, linters and security
 Strategy and simulations
 Tools for coding agents
+Files and data formats
 Music, video and media
 Other
 Screenshots, voice and keyboard
@@ -1072,11 +1606,13 @@ Launchers, windows and desktops
 Music and sound
 Files, terminals and code
 Action, racing and arcade
-Music, video and media
+Music and sound
 Images, design and drawing
+Languages, builds and packages
 Screenshots, voice and keyboard
 Text and file formats
 Model gateways and usage
+Servers, proxies and protocols
 Screenshots, voice and keyboard
 Storage and state
 Memory and search
@@ -1085,20 +1621,32 @@ Music and sound
 Audio, images and video
 Files, terminals and code
 Tests, linters and security
+Running models
 AI
 Files, search and text
 Data and web tools
+Other
+Other
+Databases and search
 Files, search and text
+APIs, messaging and sign-in
+Running models
 AI
 Servers, proxies and protocols
+Images, design and drawing
 Servers, proxies and protocols
 System monitors and cleanup
+Interfaces and graphics
+Files, search and text
 Terminals, shells and editors
 Building blocks
 Images, design and drawing
+AI helpers
 Languages, builds and packages
 Chat, mail and browsers
+Servers, proxies and protocols
 Systems, servers and containers
+Servers, proxies and protocols
 Languages, builds and packages
 
 Servers, proxies and protocols
@@ -1120,60 +1668,117 @@ Systems, servers and containers
 Text and file formats
 Action, racing and arcade
 Other
+Music, video and media
 Notes, writing and documents
-Engines and game tools
+3D and CAD
 Interfaces and graphics
+Math, science and money
+System monitors and cleanup
 
 Interfaces and graphics
 Tests, linters and security
 Databases and search
+3D and CAD
 Building blocks
 Network and services
+
 Action, racing and arcade
-Engines and game tools
+3D and CAD
 Terminals, shells and editors
 Web frameworks and sites
 Chat, mail and browsers
 Terminals, shells and editors
+Minecraft and mods
+Terminals, shells and editors
+Minecraft and mods
+Minecraft and mods
 Engines and game tools
+Other
+Notes, writing and documents
 Engines and game tools
+Files, search and text
+Math, science and money
+Minecraft and mods
+Minecraft and mods
+Model gateways and usage
+Memory and search
+Notes, writing and documents
+Other
 Languages, builds and packages
+Other
+Emulators and classic ports
+Other
 
 Files and data formats
+Tools for coding agents
+Safety and sandboxes
 Video and film
+Minecraft and mods
+Minecraft and mods
 Emulators and classic ports
+Minecraft and mods
 System monitors and cleanup
 Launchers, windows and desktops
 Chat, mail and browsers
 Files, terminals and code
 AI
 Screenshots, voice and keyboard
+Minecraft and mods
+Minecraft and mods
 Music, video and media
-Web apps and services
+Git and code review
+Minecraft and mods
+Minecraft and mods
 Video and film
+Files, search and text
 Screenshots, voice and keyboard
+Files, search and text
+Minecraft and mods
+Other
+Building blocks
 Chat, mail and browsers
+Files, search and text
 Languages, builds and packages
 Music, video and media
+Terminals, shells and editors
+Data and web tools
+Files and data formats
 3D and CAD
+Tests, linters and security
 Running models
+Other
+Other
+Minecraft and mods
 Files, terminals and code
 Tools for coding agents
+Other
 Files, search and text
 Servers, proxies and protocols
+Other
 Languages, builds and packages
 Screenshots, voice and keyboard
 Tests, linters and security
 Action, racing and arcade
+Minecraft and mods
 Git and code review
 Other
 Coding agents
 Storage and state
 Other
+Music, video and media
 Network and services
 Puzzles, cards and board games
+Files, search and text
+Music, video and media
+Coding agents
 Notes, writing and documents
 Assistants and automation
+APIs, messaging and sign-in
+Web apps and services
+Assistants and automation
+Model gateways and usage
+Git and code review
+Files, search and text
 
 Music, video and media
 Web apps and services
@@ -1182,7 +1787,11 @@ Coding agents
 Coding agents
 Action, racing and arcade
 Other
+Minecraft and mods
+Network and services
 Building blocks
+Strategy and simulations
+Minecraft and mods
 Files, search and text
 Interfaces and graphics
 Tests, linters and security
@@ -1192,13 +1801,17 @@ Music and sound
 Notes, writing and documents
 Network and services
 Other
+Minecraft and mods
+Other
 Git and code review
 Files, terminals and code
 Languages, builds and packages
 Servers, proxies and protocols
 Tests, linters and security
 Other
-Languages, builds and packages
+Minecraft and mods
+Crypto and blockchain
+Minecraft and mods
 Files, search and text
 Files and data formats
 Data and web tools
@@ -1211,13 +1824,15 @@ Strategy and simulations
 
 Chat, mail and browsers
 Running many agents
+Minecraft and mods
 Other
 AI helpers
 Terminals, shells and editors
 
 Languages, builds and packages
-Launchers, windows and desktops
+Music and sound
 Math, science and money
+Emulators and classic ports
 Databases and search
 Engines and game tools
 Music, video and media
@@ -1225,36 +1840,69 @@ Files, search and text
 Web apps and services
 Databases and search
 Music and sound
+Other
+Other
+
+Other
+Other
+Other
+Running models
 Web frameworks and sites
 Music and sound
+Music and sound
 Interfaces and graphics
+Minecraft and mods
 Data and web tools
 Files, search and text
 Text and file formats
+Minecraft and mods
 3D and CAD
 Math, science and money
 Languages, builds and packages
+Languages, builds and packages
+Other
 Files, terminals and code
+Running models
 Running many agents
+Files, search and text
 Web frameworks and sites
 Images, design and drawing
 APIs, messaging and sign-in
+Minecraft and mods
 Memory and search
+Servers, proxies and protocols
+Network and services
 Other
+Databases and search
+Network and services
+Files and data formats
+Other
+Servers, proxies and protocols
+Network and services
+Security and cryptography
+Storage and state
+Network and services
+Databases and search
 System monitors and cleanup
 Audio, images and video
+Minecraft and mods
 Files, search and text
 Screenshots, voice and keyboard
 Running many agents
 Other
 Web apps and services
 Engines and game tools
+Minecraft and mods
 Launchers, windows and desktops
 Video and film
+Storage and state
 Chat, mail and browsers
 Engines and game tools
-Databases and search
+AI helpers
+Other
+Crypto and blockchain
 Emulators and classic ports
+Building blocks
 
 Chat, mail and browsers
 Tests, linters and security
@@ -1271,6 +1919,7 @@ Languages, builds and packages
 Data and web tools
 Network and services
 Text and file formats
+
 AI helpers
 Launchers, windows and desktops
 3D and CAD
@@ -1286,20 +1935,27 @@ Tests, linters and security
 Git and code review
 Screenshots, voice and keyboard
 Databases and search
+Minecraft and mods
+Minecraft and mods
 Coding agents
 Data and web tools
+Other
 Notes, writing and documents
 Music, video and media
+System monitors and cleanup
 Languages, builds and packages
 AI helpers
 Files and data formats
 Engines and game tools
+Files, search and text
 Launchers, windows and desktops
+Text and file formats
 Text and file formats
 AI helpers
 Coding agents
 Data and web tools
 Terminals, shells and editors
+Tests, linters and security
 Tests, linters and security
 Tests, linters and security
 Tests, linters and security
@@ -1330,31 +1986,46 @@ Puzzles, cards and board games
 Interfaces and graphics
 Git and code review
 Building blocks
+Running models
 Interfaces and graphics
 Interfaces and graphics
 Other
 Coding agents
+Minecraft and mods
+
 Terminals, shells and editors
 Minecraft and mods
 Git and code review
+Web frameworks and sites
 AI helpers
 AI helpers
+Music and sound
 Building blocks
 Systems, servers and containers
+Other
+Databases and search
 Files, search and text
 Coding agents
 Web frameworks and sites
 Minecraft and mods
+Minecraft and mods
+Launchers, windows and desktops
 System monitors and cleanup
 Network and services
+Other
 Notes, writing and documents
 System monitors and cleanup
+Video and film
 Tests, linters and security
 
+
 Databases and search
+Engines and game tools
+Other
 Files, search and text
 Data and web tools
 Files, search and text
+Interfaces and graphics
 Servers, proxies and protocols
 Coding agents
 Text and file formats
@@ -1381,6 +2052,9 @@ AI helpers
 
 Images, design and drawing
 Network and services
+Running many agents
+Minecraft and mods
+Other
 Other
 Git and code review
 System monitors and cleanup
@@ -1401,6 +2075,7 @@ Servers, proxies and protocols
 Puzzles, cards and board games
 Coding agents
 Building blocks
+Other
 Text and file formats
 Video and film
 Minecraft and mods
@@ -1411,9 +2086,12 @@ Emulators and classic ports
 Model gateways and usage
 Building blocks
 Systems, servers and containers
+Other
 Files, search and text
 Model gateways and usage
+Music, video and media
 APIs, messaging and sign-in
+Other
 Files, search and text
 Other
 Interfaces and graphics
@@ -1425,22 +2103,28 @@ Security and cryptography
 Building blocks
 Web apps and services
 Other
+Other
 Launchers, windows and desktops
 Systems, servers and containers
 Music, video and media
+Interfaces and graphics
 Tests, linters and security
 Minecraft and mods
 Building blocks
 Action, racing and arcade
 Interfaces and graphics
 APIs, messaging and sign-in
+Text and file formats
+Notes, writing and documents
+Notes, writing and documents
+Other
 Other
 APIs, messaging and sign-in
 Servers, proxies and protocols
 Notes, writing and documents
 Security and cryptography
 Text and file formats
-Math, science and money
+Crypto and blockchain
 Math, science and money
 Data and web tools
 Math, science and money
@@ -1455,15 +2139,19 @@ Notes, writing and documents
 Servers, proxies and protocols
 Running many agents
 Files, terminals and code
+Databases and search
 3D and CAD
 Git and code review
 Screenshots, voice and keyboard
-Images, design and drawing
+MCP servers and skills
+Music, video and media
 Files and data formats
 Interfaces and graphics
+MCP servers and skills
 Tests, linters and security
 MCP servers and skills
 Notes, writing and documents
+APIs, messaging and sign-in
 Chat, mail and browsers
 Launchers, windows and desktops
 Servers, proxies and protocols
@@ -1473,6 +2161,7 @@ Terminals, shells and editors
 Engines and game tools
 Video and film
 
+Network and services
 Systems, servers and containers
 System monitors and cleanup
 3D and CAD
@@ -1482,6 +2171,7 @@ Video and film
 System monitors and cleanup
 Screenshots, voice and keyboard
 Model gateways and usage
+Other
 Systems, servers and containers
 Systems, servers and containers
 Assistants and automation
@@ -1507,24 +2197,34 @@ Files, search and text
 Running models
 APIs, messaging and sign-in
 Network and services
+Interfaces and graphics
 Launchers, windows and desktops
 Tools for coding agents
 Web frameworks and sites
 Network and services
 Terminals, shells and editors
+AI helpers
 Storage and state
 Files, terminals and code
+Other
+Web frameworks and sites
 Interfaces and graphics
 Building blocks
+Launchers, windows and desktops
 Servers, proxies and protocols
 Notes, writing and documents
 Assistants and automation
 Servers, proxies and protocols
 Running models
 Other
+Files, terminals and code
+Other
+
+Web frameworks and sites
 Tests, linters and security
 Git and code review
 Puzzles, cards and board games
+Engines and game tools
 Data and web tools
 Data and web tools
 Data and web tools
@@ -1545,6 +2245,8 @@ Data and web tools
 Puzzles, cards and board games
 Images, design and drawing
 Music, video and media
+Assistants and automation
+Tests, linters and security
 Minecraft and mods
 Data and web tools
 Data and web tools
@@ -1572,6 +2274,7 @@ Running many agents
 Files, terminals and code
 Audio, images and video
 Audio, images and video
+Text and file formats
 Other
 Git and code review
 Assistants and automation
@@ -1580,11 +2283,13 @@ Launchers, windows and desktops
 Building blocks
 Music and sound
 AI helpers
+Strategy and simulations
 Other
 Launchers, windows and desktops
 Files, terminals and code
 Emulators and classic ports
 Servers, proxies and protocols
+Tests, linters and security
 Tests, linters and security
 Notes, writing and documents
 3D and CAD
@@ -1600,39 +2305,52 @@ Web apps and services
 Web frameworks and sites
 Interfaces and graphics
 Servers, proxies and protocols
+Running many agents
+
 Launchers, windows and desktops
 Web apps and services
 Files and data formats
 
+Running models
+Databases and search
 Engines and game tools
 Tests, linters and security
 Launchers, windows and desktops
 Engines and game tools
 Music, video and media
-Security and cryptography
+Tests, linters and security
 Audio, images and video
 Files and data formats
+Text and file formats
 Files and data formats
 Images, design and drawing
 Files and data formats
 Files and data formats
-Files and data formats
 Music and sound
+Text and file formats
 Servers, proxies and protocols
+AI helpers
 Chat, mail and browsers
 Web apps and services
 Puzzles, cards and board games
+Video and film
 MCP servers and skills
+Other
 AI helpers
+Systems, servers and containers
 Files, search and text
 Running many agents
+Interfaces and graphics
 
 Tests, linters and security
 
 Files, search and text
 Other
+Other
 Video and film
+Other
 Audio, images and video
+Other
 Databases and search
 Git and code review
 Web apps and services
@@ -1640,15 +2358,17 @@ Web apps and services
 Interfaces and graphics
 Running models
 Music, video and media
+Files, search and text
 Emulators and classic ports
 Data and web tools
 Memory and search
-Building blocks
+Crypto and blockchain
 Languages, builds and packages
+Other
+Terminals, shells and editors
 Emulators and classic ports
-Systems, servers and containers
+Languages, builds and packages
 Building blocks
-Files, terminals and code
 Files and data formats
 Interfaces and graphics
 Other
@@ -1660,23 +2380,34 @@ Engines and game tools
 
 Languages, builds and packages
 Languages, builds and packages
+Memory and search
 System monitors and cleanup
+Screenshots, voice and keyboard
 Coding agents
 Data and web tools
+Music, video and media
+Web frameworks and sites
 Web frameworks and sites
 Systems, servers and containers
 
 Tests, linters and security
 Tests, linters and security
-Action, racing and arcade
+Other
 Other
 Strategy and simulations
 Data and web tools
 Storage and state
 Coding agents
+Engines and game tools
+Other
+Engines and game tools
+Other
+Other
+Other
 Coding agents
 Git and code review
 
+Web apps and services
 Action, racing and arcade
 Tests, linters and security
 Notes, writing and documents
@@ -1685,6 +2416,8 @@ Terminals, shells and editors
 Other
 AI helpers
 Chat, mail and browsers
+Other
+Video and film
 Emulators and classic ports
 Emulators and classic ports
 Coding agents
@@ -1694,9 +2427,12 @@ Web frameworks and sites
 Phone apps
 Running models
 Tests, linters and security
+Other
+Systems, servers and containers
 Coding agents
-Servers, proxies and protocols
-Files, search and text
+Systems, servers and containers
+Video and film
+Music and sound
 Engines and game tools
 Chat, mail and browsers
 Memory and search
@@ -1706,16 +2442,21 @@ Safety and sandboxes
 Files, search and text
 Other
 Screenshots, voice and keyboard
+3D and CAD
+AI helpers
+Math, science and money
 Interfaces and graphics
 Music, video and media
 Memory and search
 Languages, builds and packages
+Tests, linters and security
 Minecraft and mods
 AI
 Other
 Notes, writing and documents
 Tests, linters and security
 APIs, messaging and sign-in
+Interfaces and graphics
 Other
 Other
 Tests, linters and security
@@ -1724,13 +2465,18 @@ Strategy and simulations
 Files, search and text
 Data and web tools
 Languages, builds and packages
-Files, search and text
+Building blocks
+MCP servers and skills
 Security and cryptography
+Network and services
 Databases and search
 Running many agents
 Languages, builds and packages
+Tests, linters and security
+Data and web tools
 Data and web tools
 
+Math, science and money
 Systems, servers and containers
 Notes, writing and documents
 Data and web tools
@@ -1739,6 +2485,7 @@ MCP servers and skills
 AI helpers
 Action, racing and arcade
 Web frameworks and sites
+Other
 Running models
 Music and sound
 Systems, servers and containers
@@ -1750,6 +2497,7 @@ Text and file formats
 Text and file formats
 Files and data formats
 Coding agents
+Music, video and media
 Interfaces and graphics
 System monitors and cleanup
 Other
@@ -1765,21 +2513,31 @@ Languages, builds and packages
 Web apps and services
 Text and file formats
 Storage and state
+Text and file formats
 MCP servers and skills
 Storage and state
+Text and file formats
+Building blocks
 Interfaces and graphics
-System monitors and cleanup
+Notes, writing and documents
 Screenshots, voice and keyboard
 Audio, images and video
 Data and web tools
+Audio, images and video
 Screenshots, voice and keyboard
+Terminals, shells and editors
 AI
 Coding agents
 Text and file formats
+
 Music, video and media
 Servers, proxies and protocols
+Web frameworks and sites
+Other
 Web apps and services
 Tools for coding agents
+Other
+Other
 Databases and search
 Servers, proxies and protocols
 Music, video and media
@@ -1794,12 +2552,17 @@ Notes, writing and documents
 
 Music and sound
 Screenshots, voice and keyboard
+Servers, proxies and protocols
 3D and CAD
 System monitors and cleanup
 Images, design and drawing
+Servers, proxies and protocols
 Text and file formats
+Audio, images and video
+AI
 Other
 Files and data formats
+Terminals, shells and editors
 Engines and game tools
 Launchers, windows and desktops
 Network and services
@@ -1810,7 +2573,8 @@ Interfaces and graphics
 Security and cryptography
 Network and services
 Screenshots, voice and keyboard
-Servers, proxies and protocols
+Other
+Crypto and blockchain
 Files and data formats
 Text and file formats
 Coding agents
@@ -1820,6 +2584,8 @@ Running many agents
 Music and sound
 Files, search and text
 MCP servers and skills
+Crypto and blockchain
+Other
 Video and film
 Systems, servers and containers
 Engines and game tools
@@ -1829,6 +2595,7 @@ Languages, builds and packages
 Video and film
 Audio, images and video
 Languages, builds and packages
+Images, design and drawing
 Web frameworks and sites
 Emulators and classic ports
 Launchers, windows and desktops
@@ -1843,34 +2610,43 @@ Web frameworks and sites
 
 Other
 AI
+Interfaces and graphics
 Building blocks
 Git and code review
 Action, racing and arcade
 Building blocks
 Languages, builds and packages
+Web frameworks and sites
 Files, terminals and code
+Tests, linters and security
 Running many agents
 Video and film
 System monitors and cleanup
 Phone apps
 Web apps and services
+Databases and search
 Web apps and services
 Web apps and services
 Data and web tools
+Network and services
 Tests, linters and security
 Web frameworks and sites
+Engines and game tools
 Engines and game tools
 Building blocks
 Systems, servers and containers
 Languages, builds and packages
+Strategy and simulations
 Tests, linters and security
 Files, terminals and code
 Music, video and media
 Web frameworks and sites
 Files, terminals and code
 Data and web tools
+Engines and game tools
 Building blocks
 Web apps and services
+Files, search and text
 Memory and search
 Tools for coding agents
 Git and code review
@@ -1880,28 +2656,37 @@ Data and web tools
 Git and code review
 Model gateways and usage
 Tests, linters and security
+Other
 Audio, images and video
-Math, science and money
+Crypto and blockchain
+Other
 Systems, servers and containers
 Files, search and text
 Engines and game tools
 AI
+Other
 Strategy and simulations
 MCP servers and skills
 Music and sound
 Tests, linters and security
+Other
 Tests, linters and security
 Running many agents
 AI helpers
 Systems, servers and containers
 Coding agents
+Launchers, windows and desktops
 Coding agents
 Web frameworks and sites
+Running models
 Emulators and classic ports
 Terminals, shells and editors
 Tests, linters and security
 Screenshots, voice and keyboard
+Strategy and simulations
+Chat, mail and browsers
 Engines and game tools
+Coding agents
 Launchers, windows and desktops
 Servers, proxies and protocols
 Databases and search
@@ -1911,6 +2696,7 @@ Web apps and services
 Assistants and automation
 Action, racing and arcade
 Files, terminals and code
+Other
 Servers, proxies and protocols
 Files, terminals and code
 Other
@@ -1928,26 +2714,38 @@ Math, science and money
 Web apps and services
 Network and services
 Files, terminals and code
+Interfaces and graphics
 Files, terminals and code
 Databases and search
 Video and film
 Web apps and services
 
 Action, racing and arcade
+Databases and search
+Action, racing and arcade
 Files, terminals and code
 Terminals, shells and editors
 Images, design and drawing
+
 Other
 Languages, builds and packages
 
+
+Engines and game tools
 Files, terminals and code
 Screenshots, voice and keyboard
 Music and sound
 Running models
+Files, search and text
+Music and sound
 Other
 Tests, linters and security
 AI
 Interfaces and graphics
+Running models
+Tests, linters and security
+Interfaces and graphics
+Music and sound
 Launchers, windows and desktops
 Engines and game tools
 
@@ -1958,22 +2756,27 @@ Files, search and text
 Audio, images and video
 APIs, messaging and sign-in
 Building blocks
+Engines and game tools
 Action, racing and arcade
 Git and code review
 Chat, mail and browsers
 AI helpers
 Engines and game tools
 Emulators and classic ports
+Systems, servers and containers
 Interfaces and graphics
 Audio, images and video
 Systems, servers and containers
 Other
+Strategy and simulations
 Files, search and text
+Languages, builds and packages
+Model gateways and usage
 Math, science and money
 Math, science and money
 Interfaces and graphics
 Math, science and money
-Data and web tools
+Music and sound
 Interfaces and graphics
 Music, video and media
 Coding agents
@@ -1984,39 +2787,49 @@ AI helpers
 MCP servers and skills
 Screenshots, voice and keyboard
 Text and file formats
+Text and file formats
 Files and data formats
 Terminals, shells and editors
 Terminals, shells and editors
+Memory and search
 Systems, servers and containers
 Tests, linters and security
 
 Network and services
 Systems, servers and containers
+Other
+Other
+Network and services
 Coding agents
 Launchers, windows and desktops
 Building blocks
 Music and sound
 
-Text and file formats
+Video and film
 AI helpers
 Data and web tools
 System monitors and cleanup
 Files, terminals and code
 Data and web tools
 Memory and search
+Safety and sandboxes
 Chat, mail and browsers
 Web apps and services
 Running many agents
 Tests, linters and security
 Memory and search
+Terminals, shells and editors
 Coding agents
 Systems, servers and containers
+AI
 Action, racing and arcade
 Interfaces and graphics
 Files, terminals and code
 Music, video and media
 Files, search and text
 Databases and search
+Servers, proxies and protocols
+APIs, messaging and sign-in
 Languages, builds and packages
 
 Images, design and drawing
@@ -2029,13 +2842,14 @@ Text and file formats
 Text and file formats
 Math, science and money
 Interfaces and graphics
-
+Servers, proxies and protocols
 3D and CAD
 Video and film
 Memory and search
 Coding agents
 Images, design and drawing
 Servers, proxies and protocols
+Interfaces and graphics
 Databases and search
 Web frameworks and sites
 Screenshots, voice and keyboard
@@ -2048,12 +2862,20 @@ Other
 Languages, builds and packages
 Interfaces and graphics
 Files and data formats
+Databases and search
 System monitors and cleanup
+Systems, servers and containers
+Building blocks
+Text and file formats
 Databases and search
 
 Storage and state
+Data and web tools
 Video and film
 Launchers, windows and desktops
+Other
+Other
+Servers, proxies and protocols
 Tests, linters and security
 Text and file formats
 Text and file formats
@@ -2067,6 +2889,7 @@ Text and file formats
 Tests, linters and security
 Terminals, shells and editors
 Launchers, windows and desktops
+Audio, images and video
 Servers, proxies and protocols
 
 Music, video and media
@@ -2076,23 +2899,30 @@ Data and web tools
 Building blocks
 3D and CAD
 Storage and state
+AI
 Git and code review
 Launchers, windows and desktops
+Engines and game tools
 Puzzles, cards and board games
 APIs, messaging and sign-in
 Building blocks
+Interfaces and graphics
 Web apps and services
 Music, video and media
 
 Languages, builds and packages
 Tests, linters and security
 Music, video and media
+Interfaces and graphics
 Action, racing and arcade
 Engines and game tools
+Emulators and classic ports
 
 Files, terminals and code
+Other
 
 AI helpers
+Languages, builds and packages
 Files, search and text
 3D and CAD
 
@@ -2101,42 +2931,80 @@ AI helpers
 Text and file formats
 Building blocks
 Music, video and media
+Music, video and media
 Other
-Audio, images and video
+Music and sound
+
+MCP servers and skills
+Crypto and blockchain
 Action, racing and arcade
 Music and sound
+Other
 Action, racing and arcade
+
 Files, terminals and code
+Other
+
 Phone apps
+
+Other
+3D and CAD
 Databases and search
+Other
+Other
 Git and code review
 Text and file formats
 Screenshots, voice and keyboard
+Other
+Other
+Other
+Other
 Notes, writing and documents
 Databases and search
+Coding agents
 Action, racing and arcade
+Coding agents
 Video and film
 Notes, writing and documents
 Files, terminals and code
+Other
+Other
 APIs, messaging and sign-in
 Files, search and text
+Notes, writing and documents
+Systems, servers and containers
 Systems, servers and containers
 Coding agents
+Coding agents
+
+Other
 System monitors and cleanup
+Other
+Other
+Databases and search
 Tools for coding agents
 Files, search and text
+Other
 Action, racing and arcade
 Video and film
+Screenshots, voice and keyboard
 Terminals, shells and editors
 Screenshots, voice and keyboard
 Puzzles, cards and board games
 Action, racing and arcade
 
+Databases and search
+Servers, proxies and protocols
+Tests, linters and security
 AI helpers
+Text and file formats
 Systems, servers and containers
 Tools for coding agents
 Data and web tools
+Screenshots, voice and keyboard
 Music and sound
+Chat, mail and browsers
+Systems, servers and containers
 Notes, writing and documents
 AI helpers
 Systems, servers and containers
@@ -2145,22 +3013,30 @@ Video and film
 
 Languages, builds and packages
 Languages, builds and packages
+Git and code review
+Other
 Music and sound
 Launchers, windows and desktops
 Web apps and services
+Files, search and text
 Tests, linters and security
+Other
 Languages, builds and packages
+Files, terminals and code
 Tests, linters and security
 
 Tests, linters and security
+Notes, writing and documents
 Strategy and simulations
 Files and data formats
 Tests, linters and security
+Launchers, windows and desktops
 Running many agents
 Storage and state
 Network and services
 Other
 AI helpers
+Tests, linters and security
 Engines and game tools
 Tests, linters and security
 Launchers, windows and desktops
@@ -2168,12 +3044,15 @@ Screenshots, voice and keyboard
 Data and web tools
 Other
 Launchers, windows and desktops
+Interfaces and graphics
+MCP servers and skills
 MCP servers and skills
 Network and services
 Images, design and drawing
 Data and web tools
 Safety and sandboxes
 Terminals, shells and editors
+Files and data formats
 Model gateways and usage
 Web apps and services
 Text and file formats
@@ -2181,7 +3060,9 @@ Math, science and money
 APIs, messaging and sign-in
 AI helpers
 Files and data formats
+Action, racing and arcade
 Files, terminals and code
+Music and sound
 Launchers, windows and desktops
 APIs, messaging and sign-in
 Running models
@@ -2192,12 +3073,15 @@ Chat, mail and browsers
 Chat, mail and browsers
 System monitors and cleanup
 Music and sound
+Building blocks
 Video and film
-Audio, images and video
+Video and film
 Systems, servers and containers
 Running many agents
 Interfaces and graphics
 Text and file formats
+Network and services
+Other
 Text and file formats
 Files, terminals and code
 Screenshots, voice and keyboard
@@ -2207,46 +3091,61 @@ Tests, linters and security
 Systems, servers and containers
 Music, video and media
 Safety and sandboxes
+Coding agents
 Servers, proxies and protocols
 Launchers, windows and desktops
+
 Databases and search
 Network and services
+Interfaces and graphics
 Music and sound
 Terminals, shells and editors
 Building blocks
+Servers, proxies and protocols
 Files, search and text
 Images, design and drawing
 Launchers, windows and desktops
 Files, terminals and code
+Math, science and money
 Memory and search
 Building blocks
 Assistants and automation
 Servers, proxies and protocols
+APIs, messaging and sign-in
 Screenshots, voice and keyboard
 Files and data formats
+Terminals, shells and editors
 APIs, messaging and sign-in
 Servers, proxies and protocols
 Servers, proxies and protocols
 Running many agents
-Audio, images and video
+Images, design and drawing
 Safety and sandboxes
 Assistants and automation
 Interfaces and graphics
 Action, racing and arcade
 Interfaces and graphics
+Other
 Assistants and automation
+3D and CAD
 Notes, writing and documents
 3D and CAD
+Files, search and text
 Text and file formats
 Languages, builds and packages
+Files, search and text
+
 Documents and slides
+Data and web tools
 Engines and game tools
 Interfaces and graphics
 APIs, messaging and sign-in
+Other
 Network and services
 
+Interfaces and graphics
 Action, racing and arcade
-Assistants and automation
+Video and film
 Files, search and text
 AI
 Running models
@@ -2254,7 +3153,9 @@ Network and services
 Databases and search
 Screenshots, voice and keyboard
 Servers, proxies and protocols
+
 Systems, servers and containers
+Other
 Launchers, windows and desktops
 Storage and state
 
@@ -2263,10 +3164,13 @@ Engines and game tools
 Web apps and services
 Coding agents
 Files, terminals and code
+Engines and game tools
+Servers, proxies and protocols
 Data and web tools
 Building blocks
 Notes, writing and documents
 Systems, servers and containers
+Notes, writing and documents
 Files, terminals and code
 Building blocks
 Launchers, windows and desktops
@@ -2274,9 +3178,10 @@ Notes, writing and documents
 Files, search and text
 Math, science and money
 Running models
-Network and services
+Crypto and blockchain
 Notes, writing and documents
 Data and web tools
+Files, terminals and code
 Data and web tools
 Text and file formats
 Data and web tools
@@ -2288,17 +3193,26 @@ Video and film
 Systems, servers and containers
 Music, video and media
 
+Coding agents
+Other
+Text and file formats
+APIs, messaging and sign-in
+Network and services
 Files, search and text
+Video and film
 Interfaces and graphics
+Launchers, windows and desktops
 System monitors and cleanup
 Other
 Languages, builds and packages
 AI
 Music, video and media
+Other
 Data and web tools
 Databases and search
 Data and web tools
 Math, science and money
+Minecraft and mods
 Minecraft and mods
 System monitors and cleanup
 Interfaces and graphics
@@ -2309,268 +3223,491 @@ Safety and sandboxes
 Other
 Screenshots, voice and keyboard
 System monitors and cleanup
+Other
 Systems, servers and containers
 Launchers, windows and desktops
-Servers, proxies and protocols
-Other
-Tests, linters and security
-Systems, servers and containers
-Files, search and text
-Music, video and media
-Chat, mail and browsers
-Tools for coding agents
-Other
-APIs, messaging and sign-in
-Building blocks
-Files, terminals and code
-Memory and search
-Music, video and media
-Other
-Engines and game tools
-Music, video and media
-Web frameworks and sites
-Screenshots, voice and keyboard
-Other
-Terminals, shells and editors
-System monitors and cleanup
-System monitors and cleanup
-Terminals, shells and editors
-Network and services
-AI
-MCP servers and skills
-Engines and game tools
-Interfaces and graphics
-Coding agents
-Screenshots, voice and keyboard
-Other
-Launchers, windows and desktops
-Other
-AI helpers
-Tests, linters and security
-Audio, images and video
-Launchers, windows and desktops
-Files, search and text
-System monitors and cleanup
-Data and web tools
-Text and file formats
-Music, video and media
-Interfaces and graphics
-Text and file formats
-Launchers, windows and desktops
-Running many agents
-Interfaces and graphics
-Network and services
-Text and file formats
-Web frameworks and sites
-Audio, images and video
-Engines and game tools
-Systems, servers and containers
-Coding agents
-Tests, linters and security
-Files, terminals and code
-Other
-Databases and search
-Tools for coding agents
-Coding agents
-Network and services
-APIs, messaging and sign-in
-Databases and search
-Memory and search
-Minecraft and mods
-Security and cryptography
-MCP servers and skills
-AI helpers
-Music and sound
-Text and file formats
-Notes, writing and documents
-Chat, mail and browsers
-Engines and game tools
-Engines and game tools
-Web frameworks and sites
-Files, terminals and code
-MCP servers and skills
-Safety and sandboxes
-Chat, mail and browsers
-Files, terminals and code
-Music, video and media
-Web frameworks and sites
-Files, terminals and code
-Databases and search
-AI
-Files, terminals and code
-Interfaces and graphics
-Launchers, windows and desktops
-
-Text and file formats
-Engines and game tools
-Coding agents
-Other
-Audio, images and video
-Screenshots, voice and keyboard
-Notes, writing and documents
-Memory and search
-Running models
-Safety and sandboxes
-Video and film
-Strategy and simulations
-Files, terminals and code
-Terminals, shells and editors
-Strategy and simulations
-System monitors and cleanup
-Text and file formats
-Servers, proxies and protocols
-Launchers, windows and desktops
-Files, search and text
-Servers, proxies and protocols
-Engines and game tools
-Servers, proxies and protocols
-Other
-Text and file formats
-Data and web tools
-Other
-Other
-Chat, mail and browsers
-Notes, writing and documents
-Git and code review
-3D and CAD
-Other
-Launchers, windows and desktops
-Chat, mail and browsers
-Coding agents
-AI helpers
-Chat, mail and browsers
-Math, science and money
-Tests, linters and security
-Other
-Other
-System monitors and cleanup
-Building blocks
-Minecraft and mods
-Other
-Other
-Strategy and simulations
-Other
-Servers, proxies and protocols
-Building blocks
-Launchers, windows and desktops
-Audio, images and video
-Model gateways and usage
-Systems, servers and containers
 Assistants and automation
-
-
-Tests, linters and security
-Music, video and media
-Files, terminals and code
-Tools for coding agents
-Files, terminals and code
-Other
-Launchers, windows and desktops
-System monitors and cleanup
-Systems, servers and containers
-Files, terminals and code
-Safety and sandboxes
-Model gateways and usage
-Building blocks
-Systems, servers and containers
-Network and services
-Systems, servers and containers
-Interfaces and graphics
-AI
-Running many agents
-Notes, writing and documents
-Puzzles, cards and board games
-Terminals, shells and editors
-Video and film
+Servers, proxies and protocols
+Servers, proxies and protocols
 Math, science and money
+Other
+Tests, linters and security
+Text and file formats
+Systems, servers and containers
 Files, search and text
-Strategy and simulations
-Action, racing and arcade
-
-Other
-Systems, servers and containers
-Terminals, shells and editors
-Tests, linters and security
-Launchers, windows and desktops
-Other
-Interfaces and graphics
-Running many agents
-Languages, builds and packages
-System monitors and cleanup
-Files and data formats
-Tools for coding agents
-System monitors and cleanup
-Music and sound
-Terminals, shells and editors
-Screenshots, voice and keyboard
 Music, video and media
-Other
-Other
-Interfaces and graphics
-Tests, linters and security
-System monitors and cleanup
-Strategy and simulations
-Screenshots, voice and keyboard
-Systems, servers and containers
-Network and services
-AI helpers
 Chat, mail and browsers
-Tests, linters and security
-Tests, linters and security
+Tools for coding agents
+Other
+Engines and game tools
+APIs, messaging and sign-in
+Building blocks
+Files, terminals and code
+Memory and search
 Music, video and media
+Other
+Engines and game tools
+Tests, linters and security
+Interfaces and graphics
+Other
+Other
+Other
+Other
+Music, video and media
+Other
+Web frameworks and sites
+Engines and game tools
+Screenshots, voice and keyboard
+Other
+Terminals, shells and editors
+System monitors and cleanup
+APIs, messaging and sign-in
+System monitors and cleanup
+Other
+Terminals, shells and editors
+Network and services
+AI
+Tests, linters and security
 Emulators and classic ports
+MCP servers and skills
+Engines and game tools
+Interfaces and graphics
+Coding agents
+Screenshots, voice and keyboard
+Minecraft and mods
+Other
+Launchers, windows and desktops
+Other
+AI helpers
+Minecraft and mods
+Minecraft and mods
+Tests, linters and security
+Audio, images and video
+Other
+Music, video and media
+Launchers, windows and desktops
+Files, search and text
+System monitors and cleanup
+Minecraft and mods
+Coding agents
+Data and web tools
+Text and file formats
+Music, video and media
+Other
+Interfaces and graphics
+Text and file formats
+Launchers, windows and desktops
+Minecraft and mods
+Minecraft and mods
+Running many agents
+Minecraft and mods
+Interfaces and graphics
+Network and services
+Minecraft and mods
+Text and file formats
+Minecraft and mods
+Minecraft and mods
+Web frameworks and sites
+Audio, images and video
+Minecraft and mods
+Engines and game tools
+Systems, servers and containers
+Coding agents
+Minecraft and mods
+Tests, linters and security
+Databases and search
+Minecraft and mods
+Files, terminals and code
+Other
+Minecraft and mods
+Databases and search
+Tools for coding agents
+Minecraft and mods
+Network and services
+APIs, messaging and sign-in
+Minecraft and mods
+Databases and search
+Minecraft and mods
+Git and code review
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Memory and search
+Minecraft and mods
+Minecraft and mods
+Network and services
+Minecraft and mods
+Security and cryptography
+MCP servers and skills
+AI helpers
+Music and sound
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Web frameworks and sites
+Text and file formats
+Notes, writing and documents
+Chat, mail and browsers
+Engines and game tools
+Minecraft and mods
+Engines and game tools
+Minecraft and mods
+Minecraft and mods
+Web frameworks and sites
+Files, terminals and code
+MCP servers and skills
+Safety and sandboxes
+Minecraft and mods
+Minecraft and mods
+Chat, mail and browsers
+Files, terminals and code
+Minecraft and mods
+Puzzles, cards and board games
+Minecraft and mods
+Music, video and media
+Web frameworks and sites
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Files, terminals and code
+Emulators and classic ports
+Databases and search
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Other
+AI
+Files, terminals and code
+Interfaces and graphics
+Servers, proxies and protocols
+Interfaces and graphics
+Launchers, windows and desktops
+Minecraft and mods
+
+Math, science and money
+Text and file formats
+Minecraft and mods
+Databases and search
+Other
+Minecraft and mods
+Engines and game tools
+Coding agents
+Other
+Audio, images and video
+Screenshots, voice and keyboard
+Notes, writing and documents
+Minecraft and mods
+Memory and search
+Minecraft and mods
+Minecraft and mods
+Running models
+Minecraft and mods
+Safety and sandboxes
+Other
+Video and film
+Minecraft and mods
+Minecraft and mods
+Strategy and simulations
+Git and code review
+Files, terminals and code
+Terminals, shells and editors
+Minecraft and mods
+Minecraft and mods
+Strategy and simulations
+System monitors and cleanup
+Minecraft and mods
+Minecraft and mods
+Running many agents
+Interfaces and graphics
+Text and file formats
+Launchers, windows and desktops
+Servers, proxies and protocols
+Minecraft and mods
+Launchers, windows and desktops
+Minecraft and mods
+Files, search and text
+Servers, proxies and protocols
+Engines and game tools
+Servers, proxies and protocols
+Other
+Web apps and services
+3D and CAD
+Text and file formats
+Data and web tools
+Other
+Languages, builds and packages
+Network and services
+Other
+Chat, mail and browsers
+Notes, writing and documents
+Git and code review
+Minecraft and mods
+Music and sound
+Databases and search
+Databases and search
+3D and CAD
+Other
+Launchers, windows and desktops
+Minecraft and mods
+Other
+Other
+Minecraft and mods
+Minecraft and mods
+Other
+Chat, mail and browsers
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Coding agents
+Minecraft and mods
+AI helpers
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Chat, mail and browsers
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Other
+Math, science and money
+Minecraft and mods
+Tests, linters and security
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Other
+Other
+Minecraft and mods
+Minecraft and mods
+System monitors and cleanup
+Minecraft and mods
+Building blocks
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Other
+Minecraft and mods
+Minecraft and mods
+Other
+Languages, builds and packages
+Strategy and simulations
+Terminals, shells and editors
+Minecraft and mods
+Minecraft and mods
+Servers, proxies and protocols
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Audio, images and video
+Minecraft and mods
+Other
+Minecraft and mods
+Servers, proxies and protocols
+Minecraft and mods
+Minecraft and mods
+Building blocks
+Launchers, windows and desktops
+Minecraft and mods
+Audio, images and video
+Model gateways and usage
+Systems, servers and containers
+Minecraft and mods
+Minecraft and mods
+Assistants and automation
+Minecraft and mods
+Action, racing and arcade
+Model gateways and usage
+Minecraft and mods
+
+Minecraft and mods
+Minecraft and mods
+Tests, linters and security
+Music, video and media
+Files, terminals and code
+Tools for coding agents
+Files, terminals and code
+Data and web tools
+Other
+Launchers, windows and desktops
+System monitors and cleanup
+Minecraft and mods
+Systems, servers and containers
+Files, terminals and code
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Other
+Safety and sandboxes
+Git and code review
+Minecraft and mods
+Files, terminals and code
+Model gateways and usage
+Languages, builds and packages
+Building blocks
+Systems, servers and containers
+Network and services
+Systems, servers and containers
+Minecraft and mods
+Interfaces and graphics
+AI
+Running many agents
+Notes, writing and documents
+Puzzles, cards and board games
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Minecraft and mods
+Terminals, shells and editors
+Video and film
+Minecraft and mods
+Minecraft and mods
+Crypto and blockchain
+Minecraft and mods
+Minecraft and mods
+Puzzles, cards and board games
+Minecraft and mods
+Files, search and text
+Strategy and simulations
+Action, racing and arcade
+Minecraft and mods
+
+Minecraft and mods
+Other
+Other
+Systems, servers and containers
+Terminals, shells and editors
+Tests, linters and security
+APIs, messaging and sign-in
+Launchers, windows and desktops
+Other
+Other
+Interfaces and graphics
+Running many agents
+Languages, builds and packages
+Systems, servers and containers
+Files, terminals and code
+Files and data formats
+Tools for coding agents
+System monitors and cleanup
+Music and sound
+System monitors and cleanup
+Text and file formats
+Security and cryptography
+Other
+Other
+Databases and search
+Terminals, shells and editors
+Screenshots, voice and keyboard
+Video and film
+Systems, servers and containers
+Other
+Git and code review
+Other
+Files and data formats
+Tests, linters and security
+Other
+Interfaces and graphics
+Interfaces and graphics
+Building blocks
+Tests, linters and security
+System monitors and cleanup
+Strategy and simulations
+Other
+Screenshots, voice and keyboard
+Systems, servers and containers
+Network and services
+AI helpers
+Chat, mail and browsers
+Tests, linters and security
+Tests, linters and security
+Other
+Emulators and classic ports
+Crypto and blockchain
+Web frameworks and sites
 Notes, writing and documents
 Network and services
 Files, terminals and code
+Systems, servers and containers
+Other
+Other
 Building blocks
 AI
 Running models
+Other
 Notes, writing and documents
 Tests, linters and security
 Screenshots, voice and keyboard
 Running many agents
 Languages, builds and packages
 Interfaces and graphics
-Files, terminals and code
-Data and web tools
+Other
+Crypto and blockchain
 Assistants and automation
+3D and CAD
 Coding agents
+Other
 Other
 System monitors and cleanup
 Model gateways and usage
 Video and film
 Minecraft and mods
 Systems, servers and containers
+Other
 
 Interfaces and graphics
+Files, search and text
+Interfaces and graphics
+Files and data formats
 Storage and state
 Interfaces and graphics
+Other
 AI helpers
 Other
 Assistants and automation
 Systems, servers and containers
+Other
 AI
+Other
 AI
 Running models
 AI
+Servers, proxies and protocols
 Web frameworks and sites
+Other
 Music, video and media
+Other
 Languages, builds and packages
 Text and file formats
 Running many agents
+Data and web tools
 Files, terminals and code
 Other
 
+Web apps and services
 System monitors and cleanup
 3D and CAD
+Network and services
 Running many agents
+Safety and sandboxes
 Interfaces and graphics
 Safety and sandboxes
 Network and services
 System monitors and cleanup
+Launchers, windows and desktops
+Building blocks
+Databases and search
 Git and code review
+Languages, builds and packages
 
 Text and file formats
+Other
 Files, search and text
 Files, terminals and code
 Other
@@ -2578,18 +3715,23 @@ Launchers, windows and desktops
 
 Languages, builds and packages
 Building blocks
+Running models
+Other
 Tests, linters and security
 MCP servers and skills
 Tools for coding agents
-Math, science and money
+Crypto and blockchain
 MCP servers and skills
 Terminals, shells and editors
 Text and file formats
 Building blocks
+Other
+Servers, proxies and protocols
 Terminals, shells and editors
 Notes, writing and documents
 Other
 Files, terminals and code
+Math, science and money
 Tests, linters and security
 Coding agents
 Terminals, shells and editors
@@ -2599,29 +3741,43 @@ Web frameworks and sites
 AI helpers
 Notes, writing and documents
 Network and services
-Math, science and money
+Crypto and blockchain
 Music, video and media
 Building blocks
 Chat, mail and browsers
 Files, search and text
+Files, terminals and code
+Network and services
+Files, search and text
+Other
 Strategy and simulations
 Screenshots, voice and keyboard
+Other
 
 Engines and game tools
 Network and services
 Notes, writing and documents
 Files, terminals and code
 Systems, servers and containers
-Languages, builds and packages
-Interfaces and graphics
+Crypto and blockchain
+Network and services
+Other
 Action, racing and arcade
+Servers, proxies and protocols
+
+Files, search and text
+Text and file formats
+Interfaces and graphics
 Files and data formats
 APIs, messaging and sign-in
 Other
+Servers, proxies and protocols
 Git and code review
 Other
+Servers, proxies and protocols
 Systems, servers and containers
 Tests, linters and security
+APIs, messaging and sign-in
 Notes, writing and documents
 Math, science and money
 Databases and search
@@ -2629,36 +3785,49 @@ Tests, linters and security
 Building blocks
 Running many agents
 Other
+Phone apps
+Other
+Music, video and media
 Security and cryptography
 Music, video and media
 Launchers, windows and desktops
 Tools for coding agents
 Engines and game tools
+Languages, builds and packages
 Other
+AI helpers
 Terminals, shells and editors
+Screenshots, voice and keyboard
 Tests, linters and security
 Assistants and automation
 Action, racing and arcade
+Tests, linters and security
+Interfaces and graphics
 Coding agents
 Network and services
 Math, science and money
 Building blocks
-Databases and search
+Other
 Memory and search
 Math, science and money
 Tests, linters and security
+Other
 Tests, linters and security
 Text and file formats
+Files, terminals and code
 AI
 Files and data formats
 Chat, mail and browsers
+Other
 Web frameworks and sites
 Systems, servers and containers
 Servers, proxies and protocols
 Assistants and automation
+Other
 Languages, builds and packages
 Text and file formats
 Other
+Languages, builds and packages
 Coding agents
 Languages, builds and packages
 Tools for coding agents
@@ -2671,22 +3840,31 @@ Other
 System monitors and cleanup
 Text and file formats
 Systems, servers and containers
+Languages, builds and packages
 Databases and search
 Files, terminals and code
 Tools for coding agents
 Systems, servers and containers
-Network and services
+Other
+Images, design and drawing
 Assistants and automation
 Launchers, windows and desktops
 Building blocks
 Engines and game tools
+Network and services
+Other
+Network and services
+Data and web tools
+Languages, builds and packages
 AI
+Tests, linters and security
 Storage and state
 Web frameworks and sites
 Text and file formats
 Audio, images and video
 Tests, linters and security
 MCP servers and skills
+Other
 Other
 Safety and sandboxes
 Tests, linters and security
@@ -2695,37 +3873,66 @@ Images, design and drawing
 Files and data formats
 Building blocks
 Music and sound
+Screenshots, voice and keyboard
 Interfaces and graphics
 Languages, builds and packages
+AI
+Web frameworks and sites
+Data and web tools
+APIs, messaging and sign-in
+Servers, proxies and protocols
+Data and web tools
+Security and cryptography
+Servers, proxies and protocols
 Launchers, windows and desktops
 Coding agents
 Other
 Other
+AI
+Other
+Other
+Databases and search
 Action, racing and arcade
 Chat, mail and browsers
+
+Chat, mail and browsers
+Files and data formats
+Systems, servers and containers
+Other
 Strategy and simulations
 Storage and state
 System monitors and cleanup
 Notes, writing and documents
+Storage and state
 Other
+Storage and state
 Action, racing and arcade
 Chat, mail and browsers
 Other
 Strategy and simulations
 Storage and state
+Model gateways and usage
 Other
 Chat, mail and browsers
 System monitors and cleanup
 Text and file formats
 Network and services
+Other
+AI helpers
+Other
 Languages, builds and packages
+Other
 Other
 Images, design and drawing
 System monitors and cleanup
 Other
 MCP servers and skills
+Phone apps
+Other
 Interfaces and graphics
+Other
 Files, terminals and code
+Security and cryptography
 Music, video and media
 Text and file formats
 Music, video and media
@@ -2733,6 +3940,7 @@ Other
 Action, racing and arcade
 Storage and state
 Chat, mail and browsers
+Servers, proxies and protocols
 Interfaces and graphics
 Text and file formats
 Other
@@ -2749,16 +3957,23 @@ Other
 Databases and search
 Network and services
 Data and web tools
+Other
+Servers, proxies and protocols
 Audio, images and video
 Notes, writing and documents
+Text and file formats
 Video and film
+Other
 Web frameworks and sites
 Files, terminals and code
 Assistants and automation
 Chat, mail and browsers
+Interfaces and graphics
 Languages, builds and packages
 Puzzles, cards and board games
 Security and cryptography
+Other
+Files, search and text
 Other
 Data and web tools
 Git and code review
@@ -2766,18 +3981,25 @@ Data and web tools
 Assistants and automation
 Other
 Files, terminals and code
+Other
+Other
 Running models
 Other
 AI helpers
 Coding agents
 Launchers, windows and desktops
 Other
+Databases and search
+Other
 Security and cryptography
+Other
 Network and services
 Chat, mail and browsers
 Files, terminals and code
 MCP servers and skills
 Data and web tools
+Tools for coding agents
+Other
 Other
 Languages, builds and packages
 System monitors and cleanup
@@ -2785,1301 +4007,2085 @@ Notes, writing and documents
 Files, terminals and code
 Tests, linters and security
 Languages, builds and packages
+AI helpers
 Languages, builds and packages
+Strategy and simulations
 Music, video and media
 Notes, writing and documents
 Security and cryptography
+Other
+Chat, mail and browsers
+
+MCP servers and skills
+Other
+Tests, linters and security
+Git and code review
+Servers, proxies and protocols
+Music and sound
+Terminals, shells and editors
+Text and file formats
+Security and cryptography
+Storage and state
+Coding agents
+Other
+Files and data formats
+Tests, linters and security
+Tests, linters and security
+Interfaces and graphics
+Data and web tools
+Running many agents
+Other
+Data and web tools
+Other
+Action, racing and arcade
+Other
+Files, search and text
+Model gateways and usage
+Other
+Tests, linters and security
+AI
+Other
+Other
+Files, terminals and code
+Screenshots, voice and keyboard
+Building blocks
+Other
+Languages, builds and packages
+Notes, writing and documents
+Launchers, windows and desktops
+Phone apps
+Network and services
+Web frameworks and sites
+Systems, servers and containers
+Files, search and text
+Terminals, shells and editors
+Interfaces and graphics
+Screenshots, voice and keyboard
+Launchers, windows and desktops
+Other
+APIs, messaging and sign-in
+Audio, images and video
+Other
+Engines and game tools
+Files, search and text
+Math, science and money
+Network and services
+Notes, writing and documents
+Engines and game tools
+Other
+Data and web tools
+Other
+Launchers, windows and desktops
+Files, terminals and code
+Systems, servers and containers
+Notes, writing and documents
+Coding agents
+Coding agents
+Security and cryptography
+Other
+Files, search and text
+Git and code review
+Other
+Terminals, shells and editors
+Interfaces and graphics
+Interfaces and graphics
+Tests, linters and security
+Other
+Other
+Systems, servers and containers
+AI helpers
+Web apps and services
+Safety and sandboxes
+Notes, writing and documents
+Notes, writing and documents
+Files, terminals and code
+Coding agents
+Text and file formats
+Other
+Interfaces and graphics
+Interfaces and graphics
+Other
+MCP servers and skills
+Launchers, windows and desktops
+System monitors and cleanup
+Data and web tools
+Minecraft and mods
+Other
+Terminals, shells and editors
+Emulators and classic ports
+Safety and sandboxes
+Model gateways and usage
+Music, video and media
+Languages, builds and packages
+Other
+Text and file formats
+Git and code review
+Launchers, windows and desktops
+Files, terminals and code
+Languages, builds and packages
+Engines and game tools
+AI
+Other
+
+Other
+Network and services
+Text and file formats
+Systems, servers and containers
+Other
+Languages, builds and packages
+Screenshots, voice and keyboard
+System monitors and cleanup
+Files, search and text
+Other
+Other
+Files, terminals and code
+Terminals, shells and editors
+Languages, builds and packages
+Languages, builds and packages
+Web frameworks and sites
+Files, terminals and code
+APIs, messaging and sign-in
+Files, search and text
+Other
+Languages, builds and packages
+Files and data formats
+Other
+Other
+Memory and search
+Video and film
+Web frameworks and sites
+Other
+
+Engines and game tools
+Languages, builds and packages
+
+Crypto and blockchain
+Systems, servers and containers
+Screenshots, voice and keyboard
+Git and code review
+Text and file formats
+Interfaces and graphics
+Files, terminals and code
+
+AI
+Coding agents
+Math, science and money
+Music, video and media
+APIs, messaging and sign-in
+Storage and state
+AI helpers
+
+Security and cryptography
+Building blocks
+Chat, mail and browsers
+Files, terminals and code
+Web frameworks and sites
+Files, search and text
+Tests, linters and security
+Notes, writing and documents
+Screenshots, voice and keyboard
+Other
+Interfaces and graphics
+MCP servers and skills
+MCP servers and skills
+Safety and sandboxes
+AI
+Web apps and services
+Music, video and media
+Coding agents
+Engines and game tools
+Text and file formats
+
+Security and cryptography
+Languages, builds and packages
+Coding agents
+Chat, mail and browsers
+Tests, linters and security
+Building blocks
+Music, video and media
+Storage and state
+Databases and search
+Other
+Other
+Building blocks
+Other
+Other
+Languages, builds and packages
+Network and services
+Phone apps
+Other
+Interfaces and graphics
+Other
+Other
+Servers, proxies and protocols
+Launchers, windows and desktops
+Other
+Network and services
+Music, video and media
+Music, video and media
+Action, racing and arcade
+Systems, servers and containers
+Other
+Systems, servers and containers
+Music, video and media
+Chat, mail and browsers
+Servers, proxies and protocols
+Notes, writing and documents
+Crypto and blockchain
+Launchers, windows and desktops
+Other
+AI
+Phone apps
+Strategy and simulations
+Other
+System monitors and cleanup
+Other
+Safety and sandboxes
+Files, search and text
+Images, design and drawing
+Launchers, windows and desktops
+Music, video and media
+Other
+Other
+Music, video and media
+MCP servers and skills
+Network and services
+Data and web tools
+Systems, servers and containers
+Chat, mail and browsers
+Building blocks
+APIs, messaging and sign-in
+MCP servers and skills
+Databases and search
+Chat, mail and browsers
+Languages, builds and packages
+Files, search and text
+Other
+Systems, servers and containers
+Notes, writing and documents
+
+Git and code review
+Notes, writing and documents
+Databases and search
+Other
+Languages, builds and packages
+Coding agents
+Other
+Launchers, windows and desktops
+Engines and game tools
+Terminals, shells and editors
+Languages, builds and packages
+Action, racing and arcade
+Data and web tools
+Music, video and media
+Screenshots, voice and keyboard
+Files, terminals and code
+Other
+Interfaces and graphics
+Launchers, windows and desktops
+Images, design and drawing
+AI helpers
+Systems, servers and containers
+Screenshots, voice and keyboard
+Other
+Files, search and text
+Engines and game tools
+Memory and search
+AI
+Running many agents
+Languages, builds and packages
+Math, science and money
+System monitors and cleanup
+APIs, messaging and sign-in
+Other
+Data and web tools
+Text and file formats
+Building blocks
+Other
+Text and file formats
+Other
+Phone apps
 Documents and slides
-Chat, mail and browsers
-
-MCP servers and skills
-Other
-Tests, linters and security
-Git and code review
-Servers, proxies and protocols
-Music and sound
-Terminals, shells and editors
-Text and file formats
-Security and cryptography
-Notes, writing and documents
-Storage and state
-Coding agents
-Files and data formats
-Tests, linters and security
-Interfaces and graphics
-Running many agents
-Data and web tools
-Other
-Files, search and text
-Model gateways and usage
-Tests, linters and security
-AI
-Other
-Other
-Screenshots, voice and keyboard
-Building blocks
-Other
-Languages, builds and packages
-Notes, writing and documents
-Launchers, windows and desktops
-Phone apps
-Systems, servers and containers
-Files, search and text
-Terminals, shells and editors
-Screenshots, voice and keyboard
-Other
-Files, search and text
-Math, science and money
-Network and services
-Notes, writing and documents
-Engines and game tools
-Data and web tools
-Other
-Launchers, windows and desktops
-Files, terminals and code
-Systems, servers and containers
-Notes, writing and documents
-Coding agents
-Coding agents
-Security and cryptography
-Files, search and text
-Terminals, shells and editors
-Interfaces and graphics
-Tests, linters and security
-Other
-Other
-Notes, writing and documents
-Files, terminals and code
-Coding agents
-Text and file formats
-Interfaces and graphics
-Interfaces and graphics
-MCP servers and skills
-Launchers, windows and desktops
-System monitors and cleanup
-Data and web tools
-Minecraft and mods
-Terminals, shells and editors
-Emulators and classic ports
-Model gateways and usage
-Music, video and media
-Languages, builds and packages
-Other
-Text and file formats
-Git and code review
-Launchers, windows and desktops
-Files, terminals and code
-Languages, builds and packages
-Engines and game tools
-AI
-Other
-AI
-Network and services
-Text and file formats
-Systems, servers and containers
-Languages, builds and packages
-Screenshots, voice and keyboard
-System monitors and cleanup
-Files, search and text
-Other
-Files, terminals and code
-Terminals, shells and editors
-Languages, builds and packages
-Languages, builds and packages
-Web frameworks and sites
-Files, terminals and code
-APIs, messaging and sign-in
-Files, search and text
-Files and data formats
-AI
-Other
-Memory and search
-Web frameworks and sites
-Other
-
-Engines and game tools
-Languages, builds and packages
-
-Math, science and money
-Systems, servers and containers
-Screenshots, voice and keyboard
-Interfaces and graphics
-Files, terminals and code
-
-AI
-Coding agents
-Math, science and money
-APIs, messaging and sign-in
-Storage and state
-AI helpers
-
-Security and cryptography
-Building blocks
-Chat, mail and browsers
-Files, terminals and code
-Web frameworks and sites
-Files, search and text
-Tests, linters and security
-Notes, writing and documents
-Screenshots, voice and keyboard
-Other
-MCP servers and skills
-MCP servers and skills
-Safety and sandboxes
-Music, video and media
-Coding agents
-Engines and game tools
-Text and file formats
-
-Security and cryptography
-Coding agents
-Chat, mail and browsers
-Tests, linters and security
-Music, video and media
-Storage and state
-Databases and search
-Other
-Building blocks
-Other
-Other
-Languages, builds and packages
-Network and services
-Phone apps
-Network and services
-Music, video and media
-Music, video and media
-Action, racing and arcade
-Systems, servers and containers
-Systems, servers and containers
-Notes, writing and documents
-Launchers, windows and desktops
-AI
-Strategy and simulations
-Other
-System monitors and cleanup
-Safety and sandboxes
-Files, search and text
-Images, design and drawing
-Music, video and media
-Music, video and media
-MCP servers and skills
-Network and services
-Data and web tools
-Chat, mail and browsers
-Building blocks
-Databases and search
-Chat, mail and browsers
-Files, search and text
-Other
-Systems, servers and containers
-
-Git and code review
-Databases and search
-Languages, builds and packages
-Coding agents
-Other
-Launchers, windows and desktops
-Engines and game tools
-Action, racing and arcade
-Data and web tools
-Music, video and media
-Screenshots, voice and keyboard
-Files, terminals and code
-Launchers, windows and desktops
-Images, design and drawing
-AI helpers
-Systems, servers and containers
-Screenshots, voice and keyboard
-Other
-Files, search and text
-Memory and search
-AI
-Running many agents
-Languages, builds and packages
-Math, science and money
-System monitors and cleanup
-APIs, messaging and sign-in
-Data and web tools
-Building blocks
-Other
-Phone apps
-Documents and slides
 Network and services
 Languages, builds and packages
+Languages, builds and packages
+Other
 3D and CAD
 Other
 Text and file formats
-Engines and game tools
-Other
-Systems, servers and containers
-Building blocks
-Engines and game tools
-Languages, builds and packages
-Storage and state
-Other
-Databases and search
-Databases and search
-Running many agents
-Languages, builds and packages
-Network and services
-Interfaces and graphics
-Other
-APIs, messaging and sign-in
-Music, video and media
-Files, terminals and code
-Other
-Systems, servers and containers
-Network and services
-Building blocks
-Databases and search
-Files, terminals and code
-Other
-Files, terminals and code
-Other
-Other
-Assistants and automation
-Data and web tools
-Interfaces and graphics
-Notes, writing and documents
-Databases and search
-System monitors and cleanup
-Servers, proxies and protocols
-Other
-Building blocks
-Web apps and services
-Other
-Notes, writing and documents
-MCP servers and skills
-Other
-Screenshots, voice and keyboard
-Launchers, windows and desktops
-Launchers, windows and desktops
-Video and film
-Other
-Files, terminals and code
-Phone apps
-AI
-Strategy and simulations
-Interfaces and graphics
-Files, terminals and code
-AI helpers
-Interfaces and graphics
-Notes, writing and documents
-Music, video and media
-Other
-Other
-Other
-Tests, linters and security
-
-Interfaces and graphics
-Network and services
-Coding agents
 Files, terminals and code
 Engines and game tools
-Engines and game tools
-Systems, servers and containers
-Languages, builds and packages
-System monitors and cleanup
-Web frameworks and sites
-Other
-Notes, writing and documents
-
-Model gateways and usage
-Data and web tools
-Web frameworks and sites
-Interfaces and graphics
-Data and web tools
-Launchers, windows and desktops
-AI helpers
-MCP servers and skills
-AI helpers
-Data and web tools
-Data and web tools
-Other
-Files, search and text
-Systems, servers and containers
-Data and web tools
-Notes, writing and documents
-Languages, builds and packages
-Coding agents
-Files, terminals and code
-Storage and state
-Tests, linters and security
-Other
-Strategy and simulations
-Notes, writing and documents
-Files, terminals and code
-Safety and sandboxes
-Languages, builds and packages
-Coding agents
-Other
-Other
-Engines and game tools
-
-Systems, servers and containers
-Data and web tools
-Running many agents
-Other
-AI helpers
-MCP servers and skills
-Files, search and text
-Screenshots, voice and keyboard
-Other
-Launchers, windows and desktops
-Files, terminals and code
-Other
-Databases and search
-Coding agents
-Running many agents
-Systems, servers and containers
-Music, video and media
-Text and file formats
-Tests, linters and security
-Chat, mail and browsers
-Text and file formats
-Files, terminals and code
-Running models
-Interfaces and graphics
-Servers, proxies and protocols
-Building blocks
-Screenshots, voice and keyboard
-MCP servers and skills
-Other
-Files and data formats
-Network and services
-Other
-AI helpers
-Notes, writing and documents
-Engines and game tools
-Model gateways and usage
-AI helpers
-Other
-Music, video and media
-Languages, builds and packages
-Tests, linters and security
-Other
-Coding agents
-System monitors and cleanup
-Memory and search
-Storage and state
-Assistants and automation
-AI helpers
-Notes, writing and documents
-AI helpers
-Text and file formats
-Other
-Launchers, windows and desktops
-Launchers, windows and desktops
-Languages, builds and packages
-Tests, linters and security
-Audio, images and video
-Files, terminals and code
-Assistants and automation
-Screenshots, voice and keyboard
-Files, terminals and code
-Git and code review
-MCP servers and skills
-Terminals, shells and editors
-Coding agents
-Notes, writing and documents
-Languages, builds and packages
-Other
-Storage and state
-Files, terminals and code
-Other
-Other
-Music, video and media
-Music, video and media
-Data and web tools
-Languages, builds and packages
-Data and web tools
-Coding agents
-Audio, images and video
-Data and web tools
-Data and web tools
-Tests, linters and security
-Files, search and text
-Other
-Files, search and text
-System monitors and cleanup
-Storage and state
-Interfaces and graphics
-Other
-Music and sound
-Coding agents
-Notes, writing and documents
-Text and file formats
-System monitors and cleanup
-
-Other
-MCP servers and skills
-
-Notes, writing and documents
-Text and file formats
-Images, design and drawing
-Music, video and media
-Files, terminals and code
-Launchers, windows and desktops
-Screenshots, voice and keyboard
-Audio, images and video
-Notes, writing and documents
-Running many agents
-Music, video and media
-Action, racing and arcade
-Text and file formats
-Other
-Screenshots, voice and keyboard
-Chat, mail and browsers
-Interfaces and graphics
-Screenshots, voice and keyboard
-Network and services
-System monitors and cleanup
-Action, racing and arcade
-Coding agents
-Coding agents
-Data and web tools
-Tests, linters and security
-Terminals, shells and editors
-Data and web tools
-Interfaces and graphics
-Systems, servers and containers
-Math, science and money
-MCP servers and skills
-Coding agents
-Interfaces and graphics
-Security and cryptography
-Other
-Music, video and media
-Files, search and text
-Launchers, windows and desktops
-Text and file formats
-Languages, builds and packages
-Tests, linters and security
-Other
-Files, search and text
-Other
-Web frameworks and sites
-Web frameworks and sites
-Web frameworks and sites
-Safety and sandboxes
-Strategy and simulations
-Web frameworks and sites
-Text and file formats
-APIs, messaging and sign-in
-Files and data formats
-Music, video and media
-AI
-MCP servers and skills
-Text and file formats
-MCP servers and skills
-Other
-Data and web tools
-AI helpers
-Files, terminals and code
-Music, video and media
-Web frameworks and sites
-AI helpers
-Other
-Running models
-Network and services
-Web frameworks and sites
-Text and file formats
-Text and file formats
-Files, terminals and code
-Text and file formats
-Text and file formats
-Text and file formats
-Text and file formats
-Tests, linters and security
-Databases and search
-Files, search and text
-Text and file formats
-Files, search and text
-Text and file formats
-Network and services
-Running many agents
-Text and file formats
-Audio, images and video
-Data and web tools
-Memory and search
-Files, search and text
-Building blocks
-Files, search and text
-Text and file formats
-Building blocks
-Web frameworks and sites
-Screenshots, voice and keyboard
-Chat, mail and browsers
-Action, racing and arcade
-Languages, builds and packages
-Security and cryptography
-System monitors and cleanup
-Files, terminals and code
-Coding agents
-
-Files, terminals and code
-Music, video and media
-Security and cryptography
-Databases and search
-Systems, servers and containers
-Video and film
-Web frameworks and sites
-Systems, servers and containers
-Launchers, windows and desktops
-Network and services
-Text and file formats
-Chat, mail and browsers
-Security and cryptography
-Files and data formats
-Launchers, windows and desktops
-Action, racing and arcade
-Interfaces and graphics
-Text and file formats
-Databases and search
-Notes, writing and documents
-Other
-Minecraft and mods
-Systems, servers and containers
-Other
-Terminals, shells and editors
-Building blocks
-Audio, images and video
-Text and file formats
-Other
-Screenshots, voice and keyboard
-Notes, writing and documents
-Strategy and simulations
-Files, search and text
-Music, video and media
-MCP servers and skills
-AI
-Video and film
-Building blocks
-Files, terminals and code
-Math, science and money
-Network and services
-Text and file formats
-Building blocks
-Servers, proxies and protocols
-Files, terminals and code
-Launchers, windows and desktops
-Languages, builds and packages
-AI helpers
-Files, terminals and code
-Other
-System monitors and cleanup
-Emulators and classic ports
-Files, search and text
-Languages, builds and packages
-MCP servers and skills
-Screenshots, voice and keyboard
-Coding agents
-MCP servers and skills
-Music, video and media
-Languages, builds and packages
-Strategy and simulations
-Data and web tools
-Screenshots, voice and keyboard
-AI
-Databases and search
-Security and cryptography
-Emulators and classic ports
-Phone apps
-Other
-Files and data formats
-Text and file formats
-Building blocks
-Notes, writing and documents
-Network and services
-Files, terminals and code
-Coding agents
-Launchers, windows and desktops
-Servers, proxies and protocols
-Interfaces and graphics
-Puzzles, cards and board games
-Notes, writing and documents
-Tools for coding agents
-Building blocks
-Files, terminals and code
-Text and file formats
-System monitors and cleanup
-Systems, servers and containers
-Tests, linters and security
-Other
-Data and web tools
-Data and web tools
-AI helpers
-AI helpers
-System monitors and cleanup
-Files, search and text
-Screenshots, voice and keyboard
-System monitors and cleanup
-Data and web tools
-Files, search and text
-Chat, mail and browsers
-Systems, servers and containers
-Text and file formats
-Databases and search
-AI helpers
-Tests, linters and security
-Other
-Notes, writing and documents
-Terminals, shells and editors
-Text and file formats
-Video and film
-Screenshots, voice and keyboard
-Other
-Action, racing and arcade
-Files, terminals and code
-Languages, builds and packages
-Files, search and text
-Systems, servers and containers
-Tests, linters and security
-Chat, mail and browsers
-System monitors and cleanup
-Files, terminals and code
-Strategy and simulations
-Memory and search
-Web frameworks and sites
-Web frameworks and sites
-Data and web tools
-Web frameworks and sites
-Web frameworks and sites
-
-Coding agents
-Music, video and media
-Tools for coding agents
-Data and web tools
-Text and file formats
-System monitors and cleanup
-System monitors and cleanup
-Notes, writing and documents
-Launchers, windows and desktops
-Chat, mail and browsers
-Tests, linters and security
-Notes, writing and documents
-Building blocks
-Tests, linters and security
-Files, search and text
-Notes, writing and documents
-Languages, builds and packages
-Terminals, shells and editors
-AI helpers
-Systems, servers and containers
-Puzzles, cards and board games
-Tests, linters and security
-Security and cryptography
-Launchers, windows and desktops
-Running models
-Engines and game tools
-Terminals, shells and editors
-Languages, builds and packages
-Languages, builds and packages
-System monitors and cleanup
-Music, video and media
-Launchers, windows and desktops
-Tests, linters and security
-Audio, images and video
-Music, video and media
-Languages, builds and packages
-Languages, builds and packages
-Languages, builds and packages
-Minecraft and mods
-AI helpers
-Files, search and text
-AI
-AI helpers
-Web apps and services
-Other
-Screenshots, voice and keyboard
-Languages, builds and packages
-Interfaces and graphics
-Engines and game tools
-Systems, servers and containers
-Screenshots, voice and keyboard
-Files, search and text
-Files, search and text
 Other
 Systems, servers and containers
-Data and web tools
-Languages, builds and packages
-Launchers, windows and desktops
-Other
-Languages, builds and packages
-Network and services
-Text and file formats
-Video and film
-Systems, servers and containers
-Music, video and media
-Languages, builds and packages
-Phone apps
-Languages, builds and packages
-Launchers, windows and desktops
-Languages, builds and packages
-Launchers, windows and desktops
-Languages, builds and packages
-Other
-Action, racing and arcade
-Tests, linters and security
-Data and web tools
-Other
-Launchers, windows and desktops
-Languages, builds and packages
-AI
-Music, video and media
-Security and cryptography
-
-Network and services
-Data and web tools
-Video and film
-Languages, builds and packages
-Text and file formats
-Engines and game tools
-Files, terminals and code
-Strategy and simulations
-Text and file formats
-Text and file formats
-Video and film
-Data and web tools
-Data and web tools
-Building blocks
-Data and web tools
-Tests, linters and security
-Languages, builds and packages
-Tests, linters and security
-Tests, linters and security
-Minecraft and mods
-Other
-Other
-Building blocks
-Files, terminals and code
-Systems, servers and containers
-Other
-Math, science and money
-Security and cryptography
-Text and file formats
-Building blocks
-Math, science and money
-Security and cryptography
-Network and services
-Notes, writing and documents
-Math, science and money
-Data and web tools
-Math, science and money
-Network and services
-Text and file formats
-Text and file formats
-Text and file formats
-Terminals, shells and editors
-Files, terminals and code
-Other
-Interfaces and graphics
-Engines and game tools
-Files, search and text
-Chat, mail and browsers
-Security and cryptography
-Interfaces and graphics
-Text and file formats
-Files, terminals and code
-Network and services
-Languages, builds and packages
-Other
-Tests, linters and security
-Screenshots, voice and keyboard
-Screenshots, voice and keyboard
-Data and web tools
-Languages, builds and packages
-Other
-Data and web tools
-Tests, linters and security
-Building blocks
-Coding agents
-Model gateways and usage
-Launchers, windows and desktops
-Network and services
-Running many agents
-Tests, linters and security
-Files, terminals and code
-Servers, proxies and protocols
-Files and data formats
-Network and services
-Files, search and text
-Files, terminals and code
-Building blocks
-Security and cryptography
-Text and file formats
-Other
-
-Notes, writing and documents
-Other
-Other
-System monitors and cleanup
-Other
-Video and film
-AI helpers
-Network and services
-AI
-Other
-Other
-Coding agents
-Files, terminals and code
-Interfaces and graphics
-Math, science and money
-Files, search and text
-Building blocks
-Math, science and money
-Coding agents
-Other
-Chat, mail and browsers
-Chat, mail and browsers
-Music, video and media
-Files, terminals and code
-Text and file formats
-Text and file formats
-Files and data formats
-Network and services
-Files and data formats
-Network and services
-Text and file formats
-Text and file formats
-AI
-Math, science and money
-Text and file formats
-Storage and state
-Text and file formats
-Safety and sandboxes
-Git and code review
-Other
-AI helpers
-Puzzles, cards and board games
-Math, science and money
-System monitors and cleanup
-Music, video and media
-System monitors and cleanup
-Action, racing and arcade
-Launchers, windows and desktops
-Math, science and money
 3D and CAD
-Other
-
-Text and file formats
-Memory and search
-Tests, linters and security
-Emulators and classic ports
-Storage and state
-System monitors and cleanup
-Tests, linters and security
-Interfaces and graphics
-Network and services
-Other
-AI
-Building blocks
-Tools for coding agents
-AI
-Terminals, shells and editors
-Other
-Files, search and text
-Other
-Other
-Network and services
-Languages, builds and packages
-Text and file formats
-Text and file formats
-Files and data formats
-Math, science and money
-Notes, writing and documents
-System monitors and cleanup
-Other
-System monitors and cleanup
-Running models
-Video and film
-Action, racing and arcade
-AI helpers
-Languages, builds and packages
-Music, video and media
-Data and web tools
-Data and web tools
-Files, terminals and code
-Launchers, windows and desktops
-System monitors and cleanup
-Notes, writing and documents
-System monitors and cleanup
-Launchers, windows and desktops
-Launchers, windows and desktops
-Audio, images and video
-Other
-Data and web tools
-Other
-Other
-APIs, messaging and sign-in
-Systems, servers and containers
-Music, video and media
-Other
-Terminals, shells and editors
-Engines and game tools
-Model gateways and usage
-Engines and game tools
-Languages, builds and packages
-Engines and game tools
-Data and web tools
-Puzzles, cards and board games
-Network and services
-Assistants and automation
-Images, design and drawing
-Network and services
-Data and web tools
-AI
-Tests, linters and security
-Security and cryptography
-Files, terminals and code
-Engines and game tools
-Systems, servers and containers
-Data and web tools
-Languages, builds and packages
-Text and file formats
-APIs, messaging and sign-in
-Text and file formats
-Data and web tools
-Network and services
-Network and services
-Model gateways and usage
-Network and services
-Network and services
-Data and web tools
-Data and web tools
-Network and services
-Data and web tools
-Files, terminals and code
-Images, design and drawing
-Chat, mail and browsers
-Phone apps
-Launchers, windows and desktops
-Languages, builds and packages
-Network and services
-Assistants and automation
-AI helpers
-Screenshots, voice and keyboard
-Running many agents
-Other
-Text and file formats
-Text and file formats
-Text and file formats
-Text and file formats
-Text and file formats
-Building blocks
-Text and file formats
-Text and file formats
-Math, science and money
-Data and web tools
-Other
-Notes, writing and documents
-Music, video and media
-Building blocks
-Running many agents
-Screenshots, voice and keyboard
-Other
-Building blocks
-Other
-Files, terminals and code
-Files, search and text
-Chat, mail and browsers
-Data and web tools
-Music, video and media
-Music, video and media
-Data and web tools
-Data and web tools
-Web frameworks and sites
-Files, search and text
-Network and services
-AI helpers
-Network and services
-Other
-Tests, linters and security
-Files, terminals and code
-Other
-Other
-Storage and state
-Other
-Strategy and simulations
-Launchers, windows and desktops
-Languages, builds and packages
-Action, racing and arcade
-Data and web tools
-Tests, linters and security
-Building blocks
-Text and file formats
-Math, science and money
-Text and file formats
-Building blocks
-Assistants and automation
-Text and file formats
-Terminals, shells and editors
 Building blocks
 Building blocks
-Interfaces and graphics
-Text and file formats
-Network and services
-Files, terminals and code
-Files, terminals and code
-Other
-Launchers, windows and desktops
-Files, terminals and code
-Notes, writing and documents
-Math, science and money
-Files, terminals and code
-Tests, linters and security
-Screenshots, voice and keyboard
-Other
-Building blocks
-Other
-Launchers, windows and desktops
-APIs, messaging and sign-in
-Files and data formats
-Security and cryptography
-Languages, builds and packages
-Launchers, windows and desktops
-Files, search and text
-Text and file formats
-Coding agents
-Text and file formats
-Launchers, windows and desktops
-Coding agents
-Data and web tools
-Notes, writing and documents
-Action, racing and arcade
-
-Web frameworks and sites
-Other
-AI
-Other
-Screenshots, voice and keyboard
-Other
-Other
-Tests, linters and security
-Engines and game tools
-Launchers, windows and desktops
-MCP servers and skills
-Languages, builds and packages
-Other
-Launchers, windows and desktops
-AI
-Network and services
-Text and file formats
-Text and file formats
-Notes, writing and documents
-Math, science and money
-Network and services
-Other
-Video and film
-Git and code review
-Building blocks
-Languages, builds and packages
-Coding agents
-Math, science and money
-Building blocks
-Building blocks
-Tests, linters and security
-Music, video and media
-Tests, linters and security
-AI helpers
-Safety and sandboxes
-Interfaces and graphics
-Languages, builds and packages
-System monitors and cleanup
-Other
-Building blocks
-Action, racing and arcade
-Screenshots, voice and keyboard
-Other
-Files, terminals and code
-Building blocks
-Tests, linters and security
-
-Other
-Tests, linters and security
-Languages, builds and packages
-Launchers, windows and desktops
-AI helpers
-AI helpers
-Music and sound
-Security and cryptography
-Screenshots, voice and keyboard
-Notes, writing and documents
-Action, racing and arcade
-Safety and sandboxes
-Data and web tools
-Launchers, windows and desktops
-Launchers, windows and desktops
-Files, terminals and code
-
-Terminals, shells and editors
-Music, video and media
-Other
-Interfaces and graphics
-
-Engines and game tools
-Screenshots, voice and keyboard
-Phone apps
-Data and web tools
-Screenshots, voice and keyboard
-Languages, builds and packages
-MCP servers and skills
-Languages, builds and packages
-System monitors and cleanup
-MCP servers and skills
-Launchers, windows and desktops
-System monitors and cleanup
-Building blocks
-Music, video and media
-Music and sound
-Other
-Audio, images and video
-Notes, writing and documents
-Tests, linters and security
-Databases and search
-Tests, linters and security
-Servers, proxies and protocols
-Terminals, shells and editors
-Tests, linters and security
-Files, search and text
-Tests, linters and security
-Tests, linters and security
-MCP servers and skills
-Building blocks
-Text and file formats
-Building blocks
-Data and web tools
-Files, search and text
-Text and file formats
-Building blocks
-Memory and search
-Interfaces and graphics
-Music, video and media
-Music, video and media
-Interfaces and graphics
-Text and file formats
-Video and film
-Action, racing and arcade
-Files, terminals and code
-Building blocks
-Other
-Data and web tools
-Music, video and media
-System monitors and cleanup
-Notes, writing and documents
-AI helpers
-Strategy and simulations
-Interfaces and graphics
-Screenshots, voice and keyboard
-Other
-Math, science and money
-Files, terminals and code
-Other
-Coding agents
-Data and web tools
-Files and data formats
-Text and file formats
-Text and file formats
-Text and file formats
-Files, terminals and code
-Text and file formats
-Music, video and media
-Minecraft and mods
-Memory and search
-Running many agents
-Running many agents
-Memory and search
-Files, terminals and code
-Audio, images and video
-Interfaces and graphics
-AI
-Video and film
-Other
-Tools for coding agents
-Tools for coding agents
-Launchers, windows and desktops
-Text and file formats
-Languages, builds and packages
-Phone apps
-Tests, linters and security
-System monitors and cleanup
-Launchers, windows and desktops
-MCP servers and skills
-Network and services
-Servers, proxies and protocols
-Servers, proxies and protocols
-System monitors and cleanup
-Notes, writing and documents
-Emulators and classic ports
-Running models
-Git and code review
-Files and data formats
-Text and file formats
-Terminals, shells and editors
-Systems, servers and containers
-Other
-Files and data formats
-Files, search and text
 Engines and game tools
 Web apps and services
-MCP servers and skills
-Engines and game tools
-Files and data formats
-Security and cryptography
-Interfaces and graphics
 Databases and search
+Files, search and text
+Languages, builds and packages
+Storage and state
+Other
+Databases and search
+Databases and search
+Running many agents
+Languages, builds and packages
+Other
+Network and services
+AI helpers
+Other
+Interfaces and graphics
+Other
+Other
+Other
+APIs, messaging and sign-in
+Music, video and media
+Files, terminals and code
+Other
+Other
+Files, search and text
+Systems, servers and containers
+Network and services
+Building blocks
+Databases and search
+Files, terminals and code
+AI helpers
+Other
+Interfaces and graphics
+Files, terminals and code
+Other
+Other
+Other
+Files and data formats
+Engines and game tools
+Assistants and automation
+Interfaces and graphics
+Interfaces and graphics
+Data and web tools
+Interfaces and graphics
+Notes, writing and documents
+Databases and search
+System monitors and cleanup
+Servers, proxies and protocols
+Other
+Building blocks
+Servers, proxies and protocols
+Web apps and services
+Other
+Other
+Notes, writing and documents
+MCP servers and skills
+Other
+Text and file formats
+Screenshots, voice and keyboard
+Launchers, windows and desktops
+Launchers, windows and desktops
+Data and web tools
+Video and film
+Other
+Other
+Files, terminals and code
+Phone apps
+Other
+MCP servers and skills
+AI
+Strategy and simulations
+Text and file formats
+Notes, writing and documents
+Assistants and automation
+Interfaces and graphics
+Files, terminals and code
+Chat, mail and browsers
+Other
+Images, design and drawing
+Languages, builds and packages
+Interfaces and graphics
+Notes, writing and documents
+Music, video and media
+Other
+Launchers, windows and desktops
+Tests, linters and security
+Other
+Other
+
+Engines and game tools
+Text and file formats
+Other
+Interfaces and graphics
+Network and services
+Coding agents
+Files, terminals and code
+Engines and game tools
+Engines and game tools
+Systems, servers and containers
+Network and services
+AI helpers
+Languages, builds and packages
+Emulators and classic ports
+System monitors and cleanup
+Web frameworks and sites
+Other
+Other
+Other
+Notes, writing and documents
+Coding agents
+
+Data and web tools
+Other
+Web apps and services
+Web frameworks and sites
+Other
+Interfaces and graphics
+Data and web tools
+System monitors and cleanup
+Launchers, windows and desktops
+AI helpers
+MCP servers and skills
+AI helpers
+Systems, servers and containers
+Data and web tools
+Data and web tools
+Files, terminals and code
+Systems, servers and containers
+Data and web tools
+Notes, writing and documents
+Languages, builds and packages
+Coding agents
+Notes, writing and documents
+Files, terminals and code
+Files, terminals and code
+Storage and state
+Other
+Tests, linters and security
+Languages, builds and packages
+Other
+Strategy and simulations
+Notes, writing and documents
+Files, terminals and code
+Safety and sandboxes
+Crypto and blockchain
+Notes, writing and documents
+Files, terminals and code
+Coding agents
+Music, video and media
+Notes, writing and documents
+AI
+Other
+Other
+Engines and game tools
+
+Notes, writing and documents
+Crypto and blockchain
+Other
+Tests, linters and security
+Databases and search
+Systems, servers and containers
+Other
+Data and web tools
+Other
+Running many agents
+Other
+AI helpers
+Other
+MCP servers and skills
+Files, search and text
+Screenshots, voice and keyboard
+APIs, messaging and sign-in
+Other
+Other
+Launchers, windows and desktops
+Files, terminals and code
+Other
+Other
+Other
+Databases and search
+Coding agents
+Running many agents
+Systems, servers and containers
+Web apps and services
+Engines and game tools
+Music, video and media
+Text and file formats
+Servers, proxies and protocols
+Files, search and text
+Tests, linters and security
+Tests, linters and security
+Chat, mail and browsers
+Other
+Languages, builds and packages
+Text and file formats
+Languages, builds and packages
+Files, terminals and code
+Running models
+Interfaces and graphics
+AI helpers
+Servers, proxies and protocols
+Databases and search
+Building blocks
+Screenshots, voice and keyboard
+MCP servers and skills
+Other
+Files and data formats
+Network and services
+Other
+AI helpers
+Notes, writing and documents
+Engines and game tools
+Web frameworks and sites
+APIs, messaging and sign-in
+Model gateways and usage
+AI helpers
+Other
+Music, video and media
+Languages, builds and packages
+Tests, linters and security
+Other
+Coding agents
+System monitors and cleanup
+Other
+Memory and search
+Emulators and classic ports
+Storage and state
+Assistants and automation
+AI helpers
+Notes, writing and documents
+AI helpers
+Text and file formats
+Other
+Launchers, windows and desktops
+Launchers, windows and desktops
+Languages, builds and packages
+Files, search and text
+Tests, linters and security
+Audio, images and video
+Files, terminals and code
+Assistants and automation
+Screenshots, voice and keyboard
+Tests, linters and security
+Files, terminals and code
+Git and code review
+MCP servers and skills
+Terminals, shells and editors
+Emulators and classic ports
+Puzzles, cards and board games
+Coding agents
+Other
+Notes, writing and documents
+Languages, builds and packages
+Other
+Storage and state
+Files, terminals and code
+Other
+Other
+Files, terminals and code
+Music, video and media
+Music, video and media
+Data and web tools
+AI helpers
+Languages, builds and packages
+Data and web tools
+Coding agents
+Network and services
+Audio, images and video
+Data and web tools
+Data and web tools
+Tests, linters and security
+Files, search and text
+AI
+Other
+Other
+Files, search and text
+Launchers, windows and desktops
+Assistants and automation
+System monitors and cleanup
+Storage and state
+Interfaces and graphics
+Web frameworks and sites
+Other
+Music and sound
+Coding agents
+Notes, writing and documents
+Text and file formats
+System monitors and cleanup
+
+
+Files, search and text
+Storage and state
+Strategy and simulations
+Audio, images and video
+Building blocks
+Other
+MCP servers and skills
+APIs, messaging and sign-in
+
+Notes, writing and documents
+Interfaces and graphics
+Text and file formats
+Other
+Images, design and drawing
+Music, video and media
+Notes, writing and documents
+Files, terminals and code
+Coding agents
+Launchers, windows and desktops
+Other
+Screenshots, voice and keyboard
+Other
+Audio, images and video
+Notes, writing and documents
+Running many agents
+Music, video and media
+APIs, messaging and sign-in
+Chat, mail and browsers
+Action, racing and arcade
+Text and file formats
+Engines and game tools
+MCP servers and skills
+Screenshots, voice and keyboard
+Chat, mail and browsers
+Interfaces and graphics
+Languages, builds and packages
+Other
+System monitors and cleanup
+Screenshots, voice and keyboard
+3D and CAD
+Launchers, windows and desktops
+Other
+Network and services
+System monitors and cleanup
+Action, racing and arcade
+Coding agents
+Coding agents
+Strategy and simulations
+Safety and sandboxes
+Data and web tools
+Other
+Text and file formats
+Tests, linters and security
+Terminals, shells and editors
+Data and web tools
+Interfaces and graphics
+Other
+Systems, servers and containers
+Other
+Other
+Other
+Network and services
+MCP servers and skills
+Coding agents
+Interfaces and graphics
+Security and cryptography
+Other
+Music, video and media
+Files, search and text
+AI helpers
+Launchers, windows and desktops
+Text and file formats
+Languages, builds and packages
+Other
+Files and data formats
+Tests, linters and security
+Other
+Files, search and text
+Safety and sandboxes
+Languages, builds and packages
+Other
+Web frameworks and sites
+Web frameworks and sites
+Web frameworks and sites
+Safety and sandboxes
+Strategy and simulations
+Web frameworks and sites
+Web frameworks and sites
+MCP servers and skills
+Other
+Other
+Text and file formats
+APIs, messaging and sign-in
+Files and data formats
+APIs, messaging and sign-in
+Music, video and media
+Files, search and text
+AI
+MCP servers and skills
+Text and file formats
+Web frameworks and sites
+MCP servers and skills
+Other
+Data and web tools
+Text and file formats
+Other
+AI helpers
+Systems, servers and containers
+Files, terminals and code
+Music, video and media
+Screenshots, voice and keyboard
+Servers, proxies and protocols
+Web frameworks and sites
+AI helpers
+Other
+Git and code review
+Running models
+Network and services
+Web frameworks and sites
+Text and file formats
+Text and file formats
+Files, terminals and code
+Text and file formats
+Text and file formats
+Text and file formats
+Text and file formats
+Tests, linters and security
+Databases and search
+Files, search and text
+Text and file formats
+Files, search and text
+Text and file formats
+Network and services
+Running many agents
+Systems, servers and containers
+Text and file formats
+Audio, images and video
+Data and web tools
+Memory and search
+AI helpers
+Building blocks
+Systems, servers and containers
+Other
+Files, search and text
+Other
+Text and file formats
+MCP servers and skills
+Building blocks
+Web frameworks and sites
+Screenshots, voice and keyboard
+Chat, mail and browsers
+Music and sound
+Action, racing and arcade
+Languages, builds and packages
+Other
+Security and cryptography
+System monitors and cleanup
+Files, terminals and code
+Files, terminals and code
+Storage and state
+Coding agents
+Building blocks
+
+Files, terminals and code
+Servers, proxies and protocols
+Music, video and media
+Web frameworks and sites
+Security and cryptography
+Databases and search
+Storage and state
+Web frameworks and sites
+Systems, servers and containers
+Video and film
+Web frameworks and sites
+Launchers, windows and desktops
+Systems, servers and containers
+Launchers, windows and desktops
+Network and services
+Text and file formats
+Text and file formats
+Phone apps
+Chat, mail and browsers
+Math, science and money
+Security and cryptography
+Files and data formats
+Other
+Launchers, windows and desktops
+Tests, linters and security
+Action, racing and arcade
+Interfaces and graphics
+Text and file formats
+Databases and search
+Other
+Notes, writing and documents
+Other
+Minecraft and mods
+AI helpers
+Other
+Files, search and text
+Files, search and text
+Terminals, shells and editors
+Building blocks
+Files and data formats
+Tests, linters and security
+Audio, images and video
+Text and file formats
+MCP servers and skills
+Other
+Screenshots, voice and keyboard
+Notes, writing and documents
+Strategy and simulations
+Files, search and text
+Music, video and media
+MCP servers and skills
+AI
+Video and film
+Building blocks
+Files, terminals and code
+Files, terminals and code
+Math, science and money
+Crypto and blockchain
+Text and file formats
+Building blocks
+Servers, proxies and protocols
+Web apps and services
+Files, terminals and code
+Launchers, windows and desktops
+Music, video and media
+Interfaces and graphics
+Languages, builds and packages
+MCP servers and skills
+AI helpers
+Files, terminals and code
+Tests, linters and security
+Tests, linters and security
+Other
+Tests, linters and security
+Tests, linters and security
+Video and film
+Files, terminals and code
+Math, science and money
+System monitors and cleanup
+Emulators and classic ports
+Files, search and text
+Languages, builds and packages
+Git and code review
+MCP servers and skills
+Systems, servers and containers
+Screenshots, voice and keyboard
+Other
+Coding agents
+Other
+MCP servers and skills
+Music, video and media
+Languages, builds and packages
+Strategy and simulations
+Data and web tools
+Other
+Languages, builds and packages
+Screenshots, voice and keyboard
+Other
+Chat, mail and browsers
+Notes, writing and documents
+AI
+Web frameworks and sites
+APIs, messaging and sign-in
+Databases and search
+Security and cryptography
+Storage and state
+Emulators and classic ports
+Other
+Phone apps
+Other
+Other
+Files and data formats
+Text and file formats
+Building blocks
+Other
+Notes, writing and documents
+Network and services
+Files, terminals and code
+Coding agents
+Tests, linters and security
+AI helpers
+Launchers, windows and desktops
+Servers, proxies and protocols
+
+Interfaces and graphics
+Puzzles, cards and board games
+Notes, writing and documents
+Tools for coding agents
+Memory and search
+Interfaces and graphics
+Building blocks
+Files, terminals and code
+Text and file formats
+Systems, servers and containers
+Tests, linters and security
+Files, search and text
+Other
+Tests, linters and security
+Other
+Data and web tools
+Data and web tools
+Files, terminals and code
+Systems, servers and containers
+AI helpers
+AI helpers
+Audio, images and video
+System monitors and cleanup
+Files, search and text
+Files, search and text
+Other
+Screenshots, voice and keyboard
+System monitors and cleanup
+Other
+Data and web tools
+AI helpers
+Files, search and text
+Web apps and services
+Systems, servers and containers
+Text and file formats
+Launchers, windows and desktops
+Servers, proxies and protocols
+Databases and search
+Launchers, windows and desktops
+Safety and sandboxes
+Screenshots, voice and keyboard
+AI helpers
+Tests, linters and security
+Other
+Other
+Notes, writing and documents
+Terminals, shells and editors
+Video and film
+Text and file formats
+Video and film
+Screenshots, voice and keyboard
+MCP servers and skills
+Other
+Strategy and simulations
+Files, search and text
+Action, racing and arcade
+Files, terminals and code
+Languages, builds and packages
+Other
+Files, search and text
+Systems, servers and containers
+Tests, linters and security
+Languages, builds and packages
+Chat, mail and browsers
+Other
+System monitors and cleanup
+Files, terminals and code
+Strategy and simulations
+Memory and search
+Web frameworks and sites
+Web frameworks and sites
+Data and web tools
+Web frameworks and sites
+Web frameworks and sites
+
+Coding agents
+Music, video and media
+Tools for coding agents
+Terminals, shells and editors
+Data and web tools
+Text and file formats
+System monitors and cleanup
+Systems, servers and containers
+System monitors and cleanup
+Notes, writing and documents
+Launchers, windows and desktops
+Notes, writing and documents
+Chat, mail and browsers
+Tests, linters and security
+Launchers, windows and desktops
+Notes, writing and documents
+Building blocks
+Tests, linters and security
+Files, search and text
+Other
+Notes, writing and documents
+Text and file formats
+Text and file formats
+Languages, builds and packages
+Terminals, shells and editors
+Other
+AI helpers
+Data and web tools
+Other
+Other
+Files and data formats
+Databases and search
+Systems, servers and containers
+Minecraft and mods
+Puzzles, cards and board games
+Coding agents
+Tests, linters and security
+Security and cryptography
+Other
+Launchers, windows and desktops
+Minecraft and mods
+Running models
+Engines and game tools
+Languages, builds and packages
+Databases and search
+Terminals, shells and editors
+Languages, builds and packages
+Languages, builds and packages
+Other
+System monitors and cleanup
 Music, video and media
 Launchers, windows and desktops
+Servers, proxies and protocols
+Tests, linters and security
+Systems, servers and containers
+Minecraft and mods
+Audio, images and video
+Audio, images and video
+Action, racing and arcade
+Music, video and media
+Notes, writing and documents
+Languages, builds and packages
+Languages, builds and packages
+Languages, builds and packages
+Databases and search
+Other
+Minecraft and mods
+AI helpers
+Files, search and text
+AI
+AI helpers
 Interfaces and graphics
+Web apps and services
+MCP servers and skills
+Other
+Screenshots, voice and keyboard
+Languages, builds and packages
 Interfaces and graphics
+Engines and game tools
+Other
+Systems, servers and containers
+Screenshots, voice and keyboard
+Other
+Screenshots, voice and keyboard
+Files, search and text
+Other
+Files, search and text
+Other
+Systems, servers and containers
+Data and web tools
+Other
+Minecraft and mods
+Languages, builds and packages
+Other
+Launchers, windows and desktops
+Other
+Languages, builds and packages
+Network and services
+Interfaces and graphics
+Text and file formats
+Video and film
+Systems, servers and containers
+Music, video and media
+Languages, builds and packages
+Phone apps
+Languages, builds and packages
+APIs, messaging and sign-in
+Other
+Launchers, windows and desktops
+Languages, builds and packages
+AI helpers
+Launchers, windows and desktops
+Languages, builds and packages
+Data and web tools
+Other
+Action, racing and arcade
+Tests, linters and security
+Data and web tools
+Other
+Launchers, windows and desktops
+Languages, builds and packages
+AI
+Files, terminals and code
+Other
+Music, video and media
+Security and cryptography
+
+Languages, builds and packages
+Data and web tools
+Video and film
+Other
+Data and web tools
+Other
+Other
+Languages, builds and packages
+Other
+APIs, messaging and sign-in
+Launchers, windows and desktops
+Servers, proxies and protocols
+Other
+Text and file formats
+Servers, proxies and protocols
+Servers, proxies and protocols
+Other
+Systems, servers and containers
+Other
+AI helpers
+Other
+Engines and game tools
+Files, terminals and code
+Servers, proxies and protocols
+APIs, messaging and sign-in
+Strategy and simulations
+Data and web tools
+Other
+Text and file formats
+Text and file formats
+Video and film
+Web apps and services
+APIs, messaging and sign-in
+Data and web tools
+Data and web tools
+Puzzles, cards and board games
+Web apps and services
+Other
+Data and web tools
+Tests, linters and security
+Languages, builds and packages
+Tests, linters and security
+Tests, linters and security
+Other
+Other
+Other
+Chat, mail and browsers
+Other
+Minecraft and mods
+Other
+Other
+Action, racing and arcade
+Building blocks
+Files, terminals and code
+Systems, servers and containers
+
+Other
+Coding agents
+Math, science and money
+Security and cryptography
+Text and file formats
+Building blocks
+Crypto and blockchain
+Crypto and blockchain
+Network and services
+Notes, writing and documents
+Math, science and money
+Data and web tools
+Math, science and money
+Network and services
+Text and file formats
+Text and file formats
+Text and file formats
+Terminals, shells and editors
+Files, terminals and code
+Other
+Engines and game tools
+Interfaces and graphics
+Audio, images and video
+Notes, writing and documents
+Systems, servers and containers
+Engines and game tools
+Engines and game tools
+
+Files, search and text
+Chat, mail and browsers
+Security and cryptography
+Interfaces and graphics
+Text and file formats
+Minecraft and mods
+AI helpers
+Other
+3D and CAD
+Servers, proxies and protocols
+Other
+APIs, messaging and sign-in
+Files, terminals and code
+Web frameworks and sites
+Network and services
+Languages, builds and packages
+Other
+Other
+Tests, linters and security
+Screenshots, voice and keyboard
+Other
+Screenshots, voice and keyboard
+Data and web tools
+Action, racing and arcade
+Engines and game tools
+Languages, builds and packages
+Interfaces and graphics
+Other
+Data and web tools
+Tests, linters and security
+Building blocks
+Coding agents
+Model gateways and usage
+Launchers, windows and desktops
+Video and film
+Network and services
+Running many agents
+Tests, linters and security
+Other
+Tests, linters and security
+Other
+Files, search and text
+Other
+Files, terminals and code
+Servers, proxies and protocols
+Files and data formats
+Images, design and drawing
+Network and services
+Files, search and text
+Files, terminals and code
+Building blocks
+Security and cryptography
+Text and file formats
+Emulators and classic ports
+Terminals, shells and editors
+Other
+Other
+
+Music, video and media
+Other
+Building blocks
+Tests, linters and security
+Other
+Notes, writing and documents
+Git and code review
+Other
+Other
+Other
+Other
 System monitors and cleanup
+MCP servers and skills
+Other
+Screenshots, voice and keyboard
+Video and film
+Git and code review
+Network and services
+AI
+Other
+Other
+Coding agents
+3D and CAD
+Files, search and text
+Files, terminals and code
+Other
+Other
+Other
+Other
+Other
+Other
+Chat, mail and browsers
+Other
+Interfaces and graphics
+Math, science and money
+Other
+Other
+Other
+Files, search and text
+Building blocks
+Math, science and money
+Assistants and automation
+Other
+Coding agents
+Other
+Audio, images and video
+Chat, mail and browsers
+Audio, images and video
+Music, video and media
+Files, terminals and code
+Other
+Files, search and text
+Text and file formats
+Text and file formats
+Files and data formats
+Network and services
+Files and data formats
+Network and services
+Text and file formats
+Databases and search
+Interfaces and graphics
+Text and file formats
+AI
+Math, science and money
+Text and file formats
+Storage and state
+Building blocks
+Text and file formats
+Safety and sandboxes
+Git and code review
+Other
+Minecraft and mods
+Video and film
+Other
+AI helpers
+Puzzles, cards and board games
+Other
+Math, science and money
+System monitors and cleanup
+Coding agents
+Music, video and media
+Emulators and classic ports
+Systems, servers and containers
+Engines and game tools
+Other
+System monitors and cleanup
+Action, racing and arcade
+Launchers, windows and desktops
+Math, science and money
+Tests, linters and security
+3D and CAD
+Other
+
+Other
+Languages, builds and packages
+Text and file formats
+Memory and search
+Tests, linters and security
+Files, terminals and code
+Storage and state
+Music and sound
+Tests, linters and security
+Interfaces and graphics
+Other
+Network and services
+Other
+Other
+Chat, mail and browsers
+AI
+MCP servers and skills
+Building blocks
+Tools for coding agents
+AI
+Terminals, shells and editors
+AI helpers
+Other
+Files, search and text
+Other
+Other
+Network and services
+Languages, builds and packages
+Text and file formats
+Text and file formats
+Files and data formats
+Terminals, shells and editors
+Math, science and money
+Notes, writing and documents
+System monitors and cleanup
+Other
+Strategy and simulations
+System monitors and cleanup
+APIs, messaging and sign-in
+
+Tools for coding agents
+Other
+Running models
+Running models
+Other
+Video and film
+Action, racing and arcade
+AI helpers
+Languages, builds and packages
+Crypto and blockchain
+APIs, messaging and sign-in
+MCP servers and skills
+Music, video and media
+Data and web tools
+Other
+Data and web tools
+Other
+Other
+APIs, messaging and sign-in
+AI helpers
+Files, terminals and code
+Launchers, windows and desktops
+System monitors and cleanup
+Notes, writing and documents
+System monitors and cleanup
+Other
+Launchers, windows and desktops
+Launchers, windows and desktops
+Audio, images and video
+Other
+Other
+Data and web tools
+Other
+Other
+Other
+Interfaces and graphics
+Files and data formats
+Other
+APIs, messaging and sign-in
+Systems, servers and containers
+Music, video and media
+Other
+Other
+Other
+Other
+Terminals, shells and editors
+MCP servers and skills
+Other
+Servers, proxies and protocols
+Other
+Other
+Security and cryptography
+Assistants and automation
+Systems, servers and containers
+Text and file formats
+Engines and game tools
+Model gateways and usage
+Engines and game tools
+Chat, mail and browsers
+Languages, builds and packages
+Other
+Engines and game tools
+Data and web tools
+Puzzles, cards and board games
+Interfaces and graphics
+Running models
+Servers, proxies and protocols
+Other
+Network and services
+Music, video and media
+Data and web tools
+Assistants and automation
+Network and services
+Data and web tools
+Files, terminals and code
+Images, design and drawing
+Network and services
+Data and web tools
+AI
+Other
+Interfaces and graphics
+Tests, linters and security
+Security and cryptography
+Coding agents
+Web apps and services
+Data and web tools
+Other
+Other
+Text and file formats
+Files, terminals and code
+Engines and game tools
+Crypto and blockchain
+Model gateways and usage
+Other
+Crypto and blockchain
+Crypto and blockchain
+Systems, servers and containers
+Data and web tools
+Languages, builds and packages
+Text and file formats
+APIs, messaging and sign-in
+Text and file formats
+Data and web tools
+Network and services
+Network and services
+Model gateways and usage
+Network and services
+
+Network and services
+Data and web tools
+Data and web tools
+Network and services
+Data and web tools
+AI
+Files, terminals and code
+Other
+Images, design and drawing
+Chat, mail and browsers
+Phone apps
+Languages, builds and packages
+Systems, servers and containers
+Tests, linters and security
+Network and services
+Assistants and automation
+Launchers, windows and desktops
+Web frameworks and sites
+AI helpers
+Running models
+Servers, proxies and protocols
+Notes, writing and documents
+Databases and search
+Screenshots, voice and keyboard
+Running many agents
+Terminals, shells and editors
+Other
+Other
+Other
+Languages, builds and packages
+Text and file formats
+Text and file formats
+Text and file formats
+Text and file formats
+Text and file formats
+Building blocks
+Text and file formats
+Text and file formats
+Terminals, shells and editors
+Math, science and money
+Data and web tools
+Other
+Notes, writing and documents
+Music, video and media
+Other
+Building blocks
+Running many agents
+Screenshots, voice and keyboard
+Network and services
+Other
+Building blocks
+Terminals, shells and editors
+Other
+Languages, builds and packages
+Other
+Files, terminals and code
+Files, search and text
+Files, search and text
+Languages, builds and packages
+Files, terminals and code
+Files, search and text
+Git and code review
+Chat, mail and browsers
+Data and web tools
+Crypto and blockchain
+Music, video and media
+Music, video and media
+Files, search and text
+Data and web tools
+Text and file formats
+Data and web tools
+Web frameworks and sites
+Terminals, shells and editors
+Files, search and text
+Network and services
+AI helpers
+Other
+Network and services
+Other
+Other
+AI
+Tests, linters and security
+Other
+Files, terminals and code
+Tests, linters and security
+Other
+Memory and search
+Other
+Coding agents
+Other
+Crypto and blockchain
+Web frameworks and sites
+Other
+Data and web tools
+Strategy and simulations
+Launchers, windows and desktops
+Languages, builds and packages
+Action, racing and arcade
 Building blocks
 Data and web tools
+Tests, linters and security
 Screenshots, voice and keyboard
+APIs, messaging and sign-in
+Building blocks
+Text and file formats
+Math, science and money
+Text and file formats
+Building blocks
+Servers, proxies and protocols
+Assistants and automation
+Text and file formats
+Terminals, shells and editors
+Building blocks
+Building blocks
+Interfaces and graphics
+Text and file formats
+Network and services
+Files, terminals and code
+Other
+Crypto and blockchain
+Files, terminals and code
+Other
+Other
+Other
+System monitors and cleanup
+Launchers, windows and desktops
+Files, terminals and code
+Notes, writing and documents
+Math, science and money
+Interfaces and graphics
+Files, terminals and code
+Music, video and media
+Other
+Tests, linters and security
+Screenshots, voice and keyboard
+Coding agents
+Other
+Building blocks
+Servers, proxies and protocols
+Other
+AI
+Languages, builds and packages
+Building blocks
+Launchers, windows and desktops
+Databases and search
+Terminals, shells and editors
+Other
+APIs, messaging and sign-in
+Files and data formats
+Files and data formats
+Notes, writing and documents
+Tests, linters and security
+Text and file formats
+Security and cryptography
+Languages, builds and packages
+Launchers, windows and desktops
+Files, search and text
+Text and file formats
+Coding agents
+Screenshots, voice and keyboard
+Text and file formats
+Launchers, windows and desktops
+Strategy and simulations
+Coding agents
+Data and web tools
+Running models
+Network and services
+Notes, writing and documents
+Action, racing and arcade
+
+APIs, messaging and sign-in
+Files, search and text
+Web frameworks and sites
+Other
+Other
+AI
+Engines and game tools
+Other
+Other
+Chat, mail and browsers
+Screenshots, voice and keyboard
+Data and web tools
+Other
+Other
+Other
+Files, terminals and code
+Other
+APIs, messaging and sign-in
+Tests, linters and security
+Other
+Other
+Engines and game tools
+AI
+AI helpers
+Launchers, windows and desktops
+Video and film
+MCP servers and skills
+Languages, builds and packages
+Other
+Interfaces and graphics
+Chat, mail and browsers
+Other
+Music, video and media
+Other
+Other
+Launchers, windows and desktops
+Data and web tools
+APIs, messaging and sign-in
+Files and data formats
+AI
+Network and services
+Text and file formats
+Audio, images and video
+Text and file formats
+Other
+Files, terminals and code
+AI helpers
+Other
+Notes, writing and documents
+Math, science and money
+Network and services
+Files, terminals and code
+Other
+Video and film
+Git and code review
+System monitors and cleanup
+Building blocks
+Other
+Languages, builds and packages
+Coding agents
+Math, science and money
+Building blocks
+Crypto and blockchain
+Tests, linters and security
+Music, video and media
+Launchers, windows and desktops
+System monitors and cleanup
+Files, search and text
+Other
+Tests, linters and security
+AI helpers
+Safety and sandboxes
+Interfaces and graphics
+Action, racing and arcade
+Languages, builds and packages
+System monitors and cleanup
+Terminals, shells and editors
+Interfaces and graphics
+Building blocks
+Other
+Action, racing and arcade
+Text and file formats
+Screenshots, voice and keyboard
+Other
+Files, terminals and code
+Building blocks
+Tests, linters and security
+Other
+
+Files, search and text
+Other
+Other
+Text and file formats
+AI helpers
+Other
+Tests, linters and security
+Languages, builds and packages
+Files, terminals and code
+Files, search and text
+Languages, builds and packages
+Systems, servers and containers
+Launchers, windows and desktops
+AI helpers
+Other
+Servers, proxies and protocols
+AI helpers
+MCP servers and skills
+Other
+Git and code review
+Music and sound
+Security and cryptography
+System monitors and cleanup
+Screenshots, voice and keyboard
+Notes, writing and documents
+Other
+Action, racing and arcade
+Safety and sandboxes
+Data and web tools
+Launchers, windows and desktops
+Launchers, windows and desktops
+Files, terminals and code
+Engines and game tools
+Music and sound
+Systems, servers and containers
+
+Terminals, shells and editors
+Other
+Other
+APIs, messaging and sign-in
+Music, video and media
+Data and web tools
+Other
+Screenshots, voice and keyboard
+Coding agents
+Data and web tools
+Interfaces and graphics
+
+Engines and game tools
+Screenshots, voice and keyboard
+Phone apps
+Data and web tools
+Coding agents
+Screenshots, voice and keyboard
+Languages, builds and packages
+Other
+Languages, builds and packages
+Systems, servers and containers
+System monitors and cleanup
+MCP servers and skills
+Launchers, windows and desktops
+Other
+Launchers, windows and desktops
+Tests, linters and security
+Other
+System monitors and cleanup
+Phone apps
+Network and services
+Crypto and blockchain
+Other
+System monitors and cleanup
+Text and file formats
+Security and cryptography
+Music, video and media
+Video and film
+Music and sound
+Other
+Audio, images and video
+Notes, writing and documents
+Tests, linters and security
+Databases and search
+Tests, linters and security
+Servers, proxies and protocols
+Terminals, shells and editors
+Tests, linters and security
+Files, search and text
+Tests, linters and security
+Tests, linters and security
+MCP servers and skills
+Building blocks
+Text and file formats
+Building blocks
+Data and web tools
+Files, search and text
+Other
+Text and file formats
+Building blocks
+Git and code review
+Memory and search
+Other
+Strategy and simulations
+Interfaces and graphics
+Music, video and media
+Other
+Music, video and media
+Interfaces and graphics
+Text and file formats
+Screenshots, voice and keyboard
+Video and film
+Action, racing and arcade
+Files, terminals and code
+Building blocks
+Other
+Files, terminals and code
+Music, video and media
+Other
+Other
+Data and web tools
+Music, video and media
+System monitors and cleanup
+Notes, writing and documents
+Other
+AI helpers
+Strategy and simulations
+Interfaces and graphics
+Screenshots, voice and keyboard
+Other
+Web frameworks and sites
+Math, science and money
+Text and file formats
+Files, terminals and code
+Other
+Coding agents
+Data and web tools
+Tests, linters and security
+APIs, messaging and sign-in
+AI helpers
+Files and data formats
+Text and file formats
+Text and file formats
+Text and file formats
+Storage and state
+Text and file formats
+Text and file formats
+Files, terminals and code
+Text and file formats
+Music, video and media
+Minecraft and mods
+Memory and search
+Running many agents
+Running many agents
+Memory and search
+Files, terminals and code
+Audio, images and video
+Interfaces and graphics
+AI
+Web frameworks and sites
+Video and film
+Other
+Screenshots, voice and keyboard
+Tools for coding agents
+Tools for coding agents
+Launchers, windows and desktops
+Text and file formats
+Web frameworks and sites
+Phone apps
+Languages, builds and packages
+MCP servers and skills
+Phone apps
+Tests, linters and security
+Tests, linters and security
+System monitors and cleanup
+Other
+Other
+MCP servers and skills
+Network and services
+Other
+Coding agents
+Servers, proxies and protocols
+Other
+Servers, proxies and protocols
+System monitors and cleanup
+Tests, linters and security
+Notes, writing and documents
+Screenshots, voice and keyboard
+Emulators and classic ports
+Running models
+Git and code review
+Files and data formats
+Files and data formats
+Files and data formats
+Text and file formats
+Text and file formats
+Terminals, shells and editors
+Systems, servers and containers
+Math, science and money
+Other
+Files and data formats
+Files, search and text
+Engines and game tools
+Other
+Web apps and services
+MCP servers and skills
+Engines and game tools
+Other
+Files and data formats
+Security and cryptography
+Other
+Databases and search
+Coding agents
+Interfaces and graphics
+Chat, mail and browsers
+Databases and search
+Music, video and media
+Other
+Other
+Git and code review
+Other
+Other
+Other
+Other
+Other
+Files, terminals and code
+Notes, writing and documents
+Other
+Other
+Launchers, windows and desktops
+Assistants and automation
+Images, design and drawing
+Interfaces and graphics
+Text and file formats
+Data and web tools
+Interfaces and graphics
+Git and code review
+System monitors and cleanup
+Terminals, shells and editors
+Languages, builds and packages
+APIs, messaging and sign-in
+Git and code review
+MCP servers and skills
+Other
+Other
+Other
+Other
+Data and web tools
+Other
+Screenshots, voice and keyboard
+Other
 Audio, images and video
 Other
 Video and film
+Other
+Files and data formats
+Other
+Text and file formats
+Databases and search
 Text and file formats
 
 AI
 Screenshots, voice and keyboard
 Tests, linters and security
+Math, science and money
 Text and file formats
-Servers, proxies and protocols
+System monitors and cleanup
 Other
+MCP servers and skills
+Files and data formats
+Building blocks
+Files and data formats
+Servers, proxies and protocols
+Files and data formats
+Other
+Emulators and classic ports
+Coding agents
+Web apps and services
 Notes, writing and documents
+Notes, writing and documents
+Security and cryptography
 Storage and state
 Screenshots, voice and keyboard
 Storage and state
 Web apps and services
 Text and file formats
+Other
 Files, terminals and code
 Math, science and money
 
 Math, science and money
 AI
 AI
+Other
 Interfaces and graphics
 Audio, images and video
 Text and file formats
+Phone apps
+Other
+Text and file formats
+Other
+Other
+Interfaces and graphics
+Systems, servers and containers
+Text and file formats
+Other
 Text and file formats
 Text and file formats
+Data and web tools
 System monitors and cleanup
+Other
+Other
+Other
 Launchers, windows and desktops
+Music and sound
+Web frameworks and sites
 Text and file formats
+Emulators and classic ports
+Other
+Text and file formats
+Tests, linters and security
 Other
 MCP servers and skills
+Text and file formats
+Systems, servers and containers
+Systems, servers and containers
 Security and cryptography
 System monitors and cleanup
+Music and sound
+Languages, builds and packages
 Other
+Launchers, windows and desktops
 Engines and game tools
+Text and file formats
+Memory and search
 Other
-Other
+Servers, proxies and protocols
 Notes, writing and documents
+Interfaces and graphics
 Network and services
 Text and file formats
 Files, search and text
+Git and code review
+Other
+Building blocks
 Interfaces and graphics
+Systems, servers and containers
+Other
 Engines and game tools
 Other
 Text and file formats
@@ -4091,181 +6097,387 @@ Files and data formats
 MCP servers and skills
 Text and file formats
 Files, terminals and code
+Data and web tools
 Files, search and text
 Other
 Interfaces and graphics
+Math, science and money
+Storage and state
+Files and data formats
 Other
 Other
 Math, science and money
+Math, science and money
+Math, science and money
+Git and code review
+Other
 MCP servers and skills
 Text and file formats
+Audio, images and video
 Math, science and money
 Interfaces and graphics
 Network and services
+Text and file formats
+AI
 Launchers, windows and desktops
 Files, search and text
+Web apps and services
+Files and data formats
 Storage and state
-Text and file formats
+Puzzles, cards and board games
 Building blocks
+Text and file formats
+Storage and state
+Other
+Other
+Other
 Interfaces and graphics
 Launchers, windows and desktops
 Chat, mail and browsers
+Launchers, windows and desktops
 Text and file formats
+Terminals, shells and editors
+Chat, mail and browsers
 Running models
-System monitors and cleanup
+Music, video and media
 Systems, servers and containers
 Other
 Screenshots, voice and keyboard
+Text and file formats
+Math, science and money
 System monitors and cleanup
 Engines and game tools
 Text and file formats
-Notes, writing and documents
+Other
+Tests, linters and security
 Files, terminals and code
+Building blocks
 Memory and search
 Files, terminals and code
+Other
 Text and file formats
+Other
+Notes, writing and documents
 Running models
 Text and file formats
+Git and code review
 Security and cryptography
+Text and file formats
 Data and web tools
+Crypto and blockchain
+Running models
+Files, terminals and code
+Engines and game tools
 Images, design and drawing
 Coding agents
 Memory and search
+Git and code review
+Languages, builds and packages
+Other
+Other
 Engines and game tools
+Servers, proxies and protocols
 Text and file formats
 AI helpers
 Screenshots, voice and keyboard
+Building blocks
 Assistants and automation
 Memory and search
+Files and data formats
 Files, search and text
+Other
+Terminals, shells and editors
+Running many agents
+Other
 Coding agents
+Other
+Running many agents
+Video and film
 Git and code review
+Tests, linters and security
 Text and file formats
+Text and file formats
+Video and film
 Network and services
 Languages, builds and packages
+Other
+Text and file formats
+Files and data formats
 Text and file formats
 Other
+Phone apps
 Screenshots, voice and keyboard
+Security and cryptography
+Other
 Other
 Files and data formats
 Launchers, windows and desktops
 Memory and search
+Languages, builds and packages
+Images, design and drawing
 Data and web tools
+Music, video and media
 AI
+Files and data formats
 Interfaces and graphics
 Text and file formats
 Chat, mail and browsers
+AI helpers
 Music, video and media
 Text and file formats
+Other
+Web apps and services
+Network and services
 Files, search and text
+Tools for coding agents
+Other
 Databases and search
+
+Math, science and money
+Other
 Languages, builds and packages
 Security and cryptography
 Servers, proxies and protocols
 Data and web tools
+Other
+Data and web tools
 Terminals, shells and editors
 Network and services
 Text and file formats
+Languages, builds and packages
+Web frameworks and sites
+Other
+Tests, linters and security
+Databases and search
+Systems, servers and containers
+Running models
+Minecraft and mods
+Other
+Screenshots, voice and keyboard
+Other
+Other
 Text and file formats
+Text and file formats
+Other
+3D and CAD
 Audio, images and video
-System monitors and cleanup
+Files, terminals and code
+Databases and search
 Storage and state
+Files and data formats
+Languages, builds and packages
+Launchers, windows and desktops
+Other
+Other
+Other
 Other
 Terminals, shells and editors
+Files and data formats
 Network and services
+Files and data formats
 Video and film
 Emulators and classic ports
 Files and data formats
 3D and CAD
+Other
 Network and services
 Running many agents
+Security and cryptography
 Files, search and text
 System monitors and cleanup
 Text and file formats
 AI
 APIs, messaging and sign-in
+Servers, proxies and protocols
 Text and file formats
+Text and file formats
+Chat, mail and browsers
+Text and file formats
+Files, terminals and code
 Notes, writing and documents
 Building blocks
 Screenshots, voice and keyboard
+Languages, builds and packages
 Puzzles, cards and board games
 Servers, proxies and protocols
+Tools for coding agents
 Files, search and text
 Network and services
 Terminals, shells and editors
+Web frameworks and sites
 Building blocks
 Assistants and automation
+Files and data formats
 Files, terminals and code
+AI helpers
+Web apps and services
+MCP servers and skills
 Launchers, windows and desktops
-Minecraft and mods
+Files and data formats
 Other
 Chat, mail and browsers
 Systems, servers and containers
+Other
+Other
+Other
 Data and web tools
+Building blocks
 Music, video and media
 Data and web tools
+Video and film
 Chat, mail and browsers
+Files, terminals and code
+Other
 AI helpers
 Languages, builds and packages
-Launchers, windows and desktops
+Strategy and simulations
+Files, search and text
+Languages, builds and packages
+Web frameworks and sites
 Other
+Servers, proxies and protocols
+Files, terminals and code
 Launchers, windows and desktops
+AI
 Notes, writing and documents
+Other
 Images, design and drawing
+Other
+Chat, mail and browsers
+Launchers, windows and desktops
 Screenshots, voice and keyboard
+Minecraft and mods
+AI
+Files, search and text
+Video and film
+Other
+Other
+
+Notes, writing and documents
+Screenshots, voice and keyboard
+Other
+Screenshots, voice and keyboard
+Text and file formats
+Text and file formats
+Web frameworks and sites
 AI
 Network and services
+Math, science and money
+Other
+Network and services
+Chat, mail and browsers
+Other
 Launchers, windows and desktops
 Action, racing and arcade
+Web apps and services
+Chat, mail and browsers
+Systems, servers and containers
 Text and file formats
 Security and cryptography
-Math, science and money
+Crypto and blockchain
 AI helpers
 Model gateways and usage
 Music, video and media
+Languages, builds and packages
 Systems, servers and containers
+Assistants and automation
+Coding agents
+Other
 Interfaces and graphics
 Tests, linters and security
 Engines and game tools
+Security and cryptography
+Engines and game tools
 Other
+Tests, linters and security
+Network and services
+Music, video and media
 Video and film
 Text and file formats
+Running many agents
 Web frameworks and sites
 Systems, servers and containers
+Data and web tools
 Other
 Math, science and money
+Storage and state
 Text and file formats
 Minecraft and mods
 Other
+Video and film
+Images, design and drawing
+Text and file formats
+Video and film
+Files and data formats
+Other
 Files, terminals and code
 Files, search and text
+Text and file formats
 Memory and search
 Languages, builds and packages
 Text and file formats
+Engines and game tools
 3D and CAD
+Servers, proxies and protocols
+Files and data formats
 Coding agents
+Other
 Text and file formats
 Terminals, shells and editors
+Other
 Building blocks
+Text and file formats
 Screenshots, voice and keyboard
-Network and services
+Other
+Other
+Other
+Crypto and blockchain
 Files, terminals and code
+Servers, proxies and protocols
+Network and services
+Math, science and money
 Notes, writing and documents
+Servers, proxies and protocols
 Other
 Running many agents
 Network and services
+Databases and search
 Files, terminals and code
+Web frameworks and sites
 Notes, writing and documents
+Data and web tools
+APIs, messaging and sign-in
 Other
-Network and services
+Files, terminals and code
+Other
+Other
+Other
+Other
+Other
+Languages, builds and packages
+Text and file formats
+APIs, messaging and sign-in
+Text and file formats
 Files, search and text
+Files and data formats
+Files and data formats
 
 Data and web tools
+Interfaces and graphics
 Action, racing and arcade
 Running models
+APIs, messaging and sign-in
+Files and data formats
 Interfaces and graphics
+Databases and search
+Notes, writing and documents
 Text and file formats
 Interfaces and graphics
+Other
+Other
+Servers, proxies and protocols
+Text and file formats
+APIs, messaging and sign-in
 Other
 Safety and sandboxes
 
@@ -4277,54 +6489,158 @@ Languages, builds and packages
 System monitors and cleanup
 Launchers, windows and desktops
 Math, science and money
+Files and data formats
+Notes, writing and documents
+Text and file formats
 Other
+Text and file formats
+Text and file formats
 3D and CAD
 Text and file formats
+Interfaces and graphics
 Text and file formats
+Text and file formats
+Running many agents
+Music, video and media
+Other
+Other
+Other
+Math, science and money
 Network and services
+Other
+Files, search and text
+Other
+Network and services
+Building blocks
+Files and data formats
+Servers, proxies and protocols
 Files, search and text
 Files, terminals and code
 Notes, writing and documents
-Text and file formats
+Security and cryptography
+Languages, builds and packages
 Music, video and media
+Text and file formats
 Other
 Engines and game tools
 Assistants and automation
+Servers, proxies and protocols
 Music and sound
 Text and file formats
+Text and file formats
+Interfaces and graphics
+Music, video and media
 Model gateways and usage
 AI helpers
+Databases and search
+Files and data formats
 Files, terminals and code
+Engines and game tools
+Other
+Other
+Music and sound
+Text and file formats
+Text and file formats
+Files, search and text
+Running many agents
+Notes, writing and documents
+Other
+Servers, proxies and protocols
+Other
+Languages, builds and packages
+Files, terminals and code
+3D and CAD
+Storage and state
+Video and film
+Images, design and drawing
+Images, design and drawing
+Other
 Building blocks
 Text and file formats
+Text and file formats
+Phone apps
 Systems, servers and containers
 Storage and state
 Building blocks
+Files, terminals and code
 Action, racing and arcade
+Text and file formats
+Files, search and text
+Files and data formats
 Math, science and money
+Audio, images and video
+Servers, proxies and protocols
+Systems, servers and containers
 Music, video and media
 Other
+Files and data formats
+APIs, messaging and sign-in
 Web frameworks and sites
+Files, terminals and code
+Video and film
+Text and file formats
+Strategy and simulations
+Text and file formats
 Notes, writing and documents
 Text and file formats
+AI
+Terminals, shells and editors
+Other
+Text and file formats
 Launchers, windows and desktops
+Music, video and media
 Notes, writing and documents
+MCP servers and skills
 Video and film
+Other
+Interfaces and graphics
+Safety and sandboxes
+AI
 Notes, writing and documents
+Files and data formats
 Launchers, windows and desktops
 Files, search and text
+Databases and search
+Databases and search
+Files and data formats
+Data and web tools
 Network and services
 Interfaces and graphics
+Screenshots, voice and keyboard
 APIs, messaging and sign-in
 Databases and search
+Other
 APIs, messaging and sign-in
 Network and services
 Text and file formats
+Audio, images and video
+Network and services
 Launchers, windows and desktops
+Files and data formats
 Other
+Other
+Emulators and classic ports
+Languages, builds and packages
+Interfaces and graphics
 Languages, builds and packages
 Music, video and media
+Text and file formats
+Other
 Launchers, windows and desktops
+Audio, images and video
+Security and cryptography
+Languages, builds and packages
+Action, racing and arcade
+3D and CAD
+Git and code review
+Languages, builds and packages
+Web frameworks and sites
+Servers, proxies and protocols
+Music, video and media
+Servers, proxies and protocols
+Other
+Tests, linters and security
+Databases and search
 Audio, images and video
 Text and file formats
 Interfaces and graphics
@@ -4335,56 +6651,919 @@ Storage and state
 Git and code review
 Systems, servers and containers
 Security and cryptography
+Text and file formats
 Interfaces and graphics
 Text and file formats
+Text and file formats
 Launchers, windows and desktops
+Languages, builds and packages
 Other
 Languages, builds and packages
+Notes, writing and documents
 Chat, mail and browsers
 Building blocks
 Other
 Storage and state
 Interfaces and graphics
+MCP servers and skills
+Coding agents
 Security and cryptography
+Text and file formats
+Systems, servers and containers
+Files and data formats
+Languages, builds and packages
 Languages, builds and packages
 APIs, messaging and sign-in
+Other
+Building blocks
+Assistants and automation
 Databases and search
-Tests, linters and security
+AI helpers
+Crypto and blockchain
+Data and web tools
 APIs, messaging and sign-in
 Images, design and drawing
+Audio, images and video
 Text and file formats
-APIs, messaging and sign-in
 Other
 APIs, messaging and sign-in
+Systems, servers and containers
+Text and file formats
+APIs, messaging and sign-in
+Servers, proxies and protocols
 Network and services
 Tests, linters and security
 Tests, linters and security
 Languages, builds and packages
+Servers, proxies and protocols
+Audio, images and video
+Other
+Other
+Other
+Other
+AI helpers
+Interfaces and graphics
 Audio, images and video
 Interfaces and graphics
+Engines and game tools
+MCP servers and skills
+Data and web tools
+Safety and sandboxes
 Launchers, windows and desktops
+Interfaces and graphics
 System monitors and cleanup
 Interfaces and graphics
+Text and file formats
 Math, science and money
+Text and file formats
 Chat, mail and browsers
+Terminals, shells and editors
+Languages, builds and packages
+Tests, linters and security
 Launchers, windows and desktops
+Files, terminals and code
+Text and file formats
+Servers, proxies and protocols
+Running many agents
+Files, terminals and code
+APIs, messaging and sign-in
+Languages, builds and packages
 Notes, writing and documents
+Files and data formats
+Text and file formats
+Servers, proxies and protocols
+Engines and game tools
+Model gateways and usage
+Files and data formats
+Files and data formats
 Notes, writing and documents
+Files, terminals and code
+Other
 Other
 Files, terminals and code
+Other
+Files, terminals and code
+Text and file formats
+Files and data formats
+Languages, builds and packages
 Music, video and media
 Tests, linters and security
 Files, terminals and code
 Emulators and classic ports
-Math, science and money
+Text and file formats
+Text and file formats
 AI
+Databases and search
 Network and services
 Text and file formats
+Languages, builds and packages
+Systems, servers and containers
 Memory and search
+Servers, proxies and protocols
+Text and file formats
+Text and file formats
+Other
+Other
+Servers, proxies and protocols
+Files, search and text
+Servers, proxies and protocols
+Files, search and text
+Other
+Databases and search
+Other
 Text and file formats
 Running many agents
 Systems, servers and containers
+Action, racing and arcade
+Text and file formats
+Engines and game tools
+Text and file formats
+Files and data formats
+AI helpers
+Minecraft and mods
+Safety and sandboxes
+Other
+Assistants and automation
+Files, search and text
+Servers, proxies and protocols
+Files, search and text
+AI helpers
+Video and film
+AI
+Interfaces and graphics
+Databases and search
+Other
+Network and services
+Action, racing and arcade
+Languages, builds and packages
+Other
+Git and code review
+Other
+Engines and game tools
+Other
+
+Launchers, windows and desktops
+Chat, mail and browsers
+Interfaces and graphics
+Other
+Other
+Other
+Minecraft and mods
+Git and code review
+Other
+Web frameworks and sites
+AI
+Files, terminals and code
+Data and web tools
+Music, video and media
+Audio, images and video
+Systems, servers and containers
+Other
+Network and services
+Memory and search
+Running many agents
+Web frameworks and sites
+Other
+Network and services
+Servers, proxies and protocols
+Other
 Text and file formats
 Files, search and text
-AI
+Text and file formats
+Text and file formats
+Chat, mail and browsers
+Git and code review
+Other
+MCP servers and skills
+Assistants and automation
+Security and cryptography
+Servers, proxies and protocols
+Text and file formats
+System monitors and cleanup
+Other
+Audio, images and video
+Interfaces and graphics
+Files and data formats
+Other
+AI helpers
+Text and file formats
+Notes, writing and documents
+Files, terminals and code
+Assistants and automation
+Coding agents
+Text and file formats
+Music, video and media
+Other
+Interfaces and graphics
+Data and web tools
 Network and services
+Languages, builds and packages
+Network and services
+Text and file formats
+Audio, images and video
+Interfaces and graphics
+Git and code review
+AI helpers
+Other
+Text and file formats
+Files and data formats
+Git and code review
+AI helpers
+System monitors and cleanup
+Text and file formats
+System monitors and cleanup
+Other
+Text and file formats
+Other
+Text and file formats
+AI
+Text and file formats
+Tests, linters and security
+Git and code review
+Other
+Chat, mail and browsers
+Chat, mail and browsers
+Files and data formats
+Terminals, shells and editors
+Files and data formats
+Other
+Git and code review
+Network and services
+Text and file formats
+Other
+Building blocks
+AI
+Memory and search
+Screenshots, voice and keyboard
+Files and data formats
+Coding agents
+Text and file formats
+Servers, proxies and protocols
+Other
+Servers, proxies and protocols
+Video and film
+Engines and game tools
+Text and file formats
+Git and code review
+Chat, mail and browsers
+Servers, proxies and protocols
+Chat, mail and browsers
+3D and CAD
+Text and file formats
+Screenshots, voice and keyboard
+APIs, messaging and sign-in
+Files and data formats
+Data and web tools
+Files and data formats
+Music, video and media
+Crypto and blockchain
+Files and data formats
+AI helpers
+Servers, proxies and protocols
+Other
+Files, search and text
+Storage and state
+Coding agents
+Files and data formats
+Files and data formats
+Systems, servers and containers
+Other
+Languages, builds and packages
+Storage and state
+Other
+AI
+Music, video and media
+Systems, servers and containers
+Text and file formats
+Servers, proxies and protocols
+Screenshots, voice and keyboard
+Text and file formats
+Other
+Storage and state
+Building blocks
+Other
+Other
+Minecraft and mods
+
+Web frameworks and sites
+Text and file formats
+Files, search and text
+Other
+Music, video and media
+Engines and game tools
+Engines and game tools
+Other
+Text and file formats
+Images, design and drawing
+Terminals, shells and editors
+Other
+Data and web tools
+Building blocks
+Security and cryptography
+Other
+Chat, mail and browsers
+Notes, writing and documents
+Building blocks
+Emulators and classic ports
+Files and data formats
+Systems, servers and containers
+Other
+Files, terminals and code
+Languages, builds and packages
+Servers, proxies and protocols
+AI helpers
+Other
+APIs, messaging and sign-in
+Storage and state
+Servers, proxies and protocols
+Other
+Building blocks
+Files, terminals and code
+Math, science and money
+Crypto and blockchain
+Other
+Other
+Files, search and text
+AI helpers
+Git and code review
+Files and data formats
+Coding agents
+Web frameworks and sites
+Systems, servers and containers
+Emulators and classic ports
+AI
+Notes, writing and documents
+Servers, proxies and protocols
+Action, racing and arcade
+Text and file formats
+Text and file formats
+APIs, messaging and sign-in
+Systems, servers and containers
+Databases and search
+Math, science and money
+Git and code review
+Other
+Other
+Other
+Files and data formats
+Text and file formats
+Running models
+Terminals, shells and editors
+Text and file formats
+Text and file formats
+Action, racing and arcade
+Engines and game tools
+Network and services
+Interfaces and graphics
+Other
+Other
+AI helpers
+Tests, linters and security
+Text and file formats
+Crypto and blockchain
+Other
+Music, video and media
+Crypto and blockchain
+Coding agents
+Other
+Languages, builds and packages
+Other
+Network and services
+Security and cryptography
+Text and file formats
+Data and web tools
+Text and file formats
+Network and services
+Languages, builds and packages
+Web frameworks and sites
+Tests, linters and security
+Data and web tools
+Text and file formats
+Files, search and text
+Text and file formats
+Strategy and simulations
+APIs, messaging and sign-in
+Running models
+Other
+Text and file formats
+Launchers, windows and desktops
+Other
+Other
+Tests, linters and security
+Running many agents
+Other
+Building blocks
+Text and file formats
+Languages, builds and packages
+Files, search and text
+Text and file formats
+Launchers, windows and desktops
+Security and cryptography
+Text and file formats
+Phone apps
+AI helpers
+Terminals, shells and editors
+Action, racing and arcade
+Other
+Files and data formats
+Text and file formats
+Security and cryptography
+Text and file formats
+Other
+Text and file formats
+Other
+Other
+Systems, servers and containers
+Assistants and automation
+APIs, messaging and sign-in
+Coding agents
+Crypto and blockchain
+Security and cryptography
+Files and data formats
+MCP servers and skills
+Other
+Text and file formats
+Other
+Launchers, windows and desktops
+Files, search and text
+Security and cryptography
+Strategy and simulations
+Engines and game tools
+Languages, builds and packages
+Interfaces and graphics
+Web frameworks and sites
+Other
+Text and file formats
+Screenshots, voice and keyboard
+Other
+Crypto and blockchain
+Launchers, windows and desktops
+Files, search and text
+Data and web tools
+Text and file formats
+Tests, linters and security
+Crypto and blockchain
+Network and services
+Web frameworks and sites
+Files and data formats
+Notes, writing and documents
+Video and film
+Data and web tools
+Files and data formats
+Interfaces and graphics
+Text and file formats
+Other
+Screenshots, voice and keyboard
+Languages, builds and packages
+Other
+Text and file formats
+Other
+Music, video and media
+Languages, builds and packages
+Files and data formats
+Other
+Text and file formats
+Engines and game tools
+AI helpers
+Text and file formats
+AI
+Screenshots, voice and keyboard
+Math, science and money
+APIs, messaging and sign-in
+Systems, servers and containers
+Text and file formats
+APIs, messaging and sign-in
+Systems, servers and containers
+MCP servers and skills
+Other
+Tests, linters and security
+Tests, linters and security
+Other
+Building blocks
+Audio, images and video
+APIs, messaging and sign-in
+Security and cryptography
+Other
+Other
+Music and sound
+Files, search and text
+Coding agents
+Text and file formats
+Languages, builds and packages
+AI helpers
+Network and services
+Files and data formats
+Minecraft and mods
+Tests, linters and security
+Other
+Security and cryptography
+Coding agents
+Strategy and simulations
+Text and file formats
+Notes, writing and documents
+AI helpers
+Other
+Security and cryptography
+Text and file formats
+Other
+Terminals, shells and editors
+Data and web tools
+Other
+Text and file formats
+Music, video and media
+Other
+Servers, proxies and protocols
+Text and file formats
+
+Tests, linters and security
+Phone apps
+Other
+Other
+Other
+Math, science and money
+Engines and game tools
+Network and services
+Web frameworks and sites
+Action, racing and arcade
+Files, terminals and code
+Web apps and services
+Web apps and services
+Launchers, windows and desktops
+Text and file formats
+Security and cryptography
+Other
+Text and file formats
+Crypto and blockchain
+Databases and search
+Text and file formats
+Interfaces and graphics
+Files, search and text
+Puzzles, cards and board games
+Screenshots, voice and keyboard
+AI helpers
+Launchers, windows and desktops
+Security and cryptography
+Other
+Notes, writing and documents
+Text and file formats
+Notes, writing and documents
+Other
+Files and data formats
+Text and file formats
+Web frameworks and sites
+Other
+Interfaces and graphics
+Other
+Tests, linters and security
+Action, racing and arcade
+System monitors and cleanup
+Languages, builds and packages
+Text and file formats
+Other
+Files, terminals and code
+3D and CAD
+Text and file formats
+Other
+Data and web tools
+APIs, messaging and sign-in
+AI helpers
+AI helpers
+Interfaces and graphics
+Security and cryptography
+Other
+Music, video and media
+Data and web tools
+AI helpers
+System monitors and cleanup
+Security and cryptography
+Network and services
+Audio, images and video
+Servers, proxies and protocols
+Other
+AI helpers
+Files, search and text
+Files, search and text
+Chat, mail and browsers
+Other
+Other
+Languages, builds and packages
+Other
+Terminals, shells and editors
+Other
+Web frameworks and sites
+Images, design and drawing
+Data and web tools
+Interfaces and graphics
+Databases and search
+Servers, proxies and protocols
+Assistants and automation
+Other
+Math, science and money
+Other
+Screenshots, voice and keyboard
+Math, science and money
+Servers, proxies and protocols
+Emulators and classic ports
+Music, video and media
+Math, science and money
+AI helpers
+Data and web tools
+Other
+AI helpers
+AI helpers
+APIs, messaging and sign-in
+Music, video and media
+Other
+Security and cryptography
+Building blocks
+Security and cryptography
+Other
+Security and cryptography
+System monitors and cleanup
+Other
+Music and sound
+MCP servers and skills
+Web frameworks and sites
+Notes, writing and documents
+Files, search and text
+AI helpers
+Systems, servers and containers
+Text and file formats
+Tools for coding agents
+Network and services
+AI helpers
+Other
+Screenshots, voice and keyboard
+Storage and state
+Screenshots, voice and keyboard
+Servers, proxies and protocols
+Text and file formats
+Files and data formats
+Systems, servers and containers
+Other
+Network and services
+Other
+Other
+Other
+Files and data formats
+Other
+Security and cryptography
+Interfaces and graphics
+Strategy and simulations
+Files, search and text
+Text and file formats
+Launchers, windows and desktops
+Other
+
+Interfaces and graphics
+Running models
+Phone apps
+Security and cryptography
+Building blocks
+APIs, messaging and sign-in
+Systems, servers and containers
+Math, science and money
+Launchers, windows and desktops
+Text and file formats
+Other
+Other
+Text and file formats
+Notes, writing and documents
+AI
+Security and cryptography
+Data and web tools
+Files and data formats
+Chat, mail and browsers
+Chat, mail and browsers
+Other
+Network and services
+Other
+Music and sound
+Servers, proxies and protocols
+Web frameworks and sites
+Other
+Model gateways and usage
+Other
+Notes, writing and documents
+Files, terminals and code
+Databases and search
+Other
+Files, search and text
+Other
+Web apps and services
+Files, terminals and code
+Systems, servers and containers
+Other
+Action, racing and arcade
+Action, racing and arcade
+Files, search and text
+Other
+3D and CAD
+Other
+AI helpers
+Other
+Other
+Other
+Action, racing and arcade
+Other
+Files, search and text
+System monitors and cleanup
+Tests, linters and security
+Other
+AI helpers
+AI helpers
+Files, search and text
+Images, design and drawing
+Other
+Other
+Other
+Building blocks
+System monitors and cleanup
+Video and film
+Files, terminals and code
+Other
+Terminals, shells and editors
+Action, racing and arcade
+Other
+Databases and search
+Other
+Other
+Screenshots, voice and keyboard
+Servers, proxies and protocols
+Assistants and automation
+System monitors and cleanup
+Other
+Other
+MCP servers and skills
+Other
+Launchers, windows and desktops
+AI helpers
+Other
+System monitors and cleanup
+Interfaces and graphics
+Network and services
+Languages, builds and packages
+Other
+Languages, builds and packages
+Coding agents
+Other
+Files and data formats
+Tests, linters and security
+Notes, writing and documents
+Notes, writing and documents
+Languages, builds and packages
+Data and web tools
+Other
+Files, search and text
+Tests, linters and security
+Other
+Other
+Other
+Web frameworks and sites
+Engines and game tools
+Other
+Files, terminals and code
+Data and web tools
+Servers, proxies and protocols
+Systems, servers and containers
+Other
+Git and code review
+Web frameworks and sites
+Web frameworks and sites
+Other
+Other
+3D and CAD
+3D and CAD
+Strategy and simulations
+Other
+Systems, servers and containers
+Languages, builds and packages
+Other
+Other
+3D and CAD
+Screenshots, voice and keyboard
+Files, terminals and code
+Network and services
+3D and CAD
+Engines and game tools
+Tests, linters and security
+Other
+Other
+Screenshots, voice and keyboard
+Files, search and text
+Storage and state
+Data and web tools
+Other
+Files, search and text
+Other
+Action, racing and arcade
+Databases and search
+Tests, linters and security
+Other
+Other
+Audio, images and video
+Other
+Other
+Other
+Files, terminals and code
+Servers, proxies and protocols
+Files and data formats
+Math, science and money
+AI
+Other
+Notes, writing and documents
+Other
+Systems, servers and containers
+Video and film
+Tests, linters and security
+Storage and state
+Building blocks
+Building blocks
+Screenshots, voice and keyboard
+Music and sound
+Other
+APIs, messaging and sign-in
+Other
+Other
+Other
+Music, video and media
+Coding agents
+Engines and game tools
+Chat, mail and browsers
+Network and services
+MCP servers and skills
+Other
+Screenshots, voice and keyboard
+Web apps and services
+Systems, servers and containers
+Video and film
+Databases and search
+Emulators and classic ports
+Other
+Other
+Files, search and text
+Tests, linters and security
+Data and web tools
+Assistants and automation
+Terminals, shells and editors
+Text and file formats
+Other
+Music and sound
+Web apps and services
+Notes, writing and documents
+Data and web tools
+Text and file formats
+Other
+Other
+Servers, proxies and protocols
+Other
+Files and data formats
+Notes, writing and documents
+Languages, builds and packages
+Languages, builds and packages
+Screenshots, voice and keyboard
+Launchers, windows and desktops
+Databases and search
+Coding agents
+Other
+Other
+Video and film
+Other
+Other
+Launchers, windows and desktops
+Web apps and services
+Interfaces and graphics
+Tests, linters and security
+AI
+Files, terminals and code
+Images, design and drawing
+AI helpers
+Files, search and text
+Systems, servers and containers
+Other
+Music, video and media
+Files, search and text
+Other
+Data and web tools
+Building blocks
+AI helpers
+Launchers, windows and desktops
+Running models
+Web apps and services
+Tests, linters and security
+Files, search and text
+Systems, servers and containers
+Tests, linters and security
+Tests, linters and security
+Tests, linters and security
+Systems, servers and containers
+Audio, images and video
+Math, science and money
+MCP servers and skills
+Other
+Systems, servers and containers
+AI helpers
+Web apps and services
+Languages, builds and packages
+Files, terminals and code
+Launchers, windows and desktops

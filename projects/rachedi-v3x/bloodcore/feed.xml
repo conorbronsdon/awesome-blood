@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>bloodcore on Blood</title>
+<link>https://exploreblood.com/projects/rachedi-v3x/bloodcore/</link>
+<description>Whether rachedi-v3x/bloodcore passes blood check on each Blood release.</description>
+<item><title>bloodcore now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/rachedi-v3x/bloodcore/</link><guid isPermaLink="false">rachedi-v3x/bloodcore@0.0.30/now/pass</guid><description>rachedi-v3x/bloodcore passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>bloodcore doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/rachedi-v3x/bloodcore/</link><guid isPermaLink="false">rachedi-v3x/bloodcore@0.0.30/first/older</guid><description>rachedi-v3x/bloodcore doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+</channel></rss>

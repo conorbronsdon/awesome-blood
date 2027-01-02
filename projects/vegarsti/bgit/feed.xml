@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>bgit on Blood</title>
+<link>https://exploreblood.com/projects/vegarsti/bgit/</link>
+<description>Whether vegarsti/bgit passes blood check on each Blood release.</description>
+<item><title>bgit passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/vegarsti/bgit/</link><guid isPermaLink="false">vegarsti/bgit@0.0.30/first/update</guid><description>vegarsti/bgit passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+</channel></rss>

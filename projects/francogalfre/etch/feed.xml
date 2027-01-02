@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>etch on Blood</title>
+<link>https://exploreblood.com/projects/francogalfre/etch/</link>
+<description>Whether francogalfre/etch passes blood check on each Blood release.</description>
+<item><title>etch passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/francogalfre/etch/</link><guid isPermaLink="false">francogalfre/etch@0.0.30/first/update</guid><description>francogalfre/etch passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+</channel></rss>

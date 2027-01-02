@@ -31,7 +31,7 @@ class Submission(unittest.TestCase):
         self.git(self.work, "config", "user.email", "t@example.invalid")
         self.git(self.work, "remote", "add", "origin", str(self.hub))
         (self.work / "scripts").mkdir()
-        for script in (README_SCRIPT, README_SCRIPT.with_name("release_report.py")):
+        for script in (README_SCRIPT, README_SCRIPT.with_name("breaks.py"), README_SCRIPT.with_name("how_to.py"), README_SCRIPT.with_name("project_pages.py"), README_SCRIPT.with_name("release_report.py"), README_SCRIPT.with_name("site_pages.py"), README_SCRIPT.with_name("everything.py"), README_SCRIPT.with_name("popular.py")):
             shutil.copy(script, self.work / "scripts")
         (self.work / "checked.json").write_text('{"blood": "0.0.26", "date": "2026-12-29"}')
         (self.work / "projects.tsv").write_text(HEAD + OLD)
@@ -112,13 +112,16 @@ class Submission(unittest.TestCase):
                 self.pull(HEAD + OLD + ROW + end)
                 self.assertEqual("Merged new/thing: update", self.finish("new/thing abcdef123456 update"))
                 self.assertIn("new/thing\tapps/cli\tupdate\tabcdef123456\t", self.git(self.hub, "show", "main:projects.tsv"))
-                self.assertIn("| [🔧](https://conorbronsdon.github.io/awesome-blood/projects/new/thing/) | [thing](https://github.com/new/thing) | Turns notes", self.git(self.hub, "show", "main:README.md"))
+                self.assertIn("| [🔧](https://exploreblood.com/projects/new/thing/) | [thing](https://github.com/new/thing) | Turns notes", self.git(self.hub, "show", "main:README.md"))
                 page = self.git(self.hub, "show", "main:projects/new/thing/index.html")
                 self.assertIn('<p class="answer">Passes after an update</p>', page)
                 self.assertIn('We checked only the package in <code>apps/cli</code>, at <a href="https://github.com/new/thing/tree/abcdef123456">commit abcdef1</a> on Linux.', page)
                 self.assertIn('<a href="new/thing/">thing</a>: passes after an update.', self.git(self.hub, "show", "main:projects/index.html"))
-                self.assertIn("/awesome-blood/projects/new/thing/</loc>", self.git(self.hub, "show", "main:sitemap.xml"))
-                self.assertIn("/awesome-blood/projects/new/thing/", self.comments[-1])
+                self.assertIn("new/thing", self.git(self.hub, "show", "main:index.html"))
+                self.assertIn("new/thing", self.git(self.hub, "show", "main:llms.txt"))
+                self.assertIn("new/thing", self.git(self.hub, "show", "main:agents/projects.json"))
+                self.assertIn("<loc>https://exploreblood.com/projects/new/thing/</loc>", self.git(self.hub, "show", "main:sitemap.xml"))
+                self.assertIn("https://exploreblood.com/projects/new/thing/", self.comments[-1])
 
     def test_a_result_from_an_older_release_is_not_shown_as_the_newest(self):
         self.pull(HEAD + OLD + ROW + "\n")
@@ -141,7 +144,7 @@ class Submission(unittest.TestCase):
         self.assertEqual(submission.on_map("new/thing"), "")
         (self.work / "map").mkdir()
         (self.work / "map/projects.txt").write_text("4\t756\t0\tNew/Thing\n5\t1\t2\ta/new/thing-else\n")
-        self.assertIn("/awesome-blood/map/#new/thing", submission.on_map("new/thing"))
+        self.assertIn("https://exploreblood.com/map/#new/thing", submission.on_map("new/thing"))
         self.assertEqual(submission.on_map("new/thing-else"), "")
 
     def test_a_branch_behind_main_only_counts_its_own_line(self):

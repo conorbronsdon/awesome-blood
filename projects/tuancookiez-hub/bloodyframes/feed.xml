@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>bloodyframes on Blood</title>
+<link>https://exploreblood.com/projects/tuancookiez-hub/bloodyframes/</link>
+<description>Whether tuancookiez-hub/bloodyframes passes blood check on each Blood release.</description>
+<item><title>bloodyframes passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/tuancookiez-hub/bloodyframes/</link><guid isPermaLink="false">tuancookiez-hub/bloodyframes@0.0.30/first/update</guid><description>tuancookiez-hub/bloodyframes passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>bloodyframes passes after an update on Blood 0.0.29</title><link>https://exploreblood.com/projects/tuancookiez-hub/bloodyframes/</link><guid isPermaLink="false">tuancookiez-hub/bloodyframes@0.0.29/first/update</guid><description>tuancookiez-hub/bloodyframes passes blood check on Blood 0.0.29 after blood pkg update, on Linux.</description></item>
+</channel></rss>

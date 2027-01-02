@@ -38,25 +38,26 @@ We remove projects that disappear, change purpose or turn out to be unsafe.
 Every Blood program on the list has a badge that changes when its result does. Replace `OWNER/NAME` with your repository, spelled as in [projects.tsv](projects.tsv):
 
 ```markdown
-[![Blood check](https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/badges/OWNER/NAME.svg)](https://conorbronsdon.github.io/awesome-blood/projects/OWNER/NAME/)
+[![Blood check](https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/badges/OWNER/NAME.svg)](https://exploreblood.com/projects/OWNER/NAME/)
 ```
 
 It looks like this: ![Blood check](badges/conorbronsdon/blood-cut-clock.svg)
 
-It links to your project's page, which explains the result and has this snippet ready to copy. See [all the results](https://conorbronsdon.github.io/awesome-blood/projects/).
+It links to your project's page, which explains the result and has this snippet ready to copy. See [all the results](https://exploreblood.com/projects/).
 
 It says whether the project passes `blood check` on the release shown. It says nothing about security or quality.
 
-You can also link straight to your project on [the live map](https://conorbronsdon.github.io/awesome-blood/map/). It updates every Monday, and usually has the projects on this list by then:
+You can also link straight to your project on [the live map](https://exploreblood.com/map/). It updates every Monday, and usually has the projects on this list by then:
 
 ```markdown
-[See it on the Blood ecosystem map](https://conorbronsdon.github.io/awesome-blood/map/#OWNER/NAME)
+[See it on the Blood ecosystem map](https://exploreblood.com/map/#OWNER/NAME)
 ```
 
 ## For maintainers
 
 - The `no-auto-merge` label keeps a pull request open. Take it off to let the next run decide. To have one judged again, delete the workflow's comment.
-- Every Monday [a workflow](.github/workflows/weekly.yml) runs `scripts/check.sh` with the newest Blood release and publishes what changed. If more than a quarter of the passing projects stop passing, it opens a pull request from `weekly-check` for someone to look at. That branch is rewritten each time.
-- The same workflow keeps `releases/VERSION.json`: what each project did on a Blood release and on the one before. `scripts/release_report.py` makes a page from it, linked from [all the results](https://conorbronsdon.github.io/awesome-blood/projects/).
+- Every Monday, and within hours of a new Blood release, [a workflow](.github/workflows/weekly.yml) runs `scripts/check.sh` with the newest Blood release and publishes what changed. If more than a quarter of the passing projects stop passing, it opens a pull request from `weekly-check` for someone to look at. That branch is rewritten each time.
+- The same workflow tries the most popular projects, with five or more stars on [the map](https://exploreblood.com/map/) that are at least 10% Blood and aren't on the list, in separate jobs, and writes what it found to `popular.json` and, for each release, to `popular/releases`. Nobody vetted those: they get no badge, their pages say they aren't on the list, and stars don't put a project on the list. `errors/VERSION.json` has the start of the compiler's message for each project that doesn't pass.
+- The same workflow keeps `releases/VERSION.json`: what each project did on a Blood release and on the one before. `scripts/release_report.py` makes a page from it, linked from [all the results](https://exploreblood.com/projects/).
 - After editing the list by hand, run `python3 scripts/build_readme.py`.
 - `scripts/check.sh` compiles other people's code. Run it in a container.

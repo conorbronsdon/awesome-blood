@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>uq on Blood</title>
+<link>https://exploreblood.com/projects/kaumnen/uq/</link>
+<description>Whether kaumnen/uq passes blood check on each Blood release.</description>
+<item><title>uq passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/kaumnen/uq/</link><guid isPermaLink="false">kaumnen/uq@0.0.30/first/pass</guid><description>kaumnen/uq passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>uq passes on Blood 0.0.29</title><link>https://exploreblood.com/projects/kaumnen/uq/</link><guid isPermaLink="false">kaumnen/uq@0.0.29/first/pass</guid><description>kaumnen/uq passes blood check on Blood 0.0.29, on Linux.</description></item>
+</channel></rss>
