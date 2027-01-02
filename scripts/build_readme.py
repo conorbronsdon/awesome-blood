@@ -32,7 +32,7 @@ ANSWERS = {
     "pass": ("Passes", "It passes <code>blood check</code> as published."),
     "update": ("Passes after an update", "It passes <code>blood check</code> after <code>blood pkg update</code>, which moves the project to this release's packages."),
     "older": ("Doesn't pass", "It doesn't pass <code>blood check</code> on this release on Linux. It may be fine on the release or system it was written for, so check its README."),
-    "untested": ("Not checked", "We have no result for this release."),
+    "untested": ("No result", "We have no result for this release."),
 }
 
 
@@ -144,7 +144,7 @@ def page(where, title, about, body, script="", style=""):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action {"'none'" if where else "'self'"}">
 <title>{title}</title>
 <meta name="description" content="{about}">
 <link rel="canonical" href="{link}">
@@ -184,26 +184,13 @@ def pages(items):
         print(f"Left out the page about errors: {e}", file=sys.stderr)
     releases |= causes
     out |= causes
-    states = [result(r, info) for r in items]
-    body = f"""<h1>Which Blood projects pass on {blood}?</h1>
-<p>{states.count("pass")} of the {len(items)} Blood projects on our list pass <code>blood check</code> as published, and {states.count("update")} more pass after <code>blood pkg update</code>. {states.count("older")} don't pass on Linux, and {states.count("untested")} have no result.</p>
-<p class="soft">Every project with a result is tried again each week. The last full check was on {day}, and newer entries were checked when they were added. The check reads the code for errors. It says nothing about security or quality, and we may not have run a project.</p>
-"""
-    if report:
-        body += f'<p><a href="../releases/{blood}/">What changed with Blood {blood}</a>: the projects that stopped passing, the ones that only need an update, and the ones that were fixed.</p>\n'
-    if causes:
-        body += f'<p><a href="../{breaks.WHERE}">What breaks Blood code on {blood}</a>: the most common errors, and how to fix them.</p>\n'
-    for section in dict.fromkeys(r["section"] for r in items):
-        body += f'<section class="card">\n<h2>{html.escape(section)}</h2>\n<ul class="results">\n'
-        for r in items:
-            if r["section"] == section:
-                body += f'<li>{tube(result(r, info))}<div><a href="{html.escape(r["repo"])}/">{html.escape(r["repo"].split("/")[1])}</a>: {ANSWERS[result(r, info)][0].lower()}. <span class="soft">{prose(r["description"])}</span></div></li>\n'
-        body += "</ul>\n</section>\n"
-    out[ROOT / "projects/index.html"] = page("projects/", f"Which Blood projects pass on {blood}?", f"What blood check says about {len(items)} projects written in the Blood programming language, tried again every week on the current release.", body)
+    links = [(f"../releases/{blood}/", f"What changed with Blood {blood}")] * report + [(f"../{breaks.WHERE}", f"Common errors on {blood}")] * bool(causes)
+    title, about, body, script, style = project_pages.listing(items, lambda r: result(r, info), blood, day, links, (prose, tube, ANSWERS))
+    out[ROOT / "projects/index.html"] = page("projects/", title, about, body, script, style)
     world = everything.load(ROOT, items, lambda r: result(r, info), blood, prose)
     out |= project_pages.pages(ROOT, items, world, info, day, bool(causes), (page, prose, tube, lambda r: result(r, info), ANSWERS, BADGES, SITE))
     own = sorted({p.parent.relative_to(ROOT).as_posix()[len("projects/"):] for p in out if p.name == "feed.xml"}, key=str.lower)
-    out |= site_pages.pages(ROOT, items, lambda r: result(r, info), info, day, next((r for r in release_report.reports(ROOT) if r["blood"] == blood), None), page, ANSWERS, SITE, world, {name.lower() for name in own})
+    out |= site_pages.pages(ROOT, items, lambda r: result(r, info), info, day, next((r for r in release_report.reports(ROOT) if r["blood"] == blood), None), page, ANSWERS, SITE, world, {name.lower() for name in own}, explore_page.LOGIC)
     out |= explore_page.pages(ROOT, world, blood, day, ANSWERS, page, {name.lower(): name for name in own})
     guides = how_to.pages(ROOT, page)
     out |= guides

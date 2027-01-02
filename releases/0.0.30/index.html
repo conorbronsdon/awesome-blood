@@ -17,79 +17,91 @@
 <meta name="theme-color" content="#261016">
 <link rel="preload" href="../../site/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../site/site.css">
+<style>
+.names { columns: 2 20rem; column-gap: 3rem; margin: 0; padding: 0; list-style: none; }
+.names li { padding-block: .45rem; border-bottom: 1px solid var(--line); break-inside: avoid; }
+.names a:first-child { font-weight: 700; }
+</style>
 </head>
 <body>
 <nav aria-label="Site"><a class="home" href="../../" aria-label="Awesome Blood, home">Awesome Blood</a><a class="star" href="https://github.com/conorbronsdon/awesome-blood" aria-label="Star Awesome Blood on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Star</a><a href="../../explore/">Explore</a><a href="../../map/">Map</a><a href="../../stats/">Stats</a><a href="../../how-to/">How-tos</a><a href="../../agents/">Agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>
 <main>
 <h1>What changed with Blood 0.0.30?</h1>
-<p>We tried the same commit of 70 projects that passed <code>blood check</code> on Blood 0.0.29. On 0.0.30, 41 pass as published, 29 pass after <code>blood pkg update</code>, and 0 don't pass.</p>
-<p class="soft">First tried on 1 January 2027, last changed on 2 January 2027, all on Linux. A result here says nothing about a project's quality. It may work well on the release it was written for.</p>
-<section class="card">
-<h2>Is your project here?</h2>
-<p>In your package's folder, try the update command first. It was enough for 29 of the 29 projects that don't pass as published:</p>
-<pre>export BLOOD_TOOLCHAIN=local
+<p>We tried 70 projects that passed on 0.0.29 again, at the same commit. All still pass. 29 need <code>blood pkg update</code>, including 2 that didn't before.</p>
+<div class="key">
+<div><span class="t small pass" aria-hidden="true"><i></i></span><span><strong>41</strong> <span>Pass as published</span></span></div>
+<a href="#update"><span class="t small update" aria-hidden="true"><i></i></span><span><strong>29</strong> <span class=go>Pass after an update</span></span></a>
+<div><span class="t small older" aria-hidden="true"><i></i></span><span><strong>0</strong> <span>Stopped passing</span></span></div>
+</div>
+<p class="soft">Only projects on our list that passed on 0.0.29 and that we tried again at the same commit count here. Passing means <code>blood check</code>. First tried on 1 January 2027, last changed on 2 January 2027, all on Linux. A result here says nothing about a project's quality.</p>
+<p><a href="#fixed">8 projects</a> were fixed by a new commit.</p>
+<p class="links">Other releases: <a href="../0.0.29/">Blood 0.0.29</a></p>
+<div class="two">
+<section class="part" id="update">
+<h2>New on 0.0.30: 2 need an update</h2>
+<ul class="names">
+<li><a href="../../projects/anveld-dev/bandage/">anveld-dev/bandage</a> at <a href="https://github.com/anveld-dev/bandage/tree/801ee441f4b6">801ee44</a></li>
+<li><a href="../../projects/tunnckoCoreHQ/hyper-blood/">tunnckoCoreHQ/hyper-blood</a> at <a href="https://github.com/tunnckoCoreHQ/hyper-blood/tree/8327b8cdfd3a">8327b8c</a></li>
+</ul>
+<details><summary>27 projects already needed it on 0.0.29</summary>
+<ul class="names">
+<li><a href="../../projects/0mar089/Bloodycord/">0mar089/Bloodycord</a> at <a href="https://github.com/0mar089/Bloodycord/tree/a3bf49c64d11">a3bf49c</a></li>
+<li><a href="../../projects/0xkernveil/BloodDB/">0xkernveil/BloodDB</a> at <a href="https://github.com/0xkernveil/BloodDB/tree/34a955e233b4">34a955e</a></li>
+<li><a href="../../projects/amragaey/blust/">amragaey/blust</a> at <a href="https://github.com/amragaey/blust/tree/c2b8d32b16c1">c2b8d32</a></li>
+<li><a href="../../projects/bjarneo/b2d/">bjarneo/b2d</a> at <a href="https://github.com/bjarneo/b2d/tree/5ff17e6708ce">5ff17e6</a></li>
+<li><a href="../../projects/consolelabs/hemorrhage/">consolelabs/hemorrhage</a> at <a href="https://github.com/consolelabs/hemorrhage/tree/bf4bb943fc38">bf4bb94</a></li>
+<li><a href="../../projects/corasan/platelet/">corasan/platelet</a> at <a href="https://github.com/corasan/platelet/tree/dbdaadc3364d">dbdaadc</a></li>
+<li><a href="../../projects/dl-alexandre/bloom/">dl-alexandre/bloom</a> at <a href="https://github.com/dl-alexandre/bloom/tree/08ecde4d6928">08ecde4</a></li>
+<li><a href="../../projects/Ennyw/bloodrawr/">Ennyw/bloodrawr</a> at <a href="https://github.com/Ennyw/bloodrawr/tree/ef22148cd718">ef22148</a></li>
+<li><a href="../../projects/eSaadster/blood-drop/">eSaadster/blood-drop</a> at <a href="https://github.com/eSaadster/blood-drop/tree/67f48ccf4a4d">67f48cc</a></li>
+<li><a href="../../projects/fcaravaca/hemocharts/">fcaravaca/hemocharts</a> at <a href="https://github.com/fcaravaca/hemocharts/tree/a0dffc960ac8">a0dffc9</a></li>
+<li><a href="../../projects/FireS0ldier/snipsilence/">FireS0ldier/snipsilence</a> at <a href="https://github.com/FireS0ldier/snipsilence/tree/21fcf23c3d35">21fcf23</a></li>
+<li><a href="../../projects/gl00mt1t4n/bloodspark/">gl00mt1t4n/bloodspark</a> at <a href="https://github.com/gl00mt1t4n/bloodspark/tree/1893aced0e37">1893ace</a></li>
+<li><a href="../../projects/infinitytmbots/discord.blood/">infinitytmbots/discord.blood</a> at <a href="https://github.com/infinitytmbots/discord.blood/tree/537fedcdf1f2">537fedc</a></li>
+<li><a href="../../projects/kriai/drip/">kriai/drip</a> at <a href="https://github.com/kriai/drip/tree/d1a22249e3c9">d1a2224</a></li>
+<li><a href="../../projects/machillef/blood-audio/">machillef/blood-audio</a> at <a href="https://github.com/machillef/blood-audio/tree/e995948ba2e9">e995948</a></li>
+<li><a href="../../projects/mattmartinez/Murmur/">mattmartinez/Murmur</a> at <a href="https://github.com/mattmartinez/Murmur/tree/f8244ef4b74b">f8244ef</a></li>
+<li><a href="../../projects/milesegan/blood-audio-metadata/">milesegan/blood-audio-metadata</a> at <a href="https://github.com/milesegan/blood-audio-metadata/tree/05d3826b732e">05d3826</a></li>
+<li><a href="../../projects/NovusEdge/serum/">NovusEdge/serum</a> at <a href="https://github.com/NovusEdge/serum/tree/83e8dc17d252">83e8dc1</a></li>
+<li><a href="../../projects/nuggocto/bobine/">nuggocto/bobine</a> at <a href="https://github.com/nuggocto/bobine/tree/fbf300d58030">fbf300d</a></li>
+<li><a href="../../projects/regueiroangel/arteria/">regueiroangel/arteria</a> at <a href="https://github.com/regueiroangel/arteria/tree/4f8f821b0707">4f8f821</a></li>
+<li><a href="../../projects/robzilla1738/blood-computer-use/">robzilla1738/blood-computer-use</a> at <a href="https://github.com/robzilla1738/blood-computer-use/tree/235c3af9a2e2">235c3af</a></li>
+<li><a href="../../projects/thevilledev/BloodMagick/">thevilledev/BloodMagick</a> at <a href="https://github.com/thevilledev/BloodMagick/tree/ca8c555d6351">ca8c555</a></li>
+<li><a href="../../projects/tuancookiez-hub/bloodyframes/">tuancookiez-hub/bloodyframes</a> at <a href="https://github.com/tuancookiez-hub/bloodyframes/tree/731441ff4bb4">731441f</a></li>
+<li><a href="../../projects/tuancookiez-hub/bone-native/">tuancookiez-hub/bone-native</a> at <a href="https://github.com/tuancookiez-hub/bone-native/tree/d951de1ee18f">d951de1</a></li>
+<li><a href="../../projects/wes/bloodbank/">wes/bloodbank</a> at <a href="https://github.com/wes/bloodbank/tree/76de34b47ea6">76de34b</a></li>
+<li><a href="../../projects/withabdul/bloodframes/">withabdul/bloodframes</a> at <a href="https://github.com/withabdul/bloodframes/tree/8eec22a34e8d">8eec22a</a></li>
+<li><a href="../../projects/yuki-uchida/aorta/">yuki-uchida/aorta</a> at <a href="https://github.com/yuki-uchida/aorta/tree/797be0746859">797be07</a></li>
+</ul>
+</details>
+</section>
+<section class="part">
+<h2>Update your project</h2>
+<p>Run this in your package's folder:</p>
+<pre id="commands">export BLOOD_TOOLCHAIN=local
 blood pkg update
 blood check --all-errors</pre>
-<p>If errors are left, read the <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.30">release notes for 0.0.30</a> and the <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/README.md">update kit</a>, which has the steps for any version.</p>
-<p class="soft">We don't say why each project stopped. Blood may not be the reason every time.</p>
+<button class="copy" type="button" data-from="commands" aria-live="polite" hidden>Copy the commands</button>
+<p class="soft">Of the 29 projects that passed on 0.0.29 and don't pass as published at the same commit, 29 pass after <code>blood pkg update</code>. If errors are left, read the <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.30">release notes for 0.0.30</a> and the <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/README.md">update kit</a>.</p>
 </section>
-<section class="card">
-<h2>Stopped passing: 0</h2>
-<p class="soft">These passed on 0.0.29. The same commit doesn't pass on 0.0.30, even after <code>blood pkg update</code> if Blood asked for it. A dependency that couldn't be downloaded would look the same to us.</p>
-<p>None so far.</p>
-</section>
-<section class="card">
-<h2>Only need <code>blood pkg update</code>: 29</h2>
-<p class="soft">2 of these passed as published on 0.0.29, and 27 already needed the update there.</p>
-<ul>
-<li><a href="../../projects/0mar089/Bloodycord/">0mar089/Bloodycord</a>, at commit <a href="https://github.com/0mar089/Bloodycord/tree/a3bf49c64d11">a3bf49c</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/0xkernveil/BloodDB/">0xkernveil/BloodDB</a>, at commit <a href="https://github.com/0xkernveil/BloodDB/tree/34a955e233b4">34a955e</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/amragaey/blust/">amragaey/blust</a>, at commit <a href="https://github.com/amragaey/blust/tree/c2b8d32b16c1">c2b8d32</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/anveld-dev/bandage/">anveld-dev/bandage</a>, at commit <a href="https://github.com/anveld-dev/bandage/tree/801ee441f4b6">801ee44</a></li>
-<li><a href="../../projects/bjarneo/b2d/">bjarneo/b2d</a>, at commit <a href="https://github.com/bjarneo/b2d/tree/5ff17e6708ce">5ff17e6</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/consolelabs/hemorrhage/">consolelabs/hemorrhage</a>, at commit <a href="https://github.com/consolelabs/hemorrhage/tree/bf4bb943fc38">bf4bb94</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/corasan/platelet/">corasan/platelet</a>, at commit <a href="https://github.com/corasan/platelet/tree/dbdaadc3364d">dbdaadc</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/dl-alexandre/bloom/">dl-alexandre/bloom</a>, at commit <a href="https://github.com/dl-alexandre/bloom/tree/08ecde4d6928">08ecde4</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/Ennyw/bloodrawr/">Ennyw/bloodrawr</a>, at commit <a href="https://github.com/Ennyw/bloodrawr/tree/ef22148cd718">ef22148</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/eSaadster/blood-drop/">eSaadster/blood-drop</a>, at commit <a href="https://github.com/eSaadster/blood-drop/tree/67f48ccf4a4d">67f48cc</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/fcaravaca/hemocharts/">fcaravaca/hemocharts</a>, at commit <a href="https://github.com/fcaravaca/hemocharts/tree/a0dffc960ac8">a0dffc9</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/FireS0ldier/snipsilence/">FireS0ldier/snipsilence</a>, at commit <a href="https://github.com/FireS0ldier/snipsilence/tree/21fcf23c3d35">21fcf23</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/gl00mt1t4n/bloodspark/">gl00mt1t4n/bloodspark</a>, at commit <a href="https://github.com/gl00mt1t4n/bloodspark/tree/1893aced0e37">1893ace</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/infinitytmbots/discord.blood/">infinitytmbots/discord.blood</a>, at commit <a href="https://github.com/infinitytmbots/discord.blood/tree/537fedcdf1f2">537fedc</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/kriai/drip/">kriai/drip</a>, at commit <a href="https://github.com/kriai/drip/tree/d1a22249e3c9">d1a2224</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/machillef/blood-audio/">machillef/blood-audio</a>, at commit <a href="https://github.com/machillef/blood-audio/tree/e995948ba2e9">e995948</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/mattmartinez/Murmur/">mattmartinez/Murmur</a>, at commit <a href="https://github.com/mattmartinez/Murmur/tree/f8244ef4b74b">f8244ef</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/milesegan/blood-audio-metadata/">milesegan/blood-audio-metadata</a>, at commit <a href="https://github.com/milesegan/blood-audio-metadata/tree/05d3826b732e">05d3826</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/NovusEdge/serum/">NovusEdge/serum</a>, at commit <a href="https://github.com/NovusEdge/serum/tree/83e8dc17d252">83e8dc1</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/nuggocto/bobine/">nuggocto/bobine</a>, at commit <a href="https://github.com/nuggocto/bobine/tree/fbf300d58030">fbf300d</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/regueiroangel/arteria/">regueiroangel/arteria</a>, at commit <a href="https://github.com/regueiroangel/arteria/tree/4f8f821b0707">4f8f821</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/robzilla1738/blood-computer-use/">robzilla1738/blood-computer-use</a>, at commit <a href="https://github.com/robzilla1738/blood-computer-use/tree/235c3af9a2e2">235c3af</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/thevilledev/BloodMagick/">thevilledev/BloodMagick</a>, at commit <a href="https://github.com/thevilledev/BloodMagick/tree/ca8c555d6351">ca8c555</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/tuancookiez-hub/bloodyframes/">tuancookiez-hub/bloodyframes</a>, at commit <a href="https://github.com/tuancookiez-hub/bloodyframes/tree/731441ff4bb4">731441f</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/tuancookiez-hub/bone-native/">tuancookiez-hub/bone-native</a>, at commit <a href="https://github.com/tuancookiez-hub/bone-native/tree/d951de1ee18f">d951de1</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/tunnckoCoreHQ/hyper-blood/">tunnckoCoreHQ/hyper-blood</a>, at commit <a href="https://github.com/tunnckoCoreHQ/hyper-blood/tree/8327b8cdfd3a">8327b8c</a></li>
-<li><a href="../../projects/wes/bloodbank/">wes/bloodbank</a>, at commit <a href="https://github.com/wes/bloodbank/tree/76de34b47ea6">76de34b</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/withabdul/bloodframes/">withabdul/bloodframes</a>, at commit <a href="https://github.com/withabdul/bloodframes/tree/8eec22a34e8d">8eec22a</a>. It needed this on 0.0.29 too</li>
-<li><a href="../../projects/yuki-uchida/aorta/">yuki-uchida/aorta</a>, at commit <a href="https://github.com/yuki-uchida/aorta/tree/797be0746859">797be07</a>. It needed this on 0.0.29 too</li>
-</ul>
-</section>
-<section class="card">
+</div>
+<section class="part" id="fixed">
 <h2>Fixed: 8</h2>
-<p class="soft">These didn't pass on 0.0.29, or when we first tried 0.0.30. Another commit passes on 0.0.30.</p>
-<ul>
-<li><a href="../../projects/codepawl/marrow/">codepawl/marrow</a>, at commit <a href="https://github.com/codepawl/marrow/tree/614f9910d160">614f991</a></li>
-<li><a href="../../projects/culpritsql/blood-mssql/">culpritsql/blood-mssql</a>, at commit <a href="https://github.com/culpritsql/blood-mssql/tree/54803938dd9e">5480393</a></li>
-<li><a href="../../projects/desboisGIT/hematite/">desboisGIT/hematite</a>, at commit <a href="https://github.com/desboisGIT/hematite/tree/a48f983c6365">a48f983</a></li>
-<li><a href="../../projects/infinitytmbots/mongo.blood/">infinitytmbots/mongo.blood</a>, at commit <a href="https://github.com/infinitytmbots/mongo.blood/tree/460fde2e41b5">460fde2</a></li>
-<li><a href="../../projects/jamesward/blood-mcp/">jamesward/blood-mcp</a>, at commit <a href="https://github.com/jamesward/blood-mcp/tree/457152805dc2">4571528</a></li>
-<li><a href="../../projects/ohernandezdev/pdfblood/">ohernandezdev/pdfblood</a>, at commit <a href="https://github.com/ohernandezdev/pdfblood/tree/5e4ecc316783">5e4ecc3</a></li>
-<li><a href="../../projects/sdairs/bloodhouse/">sdairs/bloodhouse</a>, at commit <a href="https://github.com/sdairs/bloodhouse/tree/1c41e2a2a18e">1c41e2a</a></li>
-<li><a href="../../projects/sithtoast/bloodamp/">sithtoast/bloodamp</a>, at commit <a href="https://github.com/sithtoast/bloodamp/tree/2a85c23db885">2a85c23</a></li>
+<p class="soft">An older commit of these didn't pass on 0.0.29, on 0.0.30 or on both. Another commit passes on 0.0.30.</p>
+<ul class="names">
+<li><a href="../../projects/codepawl/marrow/">codepawl/marrow</a> at <a href="https://github.com/codepawl/marrow/tree/614f9910d160">614f991</a></li>
+<li><a href="../../projects/culpritsql/blood-mssql/">culpritsql/blood-mssql</a> at <a href="https://github.com/culpritsql/blood-mssql/tree/54803938dd9e">5480393</a></li>
+<li><a href="../../projects/desboisGIT/hematite/">desboisGIT/hematite</a> at <a href="https://github.com/desboisGIT/hematite/tree/a48f983c6365">a48f983</a></li>
+<li><a href="../../projects/infinitytmbots/mongo.blood/">infinitytmbots/mongo.blood</a> at <a href="https://github.com/infinitytmbots/mongo.blood/tree/460fde2e41b5">460fde2</a></li>
+<li><a href="../../projects/jamesward/blood-mcp/">jamesward/blood-mcp</a> at <a href="https://github.com/jamesward/blood-mcp/tree/457152805dc2">4571528</a></li>
+<li><a href="../../projects/ohernandezdev/pdfblood/">ohernandezdev/pdfblood</a> at <a href="https://github.com/ohernandezdev/pdfblood/tree/5e4ecc316783">5e4ecc3</a></li>
+<li><a href="../../projects/sdairs/bloodhouse/">sdairs/bloodhouse</a> at <a href="https://github.com/sdairs/bloodhouse/tree/1c41e2a2a18e">1c41e2a</a></li>
+<li><a href="../../projects/sithtoast/bloodamp/">sithtoast/bloodamp</a> at <a href="https://github.com/sithtoast/bloodamp/tree/2a85c23db885">2a85c23</a></li>
 </ul>
 </section>
-<section class="card">
-<h2>Not compared</h2>
-<p>We can't tell what the release did to these. The counts use the last answer we got:</p>
+<section class="part">
+<details><summary>Not in the counts above, and why</summary>
+<p>These hadn't passed, had changed or gave no answer. We use the last answer we got:</p>
 <ul>
 <li>20 projects were at another commit by the time we tried 0.0.30. 16 pass, 2 pass after an update and 2 don't pass. 0 of those that don't pass did on 0.0.29, and either the release or the project's own changes could be why.</li>
 <li>32 projects don't pass on either release, at the same commit.</li>
@@ -97,14 +109,24 @@ blood check --all-errors</pre>
 <li>2 projects haven't given an answer on 0.0.30 yet: 0 ran out of time, 0 couldn't be downloaded, and 2 had another problem.</li>
 </ul>
 <p>No answer yet:</p>
-<ul>
+<ul class="names">
 <li><a href="../../projects/anomalyco/switchblade/">anomalyco/switchblade</a>: <code>blood pkg update</code> failed or ran out of time, on 2 January 2027</li>
 <li><a href="../../projects/mkecasewire/bloodline-daw/">mkecasewire/bloodline-daw</a>: <code>blood pkg update</code> failed or ran out of time, on 2 January 2027</li>
 </ul>
+</details>
 </section>
-<p class="links">Other releases: <a href="../0.0.29/">Blood 0.0.29</a></p>
-
 </main>
 <footer class="soft"><p><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add your project</a> with a one-line pull request.</p></footer>
+<script>
+for (const b of document.querySelectorAll('.copy')) {
+  if (!navigator.clipboard) break;
+  const was = b.textContent;
+  b.hidden = false;
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById(b.dataset.from).textContent); b.textContent = 'Copied'; } catch { b.textContent = "Couldn't copy"; }
+    setTimeout(() => { b.textContent = was; }, 2000);
+  });
+}
+</script>
 </body>
 </html>

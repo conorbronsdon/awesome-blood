@@ -2,6 +2,7 @@
 
 The home page is built from map/ too, so the weekly map builds it again. The browser only loads the projects without a tube.
 """
+import collections
 import html
 import json
 import re
@@ -28,61 +29,79 @@ CAPS = ["#3b9bd1", "#8a63b8", "#e3a21a", "#3aa56c", "#8d9299", "#e27aa0", "#5b6e
 HOME_STYLE = """nav, main > *, .in { width: min(100% - 2.5rem, 84rem); margin-inline: auto; }
 body { background: none; }
 main { display: block; width: auto; padding: 0; }
-nav { position: absolute; z-index: 1; inset: 0 0 auto; }
-main > .hero { position: relative; isolation: isolate; overflow: hidden; width: auto; min-height: min(100svh, 62rem); display: flex; flex-direction: column; padding-top: 5.2rem; background: radial-gradient(70% 60% at 45% 20%, #4b191f, #261016 90%); }
-.whale { position: absolute; z-index: -1; inset: 0; -webkit-mask: linear-gradient(#000 90%, #0000); mask: linear-gradient(#000 90%, #0000); }
+nav { position: absolute; z-index: 2; inset: 0 0 auto; }
+main > .hero { position: relative; z-index: 1; isolation: isolate; width: auto; min-height: min(100svh, 62rem); display: flex; flex-direction: column; padding-top: 5.2rem; background: radial-gradient(70% 60% at 45% 20%, #4b191f, #261016 90%); }
+.whale { position: absolute; z-index: -1; overflow: hidden; inset: 0 0 4.5rem; -webkit-mask: linear-gradient(#000 90%, #0000); mask: linear-gradient(#000 90%, #0000); }
 .whale img, .whale video { width: 100%; height: 100%; object-fit: cover; object-position: 0 100%; }
 .hero::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 12%; background: linear-gradient(#0000, var(--bg)); }
 .whale video { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s; }
 .whale .on { opacity: 1; }
-#still { margin-left: .6rem; background: #1d0b10b3; }
-.top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 27rem); gap: 1.4rem 3rem; align-items: end; }
+#still { margin-left: auto; padding-inline: .8rem; border: 0; background: none; color: var(--soft); font-size: .95rem; text-decoration: underline; text-underline-offset: .2em; }
+#still:hover { color: var(--ink); }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 32%); gap: 1.4rem 3rem; align-items: end; }
 .top h1 { font-size: clamp(3.6rem, 6.4vw, 6.4rem); line-height: .86; overflow-wrap: normal; }
 .top h1 span { display: block; }
-.top strong { display: block; margin: .08em 0 .1em; color: var(--hot); font-size: 2.3em; font-weight: 900; line-height: .76; letter-spacing: -.035em; }
+.top strong { display: block; margin: .08em 0 .17em; color: var(--hot); font-size: 2.3em; font-weight: 900; line-height: .76; letter-spacing: 0; }
 .top p { margin: 0 0 1rem; font-size: 1.1rem; line-height: 1.45; text-shadow: 0 0 .6rem #261016; }
 #q { width: 100%; height: 4rem; padding: 0 1.3rem; border: 0; border-radius: .6rem; background: var(--ink); color: #240d12; font-weight: 600; font-size: 1.2rem; }
+#q { color-scheme: light; }
+@media (max-width: 75rem) { #q { font-size: 1.05rem; } }
+#q::-webkit-search-cancel-button { filter: grayscale(1) brightness(.35); }
 #q::placeholder { color: #7a5550; }
 #q:focus-visible { outline: 4px solid var(--hot); }
-.open { margin-top: auto; padding-block: 2rem 3rem; }
-.button { display: inline-block; padding: 1rem 1.5rem; border-radius: .6rem; background: var(--hot); color: #240d12; font-weight: 750; font-size: 1.1rem; text-decoration: none; }
-.button:hover { background: #ff8a7f; color: #240d12; }
+.ask noscript button { margin-top: .6rem; }
+.open { display: flex; align-items: center; margin-top: auto; padding-block: 2rem 3rem; }
+.button { padding: 1rem 1.5rem; border-radius: .6rem; background: var(--hot); font-size: 1.1rem; }
+.button:hover { background: #ff8a7f; }
 .plain { margin-left: .6rem; background: var(--ink); }
 .plain:hover { background: #fff; }
-/* A search brings the tubes up to the search box. */
-.searching .hero { min-height: 0; padding-bottom: 2rem; }
-.searching .open { display: none; }
-.searching .whale { opacity: .3; }
+/* Answers while you type, over the whale. */
+.ask { position: relative; display: block; }
+#answers { position: absolute; z-index: 3; inset: calc(100% + .4rem) 0 auto; max-height: 52svh; overflow: auto; margin: 0; padding: .4rem; list-style: none; border-radius: .6rem; background: var(--ink); color: #240d12; box-shadow: 0 1rem 3rem #0009; text-align: left; }
+#answers a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 .9rem; align-items: center; padding: .5rem .7rem; border-radius: .4rem; color: #240d12; text-decoration: none; }
+#answers a:hover, #answers a:focus-visible { background: #e6cfc2; }
+#answers a:focus-visible { outline: 3px solid #9b0a1d; outline-offset: -3px; }
+#answers .t { --w: .85rem; --h: 2.1rem; }
+#answers .t i { border-color: #5d3237; }
+#answers b { display: block; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+#answers small { display: block; overflow: hidden; color: #6b4844; font-size: .9rem; text-overflow: ellipsis; white-space: nowrap; }
+#answers .is { color: #240d12; font-weight: 650; }
+#answers mark { background: none; color: #9b0a1d; font-weight: 700; }
+#answers li:last-child { position: sticky; z-index: 2; bottom: -.4rem; background: var(--ink); }
+#answers .all { display: block; margin-top: .2rem; padding-block: .8rem; border-top: 1px solid #d8bdb0; border-radius: 0 0 .4rem .4rem; font-weight: 750; text-decoration: underline; text-underline-offset: .2em; }
+#answers p { padding: .6rem .7rem; text-shadow: none; }
 
-.now { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 1rem 3rem; align-items: end; padding-block: 1rem 2rem; }
-.now h2, .short h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: .95; text-wrap: balance; }
-.now div { display: grid; gap: .6rem; font-size: 1.1rem; }
-.key { display: flex; flex-wrap: wrap; border-block: 3px solid var(--ink); }
-.key button { flex: 1 1 10rem; display: flex; align-items: center; gap: .8rem; padding: .7rem 1rem; border: 0; border-radius: 0; background: none; line-height: 1.15; text-align: left; }
-.key button + button { border-left: 1px solid var(--edge); }
-.key button:hover { background: var(--hover); }
-.key [aria-pressed=true], .key [aria-pressed=true]:hover { background: var(--ink); color: #240d12; }
-.key [aria-pressed=true] .t i { border-color: #5d3237; }
-.key strong { display: block; font-size: 2.1rem; font-weight: 850; font-stretch: 70%; line-height: 1; }
-.pick { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; margin-block: 1rem 1.6rem; }
-.pick select { max-width: 100%; padding-inline: .7rem; }
-.pick label { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; font-weight: 600; cursor: pointer; }
-.pick input { min-height: 0; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--hot); }
-.pick fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.2rem; margin: 0; padding: 0; border: 0; }
-.pick legend { float: left; font-weight: 600; color: var(--soft); }
-.pick #count { margin-left: auto; }
+.now { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: .8rem 3rem; padding-top: 1.3rem; }
+.tested { padding-top: 1rem; }
+.tested > p { margin: .7rem 0 1.5rem; font-size: 1.1rem; }
+.tested > h2, .short h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: .95; text-wrap: balance; }
+.key a:last-child strong { color: var(--soft); }
+.yours { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: .8rem 3rem; margin-top: 2.5rem; padding-block: 1.4rem; border-block: 1px solid var(--edge); }
+.yours h2 { font-size: 1.9rem; font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: 1; }
+.yours ul { margin: .6rem 0; }
+.kinds { padding-top: 4.5rem; }
+.kinds > h2, .short h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
+.kinds > h2 { font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: .95; }
+.kinds > p { max-width: 46rem; margin: .8rem 0 1.4rem; }
+.means { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; margin: 0 0 2rem; padding: 0; list-style: none; font-weight: 600; }
+.means li { display: flex; align-items: center; gap: .6rem; }
+.swipe { display: none; }
 .lab { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 2.5rem; align-items: start; }
 .rack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 .rack .t { --w: 1.15rem; --h: 4.2rem; }
 .rack .t i { border-radius: 0 0 .7rem .7rem; }
-.rack > p { max-width: 44rem; }
-.rack h2 { margin-bottom: .55rem; font-size: 1.05rem; font-weight: 750; font-stretch: 100%; word-spacing: 0; }
-.rack div { display: flex; flex-wrap: wrap; gap: .75rem .4rem; }
+.shelf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; margin-bottom: .6rem; }
+.rack h3 { font-size: 1.25rem; font-weight: 800; font-stretch: 88%; }
+.rack h3 a { color: var(--ink); text-decoration-color: var(--cap); text-decoration-thickness: 3px; }
+.shelf a, .shelf span { color: var(--soft); white-space: nowrap; }
+.shelf h3 { white-space: nowrap; }
+.shelf h3 a, .shelf a:hover { color: var(--ink); }
+.rack .row { display: flex; flex-wrap: wrap; gap: .75rem .4rem; }
 .rack .t { scroll-margin-top: 2rem; transition: transform .18s, opacity .2s; }
 .rack .t::after { content: ""; position: absolute; inset: -.3rem -.2rem; } /* More room for a finger. */
 .rack .t:hover, .rack .t:focus-visible, .rack .on { transform: translateY(-.5rem); }
+.rack .on i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
 .rack .t:focus-visible { outline-offset: 5px; }
-.rack .off, .rack .none { display: none; }
 .slip { position: sticky; top: 1rem; display: grid; gap: .5rem; padding: 1.3rem 1.4rem 1.4rem; border-radius: .7rem; background: var(--ink); color: #240d12; }
 .slip h3 { font-weight: 880; font-stretch: 66%; word-spacing: .1em; font-size: 2.7rem; line-height: .95; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .slip .said { font-weight: 800; font-size: 1.2rem; }
@@ -93,33 +112,31 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .slip button { display: none; }
 
 .short { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2.5rem 3rem; padding-top: 4rem; }
-.short ol { margin: 1rem 0 0; padding: 0; list-style: none; columns: 2 20rem; column-gap: 3rem; }
-.short li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; padding-block: .7rem; border-top: 1px solid var(--line); break-inside: avoid; }
+.short ol { margin: 1rem 0 0; padding: 0; list-style: none; }
+.short li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; padding-block: .8rem; border-top: 1px solid var(--line); break-inside: avoid; }
 .short a { font-weight: 750; font-size: 1.15rem; overflow-wrap: anywhere; }
 .short .stars { color: var(--hot); font-weight: 750; white-space: nowrap; }
-.short li p { grid-column: 1 / 3; }
-.short li p, .list p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.names { padding-top: 3.5rem; }
-.names h2, .more h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: 1; }
-.names > .soft { max-width: 46rem; margin-top: .7rem; }
-.list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.5rem; margin: 1.1rem 0 1.4rem; padding: 0; list-style: none; }
-.list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; padding-block: .8rem; border-top: 1px solid var(--line); }
-.list .t { grid-row: 1 / 3; }
-.list a { font-weight: 750; font-size: 1.15rem; }
-.list .mark { grid-column: 3; grid-row: 1; font-weight: 650; font-size: .95rem; }
-.list p { grid-column: 2; }
-.list .stars { grid-column: 3; white-space: nowrap; align-self: start; }
-.list .mark, .list .stars { text-align: right; }
+.short .t { grid-row: 1 / 3; }
+.short .mark { font-weight: 650; font-size: .95rem; text-align: right; align-self: start; }
+.short .stars { text-align: right; }
+.short .mark { color: var(--soft); }
+.short .pass ~ .mark { color: var(--ink); }
+.short .update ~ .mark { color: #f0cf8e; }
+.short li p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.more h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: 1; }
 .more { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.6rem 2.2rem; padding-block: 4.5rem 5rem; }
 .more h2 { margin-bottom: .4rem; font-size: 1.5rem; font-stretch: 75%; }
-@media (max-width: 75rem) {
+@media (max-width: 56rem) {
+  main > .hero { min-height: 52rem; }
+  .whale { inset: auto 0 4.5rem; height: 64vw; -webkit-mask: linear-gradient(#0000, #000 30%, #000 92%, #0000); mask: linear-gradient(#0000, #000 30%, #000 92%, #0000); }
+  .whale img, .whale video { position: absolute; inset: auto auto 0 -7%; width: 116%; height: auto; aspect-ratio: 16 / 9; }
   .top { grid-template-columns: minmax(0, 1fr); }
   .top p { max-width: 40rem; }
 }
-@media (max-width: 50rem) { main > .hero { padding-top: 7.2rem; } }
+@media (max-width: 54rem) { main > .hero { padding-top: 7.2rem; } }
 @media (max-width: 62rem) {
   .lab { grid-template-columns: minmax(0, 1fr); }
-  .list { grid-template-columns: minmax(0, 1fr); }
+  .yours { grid-template-columns: minmax(0, 1fr); }
   .slip { position: fixed; z-index: 5; inset: auto 0 0; gap: .2rem; padding: .9rem 4.5rem 1.1rem 1.25rem; border-radius: 0; max-height: 45vh; overflow: auto; }
   .slip:not(.open-slip) { display: none; }
   .slip h3 { font-size: 2rem; }
@@ -130,27 +147,27 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
   .top { gap: 1rem; }
   .top p { margin-bottom: .8rem; font-size: 1rem; }
   #q { height: 3.4rem; padding-inline: 1rem; font-size: 1rem; }
-  .whale { inset: auto 0 4rem; height: 56%; -webkit-mask: linear-gradient(#0000, #000 32%, #000 86%, #0000); mask: linear-gradient(#0000, #000 32%, #000 86%, #0000); }
-  .whale img, .whale video { object-position: 0 100%; }
+  #answers { max-height: 46svh; }
+  .whale { inset: auto 0 8.5rem; height: 80vw; }
+  .whale img, .whale video { left: -18%; width: 140%; }
+  #still { grid-column: 1 / 3; justify-self: end; margin: 0; }
   .top h1 { font-size: 12vw; }
-  .now { grid-template-columns: minmax(0, 1fr); padding-bottom: 1.4rem; }
-  .pick { gap: .2rem 1.2rem; }
-  .pick #count { margin-left: 0; width: 100%; }
   /* Each group is a shelf that scrolls sideways, or hundreds of tubes would push the rest off the page. */
-  .rack div { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1.25rem; padding: .7rem 1.25rem .5rem; }
+  .rack .row { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1.25rem; padding: .7rem 1.25rem .5rem; }
   .open { padding-bottom: 1.6rem; }
   .open { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
   .button { margin: 0; padding-inline: .4rem; font-size: min(1rem, 4.2vw); text-align: center; white-space: nowrap; }
-  .key button { flex-basis: 45%; padding: .6rem .5rem; }
-  .key button:nth-child(3) { border-left: 0; }
-  .key button:nth-child(n+3) { border-top: 1px solid var(--edge); }
   .rack .t { --w: 1.5rem; --h: 5.4rem; }
+  .means { margin-bottom: .8rem; }
+  .means li { flex: 1 1 40%; }
+  .swipe { display: block; margin-bottom: 1.4rem; }
   .rack { gap: .9rem; }
-  .rack h2 { margin-bottom: 0; }
-  .list .mark { grid-column: 2; grid-row: auto; text-align: left; }
-  .list p { grid-column: 2 / 4; }
-  .list .t { grid-row: 1 / 4; align-self: start; margin-top: .3rem; }
-  .list .stars { grid-column: 3; grid-row: 1; }
+  .shelf { margin-bottom: 0; }
+  .shelf h3 { flex-basis: 100%; }
+  .shelf h3, .shelf h3 a { white-space: normal; }
+  .short .t { grid-row: 1 / 4; align-self: start; margin-top: .2rem; }
+  .short li p { grid-column: 2 / 4; }
+  .short .mark { grid-column: 2 / 4; grid-row: 3; text-align: left; }
   .more { grid-template-columns: minmax(0, 1fr); }
 }"""
 
@@ -216,146 +233,145 @@ function search(projects, text, near) {
   const scored = ranked.filter(r => r.ranks.filter(one => one < 2).length > 1).map(r => ({ p: r.p, score: r.ranks.reduce((sum, one, i) => sum + (one < 2 ? weights[i] : 0), 0) })).sort((a, b) => b.score - a.score);
   return { hits: scored.filter(r => r.score >= scored[0].score * .6).slice(0, 24).map(r => r.p), close: scored.length > 0 };
 }
-"""
 
-# The tubes and their names are in the page already. This adds the rest of the map, filters all of it, and shows a tube's details.
-HOME_SCRIPT = """const $ = id => document.getElementById(id), list = $('list'), tubes = [...document.querySelectorAll('.rack .t')], keys = [...document.querySelectorAll('.key button')];
-const FEW = 12, MORE = 48, number = n => Number(n).toLocaleString('en-US'), count = (n, one) => `${number(n)} ${one}${n === 1 ? '' : 's'}`;
-const make = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
-const amount = share => share === '' || share >= 50 ? 'most' : share >= 10 ? 'part' : 'little';
-const regions = [...$('kind').options].slice(1).map(option => option.value), boxes = [...document.querySelectorAll('[name=share]')];
-let limit = FEW, result = '', chosen = null, loaded = false, described = false;
-const projects = [...list.children].map((item, i) => {
-  const link = item.querySelector('a'), p = { ...item.dataset, item, link, tube: tubes.find(t => t.dataset.n === String(i)) };
-  p.words = `${p.repo} ${item.querySelector('p').textContent}`.toLowerCase();
-  p.tube.project = p;
-  return p;
-});
-function pick(p, open) {
-  for (const tube of tubes) tube.classList.toggle('on', tube === p.tube);
-  const link = make('a', 'Open its page'), close = make('button', '\\u00d7');
-  link.href = p.link.href; close.type = 'button'; close.setAttribute('aria-label', 'Close');
-  close.addEventListener('click', () => { p.tube.focus({ preventScroll: true }); $('slip').classList.remove('open-slip'); });
-  const stars = p.item.querySelector('.stars').textContent;
-  $('slip').replaceChildren(make('p', p.item.querySelector('.mark').textContent, 'said'), make('h3', p.link.textContent.replace('/', '/\\u200b')), p.item.querySelector('p').cloneNode(true),
-    make('p', [stars, p.listed ? 'on our list' : 'not on our list'].filter(Boolean).join(', '), 'soft'), link, close);
+// The part of a description with the word that was looked for, as what's before it, the word and the rest.
+function around(about, q) {
+  const low = about.toLowerCase();
+  if (low.length === about.length) for (const { exact, alike } of terms(q)) { // Or the places wouldn't match
+    const found = low.match(exact) || (alike && low.match(alike));
+    if (!found) continue;
+    const at = found.index + Math.max(0, found[0].search(/[\p{L}\p{N}]/u)), end = found.index + found[0].length, from = at > 24 ? about.lastIndexOf(' ', at - 12) + 1 : 0;
+    return [(from ? '\u2026' : '') + about.slice(from, at), about.slice(at, end), about.slice(end)];
+  }
+  return [about, '', ''];
+}"""
+
+# What a tube is, answers while someone types, and how the projects they saved did. The rest of the page works without it.
+HOME_SCRIPT = r"""const $ = id => document.getElementById(id), tubes = [...document.querySelectorAll('.rack .t')];
+const number = n => Number(n).toLocaleString('en-US'), count = (n, one) => `${number(n)} ${one}${n === 1 ? '' : 's'}`;
+const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+function pick(tube, open) {
+  for (const t of tubes) t.classList.toggle('on', t === tube);
+  const { repo, said, about, stars, listed } = tube.dataset, link = make('a', 'Open its page'), close = make('button', '\u00d7');
+  link.href = tube.href; close.type = 'button'; close.setAttribute('aria-label', 'Close');
+  close.addEventListener('click', () => { tube.focus({ preventScroll: true }); $('slip').classList.remove('open-slip'); });
+  $('slip').replaceChildren(make('p', said, 'said'), make('h3', repo.replace('/', '/\u200b')), make('p', about, 'soft'),
+    make('p', [stars && count(Number(stars), 'star'), listed ? 'on our list' : 'not on our list'].filter(Boolean).join(', '), 'soft'), link, close);
   $('slip').hidden = false;
   $('slip').classList.toggle('open-slip', open);
 }
-// One stop for the Tab key, then the arrow keys.
-function stop(tube) { for (const t of tubes) t.tabIndex = t === tube ? 0 : -1; }
+// One stop for the Tab key in each row, then the arrow keys.
+function stop(tube) { for (const t of tube.parentElement.children) t.tabIndex = t === tube ? 0 : -1; }
 // Scrolling can put a tube under a mouse that didn't move. That isn't pointing at it.
 const place = e => `${e.clientX} ${e.clientY}`;
-let mouse = '';
+let mouse = '', touch = false;
+addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; }, true); // In some browsers a click doesn't say
+addEventListener('keydown', () => { touch = false; }, true);
 addEventListener('pointermove', e => { mouse = place(e); });
+for (const row of document.querySelectorAll('.rack div.row')) if (row.firstElementChild) stop(row.firstElementChild);
 for (const tube of tubes) {
-  tube.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && place(e) !== mouse) pick(chosen = tube.project, false); });
+  tube.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && place(e) !== mouse && !$('slip').contains(document.activeElement)) pick(tube, false); });
   tube.addEventListener('focus', () => {
     const keys = tube.matches(':focus-visible');
-    stop(tube); pick(chosen = tube.project, keys);
+    stop(tube); pick(tube, keys);
     // On a small screen the details cover the bottom, so bring the tube to the top.
     if (keys && getComputedStyle($('slip')).position === 'fixed') tube.scrollIntoView({ block: 'start', inline: 'nearest' });
   });
   // A finger can't hover, so a tap shows the details and their link opens the page.
-  tube.addEventListener('click', e => { if (e.pointerType === 'touch') { e.preventDefault(); pick(chosen = tube.project, true); } });
+  tube.addEventListener('click', e => { if (touch) { e.preventDefault(); pick(tube, true); } });
   tube.addEventListener('keydown', e => {
-    const on = tubes.filter(t => !t.inert), at = on.indexOf(tube), to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: on.length - 1 }[e.key];
-    if (to !== undefined) { e.preventDefault(); on[to]?.focus(); }
+    const row = [...tube.parentElement.children], at = row.indexOf(tube), to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: row.length - 1 }[e.key];
+    if (to !== undefined) { e.preventDefault(); row[to]?.focus(); }
   });
 }
 // Leaving the tubes and their details closes the sheet on a small screen.
 document.querySelector('.lab').addEventListener('focusout', e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) $('slip').classList.remove('open-slip'); });
-// A project without a tube gets its line in the list when it's first needed.
-function line(p) {
-  if (p.item) return p.item;
-  const item = p.item = make('li', ''), tube = make('span', '', 't small untested');
-  p.link = make('a', p.repo.split('/')[1]); p.link.href = 'projects/any/#' + p.repo; p.link.title = p.repo;
-  tube.append(make('i', '')); tube.setAttribute('aria-hidden', 'true');
-  item.append(tube, p.link, make('span', 'Not in our checks', 'mark'), make('p', p.about, 'soft'), make('span', count(p.stars, 'star'), 'stars soft'));
-  return item;
+const start = tubes.find(t => t.classList.contains('pass')) || tubes[0];
+if (start) pick(start, false);
+
+// The search uses the data of the Explore page, and shows what that page would show.
+const get = name => fetch(name).then(r => r.ok ? r.text() : Promise.reject(new Error(name)));
+let data, projects, loading, typed, closed = null; // CLOSED is the search whose answers the reader closed
+const ours = () => data ??= get('explore/').then(text => JSON.parse(new DOMParser().parseFromString(text, 'text/html').getElementById('data').textContent)).catch(error => { data = undefined; throw error; });
+const world = () => loading ??= Promise.all([ours(), ...['projects.txt', 'partly.txt', 'about.txt'].map(name => get('map/' + name).then(rowsOf))]).then(([found, most, partly, about]) => {
+  projects = gather(found.tried, most, partly); describe(projects, most.length, about); return found;
+}).catch(error => { loading = undefined; throw error; });
+const shut = () => { $('answers').hidden = true; };
+const named = (repo, among) => { const name = repo.split('/')[1]; return among.some(p => p.repo !== repo && p.repo.split('/')[1].toLowerCase() === name.toLowerCase()) ? repo : name; };
+function answer() {
+  const q = $('q').value.trim();
+  if (!q || !projects || q === closed || !$('ask').contains(document.activeElement)) return shut();
+  ours().then(found => {
+    if (q !== $('q').value.trim()) return;
+    const near = search(projects, q, true), { hits, without } = choose(near.hits, { ...DEFAULT, q }, { saved: new Set(), day: found.day, since: found.since }), to = 'explore/' + write({ ...DEFAULT, q });
+    const item = child => { const li = make('li'); li.append(child); return li; };
+    const rows = hits.slice(0, 6).map(p => {
+      const a = make('a'), tube = make('span', '', `t small ${p.result}`), text = make('span');
+      a.href = p.page ? `projects/${p.page}/` : 'projects/any/#' + p.repo;
+      tube.append(make('i')); tube.setAttribute('aria-hidden', 'true'); tube.style.setProperty('--cap', found.caps[p.kind]);
+      const [left, word, right] = around(p.about, q), line = make('small');
+      line.append(make('span', p.result === 'untested' ? p.said : found.says[p.result], 'is'), ' \u00b7 ' + left, make('mark', word), right);
+      text.append(make('b', named(p.repo, hits)), line);
+      a.append(tube, text, make('span', p.stars >= 0 ? count(p.stars, 'star') : ''));
+      return item(a);
+    });
+    const all = make('a', hits.length ? `See ${near.close ? 'the closest' : 'all'} ${count(hits.length, 'project')} in Explore` : without.blood ? `Nothing that's mostly Blood. See ${number(without.blood)} with less` : '', 'all');
+    all.href = hits.length ? to : 'explore/' + write({ ...DEFAULT, q, blood: SHARES });
+    $('answers').replaceChildren(...rows, item(all.textContent ? all : make('p', 'No project has that in its name or description.')));
+    $('answers').hidden = false;
+    $('told').textContent = hits.length ? `${near.close ? 'Nothing has all of those words. The closest: ' : ''}${count(hits.length, 'project')}. The down arrow goes through them.` : $('answers').textContent;
+  }).catch(shut);
 }
-// `keep` leaves the chosen project in place, for changes that the reader didn't ask for.
-function show(keep) {
-  const text = $('q').value, kind = $('kind').value, shares = new Set(boxes.filter(box => box.checked).map(box => box.value));
-  const open = projects.filter(p => (!boxes.length || shares.has(amount(p.share))) && (!$('listed').checked || p.listed) && (!$('new').checked || p.new) && (!kind || p.kind === kind));
-  const { hits: near, close } = search(open, text, described);
-  const hits = result ? near.filter(p => p.result === result) : near, found = new Set(hits);
-  for (const key of keys) {
-    key.setAttribute('aria-pressed', String(key.value === result));
-    if (loaded) key.querySelector('strong').textContent = number(near.filter(p => p.result === key.value).length);
-  }
-  for (const tube of tubes) { const off = !found.has(tube.project); tube.inert = off; tube.classList.toggle('off', off); }
-  for (const group of document.querySelectorAll('.rack section')) group.classList.toggle('none', !group.querySelector('.t:not(.off)'));
-  document.body.classList.toggle('searching', near !== open);
-  // Only what changed is moved, so a link in the list keeps its focus.
-  const next = hits.slice(0, limit).map(line);
-  let same = 0;
-  while (next[same] && list.children[same] === next[same]) same++;
-  while (list.children.length > same) list.lastElementChild.remove();
-  list.append(...next.slice(same));
-  $('count').textContent = !hits.length ? 'Nothing matches' : close ? `Nothing has all of that. ${hits.length === 1 ? '1 project comes' : hits.length + ' projects come'} close` : hits.length === projects.length ? '' : count(hits.length, 'project');
-  $('more').hidden = next.length === hits.length;
-  const first = hits.find(p => p.tube);
-  $('slip').hidden = !first;
-  if (keep && found.has(chosen)) return;
-  if (first) { chosen = null; stop(first.tube); pick(first, false); }
-}
-const again = () => { limit = FEW; show(); };
-let typed;
-$('q').addEventListener('input', () => { about(); clearTimeout(typed); typed = setTimeout(again, 100); });
-for (const box of [$('kind'), $('listed'), $('new'), ...boxes]) box.addEventListener('change', again);
-for (const key of keys) key.addEventListener('click', () => { result = result === key.value ? '' : key.value; again(); });
-$('more').addEventListener('click', () => { const next = list.children.length; limit += MORE; show(true); list.children[next]?.querySelector('a').focus(); });
-const get = name => fetch('map/' + name).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(text => text.split('\\n').slice(0, -1));
-const known = new Map(projects.map(p => [p.repo.toLowerCase(), p]));
-// Those that are less than half Blood have a file of their own, with their share and description.
-const rest = Promise.all([get('projects.txt'), boxes.length ? get('partly.txt') : []]).then(([lines, partly]) => {
-  [...lines, ...partly].forEach((text, i) => {
-    const [region, hours, stars, repo, share = '', about = ''] = text.split('\\t'), n = i < lines.length ? i : undefined;
-    if (!/^[\\w.-]+\\/[\\w.-]+$/.test(repo || '')) return;
-    const key = repo.toLowerCase(), kind = regions[region];
-    if (known.has(key)) { if (share) known.get(key).share = share; return; } // One can be in both files, and the second knows how much Blood it has
-    projects.push({ n, repo, kind, stars: Number(stars), share, result: 'untested', listed: '', new: Number(hours) > Number(list.dataset.since) ? '1' : '', about, words: `${repo} ${about}`.toLowerCase() });
-    known.set(key, projects[projects.length - 1]);
-  });
-  projects.sort((a, b) => b.stars - a.stars);
-  loaded = true;
-  show(true);
-  return lines.length;
-}).catch(() => { $('rest').hidden = false; loaded = true; show(true); });
-// Descriptions are only needed for a search.
-let asked = false;
-function about() {
-  if (asked) return;
-  asked = true;
-  Promise.all([rest, get('about.txt')]).then(([count, lines]) => {
-    if (lines.length === count + 1) for (const p of projects) if (p.n !== undefined) {
-      p.about = lines[p.n + 1]; p.words += ' ' + p.about.toLowerCase();
-      if (p.item) p.item.querySelector('p').textContent = p.about;
-    }
-  }).catch(() => {}).then(() => { described = true; show(true); });
-}
-$('q').addEventListener('focus', about);
-if ($('q').value) about(); // The browser can put back what was typed before.
-show();
-// The whale swims once the page has loaded. Small screens, and people who ask for less motion or data, keep the picture.
-const wide = matchMedia('(min-width: 44.01rem) and (prefers-reduced-motion: no-preference)');
+const begin = () => world().then(answer, () => {});
+$('q').addEventListener('focus', begin);
+$('q').addEventListener('input', () => { closed = null; clearTimeout(typed); typed = setTimeout(begin, 100); });
+$('answers').addEventListener('mousedown', e => e.preventDefault()); // Safari doesn't focus a link that is clicked, and losing the focus would close the list first
+$('ask').addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('answers').hidden) { e.preventDefault(); closed = $('q').value.trim(); shut(); $('q').focus(); return; }
+  const to = { ArrowDown: 1, ArrowUp: -1 }[e.key], stops = [$('q'), ...$('answers').querySelectorAll('a')], at = stops.indexOf(document.activeElement);
+  if (!to || $('answers').hidden || at < 0) return;
+  e.preventDefault(); stops[Math.max(0, Math.min(stops.length - 1, at + to))].focus();
+});
+$('ask').addEventListener('focusout', e => { if (!$('ask').contains(e.relatedTarget)) shut(); });
+
+// How the saved projects did on this release, and what changed since the one before it that this browser has seen.
+const kept = (() => { try { const list = JSON.parse(localStorage.getItem('awesome-blood:saved')); return Array.isArray(list) ? [...new Set(list.map(name => String(name).toLowerCase()).filter(name => /^[\w.-]+\/[\w.-]+$/.test(name)))] : []; } catch { return []; } })();
+if (kept.length) ours().then(found => {
+  const results = new Map(found.tried.map(t => [t.repo.toLowerCase(), t])), now = Object.fromEntries(kept.map(name => [name, results.get(name)?.result ?? 'untested']));
+  let old = null;
+  try { old = JSON.parse(localStorage.getItem('awesome-blood:seen')); } catch { /* as if it was empty */ }
+  const memory = remember(old, found.blood, now), says = { pass: ['passes', 'pass'], update: ['passes after an update', 'pass after an update'], older: ["doesn't pass", "don't pass"], untested: ['has no result yet', 'have no result yet'] };
+  try { localStorage.setItem('awesome-blood:seen', JSON.stringify(memory)); } catch { /* next time it's the same */ }
+  const totals = RESULTS.map(one => [one, kept.filter(name => now[name] === one).length]).filter(([, n]) => n).map(([one, n]) => `${number(n)} ${says[one][n === 1 ? 0 : 1]}`);
+  $('sum').textContent = totals.join(', ') + '.';
+  const moved = changed(memory);
+  $('moved').hidden = !moved.length;
+  $('moved').replaceChildren(...moved.map(([name, before, after]) => {
+    const li = make('li'), t = results.get(name), a = make('a', t.repo);
+    a.href = t.page ? `projects/${t.page}/` : 'projects/any/#' + t.repo;
+    li.append(a, ` ${says[after][0]} on ${memory.now.blood}. On ${memory.before.blood} it ${{ pass: 'passed', update: 'passed after an update', older: "didn't pass" }[before]}.`);
+    return li;
+  }));
+  $('yours').hidden = false;
+}).catch(() => {});
+// The whale swims once the page has loaded. People who ask for less motion or data keep the picture.
+const moving = matchMedia('(prefers-reduced-motion: no-preference)');
 let video = null, seen = false, paused = false;
-const swim = () => { if (video) { if (seen && !paused && wide.matches) video.play().catch(() => {}); else video.pause(); } };
+const swim = () => { if (video) { if (seen && !paused && moving.matches) video.play().catch(() => {}); else video.pause(); } };
 function dive() {
-  $('still').hidden = !(video?.className && wide.matches);
-  if (video) { video.hidden = !wide.matches; swim(); return; }
-  if (!wide.matches || navigator.connection?.saveData) return;
+  $('still').hidden = !(video?.className && moving.matches);
+  if (video) { video.hidden = !moving.matches; swim(); return; }
+  if (!moving.matches || navigator.connection?.saveData) return;
   video = document.createElement('video');
   Object.assign(video, { muted: true, loop: true, playsInline: true, disablePictureInPicture: true, tabIndex: -1 });
   video.setAttribute('aria-hidden', 'true');
   for (const type of ['webm', 'mp4']) { const source = document.createElement('source'); source.src = `art/whale-loop.${type}`; source.type = 'video/' + type; video.append(source); }
-  video.addEventListener('playing', () => { video.className = 'on'; $('still').hidden = !wide.matches; }, { once: true });
+  video.addEventListener('playing', () => { video.className = 'on'; $('still').hidden = !moving.matches; }, { once: true });
   $('whale').append(video);
   new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; swim(); }).observe($('whale'));
 }
 $('still').addEventListener('click', () => { paused = !paused; $('still').textContent = paused ? 'Let the whale swim' : 'Pause the whale'; swim(); });
-wide.addEventListener('change', dive);
+moving.addEventListener('change', dive);
 if (document.readyState === 'complete') dive(); else addEventListener('load', dive);"""
 
 
@@ -374,7 +390,7 @@ def tried(r):
     return r["package"] != "-"
 
 
-HAS = ("project that is", "projects that are")
+SHORT, ROW = 6, 36  # Lines in a short list, and tubes in a row
 
 
 def count(n, one, many):
@@ -389,81 +405,87 @@ def release(report, listed):
     kept, update, stopped = (kinds.count(k) for k in ("kept", "update", "stopped"))
     if not kept + update + stopped:
         return ""
-    before = f", as {already} already did" if already else ""
-    lost = "none stopped passing" if not stopped else f"{stopped} stopped passing"
-    return (f"<p>We compared {count(kept + update + stopped, 'project', 'projects')} on our list that passed on {report['before']} and hadn't changed since. With {report['blood']}, {lost}, "
-            f"{kept} still {'passes' if kept == 1 else 'pass'} as published and {update} {'needs' if update == 1 else 'need'} <code>blood pkg update</code>{before}. "
-            f'<a href="releases/{report["blood"]}/">See what changed</a></p>\n')
+    all_ = kept + update + stopped
+    new = update - already
+    lead = release_report.tried_again(all_, kept + update, report["before"], " on our list")
+    code = "<code>blood pkg update</code>"
+    need = [f"{new} now {'needs' if new == 1 else 'need'} {code}"] if new else []
+    if already:
+        need.append(f"{already} already needed it" if new else f"{already} {'needs' if already == 1 else 'need'} {code}, as before")
+    return f'<p>{lead}{" " + ", and ".join(need) + "." if need else ""} <a href="releases/{report["blood"]}/">See what changed</a></p>\n'
 
 
-def short(rows, name, head, note, say, own):
-    """A short list of links."""
-    lines = "".join(f'<li><a href="{project_pages.address(p["repo"], own)}">{html.escape(p["repo"].split("/")[1])}</a><span class="stars">{say(p)}</span><p class="soft">{p["about"]}</p></li>\n' for p in rows[:6])
+def said(p, answers):
+    return p["said"] if p["result"] == "untested" else answers[p["result"]][0]
+
+
+def short(rows, name, head, note, say, own, answers, title):
+    """A short list of links, each with its result."""
+    lines = "".join(f'<li><span class="t small {p["result"]}" style="--cap:{CAPS[everything.REGIONS.index(p["kind"])]}" aria-hidden="true"><i></i></span><a href="{project_pages.address(p["repo"], own)}">{title(p)}</a>'
+                    f'<span class="stars">{say(p)}</span><p class="soft">{p["about"]}</p><span class="mark">{said(p, answers)}</span></li>\n' for p in rows[:SHORT])
     return f'<section aria-labelledby="{name}"><h2 id="{name}">{head}</h2><p class="soft">{note}</p><ol>\n{lines}</ol></section>\n' if rows else ""
 
 
 def home(items, world, blood, day, report, answers, own):
-    rows, every = world["rows"], world["all"]
-    names = [p["repo"].split("/")[1].lower() for p in rows]
+    rows, near = world["rows"], [p for p in world["all"] if everything.mostly(p)]
+    shown = {p["repo"]: p["repo"].split("/")[1].lower() for p in [*rows, *world["gaining"], *world["fresh"]]}
+    names = collections.Counter(shown.values())
     def title(p):  # Two projects can have one name, and then the owner tells them apart.
         name = p["repo"].split("/")[1]
-        return html.escape(p["repo"] if names.count(name.lower()) > 1 else name)
-    def said(p):
-        return p["said"] if p["result"] == "untested" else answers[p["result"]][0]
-    address = lambda p: project_pages.address(p["repo"], own)
-    lines = ""
-    shelves = {kind: "" for kind in everything.REGIONS}
-    for n, p in enumerate(rows):
-        s, stars = p["result"], "" if p["stars"] is None else count(p["stars"], "star", "stars")
-        lines += (f'<li data-repo="{html.escape(p["repo"])}" data-result="{s}" data-kind="{p["kind"]}" data-share="{"" if p["share"] is None else p["share"]}" data-listed="{"1" if p["listed"] else ""}" data-new="{"1" if p["new"] else ""}" data-stars="{-1 if p["stars"] is None else p["stars"]}">'
-                  f'<span class="t small {s}" aria-hidden="true"><i></i></span><a href="{address(p)}">{title(p)}</a><span class="mark">{said(p)}</span><p class="soft">{p["about"]}</p><span class="stars soft">{stars}</span></li>\n')
-        shelves[p["kind"]] += f'<a class="t {s}" data-n="{n}" href="{address(p)}" aria-label="{title(p)}: {said(p)}"><i></i></a>\n'
-    rack = "".join(f'<section style="--cap:{CAPS[i]}"><h2>{kind}</h2><div>\n{tubes}</div></section>\n' for i, (kind, tubes) in enumerate(shelves.items()) if tubes)
-    kinds = "".join(f'<option value="{kind}">{kind}</option>' for kind in everything.REGIONS)
-    near = [p for p in every if everything.mostly(p)]
+        return html.escape(p["repo"] if names[name.lower()] > 1 else name)
+    shelves = ""
+    for i, kind in enumerate(everything.REGIONS):
+        mine, all_ = [p for p in rows if p["kind"] == kind and everything.mostly(p)], [p for p in near if p["kind"] == kind]
+        if not all_:
+            continue
+        passing = sum(p["result"] == "pass" for p in all_)
+        if not mine:
+            continue
+        tubes = "".join(f'<a class="t {p["result"]}" href="{project_pages.address(p["repo"], own)}" aria-label="{title(p)}: {said(p, answers)}" data-repo="{html.escape(p["repo"])}" data-said="{html.escape(said(p, answers))}" '
+                        f'data-about="{html.escape(words(p["about"]))}" data-stars="{"" if p["stars"] is None else p["stars"]}" data-listed="{"1" if p["listed"] else ""}"><i></i></a>\n' for p in mine[:ROW])
+        shelves += (f'<section style="--cap:{CAPS[i]}"><div class="shelf"><h3><a href="explore/?kind={i}">{kind}</a></h3><span class="soft">{count(len(all_), "project", "projects")}</span>'
+                    + (f'<a class="soft" href="explore/?result=pass&amp;kind={i}">{count(passing, "passes", "pass")}</a>' if passing else "") + f'</div><div class="row">\n{tubes}</div></section>\n')
     labels = [answers[s][0] for s in ORDER[:3]] + ["No check result"]
-    key = "".join(f'<button type="button" value="{s}" aria-pressed="false"><span class="t small {s}" aria-hidden="true"><i></i></span><span><strong>{sum(p["result"] == s for p in near):,}</strong> {label}</span></button>\n' for s, label in zip(ORDER, labels))
-    shares = "".join(f'<label><input type="checkbox" name="share" value="{k}"{" checked" if k == "most" else ""}> {name} <span class="soft">{what}</span></label>' for k, name, what, _ in everything.SHARES)
-    shares = f'<fieldset><legend>How much Blood</legend>{shares}</fieldset>' if world["shares"] else ""
+    key = "".join(f'<a href="explore/?result={s}"><span class="t small {s}" aria-hidden="true"><i></i></span><span><strong>{sum(p["result"] == s for p in near):,}</strong> <span class="go">{label}</span></span></a>\n' for s, label in zip(ORDER, labels))
+    means = "".join(f'<li><span class="t small {s}" aria-hidden="true"><i></i></span>{label}</li>' for s, label in zip(ORDER, labels))
     tried = sum(p["result"] != "untested" for p in near)
-    others = sum(p["result"] != "untested" for p in rows) - tried
     before = world["before"]
-    gaining = short(world["gaining"], "gaining", "Gaining stars", f"The most new stars since {before.day} {before:%B}." if before else "", lambda p: f"+{p['gained']:,}", own)
-    fresh = short(world["fresh"], "fresh", "New this week", "Started in the seven days before the last map update, most stars first.", lambda p: count(p["stars"], "star", "stars"), own)
-    return f"""<noscript><style>#q, .key, .pick, #slip, #more {{ display: none; }}</style></noscript>
+    gaining = short(world["gaining"], "gaining", "Gaining stars", f"The most new stars since {before.day} {before:%B}." if before else "", lambda p: f"+{p['gained']:,}", own, answers, title)
+    above = {p["repo"] for p in world["gaining"][:SHORT]}
+    fresh = short([p for p in world["fresh"] if p["repo"] not in above], "fresh", "New this week", "Started in the week before the last map update" + (", without those under Gaining stars." if above else "."), lambda p: count(p["stars"], "star", "stars"), own, answers, title)
+    return f"""<noscript><style>#slip {{ display: none; }}</style></noscript>
 <section class="hero">
-<div class="whale" id="whale"><picture><source media="(max-width: 44rem)" srcset="art/whale-dark-phone.webp"><img src="art/whale-dark-1600.webp" srcset="art/whale-dark-1600.webp 1600w, art/whale-dark-2560.webp 2560w" sizes="max(100vw, min(176vh, 110rem))" width="1600" height="900" alt="" fetchpriority="high"></picture></div>
+<div class="whale" id="whale"><img src="art/whale-dark-1600.webp" srcset="art/whale-dark-1600.webp 1600w, art/whale-dark-2560.webp 2560w" sizes="(max-width: 44rem) 140vw, max(100vw, min(176vh, 110rem))" width="1600" height="900" alt="" fetchpriority="high"></div>
 <div class="in top">
 <h1><span>Explore</span> <strong>{len(near):,}</strong> <span>Blood projects</span></h1>
-<div><p>See which ones pass <code>blood check</code> on the newest release. We try our list and many popular projects each time Blood has a new version. We read the code. We don't run it.</p>
-<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name or what it does" aria-label="Search Blood projects"></div>
+<div><p>Find a library, a tool or an app, and see if it passes <code>blood check</code> on {blood}. We read the code. We don't run it.</p>
+<form id="ask" class="ask" action="explore/" role="search"><input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name or what it does" aria-label="Search Blood projects"><noscript><button>Search</button></noscript>
+<ul id="answers" hidden></ul><span id="told" class="seen" role="status"></span></form></div>
 </div>
 <p class="in open"><a class="button" href="explore/">Explore them all</a><a class="button plain" href="map/">See the whale map</a><button id="still" type="button" hidden>Pause the whale</button></p>
 </section>
 <section class="tested" aria-labelledby="now">
-<div class="now"><h2 id="now">What passes on Blood {blood}?</h2>
-<div>{release(report, {r["repo"]: r["package"] for r in items})}<p class="soft">{count(tried, "of these projects has", "of these projects have")} a result on {blood}{f", and so {'does' if others == 1 else 'do'} {count(others, *HAS)} less than half Blood" if others else ""}. Last full check: {day}, on Linux. It looks for type and ownership errors, and says nothing about security or quality.</p></div></div>
-<div class="key" role="group" aria-label="Show one result">
+<h2 id="now">What passes on Blood {blood}?</h2>
+<p>{tried:,} of {count(len(near), "project has", "projects have")} a result.</p>
+<div class="key" role="group" aria-label="Projects by result">
 {key}</div>
-<div class="pick"><label><input type="checkbox" id="listed"> Awesome list</label><label><input type="checkbox" id="new"> New this week</label>{shares}<select id="kind" aria-label="Kind of project"><option value="">Every kind</option>{kinds}</select><p id="count" role="status"></p></div>
-<p id="rest" class="soft" hidden>The rest of the map didn't load, so this only covers the projects with a tube.</p>
-<div class="lab"><div class="rack">
-{rack}<p class="soft">A tube is a project with {popular.STARS} or more stars that is at least {popular.LEAST}% Blood, or one on our list. Stars show what's popular. They aren't a recommendation, and nobody submitted or vetted the projects that aren't on our list.</p>
-</div><aside id="slip" class="slip" aria-label="The project you picked" hidden></aside></div>
+<div class="now"><p class="soft"><code>blood check</code> looks for type and ownership errors, and says nothing about security or quality. Last full check: {day}, on Linux.</p>
+{release(report, {r["repo"]: r["package"] for r in items})}</div>
+<div id="yours" class="yours" hidden><h2>Your saved projects on {blood}</h2><div><p id="sum"></p><ul id="moved"></ul><p><a href="explore/?blood=most+part+little&amp;saved=1">See them</a></p></div></div>
 </section>
 <div class="short">
 {gaining}{fresh}</div>
-<section class="names" aria-labelledby="names">
-<h2 id="names">By name</h2>
-<p class="soft">Most stars first. The filters and the search above work on this list too.</p>
-<ul id="list" class="list" data-since="{world["since"]}">
-{lines}</ul>
-<button id="more" type="button" hidden>Show more</button>
+<section class="kinds" aria-labelledby="kinds"><h2 id="kinds">What people make</h2>
+<p class="soft">The most popular of each kind, up to {ROW}. A tube is a project that is at least half Blood, and has {popular.STARS} or more stars or is on our list. Stars show what's popular. They aren't a recommendation, and nobody submitted or vetted the projects that aren't on our list.</p>
+<ul class="means">{means}</ul>
+<p class="soft swipe">Swipe a row to see more. Tap a tube for its details.</p>
+<div class="lab"><div class="rack">
+{shelves}</div><aside id="slip" class="slip" aria-label="The project you picked" hidden></aside></div>
 </section>
 <section class="more">
 <div><h2><a href="projects/">Our list</a></h2><p class="soft">{len(items)} projects, each with a badge for its result.</p></div>
 <div><h2><a href="{BLOB}CONTRIBUTING.md">Add your project</a></h2><p class="soft">Star the list and open a pull request with one line. If it passes the checks, it merges by itself.</p></div>
-<div><h2><a href="{BLOB}update-kit/README.md">Update your project</a></h2><p class="soft">Steps, common errors and fixes for when a Blood release breaks it.</p></div>
+<div><h2><a href="{BLOB}update-kit/README.md">Update your project</a></h2><p class="soft">Steps, common errors and fixes for when a new Blood release stops it passing.</p></div>
 <div><h2><a href="map/">The whale map</a></h2><p class="soft">Every project as a blood vessel, redrawn each Monday.</p></div>
 <div><h2><a href="how-to/">How-tos</a></h2><p class="soft">Short programs for common jobs in Blood, each one run before we posted it.</p></div>
 <div><h2><a href="stats/">Stats</a></h2><p class="soft">New projects, stars and growth.</p></div>
@@ -565,8 +587,8 @@ def agents(items, state, blood, day, guide, site, answers):
 """
 
 
-def pages(root, items, state, info, day, report, page, answers, site, world, own):
-    """The home page and the agents' files, by path. STATE gives the result to show for a row, and OWN has the lowercase names with a page."""
+def pages(root, items, state, info, day, report, page, answers, site, world, own, logic):
+    """The home page and the agents' files, by path. STATE gives the result to show for a row, and OWN has the lowercase names with a page, and LOGIC is the Explore page's."""
     blood = info["blood"]
     newest = f"update-kit/{blood}.md"
     guide = BLOB + (newest if (root / newest).exists() else "update-kit/README.md")
@@ -574,7 +596,7 @@ def pages(root, items, state, info, day, report, page, answers, site, world, own
     about = f"Search {total:,} projects written in the Blood programming language, and see which ones pass blood check on Blood {blood}, the newest release we've tried."
     body = home(items, world, blood, day, report, answers, own)
     return {
-        root / "index.html": page("", f"Awesome Blood: {total:,} Blood projects, and which pass on {blood}", about, body, SEARCH_SCRIPT + HOME_SCRIPT, style=HOME_STYLE),
+        root / "index.html": page("", f"Awesome Blood: {total:,} Blood projects, and which pass on {blood}", about, body, SEARCH_SCRIPT + logic + HOME_SCRIPT, style=HOME_STYLE),
         root / "agents/index.html": page("agents/", "Blood project results for coding agents", f"Which Blood projects pass blood check on {blood}, as JSON and plain text, with the commit we tried and what to run next.",
                                          agents(items, state, blood, day, guide, site, answers)),
         root / "agents/projects.json": data(items, state, blood, info["date"], guide, site),

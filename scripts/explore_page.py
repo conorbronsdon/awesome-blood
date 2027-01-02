@@ -27,6 +27,8 @@ main { gap: 0; }
 .where a { white-space: nowrap; }
 .ask { display: flex; gap: .8rem; margin-top: 1.2rem; }
 #q { flex: 1; min-width: 0; height: 3.7rem; padding: 0 1.2rem; border: 0; border-radius: .6rem; background: var(--ink); color: #240d12; font-weight: 600; font-size: 1.15rem; }
+#q { color-scheme: light; }
+#q::-webkit-search-cancel-button { filter: grayscale(1) brightness(.35); }
 #q::placeholder { color: #7a5550; }
 #q:focus-visible { outline: 4px solid var(--hot); }
 .find { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); gap: 0 2.5rem; align-items: start; margin-top: 1.6rem; }
@@ -69,7 +71,6 @@ main { gap: 0; }
 .none p { font-size: 1.15rem; }
 .none div { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1rem; }
 #more { margin-top: 1.5rem; }
-.seen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 62rem) {
   .head { grid-template-columns: minmax(0, 1fr); }
   .where { max-width: 33rem; }
@@ -191,6 +192,14 @@ function choose(found, s, { saved, day, since }) {
   if (BY[s.sort]) hits.sort(BY[s.sort]);
   return { hits, counts, without };
 }
+// What a browser remembers about saved projects: their results on this release, and on the one before it that it saw.
+function remember(old, blood, results) {
+  const fine = one => one && typeof one.blood === 'string' && one.results && typeof one.results === 'object', now = fine(old?.now) ? old.now : null, before = fine(old?.before) ? old.before : null;
+  if (!now || now.blood === blood) return { now: { blood, results }, before };
+  return { now: { blood, results }, before: now };
+}
+// A project that hasn't been tried on both says nothing.
+const changed = ({ now, before }) => !before ? [] : Object.entries(now.results).filter(([name, result]) => result !== 'untested' && Object.hasOwn(before.results, name) && ['pass', 'update', 'older'].includes(before.results[name]) && before.results[name] !== result).map(([name, result]) => [name, before.results[name], result]);
 """
 
 SCRIPT = r"""const $ = id => document.getElementById(id), DATA = JSON.parse($('data').textContent), STEP = DATA.step;
@@ -238,7 +247,7 @@ function row(p) {
 const NAMES = { result: 'any result', blood: 'any amount of Blood', kind: 'every kind', stars: 'any number of stars', pushed: 'any last push', list: 'projects off our list', fresh: 'older projects', saved: "projects you haven't saved" };
 const wider = { result: [], blood: SHARES, kind: [], stars: 0, pushed: 0, list: false, fresh: false, saved: false };
 function nothing(without) {
-  const box = make('div', '', 'none'), ways = make('div'), change = (text, next) => { const b = make('button', text); b.type = 'button'; b.addEventListener('click', () => { state = { ...state, ...next }; again(); $('q').focus(); }); ways.append(b); };
+  const box = make('div', '', 'none'), ways = make('div'), change = (text, next) => { const b = make('button', text); b.type = 'button'; b.addEventListener('click', () => { clearTimeout(typed); typed = 0; state = { ...state, ...next }; again(); $('q').focus(); }); ways.append(b); };
   box.append(make('p', state.saved && !saved.size ? 'You have no saved projects yet. Press Save next to one, and it stays in this browser.' : state.q.trim() && !found.hits.length ? `No project has “${state.q.trim()}” in its name or description.` : 'Nothing matches all of these filters.'));
   for (const [name, n] of Object.entries(without).sort((a, b) => b[1] - a[1]).slice(0, 3)) change(`Show ${NAMES[name]} (${number(n)})`, { [name]: wider[name] });
   change('Clear all', { ...DEFAULT, sort: state.sort });
@@ -409,10 +418,12 @@ async function load() {
     most = whole.length; lines = about; projects = gather(DATA.tried, whole, partly); describe(projects, most, about); asked = null; ready = true;
     if (back?.limit > STEP) limit = back.limit;
     $('hits').replaceChildren(); $('hits').hidden = false; show(true);
+    if (back?.y) scrollTo(0, back.y);
   } catch { $('failed').hidden = false; $('hits').hidden = false; $('count').innerHTML = first; return; }
+  const there = scrollY;
   await get('details.tsv').then(rowsOf).then(rows => { detail(projects, rows); dated = 'here'; }).catch(() => { dated = 'failed'; });
   show(true);
-  if (back?.y) scrollTo(0, back.y);
+  if (back?.y > there && scrollY === there) scrollTo(0, back.y); // The list was waiting for the dates, and nobody has scrolled since
   if (lines.length) whale.grow(lines[0], most).catch(() => {});
 }
 $('retry').addEventListener('click', load);
@@ -441,7 +452,7 @@ def pages(root, world, blood, day, answers, page, own):
         if p["listed"]:  # Our own words. The map has the others.
             one |= {"about": site_pages.words(p["about"]), "stars": p["stars"]}
         tried.append(one)
-    data = {"step": FIRST, "kinds": everything.REGIONS, "caps": site_pages.CAPS, "says": {s: a[0] for s, a in answers.items()}, "stars": STARS, "days": [d for d, _ in DAYS], "day": world["day"], "since": world["since"], "tried": tried}
+    data = {"blood": blood, "step": FIRST, "kinds": everything.REGIONS, "caps": site_pages.CAPS, "says": {s: a[0] for s, a in answers.items()}, "stars": STARS, "days": [d for d, _ in DAYS], "day": world["day"], "since": world["since"], "tried": tried}
     data = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     first = ""
     for p in sorted((p for p in near), key=lambda p: (-(-1 if p["stars"] is None else p["stars"]), p["repo"].lower()))[:FIRST]:

@@ -24,6 +24,19 @@ FOUND = {"pass", "update", "older"}
 PASSING = {"pass", "update"}
 REASONS = {"timed-out": "the check ran out of time", "update-failed": "<code>blood pkg update</code> failed or ran out of time",
            "clone-failed": "we couldn't download it", "no-such-package": "the folder we check wasn't there"}
+# Buttons that copy the text of another element. Without JavaScript they stay hidden.
+COPY = """for (const b of document.querySelectorAll('.copy')) {
+  if (!navigator.clipboard) break;
+  const was = b.textContent;
+  b.hidden = false;
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById(b.dataset.from).textContent); b.textContent = 'Copied'; } catch { b.textContent = "Couldn't copy"; }
+    setTimeout(() => { b.textContent = was; }, 2000);
+  });
+}"""
+STYLE = """.names { columns: 2 20rem; column-gap: 3rem; margin: 0; padding: 0; list-style: none; }
+.names li { padding-block: .45rem; border-bottom: 1px solid var(--line); break-inside: avoid; }
+.names a:first-child { font-weight: 700; }"""
 KIT = "https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/README.md"
 
 
@@ -87,13 +100,14 @@ def kind(p):
 
 
 def fixed(p):
-    """It passes on this release, at another commit than the one that didn't pass on the release before, or when we first tried this one.
+    """It passes on this release, at another commit than the one that didn't pass on the release before, when we first tried this
+    one, or that passed before and doesn't on this one.
 
     A commit that failed and then passed on this release wasn't fixed by a later one. A project with no result on the release
     before is never called fixed."""
     if not p["before"] or "now" not in p or p["now"][0] not in PASSING:
         return False
-    failed = [p["first"], p["before"] if p.get("same") not in PASSING else None]
+    failed = [p["first"], p["before"] if p.get("same") not in PASSING else None, ["older", p["before"][1]] if p.get("same") == "older" else None]
     return any(old and old[0] == "older" and old[1] != p["now"][1] for old in failed)
 
 
@@ -128,12 +142,23 @@ def reports(root):
     return sorted(found, key=lambda r: [int(n) for n in r["blood"].split(".")], reverse=True)
 
 
+def tried_again(compared, still, before, where):
+    """What happened to those we could compare. Others that passed on BEFORE have changed or gave no answer, so this doesn't speak for them."""
+    lost = compared - still
+    if compared == 1:
+        return f"We tried one project{where} that passed on {before} again, at the same commit. It {'still passes' if still else 'no longer passes'}."
+    some = "All still pass" if not lost else "None still pass" if not still else f"{still} still {'passes' if still == 1 else 'pass'} and {lost} {'does' if lost == 1 else 'do'}n't"
+    return f"We tried {compared} projects{where} that passed on {before} again, at the same commit. {some}."
+
+
 def body(report, others):
     blood, before, projects = report["blood"], report["before"], report["projects"]
     groups = {k: {repo: p for repo, p in projects.items() if kind(p) == k} for k in ("kept", "update", "stopped", "started", "neither", "changed", "silent", "new")}
     size = {k: len(g) for k, g in groups.items()}
     compared = size["kept"] + size["update"] + size["stopped"]
-    already = sum(p["before"][0] == "update" for p in groups["update"].values())
+    already = {repo: p for repo, p in groups["update"].items() if p["before"][0] == "update"}
+    newly = {repo: p for repo, p in groups["update"].items() if repo not in already}
+    repaired = {repo: p for repo, p in projects.items() if fixed(p)}
 
     def unsure(p):
         """What to add when the answer we show isn't from the latest check."""
@@ -144,17 +169,17 @@ def body(report, others):
         for repo, p in sorted(group.items(), key=lambda item: item[0].lower()):
             name = html.escape(repo)
             out += f'<li><a href="../../projects/{name}/">{name}</a>{say(repo, p)}{unsure(p)}</li>\n'
-        return f"<ul>\n{out}</ul>\n" if out else "<p>None so far.</p>\n"
+        return f'<ul class="names">\n{out}</ul>\n'
 
     def commit(repo, sha):
         return f'<a href="https://github.com/{html.escape(repo)}/tree/{sha}">{sha[:7]}</a>'
 
     def stopped(repo, p):
         late = f". Another commit passes: {commit(repo, p['now'][1])}" if fixed(p) else ""
-        return f", at commit {commit(repo, p['before'][1])}" + (f". On {before} it needed <code>blood pkg update</code>" if p["before"][0] == "update" else "") + late
+        return f" at {commit(repo, p['before'][1])}" + (f". On {before} it needed <code>blood pkg update</code>" if p["before"][0] == "update" else "") + late
 
     def update(repo, p):
-        return f", at commit {commit(repo, p['before'][1])}" + (f". It needed this on {before} too" if p["before"][0] == "update" else "")
+        return f" at {commit(repo, p['before'][1])}"
 
     now = [p["now"][0] for p in groups["changed"].values()]
     lost = sum(p["before"][0] in PASSING and p["now"][0] == "older" for p in groups["changed"].values())
@@ -162,41 +187,63 @@ def body(report, others):
     late = {repo: p for repo, p in projects.items() if "now" in p and "silent" in p}
     dates = f"First tried on {day(report['started'])}" + (f", last changed on {day(report['updated'])}" if report["updated"] != report["started"] else "")
     older = "".join(f'<a href="../{r["blood"]}/">Blood {r["blood"]}</a>' for r in others)
+    still = size["kept"] + size["update"]
+    lead = tried_again(compared, still, before, "")
+    if not compared:
+        lead = f"We have no project yet that passed on {before} and that we could try again at the same commit."
+    if groups["update"]:
+        lead += f" {size['update']} {'needs' if size['update'] == 1 else 'need'} <code>blood pkg update</code>" + (", as before." if not newly else f", including {len(newly)} that didn't before." if already else ".")
+
+    def cell(state, n, label, to=""):
+        inside = f'<span class="t small {state}" aria-hidden="true"><i></i></span><span><strong>{n}</strong> <span{" class=go" if to and n else ""}>{label}</span></span>'
+        return f'<a href="#{to}">{inside}</a>\n' if to and n else f"<div>{inside}</div>\n"
+
+    strip = (cell("pass", size["kept"], "Pass as published") + cell("update", size["update"], "Pass after an update", "update")
+             + cell("older", size["stopped"], "Stopped passing", "stopped"))
+    asked = size["update"] + size["stopped"]
+    enough = f"Of the {count(asked, 'project', 'projects')} that passed on {before} and {'does' if asked == 1 else 'do'}n't pass as published at the same commit, {size['update']} {'passes' if size['update'] == 1 else 'pass'} after <code>blood pkg update</code>. " if asked else ""
+    gone = f"""<section class="part" id="stopped">
+<h2>Stopped passing: {size["stopped"]}</h2>
+<p class="soft">These passed on {before}. The same commit doesn't pass on {blood}, even after <code>blood pkg update</code> if Blood asked for it. A dependency that couldn't be downloaded would look the same to us, and Blood may not be the reason every time.</p>
+{items(groups["stopped"], stopped)}</section>
+""" if size["stopped"] else ""
+    need = f"<h2>New on {blood}: {len(newly)} {'needs' if len(newly) == 1 else 'need'} an update</h2>\n{items(newly, update)}" if newly else f"<h2>Nothing new needs an update</h2>\n"
+    if already:
+        need += f"<details><summary>{count(len(already), 'project', 'projects')} already needed it on {before}</summary>\n{items(already, update)}</details>\n"
+    mended = f"""<section class="part" id="fixed">
+<h2>Fixed: {len(repaired)}</h2>
+<p class="soft">An older commit of these didn't pass on {before}, on {blood} or on both. Another commit passes on {blood}.</p>
+{items(repaired, lambda repo, p: f" at {commit(repo, p['now'][1])}")}</section>
+""" if repaired else ""
     return f"""<h1>What changed with Blood {blood}?</h1>
-<p>We tried the same commit of {count(compared, "project", "projects")} that passed <code>blood check</code> on Blood {before}. On {blood}, {size["kept"]} pass as published, {size["update"]} pass after <code>blood pkg update</code>, and {size["stopped"]} don't pass.</p>
-<p class="soft">{dates}, all on Linux. A result here says nothing about a project's quality. It may work well on the release it was written for.</p>
-<section class="card">
-<h2>Is your project here?</h2>
-<p>In your package's folder, try the update command first. It was enough for {size["update"]} of the {size["update"] + size["stopped"]} projects that don't pass as published:</p>
-<pre>export BLOOD_TOOLCHAIN=local
+<p>{lead}</p>
+<div class="key">
+{strip}</div>
+<p class="soft">Only projects on our list that passed on {before} and that we tried again at the same commit count here. Passing means <code>blood check</code>. {dates}, all on Linux. A result here says nothing about a project's quality.</p>
+{f'<p><a href="#fixed">{count(len(repaired), "project", "projects")}</a> {"was" if len(repaired) == 1 else "were"} fixed by a new commit.</p>{chr(10)}' if repaired else ""}{f'<p class="links">Other releases: {older}</p>{chr(10)}' if older else ""}{gone}<div class="two">
+<section class="part" id="update">
+{need}</section>
+<section class="part">
+<h2>Update your project</h2>
+<p>Run this in your package's folder:</p>
+<pre id="commands">export BLOOD_TOOLCHAIN=local
 blood pkg update
 blood check --all-errors</pre>
-<p>If errors are left, read the <a href="https://github.com/anomalyco/blood/releases/tag/v{blood}">release notes for {blood}</a> and the <a href="{KIT}">update kit</a>, which has the steps for any version.</p>
-<p class="soft">We don't say why each project stopped. Blood may not be the reason every time.</p>
+<button class="copy" type="button" data-from="commands" aria-live="polite" hidden>Copy the commands</button>
+<p class="soft">{enough}If errors are left, read the <a href="https://github.com/anomalyco/blood/releases/tag/v{blood}">release notes for {blood}</a> and the <a href="{KIT}">update kit</a>.</p>
 </section>
-<section class="card">
-<h2>Stopped passing: {size["stopped"]}</h2>
-<p class="soft">These passed on {before}. The same commit doesn't pass on {blood}, even after <code>blood pkg update</code> if Blood asked for it. A dependency that couldn't be downloaded would look the same to us.</p>
-{items(groups["stopped"], stopped)}</section>
-<section class="card">
-<h2>Only need <code>blood pkg update</code>: {size["update"]}</h2>
-<p class="soft">{size["update"] - already} of these passed as published on {before}, and {already} already needed the update there.</p>
-{items(groups["update"], update)}</section>
-<section class="card">
-<h2>Fixed: {sum(map(fixed, projects.values()))}</h2>
-<p class="soft">These didn't pass on {before}, or when we first tried {blood}. Another commit passes on {blood}.</p>
-{items({repo: p for repo, p in projects.items() if fixed(p)}, lambda repo, p: f", at commit {commit(repo, p['now'][1])}")}</section>
-<section class="card">
-<h2>Not compared</h2>
-<p>We can't tell what the release did to these. The counts use the last answer we got:</p>
+</div>
+{mended}<section class="part">
+<details><summary>Not in the counts above, and why</summary>
+<p>These hadn't passed, had changed or gave no answer. We use the last answer we got:</p>
 <ul>
 <li>{count(size["changed"], "project was", "projects were")} at another commit by the time we tried {blood}. {now.count("pass")} pass, {now.count("update")} pass after an update and {now.count("older")} don't pass. {lost} of those that don't pass did on {before}, and either the release or the project's own changes could be why.</li>
 <li>{count(size["neither"], "project doesn't", "projects don't")} pass on either release, at the same commit.</li>
 {f'<li>{count(size["started"], "project", "projects")} passed on {blood} but not on {before}, at the same commit.</li>{chr(10)}' if size["started"] else ""}<li>{count(size["new"], "project", "projects")} had no result on {before} that we can compare, or joined this report after our first check of {blood}.</li>
 <li>{count(len(quiet), "project hasn't", "projects haven't")} given an answer on {blood} yet: {quiet.count("timed-out")} ran out of time, {quiet.count("clone-failed")} couldn't be downloaded, and {len(quiet) - quiet.count("timed-out") - quiet.count("clone-failed")} had another problem.</li>
 {f'<li>{count(len(late), "project", "projects")} on this page answered before, but not in our latest check. The last answer still counts.</li>{chr(10)}' if late else ""}</ul>
-{"<p>No answer yet:</p>" + chr(10) + items(groups["silent"], lambda repo, p: f": {REASONS[p['silent'][0]]}, on {day(p['silent'][2])}") if quiet else ""}{"<p>No answer in our latest check:</p>" + chr(10) + items(late, lambda repo, p: "") if late else ""}</section>
-{f'<p class="links">Other releases: {older}</p>{chr(10)}' if older else ""}"""
+{"<p>No answer yet:</p>" + chr(10) + items(groups["silent"], lambda repo, p: f": {REASONS[p['silent'][0]]}, on {day(p['silent'][2])}") if quiet else ""}{"<p>No answer in our latest check:</p>" + chr(10) + items(late, lambda repo, p: "") if late else ""}</details>
+</section>"""
 
 
 def pages(root, listed, page):
@@ -208,5 +255,5 @@ def pages(root, listed, page):
         blood = report["blood"]
         where = f"releases/{blood}/"
         about = f"Which Blood projects on our list stopped passing on {blood}, which only need blood pkg update, and which were fixed. The same commits, tried on {report['before']} and {blood}."
-        out[root / where / "index.html"] = page(where, f"What changed with Blood {blood}?", about, body(report, [r for r in every if r is not report]))
+        out[root / where / "index.html"] = page(where, f"What changed with Blood {blood}?", about, body(report, [r for r in every if r is not report]), COPY, STYLE)
     return out
