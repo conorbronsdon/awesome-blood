@@ -3,5 +3,6 @@
 <title>bloodlet on Blood</title>
 <link>https://exploreblood.com/projects/mjrusso/bloodlet/</link>
 <description>Whether mjrusso/bloodlet passes blood check on each Blood release.</description>
+<item><title>bloodlet now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/mjrusso/bloodlet/</link><guid isPermaLink="false">mjrusso/bloodlet@0.0.30/now/pass</guid><description>mjrusso/bloodlet passes blood check on Blood 0.0.30, on Linux.</description></item>
 <item><title>bloodlet passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/mjrusso/bloodlet/</link><guid isPermaLink="false">mjrusso/bloodlet@0.0.30/first/update</guid><description>mjrusso/bloodlet passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
 </channel></rss>

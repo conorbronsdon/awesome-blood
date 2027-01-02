@@ -3,5 +3,6 @@
 <title>phux on Blood</title>
 <link>https://exploreblood.com/projects/no-phux/phux/</link>
 <description>Whether no-phux/phux passes blood check on each Blood release.</description>
+<item><title>phux now doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/no-phux/phux/</link><guid isPermaLink="false">no-phux/phux@0.0.30/now/older</guid><description>no-phux/phux doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 <item><title>phux passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/no-phux/phux/</link><guid isPermaLink="false">no-phux/phux@0.0.30/first/pass</guid><description>no-phux/phux passes blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

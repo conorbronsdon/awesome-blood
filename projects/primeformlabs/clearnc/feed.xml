@@ -3,5 +3,6 @@
 <title>clearnc on Blood</title>
 <link>https://exploreblood.com/projects/primeformlabs/clearnc/</link>
 <description>Whether primeformlabs/clearnc passes blood check on each Blood release.</description>
+<item><title>clearnc now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/primeformlabs/clearnc/</link><guid isPermaLink="false">primeformlabs/clearnc@0.0.30/now/pass</guid><description>primeformlabs/clearnc passes blood check on Blood 0.0.30, on Linux.</description></item>
 <item><title>clearnc doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/primeformlabs/clearnc/</link><guid isPermaLink="false">primeformlabs/clearnc@0.0.30/first/older</guid><description>primeformlabs/clearnc doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>
