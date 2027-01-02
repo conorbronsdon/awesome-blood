@@ -120,6 +120,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://exploreblood.com/projects/jamesward/blood-mcp/) | [blood-mcp](https://github.com/jamesward/blood-mcp) | Server and client library for the Model Context Protocol. Early, like Blood itself. |
 | [🕰️](https://exploreblood.com/projects/Heman10x-NGU/llama.blood/) | [llama.blood](https://github.com/Heman10x-NGU/llama.blood) | Runs language models on your own machine with Apple Metal or NVIDIA CUDA, after llama.cpp. |
 | [✅](https://exploreblood.com/projects/Archee-Studio/cadaver/) | [cadaver](https://github.com/Archee-Studio/cadaver) | Headless CAD CLI for agents that reads, edits, converts and renders DWG and DXF files. |
+| [✅](https://exploreblood.com/projects/0motionguy/coldblood/) | [coldblood](https://github.com/0motionguy/coldblood) | Turns web pages, PDFs and Office files into Markdown and crawls websites; its engines are Blood, built to WebAssembly. |
 
 ## Porting and developer tools
 
