@@ -11,7 +11,8 @@
 <meta property="og:description" content="Which Blood projects on our list stopped passing on 0.0.29, which only need blood pkg update, and which were fixed. The same commits, tried on 0.0.28 and 0.0.29.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://exploreblood.com/releases/0.0.29/">
-<meta property="og:image" content="https://exploreblood.com/art/card.jpg">
+<meta property="og:image" content="https://exploreblood.com/releases/0.0.29/30-19-16.png">
+<meta property="og:image:alt" content="65 projects, 0.0.28 to 0.0.29: 30 pass with no changes, 19 pass after an update, 16 stopped passing">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../map/icon.svg">
 <meta name="theme-color" content="#261016">
@@ -21,10 +22,13 @@
 .names { columns: 2 20rem; column-gap: 3rem; margin: 0; padding: 0; list-style: none; }
 .names li { padding-block: .45rem; border-bottom: 1px solid var(--line); break-inside: avoid; }
 .names a:first-child { font-weight: 700; }
+.share > * { display: grid; gap: .8rem; align-content: start; justify-items: start; margin-bottom: 1.2rem; }
+.share pre { width: 100%; }
+.share img { display: block; width: 100%; height: auto; border-radius: .5rem; }
 </style>
 </head>
 <body>
-<nav aria-label="Site"><a class="home" href="../../" aria-label="Awesome Blood, home">Awesome Blood</a><a class="star" href="https://github.com/conorbronsdon/awesome-blood" aria-label="Star Awesome Blood on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Star</a><a href="../../explore/">Explore</a><a href="../../map/">Map</a><a href="../../stats/">Stats</a><a href="../../how-to/">How-tos</a><a href="../../agents/">Agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>
+<nav aria-label="Site"><a class="home" href="../../" aria-label="Awesome Blood, home">Awesome Blood</a><a class="star" href="https://github.com/conorbronsdon/awesome-blood" aria-label="Star Awesome Blood on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Star</a><a href="../../explore/">Explore</a><a href="../../map/">Map</a><a href="../../releases/" aria-current=true>Releases</a><a href="../../stats/">Stats</a><a href="../../how-to/">How-tos</a><a href="../../agents/">Agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>
 <main>
 <h1>What changed with Blood 0.0.29?</h1>
 <p>We tried 65 projects that passed on 0.0.28 again, at the same commit. 49 still pass and 16 don't. 19 need <code>blood pkg update</code>, including 13 that didn't before.</p>
@@ -35,7 +39,7 @@
 </div>
 <p class="soft">Only projects on our list that passed on 0.0.28 and that we tried again at the same commit count here. Passing means <code>blood check</code>. First tried on 31 December 2026, last changed on 1 January 2027, all on Linux. A result here says nothing about a project's quality.</p>
 <p><a href="#fixed">3 projects</a> were fixed by a new commit.</p>
-<p class="links">Other releases: <a href="../0.0.30/">Blood 0.0.30</a></p>
+<p class="links"><a href="../0.0.30/">The newest: Blood 0.0.30</a><a href="../">Every release</a><a href="#share">Share this</a></p>
 <section class="part" id="stopped">
 <h2>Stopped passing: 16</h2>
 <p class="soft">These passed on 0.0.28. The same commit doesn't pass on 0.0.29, even after <code>blood pkg update</code> if Blood asked for it. A dependency that couldn't be downloaded would look the same to us, and Blood may not be the reason every time.</p>
@@ -105,6 +109,20 @@ blood check --all-errors</pre>
 <li><a href="../../projects/regueiroangel/arteria/">regueiroangel/arteria</a> at <a href="https://github.com/regueiroangel/arteria/tree/4f8f821b0707">4f8f821</a></li>
 <li><a href="../../projects/rishabhx29/serumui/">rishabhx29/serumui</a> at <a href="https://github.com/rishabhx29/serumui/tree/526260060494">5262600</a></li>
 </ul>
+</section>
+<section class="part" id="share">
+<h2>Share this</h2>
+<div class="two share"><div>
+<pre id="post">We ran blood check on the same commits of 65 Blood projects that passed on 0.0.28, now with Blood 0.0.29:
+
+30 pass with no changes
+19 pass after an update
+16 stopped passing
+
+https://exploreblood.com/releases/0.0.29/</pre>
+<button class="copy" type="button" data-from="post" aria-live="polite" hidden>Copy the text</button></div>
+<p><a href="30-19-16.png" download="blood-0.0.29.png"><img src="30-19-16.png" width="1280" height="720" alt="65 projects, 0.0.28 to 0.0.29: 30 pass with no changes, 19 pass after an update, 16 stopped passing" loading="lazy"></a><a href="30-19-16.png" download="blood-0.0.29.png">Download the picture</a></p>
+</div>
 </section>
 <section class="part">
 <details><summary>Not in the counts above, and why</summary>

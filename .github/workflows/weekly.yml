@@ -227,3 +227,57 @@ jobs:
             gh pr create --head weekly-check --base main --title "$title" --body-file "$RUNNER_TEMP/body.md" ||
               { echo "::error::Could not open the pull request. Turn on Settings > Actions > General > Allow GitHub Actions to create and approve pull requests, then run this again."; exit 1; }
           fi
+
+  # Draws the picture of each release page that has none with its numbers. It runs only this repo's code.
+  # If this fails, the page shows the site's usual picture, and the next run tries again.
+  picture:
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main # With what the job before this one published
+      - name: Look for missing pictures
+        id: look
+        run: |
+          python3 scripts/release_picture.py todo > "$RUNNER_TEMP/todo"
+          cat "$RUNNER_TEMP/todo"
+          if [ -s "$RUNNER_TEMP/todo" ]; then echo "missing=yes" >> "$GITHUB_OUTPUT"; fi
+      # A version that we know can build the program. The newest one may not.
+      - run: scripts/install_blood.sh 0.0.28
+        if: steps.look.outputs.missing == 'yes'
+      - name: Draw them
+        if: steps.look.outputs.missing == 'yes'
+        env:
+          BLOOD_TOOLCHAIN: local
+        run: |
+          cd art
+          blood build src/release.blood --release -o "$RUNNER_TEMP/release"
+          while read -r version before pass update stopped; do
+            mkdir -p "$RUNNER_TEMP/$version"
+            "$RUNNER_TEMP/release" "$RUNNER_TEMP/$version" 1280 165 1 165 "$version" "$before" "$pass" "$update" "$stopped" < /dev/null
+          done < "$RUNNER_TEMP/todo"
+      - name: Publish them
+        if: steps.look.outputs.missing == 'yes'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for _ in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset -q --hard FETCH_HEAD
+            # The numbers can have changed since we drew them. Then there's nothing to keep, and the next run draws new ones.
+            while read -r version before pass update stopped; do
+              python3 scripts/release_picture.py keep "$version" "$before" "$pass" "$update" "$stopped" "$RUNNER_TEMP/$version/00165.png" || echo "::warning::Kept no picture for $version. Its numbers changed, or the lines above say why."
+            done < "$RUNNER_TEMP/todo"
+            python3 scripts/build_readme.py
+            git add releases
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -q -m "Draw the picture of a release"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          echo "::error::Could not push the pictures to main. Run this again."
+          exit 1

@@ -6,7 +6,7 @@ const POUR: f32 = 1.15
 const FIRST: f32 = 1.75
 const SECOND: f32 = 5.75
 
-struct Facts { version: str, before: str, pass: u64, update: u64, broke: u64 }
+struct Facts { version: str, before: str, pass: u64, update: u64, stopped: u64 }
 
 fn ease(t: f32) -> f32 {
     let u = 1.0f32 - bloodcells.sat(t)
@@ -149,19 +149,19 @@ fn title(mut c: bloodcells.Canvas, gs: Vec<bloodcells.Glyph>, a: Facts, t: f32, 
     let shape = bloodcells.cover.field(c.w, c.h)
     bleed(mut shape, gs, "Blood ${a.version}", 960.0f32, 560.0f32, 285.0f32, -0.02f32, t + 0.5f32, 190.0f32, 51, k)
     liquid(mut c, shape, k, 3.5f32, 0)
-    line(mut c, gs, 0, "What did it break?", 960.0f32, 900.0f32, 130.0f32, 1.0f32)
+    line(mut c, gs, 0, "What still passes?", 960.0f32, 900.0f32, 130.0f32, 1.0f32)
 }
 
 fn results(mut c: bloodcells.Canvas, gs: Vec<bloodcells.Glyph>, a: Facts, t: f32, k: f32) {
     cells(mut c, t, k, 131)
-    let all = a.pass + a.update + a.broke
+    let all = a.pass + a.update + a.stopped
     line(mut c, gs, 0, "$all projects, ${a.before} to ${a.version}", 960.0f32, 205.0f32, 88.0f32, 1.0f32)
     let shape = bloodcells.cover.field(c.w, c.h)
     for i in 0..3u64 {
         let mid = 370.0f32 + 590.0f32 * i.to_f32()
         let age = t - 0.12f32 - 0.22f32 * i.to_f32()
         if age <= 0.0f32 { continue }
-        let goal = if i == 0 { a.pass } else if i == 1 { a.update } else { a.broke }
+        let goal = if i == 0 { a.pass } else if i == 1 { a.update } else { a.stopped }
         let now = (goal.to_f32() * ease(age / 0.8f32) + 0.5f32).to_u64()
         // Each number swells up, a little too far, then settles.
         let u = bloodcells.sat(age / 0.45f32)
@@ -172,23 +172,19 @@ fn results(mut c: bloodcells.Canvas, gs: Vec<bloodcells.Glyph>, a: Facts, t: f32
     for i in 0..3u64 {
         let mid = 370.0f32 + 590.0f32 * i.to_f32()
         let on = bloodcells.ramp(0.2f32, 0.5f32, t - 0.22f32 * i.to_f32())
-        if i == 2 {
-            line(mut c, gs, 0, "broke", mid, 925.0f32, 78.0f32, on)
-        } else {
-            line(mut c, gs, 0, if i == 0 { "pass with" } else { "pass after" }, mid, 885.0f32, 72.0f32, on)
-            line(mut c, gs, 0, if i == 0 { "no changes" } else { "one command" }, mid, 965.0f32, 72.0f32, on)
-        }
+        line(mut c, gs, 0, if i == 0 { "pass with" } else if i == 1 { "pass after" } else { "stopped" }, mid, 885.0f32, 72.0f32, on)
+        line(mut c, gs, 0, if i == 0 { "no changes" } else if i == 1 { "an update" } else { "passing" }, mid, 965.0f32, 72.0f32, on)
     }
 }
 
 fn ending(mut c: bloodcells.Canvas, gs: Vec<bloodcells.Glyph>, a: Facts, t: f32, k: f32) {
     cells(mut c, t, k, 231)
     let shape = bloodcells.cover.field(c.w, c.h)
-    let words = if a.broke == 0 { "Nothing broke" } else { "${a.broke} broke" }
+    let words = if a.stopped == 0 { "All still pass" } else if a.stopped == 1 { "1 doesn't pass" } else { "${a.stopped} don't pass" }
     bleed(mut shape, gs, words, 960.0f32, 540.0f32, 255.0f32, -0.02f32, t + 0.3f32, 170.0f32, 91, k)
     liquid(mut c, shape, k, 3.5f32, 0)
     line(mut c, gs, 0, "See every project", 960.0f32, 870.0f32, 84.0f32, 1.0f32)
-    line(mut c, gs, 1, "conorbronsdon.github.io/awesome-blood", 960.0f32, 965.0f32, 66.0f32, 1.0f32)
+    line(mut c, gs, 1, "exploreblood.com", 960.0f32, 965.0f32, 66.0f32, 1.0f32)
 }
 
 fn frame(gs: Vec<bloodcells.Glyph>, a: Facts, t: f32, w: u64) -> bloodcells.Canvas {
@@ -205,7 +201,7 @@ fn frame(gs: Vec<bloodcells.Glyph>, a: Facts, t: f32, w: u64) -> bloodcells.Canv
     c
 }
 
-// release OUT WIDTH FIRST STEP LAST VERSION BEFORE PASS UPDATE BROKE
+// release OUT WIDTH FIRST STEP LAST VERSION BEFORE PASS UPDATE STOPPED
 pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
     provide { std.sys.Host } {
         let a = std.os.args()
@@ -213,7 +209,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
         let f = std.num.parse_u64(a[2])?
         let step = std.num.parse_u64(a[3])?
         let last = std.num.parse_u64(a[4])?
-        let facts = Facts { version: a[5].clone(), before: a[6].clone(), pass: std.num.parse_u64(a[7])?, update: std.num.parse_u64(a[8])?, broke: std.num.parse_u64(a[9])? }
+        let facts = Facts { version: a[5].clone(), before: a[6].clone(), pass: std.num.parse_u64(a[7])?, update: std.num.parse_u64(a[8])?, stopped: std.num.parse_u64(a[9])? }
         let gs = bloodcells.load_glyphs(std.sys.Fs.read_text("glyphs.txt")?)?
         while f <= last {
             let c = frame(gs, facts, f.to_f32() / FPS, w)

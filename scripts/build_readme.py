@@ -125,7 +125,7 @@ ADD = '<footer class="soft"><p><a href="https://github.com/conorbronsdon/awesome
 def menu(where):
     """The links at the top of every page. stats/index.html has the same ones."""
     up = "../" * where.count("/")
-    links = [("explore/", "Explore"), ("map/", "Map"), ("stats/", "Stats"), ("how-to/", "How-tos"), ("agents/", "Agents")]
+    links = [("explore/", "Explore"), ("map/", "Map"), ("releases/", "Releases"), ("stats/", "Stats"), ("how-to/", "How-tos"), ("agents/", "Agents")]
     return (f'<nav aria-label="Site"><a class="home" href="{up or "./"}" aria-label="Awesome Blood, home"{"" if where else " aria-current=page"}>Awesome Blood</a>{STAR}'
             + "".join(f'<a href="{up}{to}"{" aria-current=page" if to == where else " aria-current=true" if where.startswith(to) else ""}>{name}</a>' for to, name in links)
             + '<a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>')
@@ -136,7 +136,8 @@ def tube(state):
     return f'<span class="t small {state}" aria-hidden="true"><i></i></span>'
 
 
-def page(where, title, about, body, script="", style=""):
+def page(where, title, about, body, script="", style="", image=None):
+    """A whole page. IMAGE is the picture that shows when someone shares it, and its words, if it has its own."""
     up = "../" * where.count("/")
     title, about, link = html.escape(title), html.escape(about), html.escape(SITE + where)
     return f"""<!doctype html>
@@ -152,8 +153,8 @@ def page(where, title, about, body, script="", style=""):
 <meta property="og:description" content="{about}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{link}">
-<meta property="og:image" content="{SITE}art/card.jpg">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="{SITE}{image[0] if image else "art/card.jpg"}">
+{f'<meta property="og:image:alt" content="{html.escape(image[1])}">{chr(10)}' if image else ""}<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{up}map/icon.svg">
 <meta name="theme-color" content="#261016">
 <link rel="preload" href="{up}site/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -174,7 +175,7 @@ def pages(items):
     info, day = last_check()
     blood, items = info["blood"], [r for r in items if r["status"] in BADGES]
     out = {}
-    releases = release_report.pages(ROOT, {r["repo"]: r["package"] for r in items}, page)
+    releases = release_report.pages(ROOT, {r["repo"]: r["package"] for r in items}, page, SITE)
     out |= releases
     report = ROOT / f"releases/{blood}/index.html" in releases
     try:
@@ -195,7 +196,7 @@ def pages(items):
     out |= explore_page.pages(ROOT, world, blood, day, ANSWERS, page, {name.lower(): name for name in own})
     guides = how_to.pages(ROOT, page)
     out |= guides
-    links = ["", "explore/", "map/", "stats/", "projects/", "agents/", *(f"{p.parent.relative_to(ROOT).as_posix()}/" for p in [*releases, *guides]), *(f"projects/{name}/" for name in own)]
+    links = ["", "explore/", "map/", "stats/", "projects/", "agents/", *(f"{p.parent.relative_to(ROOT).as_posix()}/" for p in [*releases, *guides] if p.name == "index.html"), *(f"projects/{name}/" for name in own)]
     out[ROOT / "sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                  + "".join(f"  <url><loc>{SITE}{link}</loc></url>\n" for link in links) + "</urlset>\n")
     return out
@@ -212,7 +213,7 @@ def main():
     new = put(put(old, CHECKED, checked()), (START, END), "\n" + tables(rows()))
     files = badges(rows()) | pages(rows())
     # Everything in projects/ is ours. A project can have any name, so its path says nothing about what a file is.
-    there = {p for kind in ("badges/*/*.svg", "projects/**/*", "releases/*/index.html", "explore/*", "how-to/index.html", "how-to/*/index.html", "index.html", "agents/*", "llms.txt", "sitemap.xml") for p in ROOT.glob(kind) if p.is_file()}
+    there = {p for kind in ("badges/*/*.svg", "projects/**/*", "releases/*/index.html", "releases/index.html", "releases/feed.xml", "explore/*", "how-to/index.html", "how-to/*/index.html", "index.html", "agents/*", "llms.txt", "sitemap.xml") for p in ROOT.glob(kind) if p.is_file()}
     if "--check" in sys.argv[1:]:
         if new != old or there != set(files) or any(p.read_text(encoding="utf-8") != text for p, text in files.items()):
             sys.exit("README.md, a badge or a page is out of date: run python3 scripts/build_readme.py")
