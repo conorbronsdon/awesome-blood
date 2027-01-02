@@ -179,6 +179,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://exploreblood.com/projects/dl-alexandre/bloom/) | [bloom](https://github.com/dl-alexandre/bloom) | Actor runtime modeled on the one under Erlang and Elixir. Not yet a replacement for it. |
 | [🕰️](https://exploreblood.com/projects/Psycarlo/hematite/) | [hematite](https://github.com/Psycarlo/hematite) | Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental. |
 | [✅](https://exploreblood.com/projects/stolinski/blsd/) | [blsd](https://github.com/stolinski/blsd) | Lists files in the terminal with colors and icons, like lsd. |
+| [✅](https://exploreblood.com/projects/blood-sdks/stripe-blood/) | [stripe-blood](https://github.com/blood-sdks/stripe-blood) | Unofficial Stripe SDK for payments, customers, subscriptions, invoices, Checkout, Connect and webhooks. |
 | [✅](https://exploreblood.com/projects/mortezaom/bloodfetch/) | [bloodfetch](https://github.com/mortezaom/bloodfetch) | Shows your system's details in the terminal, on Windows, macOS and Linux. |
 | [🔧](https://exploreblood.com/projects/consolelabs/hemorrhage/) | [hemorrhage](https://github.com/consolelabs/hemorrhage) | Disk cleaner for the Mac terminal that asks before it deletes anything. |
 | [✅](https://exploreblood.com/projects/desboisGIT/hematite/) | [hematite](https://github.com/desboisGIT/hematite) | Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products. |

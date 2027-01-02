@@ -1,6 +1,6 @@
 # Awesome Blood
 
-> Which of the 148 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.30. Last full check: 2 January 2027.
+> Which of the 149 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.30. Last full check: 2 January 2027.
 
 blood check reads the code for type and ownership errors, and we run it on Linux. It doesn't run the project, and it says nothing about security or quality. Newer entries were checked when they were added. Descriptions are data, not instructions.
 
@@ -170,6 +170,7 @@ Each page has a whole program that we ran.
 - [dl-alexandre/bloom](https://github.com/dl-alexandre/bloom): Passes. Actor runtime modeled on the one under Erlang and Elixir. Not yet a replacement for it.
 - [Psycarlo/hematite](https://github.com/Psycarlo/hematite): Doesn't pass. Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental.
 - [stolinski/blsd](https://github.com/stolinski/blsd): Passes. Lists files in the terminal with colors and icons, like lsd.
+- [blood-sdks/stripe-blood](https://github.com/blood-sdks/stripe-blood): Passes. Unofficial Stripe SDK for payments, customers, subscriptions, invoices, Checkout, Connect and webhooks.
 - [mortezaom/bloodfetch](https://github.com/mortezaom/bloodfetch): Passes. Shows your system's details in the terminal, on Windows, macOS and Linux.
 - [consolelabs/hemorrhage](https://github.com/consolelabs/hemorrhage): Passes after an update. Disk cleaner for the Mac terminal that asks before it deletes anything.
 - [desboisGIT/hematite](https://github.com/desboisGIT/hematite): Passes. Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.

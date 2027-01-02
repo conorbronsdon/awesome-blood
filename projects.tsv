@@ -113,7 +113,7 @@ Libraries and apps	jamesward/blood-html	.	pass	8cc9e7b1cd4a	Reads and writes HTM
 Libraries and apps	dl-alexandre/bloom	.	pass	dbf1da433cd1	Actor runtime modeled on the one under Erlang and Elixir. Not yet a replacement for it.
 Libraries and apps	Psycarlo/hematite	.	older	9731c6a377ed	Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental.
 Libraries and apps	stolinski/blsd	.	pass	74ac3e258143	Lists files in the terminal with colors and icons, like lsd.
-Libraries and apps	blood-sdks/stripe-blood	.	untested	-	Unofficial Stripe SDK for payments, customers, subscriptions, invoices, Checkout, Connect and webhooks.
+Libraries and apps	blood-sdks/stripe-blood	.	pass	0d49b6a64ef9	Unofficial Stripe SDK for payments, customers, subscriptions, invoices, Checkout, Connect and webhooks.
 Libraries and apps	mortezaom/bloodfetch	.	pass	5f51f6f9b24d	Shows your system's details in the terminal, on Windows, macOS and Linux.
 Libraries and apps	consolelabs/hemorrhage	.	update	bf4bb943fc38	Disk cleaner for the Mac terminal that asks before it deletes anything.
 Libraries and apps	desboisGIT/hematite	.	pass	e460da823d6e	Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.
