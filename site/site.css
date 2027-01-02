@@ -23,6 +23,7 @@ button { cursor: pointer; padding: .5rem 1.1rem; font-weight: 650; }
 button:hover { border-color: var(--ink); }
 input::placeholder { color: var(--soft); opacity: 1; }
 
+footer { margin-block: 1.4rem 3rem; }
 nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; padding-block: 1rem; margin-bottom: 1.4rem; font-weight: 600; }
 nav a { padding-block: .6rem; color: var(--ink); text-decoration: none; }
 nav a:hover, nav [aria-current] { text-decoration: underline 3px var(--hot); text-underline-offset: .35em; }
@@ -69,6 +70,8 @@ li::marker { color: var(--hot); }
   nav .home { width: calc(100% - 7rem); }
   nav .star { margin-right: 0; }
 }
+/* Six links touch on a phone. Every page has this one further down as well. */
+@media (max-width: 30rem) { nav a:last-child { display: none; } }
 @media (max-width: 44rem) {
   .card { padding: 1.1rem 1.1rem 1.2rem; }
 }

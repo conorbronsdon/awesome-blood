@@ -1,0 +1,1 @@
+Package { name: "stopwatch", entry: "stopwatch.main" }

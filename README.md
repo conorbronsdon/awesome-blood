@@ -31,7 +31,7 @@ A [weekly job](https://github.com/conorbronsdon/awesome-blood/actions/workflows/
 
 **Updating a project, or did a new Blood version break it?** [Use the update kit](update-kit/README.md).
 
-New to Blood? Start with the [official repository](https://github.com/anomalyco/blood) and [learn-blood](https://github.com/quiet-ghost/learn-blood).
+New to Blood? Start with the [official repository](https://github.com/anomalyco/blood) and [learn-blood](https://github.com/quiet-ghost/learn-blood). For common jobs, copy one of [our short programs](https://exploreblood.com/how-to/). Each one is run again on every new release.
 
 <!-- projects:start -->
 

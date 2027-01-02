@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>How do I time code in Blood?</title>
+<meta name="description" content="A small Blood program that measures how long a piece of work takes, with a test that never has to wait.">
+<link rel="canonical" href="https://exploreblood.com/how-to/time-some-code/">
+<meta property="og:title" content="How do I time code in Blood?">
+<meta property="og:description" content="A small Blood program that measures how long a piece of work takes, with a test that never has to wait.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://exploreblood.com/how-to/time-some-code/">
+<meta property="og:image" content="https://exploreblood.com/art/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../map/icon.svg">
+<meta name="theme-color" content="#261016">
+<link rel="preload" href="../../site/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../site/site.css">
+<style>
+code, pre { font-family: ui-monospace, Consolas, Menlo, monospace, monospace; }
+pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-height: 1.55; tab-size: 4; }
+.file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; }
+.step { font-weight: 650; }
+.code b { color: #ff8d80; font-weight: 600; } .code i { color: #b79a92; font-style: normal; } .code .str { color: #f0cf85; }
+#said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<nav aria-label="Site"><a class="home" href="../../" aria-label="Awesome Blood, home">Awesome Blood</a><a class="star" href="https://github.com/conorbronsdon/awesome-blood" aria-label="Star Awesome Blood on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Star</a><a href="../../projects/">Results</a><a href="../../map/">Map</a><a href="../../stats/">Stats</a><a href="../../how-to/" aria-current=true>How-tos</a><a href="../../agents/">Agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>
+<main>
+<h1>How do I time code in Blood?</h1>
+<p>Read <code>std.sys.Clock.now()</code> before and after the work, and take one from the other. It counts in nanoseconds. There&#x27;s no package to add.</p>
+<p class="soft">We ran this program and its tests on Blood 0.0.30 on 1 January 2027, on Linux.</p>
+<section class="card">
+<h2>The program</h2>
+<p>This is the whole <code>package.blood</code>.</p>
+<div class="file"><code>package.blood</code><button data-copy="c1" aria-label="Copy package.blood" hidden>Copy</button></div>
+<pre class="code" id="c1" tabindex="0">Package { name: <span class="str">&quot;stopwatch&quot;</span>, entry: <span class="str">&quot;stopwatch.main&quot;</span> }</pre>
+<div class="file"><code>src/stopwatch.blood</code><button data-copy="c2" aria-label="Copy src/stopwatch.blood" hidden>Copy</button></div>
+<pre class="code" id="c2" tabindex="0"><b>namespace</b> stopwatch
+
+<i>/// Runs the work, and returns its answer and how long it took.</i>
+<b>pub</b> <b>fn</b> timed&lt;T&gt;(work: () -&gt; T) -&gt; (T, std.time.Duration) <b>needs</b> { std.sys.Clock } {
+    <b>let</b> start = std.sys.Clock.now()
+    <b>let</b> answer = work()
+    (move answer, std.time.nanos(std.sys.Clock.now() - start))
+}
+
+<b>pub</b> <b>fn</b> main() <b>needs</b> { std.sys.Clock, std.sys.Stdio } <b>fails</b> { std.sys.IoError } {
+    <b>let</b> random = std.rand.seeded(1)
+    <b>let</b> numbers: Vec&lt;u64&gt; = []
+    <b>for</b> _ <b>in</b> 0..1_000_000 { numbers.push(random.next()) }
+
+    <b>let</b> (_, took) = timed() { numbers.sort() }
+    <b>let</b> ms = std.text.fmt_f64_fixed(took.to_seconds_f64() * 1000.0, 1)
+    std.sys.Stdio.write_out(<span class="str">&quot;Sorted a million numbers in $ms ms\n&quot;</span>)?
+}
+
+<b>test</b> <span class="str">&quot;measures the work with a clock we control&quot;</span> {
+    <b>provide</b> { std.sys.Clock.Test } {
+        <b>let</b> (answer, took) = timed() {
+            std.sys.Clock.Test.advance(std.time.millis(1500))
+            42u64
+        }
+        <b>assert</b> answer == 42
+        <b>assert</b> took == std.time.millis(1500)
+    }
+}</pre>
+<p><a href="https://github.com/conorbronsdon/awesome-blood/tree/main/how-to/time-some-code">All the files on GitHub</a></p>
+</section>
+<section class="card">
+<h2>Run it</h2>
+<p>Run these in the folder that has <code>package.blood</code>.</p>
+<pre class="code" tabindex="0">blood run --release</pre>
+<p>The time is different on every run. We got:</p>
+<pre class="code" tabindex="0">Sorted a million numbers in 124.2 ms</pre>
+<p><code>blood test</code> runs its tests.</p>
+</section>
+<section class="card">
+<h2>Good to know</h2>
+<ul>
+<li>Measure with <code>--release</code>. Without it, the same sort took three to four times as long.</li>
+<li><code>now</code> is only good for measuring. For the date and time, use <code>std.sys.Clock.wall()</code>.</li>
+<li><code>Clock.Test</code> stands still until the test moves it, so the test checks an exact time and takes none.</li>
+<li>To wait, use <code>std.time.sleep(std.time.seconds(2))</code>.</li>
+<li><code>blood bench</code> is made for careful comparisons.</li>
+</ul>
+</section>
+<section class="card">
+<h2>See it in larger projects</h2>
+<p>Projects on our list that use the clock.</p>
+<ul>
+<li><a href="https://github.com/anomalyco/bloodshot">anomalyco/bloodshot</a>: a film studio in code from the makers of Blood. It times how long each worker takes to get its files.</li>
+<li><a href="https://github.com/infinitytmbots/discord.blood">infinitytmbots/discord.blood</a>: its tests move the clock a day ahead to check Discord&#x27;s login limit.</li>
+</ul>
+</section>
+<p id="said" role="status"></p>
+<section class="card">
+<h2>More how-tos</h2>
+<ul>
+<li><a href="../start-a-project/">Start a project</a></li>
+<li><a href="../read-and-write-a-text-file/">Read and write a text file</a></li>
+<li><a href="../read-standard-input/">Read standard input</a></li>
+<li><a href="../command-line-options/">Read command-line options</a></li>
+<li><a href="../read-environment-variables/">Read environment variables</a></li>
+<li><a href="../handle-errors/">Handle errors</a></li>
+<li><a href="../write-tests/">Write tests</a></li>
+<li><a href="../sort-a-list/">Sort a list</a></li>
+<li><a href="../use-a-map/">Use a map</a></li>
+<li><a href="../list-files-by-size/">List files by size</a></li>
+<li><a href="../find-files-in-subfolders/">Find files in subfolders</a></li>
+<li><a href="../read-files-in-parallel/">Read several files at once</a></li>
+<li><a href="../read-and-write-json/">Read and write JSON</a></li>
+<li><a href="../add-up-a-csv-column/">Add up a CSV column</a></li>
+<li><a href="../match-text-with-a-regex/">Match text with a regex</a></li>
+<li><a href="../work-with-dates/">Work with dates</a></li>
+<li><a href="../get-a-random-number/">Get a random number</a></li>
+<li><a href="../get-a-sha-256/">Get a file&#x27;s SHA-256</a></li>
+<li><a href="../compress-a-file/">Compress a file</a></li>
+<li><a href="../run-another-program/">Run another program</a></li>
+<li><a href="../store-data-in-sqlite/">Store data in SQLite</a></li>
+<li><a href="../call-a-json-api/">Call a JSON API</a></li>
+<li><a href="../run-a-web-server/">Run a web server</a></li>
+</ul>
+</section>
+
+</main>
+<footer class="soft"><p><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add your project</a> with a one-line pull request.</p></footer>
+<script>
+for (const button of document.querySelectorAll('button[data-copy]')) {
+  button.hidden = !navigator.clipboard;
+  button.onclick = async () => {
+    const said = document.getElementById('said');
+    try { await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent + '\n'); button.textContent = said.textContent = 'Copied'; }
+    catch { button.textContent = said.textContent = 'Select the code to copy it'; }
+    setTimeout(() => { button.textContent = 'Copy'; said.textContent = ''; }, 2000);
+  };
+}
+</script>
+</body>
+</html>
