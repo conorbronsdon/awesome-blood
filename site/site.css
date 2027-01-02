@@ -17,7 +17,8 @@ h2 { font-weight: 800; font-stretch: 75%; word-spacing: .06em; font-size: 1.55re
 a { color: var(--link); text-underline-offset: .18em; }
 a:hover { color: var(--ink); }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: .2rem; }
-code { font-size: .92em; }
+code, pre { font-family: ui-monospace, Consolas, Menlo, monospace; }
+code { font-size: .9em; }
 .seen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 button, input, select { min-height: 2.75rem; border: 1px solid var(--edge); border-radius: .5rem; background: var(--card); color: inherit; font: inherit; }
 button { cursor: pointer; padding: .5rem 1.1rem; font-weight: 650; }
@@ -50,6 +51,37 @@ li::marker { color: var(--hot); }
 .results li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: center; padding-block: .65rem; border-top: 1px solid var(--line); }
 .results li:first-child { border-top: 0; }
 
+/* A part of a page, under a thin line. */
+.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; align-content: start; min-width: 0; margin-top: 1.6rem; padding-top: 1.4rem; border-top: 1px solid var(--line); scroll-margin-top: 5.5rem; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0 3rem; }
+.part > p, .part > pre, .part > .change { max-width: 48rem; }
+.part > ul:not([class]) > li { margin-block: .35rem; }
+summary { padding-block: .5rem; cursor: pointer; font-weight: 700; }
+summary:hover { color: var(--link); }
+.button { display: inline-block; padding: .65rem 1.1rem; border-radius: .5rem; background: var(--ink); color: #240d12; font-weight: 750; text-decoration: none; }
+.button:hover { background: var(--hot); color: #240d12; }
+.copy { justify-self: start; border-color: var(--hot); background: none; color: var(--link); }
+
+/* Counts side by side. Each can be a link or a button that shows what it counted. */
+.key { display: flex; flex-wrap: wrap; border-block: 3px solid var(--ink); }
+.key > * { flex: 1 1 10rem; display: flex; align-items: center; gap: .8rem; padding: .9rem 1rem; border: 0; border-radius: 0; background: none; color: var(--ink); line-height: 1.15; text-align: left; text-decoration: none; }
+.key > * + * { border-left: 1px solid var(--edge); }
+.key > a:hover, .key > button:enabled:hover { background: var(--hover); }
+.key > button[aria-pressed=true]:enabled, .key > button[aria-pressed=true]:enabled:hover { background: var(--ink); color: #240d12; }
+.key strong { display: block; font-size: 2.3rem; font-weight: 850; font-stretch: 70%; line-height: 1; }
+.go { text-decoration: underline; text-decoration-color: var(--hot); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+
+/* Projects in lines, each with its result at the end. */
+.rows { margin: 0; padding: 0; list-style: none; }
+.rows li { display: grid; grid-template-columns: auto minmax(0, max-content) minmax(max-content, 1fr); gap: .1rem 1rem; align-items: start; padding-block: .75rem; }
+.rows li + li { border-top: 1px solid var(--line); }
+.rows .t { grid-row: 1 / 3; margin-top: .15rem; }
+.rows a { justify-self: start; font-weight: 700; font-size: 1.1rem; }
+.rows p { grid-column: 2 / -1; max-width: 46rem; }
+.rows .mark { color: var(--soft); font-weight: 650; font-size: .95rem; line-height: 1.9; }
+.rows .pass ~ .mark { color: var(--ink); }
+.rows .update ~ .mark { color: #f0cf8e; }
+
 /* A sample tube. The level tells the results apart without color: full, half red, a little at the bottom, or empty with a dashed edge. */
 .t { --w: 1.75rem; --h: 7.2rem; position: relative; display: block; flex: none; width: var(--w); height: var(--h); }
 .t::before { content: ""; position: absolute; z-index: 1; inset: 0 -7% auto; height: 20%; border-radius: .22rem .22rem .1rem .1rem; background: linear-gradient(90deg, #0004, #fff6 30%, #0000 55%, #0004), var(--cap, #9c8c90); }
@@ -74,6 +106,12 @@ li::marker { color: var(--hot); }
 /* Six links touch on a phone. Every page has this one further down as well. */
 @media (max-width: 30rem) { nav a:last-child { display: none; } }
 @media (max-width: 44rem) {
+  .key > * { flex-basis: 45%; padding: .6rem .5rem; }
+  .key > :nth-child(3) { border-left: 0; }
+  .key > :nth-child(n+3) { border-top: 1px solid var(--edge); }
+  .rows li { grid-template-columns: auto minmax(0, 1fr); }
+  .rows .t { grid-row: 1 / 4; }
+  .rows .mark { grid-column: 2 / -1; grid-row: 2; text-align: left; }
   .card { padding: 1.1rem 1.1rem 1.2rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

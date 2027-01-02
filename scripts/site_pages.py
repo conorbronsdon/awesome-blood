@@ -2,6 +2,7 @@
 
 The home page is built from map/ too, so the weekly map builds it again. The browser only loads the projects without a tube.
 """
+import collections
 import html
 import json
 import re
@@ -50,8 +51,8 @@ main > .hero { position: relative; z-index: 1; isolation: isolate; width: auto; 
 #q:focus-visible { outline: 4px solid var(--hot); }
 .ask noscript button { margin-top: .6rem; }
 .open { display: flex; align-items: center; margin-top: auto; padding-block: 2rem 3rem; }
-.button { display: inline-block; padding: 1rem 1.5rem; border-radius: .6rem; background: var(--hot); color: #240d12; font-weight: 750; font-size: 1.1rem; text-decoration: none; }
-.button:hover { background: #ff8a7f; color: #240d12; }
+.button { padding: 1rem 1.5rem; border-radius: .6rem; background: var(--hot); font-size: 1.1rem; }
+.button:hover { background: #ff8a7f; }
 .plain { margin-left: .6rem; background: var(--ink); }
 .plain:hover { background: #fff; }
 /* Answers while you type, over the whale. */
@@ -74,13 +75,7 @@ main > .hero { position: relative; z-index: 1; isolation: isolate; width: auto; 
 .tested { padding-top: 1rem; }
 .tested > p { margin: .7rem 0 1.5rem; font-size: 1.1rem; }
 .tested > h2, .short h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: .95; text-wrap: balance; }
-.key { display: flex; flex-wrap: wrap; border-block: 3px solid var(--ink); }
-.key a { flex: 1 1 10rem; display: flex; align-items: center; gap: .8rem; padding: .9rem 1rem; color: var(--ink); line-height: 1.15; text-decoration: none; }
-.key a + a { border-left: 1px solid var(--edge); }
-.key a:hover { background: var(--hover); }
-.go { text-decoration: underline; text-decoration-color: var(--hot); text-decoration-thickness: 2px; text-underline-offset: .2em; }
 .key a:last-child strong { color: var(--soft); }
-.key strong { display: block; font-size: 2.3rem; font-weight: 850; font-stretch: 70%; line-height: 1; }
 .yours { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: .8rem 3rem; margin-top: 2.5rem; padding-block: 1.4rem; border-block: 1px solid var(--edge); }
 .yours h2 { font-size: 1.9rem; font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: 1; }
 .yours ul { margin: .6rem 0; }
@@ -162,9 +157,6 @@ main > .hero { position: relative; z-index: 1; isolation: isolate; width: auto; 
   .open { padding-bottom: 1.6rem; }
   .open { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
   .button { margin: 0; padding-inline: .4rem; font-size: min(1rem, 4.2vw); text-align: center; white-space: nowrap; }
-  .key a { flex-basis: 45%; padding: .6rem .5rem; }
-  .key a:nth-child(3) { border-left: 0; }
-  .key a:nth-child(n+3) { border-top: 1px solid var(--edge); }
   .rack .t { --w: 1.5rem; --h: 5.4rem; }
   .means { margin-bottom: .8rem; }
   .means li { flex: 1 1 40%; }
@@ -278,7 +270,7 @@ addEventListener('keydown', () => { touch = false; }, true);
 addEventListener('pointermove', e => { mouse = place(e); });
 for (const row of document.querySelectorAll('.rack div.row')) if (row.firstElementChild) stop(row.firstElementChild);
 for (const tube of tubes) {
-  tube.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && place(e) !== mouse) pick(tube, false); });
+  tube.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && place(e) !== mouse && !$('slip').contains(document.activeElement)) pick(tube, false); });
   tube.addEventListener('focus', () => {
     const keys = tube.matches(':focus-visible');
     stop(tube); pick(tube, keys);
@@ -305,6 +297,7 @@ const world = () => loading ??= Promise.all([ours(), ...['projects.txt', 'partly
   projects = gather(found.tried, most, partly); describe(projects, most.length, about); return found;
 }).catch(error => { loading = undefined; throw error; });
 const shut = () => { $('answers').hidden = true; };
+const named = (repo, among) => { const name = repo.split('/')[1]; return among.some(p => p.repo !== repo && p.repo.split('/')[1].toLowerCase() === name.toLowerCase()) ? repo : name; };
 function answer() {
   const q = $('q').value.trim();
   if (!q || !projects || q === closed || !$('ask').contains(document.activeElement)) return shut();
@@ -318,7 +311,7 @@ function answer() {
       tube.append(make('i')); tube.setAttribute('aria-hidden', 'true'); tube.style.setProperty('--cap', found.caps[p.kind]);
       const [left, word, right] = around(p.about, q), line = make('small');
       line.append(make('span', p.result === 'untested' ? p.said : found.says[p.result], 'is'), ' \u00b7 ' + left, make('mark', word), right);
-      text.append(make('b', p.repo.split('/')[1]), line);
+      text.append(make('b', named(p.repo, hits)), line);
       a.append(tube, text, make('span', p.stars >= 0 ? count(p.stars, 'star') : ''));
       return item(a);
     });
@@ -326,7 +319,7 @@ function answer() {
     all.href = hits.length ? to : 'explore/' + write({ ...DEFAULT, q, blood: SHARES });
     $('answers').replaceChildren(...rows, item(all.textContent ? all : make('p', 'No project has that in its name or description.')));
     $('answers').hidden = false;
-    $('told').textContent = (near.close && hits.length ? 'Nothing has all of those words. The closest: ' : '') + count(hits.length, 'project') + '. The down arrow goes through them.';
+    $('told').textContent = hits.length ? `${near.close ? 'Nothing has all of those words. The closest: ' : ''}${count(hits.length, 'project')}. The down arrow goes through them.` : $('answers').textContent;
   }).catch(shut);
 }
 const begin = () => world().then(answer, () => {});
@@ -354,7 +347,7 @@ if (kept.length) ours().then(found => {
   const moved = changed(memory);
   $('moved').hidden = !moved.length;
   $('moved').replaceChildren(...moved.map(([name, before, after]) => {
-    const li = make('li'), t = results.get(name), a = make('a', t.repo.split('/')[1]);
+    const li = make('li'), t = results.get(name), a = make('a', t.repo);
     a.href = t.page ? `projects/${t.page}/` : 'projects/any/#' + t.repo;
     li.append(a, ` ${says[after][0]} on ${memory.now.blood}. On ${memory.before.blood} it ${{ pass: 'passed', update: 'passed after an update', older: "didn't pass" }[before]}.`);
     return li;
@@ -414,10 +407,12 @@ def release(report, listed):
         return ""
     all_ = kept + update + stopped
     new = update - already
-    lead = f"All {all_} projects" if not stopped else f"{kept + update} of the {all_} projects"
-    need = [f"{new} now {'needs' if new == 1 else 'need'} <code>blood pkg update</code>"] * bool(new) + [f"{already} {'already needed it' if new else 'need <code>blood pkg update</code>, as before'}"] * bool(already)
-    return (f"<p>{lead} on our list that passed on {report['before']}, at the same commit, still pass{f', and {stopped} stopped passing' if stopped else ''}.{' ' + ', and '.join(need) + '.' if need else ''} "
-            f'<a href="releases/{report["blood"]}/">See what changed</a></p>\n')
+    lead = release_report.tried_again(all_, kept + update, report["before"], " on our list")
+    code = "<code>blood pkg update</code>"
+    need = [f"{new} now {'needs' if new == 1 else 'need'} {code}"] if new else []
+    if already:
+        need.append(f"{already} already needed it" if new else f"{already} {'needs' if already == 1 else 'need'} {code}, as before")
+    return f'<p>{lead}{" " + ", and ".join(need) + "." if need else ""} <a href="releases/{report["blood"]}/">See what changed</a></p>\n'
 
 
 def said(p, answers):
@@ -433,10 +428,11 @@ def short(rows, name, head, note, say, own, answers, title):
 
 def home(items, world, blood, day, report, answers, own):
     rows, near = world["rows"], [p for p in world["all"] if everything.mostly(p)]
-    names = [p["repo"].split("/")[1].lower() for p in rows]
+    shown = {p["repo"]: p["repo"].split("/")[1].lower() for p in [*rows, *world["gaining"], *world["fresh"]]}
+    names = collections.Counter(shown.values())
     def title(p):  # Two projects can have one name, and then the owner tells them apart.
         name = p["repo"].split("/")[1]
-        return html.escape(p["repo"] if names.count(name.lower()) > 1 else name)
+        return html.escape(p["repo"] if names[name.lower()] > 1 else name)
     shelves = ""
     for i, kind in enumerate(everything.REGIONS):
         mine, all_ = [p for p in rows if p["kind"] == kind and everything.mostly(p)], [p for p in near if p["kind"] == kind]

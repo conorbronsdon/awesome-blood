@@ -41,7 +41,7 @@ def render(root, version, projects):
 
 def section(body, key):
     cid = key.replace("_", "-")
-    m = re.search(rf'<section class="card" id="{re.escape(cid)}">(.*?)</section>', body, re.S)
+    m = re.search(rf'<section class="part" id="{re.escape(cid)}">(.*?)</section>', body, re.S)
     return m.group(1) if m else ""
 
 

@@ -120,6 +120,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://exploreblood.com/projects/jamesward/blood-mcp/) | [blood-mcp](https://github.com/jamesward/blood-mcp) | Server and client library for the Model Context Protocol. Early, like Blood itself. |
 | [🕰️](https://exploreblood.com/projects/Heman10x-NGU/llama.blood/) | [llama.blood](https://github.com/Heman10x-NGU/llama.blood) | Runs language models on your own machine with Apple Metal or NVIDIA CUDA, after llama.cpp. |
 | [✅](https://exploreblood.com/projects/Archee-Studio/cadaver/) | [cadaver](https://github.com/Archee-Studio/cadaver) | Headless CAD CLI for agents that reads, edits, converts and renders DWG and DXF files. |
+| [✅](https://exploreblood.com/projects/0motionguy/coldblood/) | [coldblood](https://github.com/0motionguy/coldblood) | Turns web pages, PDFs and Office files into Markdown and crawls websites; its engines are Blood, built to WebAssembly. |
 
 ## Porting and developer tools
 
@@ -194,6 +195,9 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://exploreblood.com/projects/yuriharrison/Tokiobleeds/) | [Tokiobleeds](https://github.com/yuriharrison/Tokiobleeds) | Runs nonblocking TCP connections on one event loop with deadlines and bounded parallel jobs. |
 | [✅](https://exploreblood.com/projects/useCallback/heme/) | [heme](https://github.com/useCallback/heme) | Machine learning library: tensors, autograd, LLM training and LoRA fine-tuning, a CPU inference server, GGUF, ONNX and DataFrames. |
 | [✅](https://exploreblood.com/projects/scoegrams/plasmanet/) | [plasmanet](https://github.com/scoegrams/plasmanet) | A local Blood desktop network for browsing public Blood projects, messaging developers, and sharing files. |
+| [✅](https://exploreblood.com/projects/compnew2006/blood-guillotine/) | [blood-guillotine](https://github.com/compnew2006/blood-guillotine) | Sheet-cutting planner with a Blood packing core compiled to WebAssembly, an Arabic/English browser UI with animated SVG cut plans, and a JSON CLI. |
+| [✅](https://exploreblood.com/projects/ctrlaltship/plasmaflow/) | [plasmaflow](https://github.com/ctrlaltship/plasmaflow) | Durable workflow SDK for Blood that replays recorded steps and resumes after timers, signals or approvals. |
+| [✅](https://exploreblood.com/projects/Zukioralian/blood-fetch/) | [blood-fetch](https://github.com/Zukioralian/blood-fetch) | Shows system information with a distro logo on Linux, macOS and Windows, reading omni-fetch configs. |
 
 ## Learning
 
