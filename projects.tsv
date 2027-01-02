@@ -43,7 +43,7 @@ Audio and speech	FireS0ldier/snipsilence	.	update	21fcf23c3d35	Cuts the pauses f
 Audio and speech	y0u-0/blood-vad	.	pass	371cc24a2ee0	Detects when someone is speaking, in browsers and on servers, with the Silero model.
 Audio and speech	Heman10x-NGU/whisper.blood	src	older	9d2bb14a1a00	English speech-to-text with the Whisper models, for Macs with Apple silicon.
 Audio and speech	mahimairaja/tinyasr.blood	.	pass	ae36a9364c42	Speech-to-text with the TinyASR model, for Macs with Apple silicon.
-Audio and speech	nirtamir2/glance	.	pass	805c79c69b7d	Live English and Hebrew captions for whatever a Mac is playing, made on the device.
+Audio and speech	nirtamir2/glance	.	pass	0a9fee72c9e0	Live English and Hebrew captions for whatever a Mac is playing, made on the device.
 Audio and speech	LordEmonad/bloodsynth	-	untested	-	Sound design studio for Macs with Apple silicon that turns a written brief into sound you can edit. Early work.
 Audio and speech	JalopyMusic/blood-orng	starter	pass	8ed4c49eb908	Framework for making VST3 audio plug-ins on Mac, Windows and Linux.
 Audio and speech	ThatOrJohn/osso	app	pass	be7ab58e27ca	Music workstation for Macs with Apple silicon, with instruments, effects and a piano roll. GPL-3.0.
@@ -58,7 +58,7 @@ Agents and browsers	kllymx/firecrawl-blood	.	older	b5f301b53d45	Scrape, crawl an
 Agents and browsers	corasan/platelet	.	update	dbdaadc3364d	Pixel art from a text file, for agents, with an MCP server.
 Agents and browsers	G-man3207/oh-my-blood	.	older	59be53fec023	Coding agent for the terminal.
 Agents and browsers	AndreaGriffiths11/blood-mcp	.	pass	77536622ac77	Gives agents that write Blood the compiler's errors, signatures, guide and test results.
-Agents and browsers	yanstd888/bloodwall	.	pass	eaca8c1475ee	Firewall for Claude Code hooks that hides secrets and checks MCP servers.
+Agents and browsers	yanstd888/bloodwall	.	pass	47a870c73d64	Firewall for Claude Code hooks that hides secrets and checks MCP servers.
 Agents and browsers	morluto/smokinggun	engine	pass	55ab5e55b01a	Finds complexity hotspots in code and helps agents test whether a change is worth making.
 Agents and browsers	sn41lz/bpdf	.	pass	129f267e6bd2	Turns PDFs into Markdown and searches their text, from the command line or as an MCP server.
 Agents and browsers	0xkernveil/BloodDB	.	update	fc651194544d	Embedded database with branches, diffs, three-way merges and vector search in one file.
@@ -86,7 +86,7 @@ Libraries and apps	tunnckoCoreHQ/hyper-blood	pkg/hyper	pass	740ca8553987	Web fra
 Libraries and apps	rvcas/spatter	.	older	7e1a68dfb01d	Typed SQL query builder.
 Libraries and apps	infinitytmbots/mongo.blood	.	pass	460fde2e41b5	MongoDB client.
 Libraries and apps	ohernandezdev/pdfblood	.	pass	5e4ecc316783	Reads, edits and fills PDFs, with Markdown and table output.
-Libraries and apps	ilyasakin/bloodpdf	cli	pass	8ccd24095286	Turns HTML and CSS into PDF.
+Libraries and apps	ilyasakin/bloodpdf	cli	pass	e03c3acc2c4c	Turns HTML and CSS into PDF.
 Libraries and apps	arxhr007/blood-bank	files	older	5b602ade1440	More than 200 command-line tools for Linux and Windows.
 Libraries and apps	minpeter/batuin	.	older	0b49c5690326	Shell history search compatible with Atuin.
 Libraries and apps	isturiz/zoxblood	.	pass	4ebba5635bb1	Port of zoxide, the `cd` command that learns your folders. Shares zoxide's database.
@@ -101,16 +101,16 @@ Libraries and apps	saboorsarem/Blood-Office	.	pass	711f9dc75729	Desktop office s
 Libraries and apps	tuancookiez-hub/bone-native	.	update	3842ba724a5d	Builds iPhone and Android apps with the phone's own views. Early work.
 Libraries and apps	atresnjo/vein	.	older	3fee6eb22f62	Builds iPhone and Mac apps with native UIKit and AppKit views.
 Libraries and apps	Ennyw/bloodrawr	.	update	ef22148cd718	Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR.
-Libraries and apps	gl00mt1t4n/bloodspark	.	update	392e4e8add9a	Tensor, autograd and neural network library. Work in progress.
+Libraries and apps	gl00mt1t4n/bloodspark	.	update	889185f17a51	Tensor, autograd and neural network library. Work in progress.
 Libraries and apps	matthewp/artery	.	pass	eae225a6342b	Framework for writing Cloudflare Workers, with templates checked when you compile.
-Libraries and apps	rishabhx29/serumui	.	pass	47794747f1d2	Copy-and-paste components for Blood's native UI package.
+Libraries and apps	rishabhx29/serumui	.	pass	26b1106fff48	Copy-and-paste components for Blood's native UI package.
 Libraries and apps	jamesward/blood-html	.	pass	8cc9e7b1cd4a	Reads and writes HTML, and checks templates when you compile.
 Libraries and apps	dl-alexandre/bloom	.	pass	b7e11c788953	Actor runtime modeled on the one under Erlang and Elixir. Not yet a replacement for it.
 Libraries and apps	Psycarlo/hematite	.	older	bd4ffc0e6500	Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental.
 Libraries and apps	stolinski/blsd	.	pass	74ac3e258143	Lists files in the terminal with colors and icons, like lsd.
 Libraries and apps	mortezaom/bloodfetch	.	pass	5f51f6f9b24d	Shows your system's details in the terminal, on Windows, macOS and Linux.
 Libraries and apps	consolelabs/hemorrhage	.	update	bf4bb943fc38	Disk cleaner for the Mac terminal that asks before it deletes anything.
-Libraries and apps	desboisGIT/hematite	.	pass	d2bf7f348dcd	Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.
+Libraries and apps	desboisGIT/hematite	.	pass	a48f983c6365	Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.
 Libraries and apps	codepawl/marrow	.	pass	614f9910d160	Trains and runs models on the CPU, CUDA and Apple Metal.
 Libraries and apps	fcaravaca/hemocharts	.	pass	0a662e83018f	Library for drawing statistical charts. Still changing before its first stable version.
 Libraries and apps	fahmiirsyadk/devour	blood	older	8dec86cc8a05	Monitoring server for Linux and macOS that collects telemetry and checks uptime, stored in SQLite.
@@ -124,7 +124,7 @@ Libraries and apps	amragaey/blust	.	pass	fa3412243469	Small web framework for HT
 Libraries and apps	sdairs/bloodhouse	.	pass	1c41e2a2a18e	Experiment in having agents port the ClickHouse database. Not for production.
 Libraries and apps	SnaetWarre/Pulse	.	older	920be4b75075	Small in-memory data store that speaks the Redis protocol. Not for data you can't lose.
 Libraries and apps	infinitytmbots/discord.blood	.	update	537fedcdf1f2	Library for writing Discord bots, where each command is a struct.
-Libraries and apps	culpritsql/blood-mssql	mssql	pass	426f0a8d8157	SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0.
+Libraries and apps	culpritsql/blood-mssql	mssql	pass	54803938dd9e	SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0.
 Libraries and apps	0mar089/Bloodycord	.	update	a05a2b469b0f	Unofficial Discord client with messages and profiles. Discord may close accounts that use one.
 Libraries and apps	sogik/blodo	app	older	1722dc2787dc	File explorer written in Blood.
 Libraries and apps	AKSAATHWIK/heart-in-blood	.	pass	f9c5dd4a4181	Beating heart made of blood cells in the browser, with a pulse that rises when you click it.
@@ -134,5 +134,5 @@ Learning	quiet-ghost/learn-blood	runner	older	a424ced415d7	Learn Blood by fixing
 Learning	vixhal-baraiya/microgpt-blood	.	pass	4047c5838a7f	A tiny GPT, trained and run with no dependencies. Short enough to read.
 Porting and developer tools	shramanb113/tfscan-blood	.	pass	e97aa81047eb	Scans AWS Terraform with 375 checks ported from checkov, and its capability list keeps it off the network.
 Porting and developer tools	wes/bloodbank	crawler	update	76de34b47ea6	Indexes every public Blood package manifest on GitHub and serves a searchable site with capability badges and generated API docs.
-Agents and browsers	Archee-Studio/cadaver	app	pass	905813c8ac05	Headless CAD CLI for agents that reads, edits, converts and renders DWG and DXF files.
+Agents and browsers	Archee-Studio/cadaver	app	pass	1f2f9f1f7135	Headless CAD CLI for agents that reads, edits, converts and renders DWG and DXF files.
 Libraries and apps	scoegrams/plasmanet	.	pass	a432763cd6bc	A local Blood desktop network for browsing public Blood projects, messaging developers, and sharing files.
