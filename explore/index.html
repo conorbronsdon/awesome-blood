@@ -151,7 +151,7 @@ main { gap: 0; }
 <label class="row"><input type="checkbox" name="saved" value="1"><span>Saved in this browser</span><b>0</b></label>
 </fieldset>
 <label class="pick">Stars<select id="stars"><option value="0">Any number</option><option value="5">5 or more</option><option value="25">25 or more</option><option value="100">100 or more</option><option value="500">500 or more</option></select></label>
-<label class="pick">Last push, before the map of 2 January 2027<select id="pushed"><option value="0">Any time</option><option value="1">Last day</option><option value="3">Last 3 days</option><option value="7">Last 7 days</option></select></label>
+<label class="pick">Last push, before the map of 2027-01-01<select id="pushed"><option value="0">Any time</option><option value="1">Last day</option><option value="3">Last 3 days</option><option value="7">Last 7 days</option></select></label>
 <button id="done" type="button">Show projects</button>
 </form>
 <section id="results" aria-label="Projects">
@@ -294,11 +294,11 @@ function gather(tried, most, partly) {
       about: t?.about ?? about, ours: t?.about !== undefined, result: t?.result ?? 'untested', said: t?.said ?? 'Not tried yet', listed: Boolean(t?.listed), page: t?.page, pushed: '', gained: 0 });
     seen.set(key, projects.at(-1));
   });
-  for (const t of tried) if (!seen.has(t.repo.toLowerCase())) projects.push({ repo: t.repo, key: t.repo.toLowerCase(), kind: t.kind, hours: 0, stars: t.stars ?? -1, share: t.share ?? '', about: t.about ?? '', ours: true, result: t.result, said: t.said, listed: t.listed, page: t.page, pushed: '', gained: 0 });
+  for (const t of tried) if (!seen.has(t.repo.toLowerCase())) projects.push({ repo: t.repo, key: t.repo.toLowerCase(), kind: t.kind, hours: -Infinity, stars: t.stars ?? -1, share: t.share ?? '', about: t.about ?? '', ours: true, result: t.result, said: t.said, listed: t.listed, page: t.page, pushed: '', gained: 0 });
   for (const p of projects) p.words = `${p.repo} ${p.about}`.toLowerCase();
   return projects.sort((a, b) => b.stars - a.stars || (a.key < b.key ? -1 : 1));
 }
-function describe(projects, count, lines) { // The first line is a number that ties the file to projects.txt
+function describe(projects, count, lines) { // The first line is a number, and then there's one line for each project of projects.txt
   if (lines.length === count + 1) for (const p of projects) if (p.n !== undefined && !p.ours) { p.about = lines[p.n + 1]; p.words = `${p.repo} ${p.about}`.toLowerCase(); }
 }
 function detail(projects, lines) {
@@ -320,7 +320,8 @@ function write(s) {
   if (s.kind.length) a.set('kind', s.kind.join(' '));
   for (const key of ['stars', 'pushed', 'sort']) if (s[key]) a.set(key, s[key]);
   for (const key of ['list', 'fresh', 'saved']) if (s[key]) a.set(key, 1);
-  return a.size ? '?' + a : '';
+  const text = String(a); // Older Safaris don't have a.size
+  return text && '?' + text;
 }
 function readAddress(text, allowed) {
   const a = new URLSearchParams(text), some = (key, known) => { const has = (a.get(key) || '').split(' '); return known.filter(one => has.includes(String(one))); };
@@ -329,7 +330,7 @@ function readAddress(text, allowed) {
     stars: one('stars', allowed.stars) || 0, pushed: one('pushed', allowed.pushed) || 0, sort: one('sort', allowed.sort) || '', list: a.get('list') === '1', fresh: a.get('fresh') === '1', saved: a.get('saved') === '1' };
 }
 const before = (day, days) => new Date(Date.parse(day + 'T00:00Z') - days * 864e5).toISOString().slice(0, 10);
-const BY = { gained: (a, b) => b.gained - a.gained, pushed: (a, b) => a.pushed < b.pushed ? 1 : a.pushed > b.pushed ? -1 : 0, new: (a, b) => b.hours - a.hours, stars: (a, b) => b.stars - a.stars, name: (a, b) => a.key.split('/')[1] < b.key.split('/')[1] ? -1 : 1 };
+const BY = { gained: (a, b) => b.gained - a.gained, pushed: (a, b) => a.pushed < b.pushed ? 1 : a.pushed > b.pushed ? -1 : 0, new: (a, b) => b.hours - a.hours, stars: (a, b) => b.stars - a.stars, name: (a, b) => { const [x, y] = [a, b].map(p => p.key.split('/').reverse().join('/')); return x < y ? -1 : x > y ? 1 : 0; } };
 // What to show, and for every choice how many it would show with the other filters as they are.
 function choose(found, s, { saved, day, since }) {
   const since_ = s.pushed ? before(day, s.pushed) : '', tests = [
@@ -371,7 +372,7 @@ const number = n => Number(n).toLocaleString('en-US'), count = (n, one) => `${nu
 const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const boxes = [...document.querySelectorAll('#filters input')], allowed = { kind: DATA.kinds.map((_, i) => i), stars: DATA.stars, pushed: DATA.days, sort: [...$('sort').options].map(o => o.value).filter(Boolean) };
 const still = matchMedia('(prefers-reduced-motion: reduce)'), narrow = matchMedia('(max-width: 62rem)');
-let projects = [], state = readAddress(location.search, allowed), limit = STEP, ready = false, dated = false, hits = [], found = { hits: [], close: false }, asked = null;
+let projects = [], state = readAddress(location.search, allowed), limit = STEP, ready = false, dated = 'loading', hits = [], found = { hits: [], close: false }, asked = null;
 
 // Saved projects stay in this browser.
 const KEY = 'awesome-blood:saved';
@@ -380,7 +381,7 @@ let saved = kept();
 function save(p) {
   saved = kept(); // Another tab can have changed it
   if (!saved.delete(p.key)) saved.add(p.key);
-  try { localStorage.setItem(KEY, JSON.stringify([...saved])); } catch { $('note').hidden = false; $('note').textContent = "This browser doesn't let us save projects."; }
+  try { localStorage.setItem(KEY, JSON.stringify([...saved])); } catch { saved = kept(); $('note').hidden = false; $('note').textContent = "This browser doesn't let us save projects."; }
 }
 addEventListener('storage', e => { if (e.key === KEY) { saved = kept(); show(true); } });
 
@@ -415,7 +416,7 @@ function nothing(without) {
 }
 let counts = null;
 function tally() {
-  counts.saved = found.hits.filter(p => saved.has(p.key)).length === counts.saved ? counts.saved : choose(found.hits, state, setting()).counts.saved;
+  counts.saved = choose(found.hits, state, setting()).counts.saved;
   for (const box of boxes) {
     const n = (box.name in DEFAULT && Array.isArray(DEFAULT[box.name]) ? counts[box.name][box.value] : counts[box.name]) || 0, label = box.closest('label');
     label.querySelector('b').textContent = number(n); label.classList.toggle('zero', !n);
@@ -439,6 +440,8 @@ function controls() {
 function show(keep) {
   controls();
   if (!ready) return;
+  const late = state.pushed || ['gained', 'pushed'].includes(state.sort);
+  if (late && dated === 'loading') { $('hits').replaceChildren(); $('none').replaceChildren(); $('more').hidden = true; $('count').textContent = 'Loading the dates\u2026'; return; }
   if (!keep) limit = STEP;
   if (asked !== state.q) { found = search(projects, state.q, true); asked = state.q; }
   const got = choose(found.hits, state, setting());
@@ -452,8 +455,8 @@ function show(keep) {
   list.append(...next.slice(same));
   $('none').replaceChildren(...hits.length ? [] : [nothing(got.without)]);
   const unknown = state.pushed && state.blood.some(one => one !== 'most');
-  $('note').hidden = !found.close && !unknown;
-  $('note').textContent = [found.close && 'Nothing has all of those words. These come close.', unknown && "We don't know the last push of projects that are less than half Blood, so they're left out."].filter(Boolean).join(' ');
+  $('note').hidden = !found.close && !unknown && !(late && dated === 'failed');
+  $('note').textContent = [late && dated === 'failed' && "The dates and new stars didn't load. Reload the page to try again.", found.close && 'Nothing has all of those words. These come close.', unknown && "We don't know the last push of projects that are less than half Blood, so they're left out."].filter(Boolean).join(' ');
   $('count').replaceChildren(make('strong', number(hits.length)), hits.length === 1 ? ' project' : ' projects');
   $('done').textContent = `Show ${count(hits.length, 'project')}`;
   $('more').hidden = next.length >= hits.length;
@@ -553,36 +556,34 @@ $('copy').addEventListener('click', async () => {
 // On a small screen the filters cover the page until they're done.
 function choosing(on) {
   document.body.classList.toggle('choosing', on); $('open').setAttribute('aria-expanded', String(on));
-  for (const e of [document.querySelector('nav'), document.querySelector('.head'), $('results'), document.querySelector('footer')]) if (e) e.inert = on;
+  for (const e of [document.querySelector('nav'), document.querySelector('.head'), document.querySelector('.ask'), $('results'), document.querySelector('footer')]) if (e) e.inert = on;
   (on ? $('shut') : $('open')).focus({ preventScroll: true });
 }
 $('open').addEventListener('click', () => choosing(true));
 for (const id of ['done', 'shut']) $(id).addEventListener('click', () => choosing(false));
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('choosing')) choosing(false); });
 narrow.addEventListener('change', () => { if (!narrow.matches && document.body.classList.contains('choosing')) choosing(false); });
-addEventListener('popstate', () => { state = readAddress(location.search, allowed); show(); });
 // Coming back to the page puts the reader where they were.
 const back = history.state;
 addEventListener('pagehide', () => { if (ready) history.replaceState({ limit, y: scrollY }, ''); });
 
-const get = name => fetch('../map/' + name).then(r => r.ok ? r.text() : Promise.reject(new Error(name)));
+const get = name => fetch('../map/' + name, { cache: 'no-cache' }).then(r => r.ok ? r.text() : Promise.reject(new Error(name)));
 async function load() {
   $('failed').hidden = true;
-  if (location.search && !ready) { $('hits').replaceChildren(); $('count').textContent = 'Loading the projects\u2026'; }
-  let most;
+  const first = $('count').innerHTML;
+  if (location.search) { $('hits').hidden = true; $('count').textContent = 'Loading the projects\u2026'; }
+  let most, lines;
   try {
-    const [whole, partly] = (await Promise.all([get('projects.txt'), get('partly.txt')])).map(rowsOf);
-    most = whole.length; projects = gather(DATA.tried, whole, partly); ready = true;
+    // A search needs the descriptions too, but the names are enough if they don't load.
+    const [whole, partly, about] = (await Promise.all([get('projects.txt'), get('partly.txt'), get('about.txt').catch(() => '')])).map(rowsOf);
+    most = whole.length; lines = about; projects = gather(DATA.tried, whole, partly); describe(projects, most, about); asked = null; ready = true;
     if (back?.limit > STEP) limit = back.limit;
-    $('hits').replaceChildren(); show(true);
-  } catch { $('failed').hidden = false; if (!$('hits').children.length) $('count').textContent = ''; return; }
-  const extra = [
-    get('about.txt').then(rowsOf).then(lines => { describe(projects, most, lines); asked = null; return lines[0]; }),
-    get('details.tsv').then(rowsOf).then(lines => { detail(projects, lines); })];
-  const [about] = await Promise.allSettled(extra);
+    $('hits').replaceChildren(); $('hits').hidden = false; show(true);
+  } catch { $('failed').hidden = false; $('hits').hidden = false; $('count').innerHTML = first; return; }
+  await get('details.tsv').then(rowsOf).then(rows => { detail(projects, rows); dated = 'here'; }).catch(() => { dated = 'failed'; });
   show(true);
   if (back?.y) scrollTo(0, back.y);
-  if (about.status === 'fulfilled') whale.grow(about.value, most).catch(() => {});
+  if (lines.length) whale.grow(lines[0], most).catch(() => {});
 }
 $('retry').addEventListener('click', load);
 controls();

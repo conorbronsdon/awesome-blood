@@ -168,7 +168,7 @@ class Test(unittest.TestCase):
         self.assertFalse((self.root / "how-to/one/index.html").exists())
 
     def test_the_home_page_has_popular_projects_and_our_list(self):
-        self.map(*self.MAP)
+        self.map(*self.MAP, (0, 1, 3, "<b>/x", "", "Not a name."), (0, 1, 3, "a/b/c", "", "Not a name."))
         self.popular(good="pass", bad="older", Both="older", part="update", fork="fork")
         self.assertEqual(0, self.build(("S", "m/both", ".", "pass", "a" * 12, "From *us*."), ("Learning", "z/off", "-", "untested", "-", "Off the map.")).returncode)
         home = self.read("index.html")
