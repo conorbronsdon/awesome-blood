@@ -144,4 +144,4 @@ Agents and browsers	phongdepptrai/tourniquet	.	pass	9fdd167b7395	Audits MCP serv
 Libraries and apps	Zukioralian/blood-fetch	.	pass	5f286aab6931	Shows system information with a distro logo on Linux, macOS and Windows, reading omni-fetch configs.
 Agents and browsers	hellokaton/blink.blood	.	pass	99ff9c92f720	Local decision engine for classification, routing, coding-agent firewall hooks, and stdio MCP using GGUF models.
 Libraries and apps	hellokaton/glot.blood	.	pass	cf8101a5ca33	Offline localization compiler for Markdown, SRT subtitles, and i18n JSON with incremental caching and stdio MCP.
-Libraries and apps	zomlit/plasma-ui	plasma	untested	-	Plasma UI provides native desktop controls, themes and keyboard navigation for Blood applications.
+Libraries and apps	zomlit/plasma-ui	plasma	pass	6f64ae650057	Plasma UI provides native desktop controls, themes and keyboard navigation for Blood applications.

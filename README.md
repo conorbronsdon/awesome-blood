@@ -202,6 +202,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://exploreblood.com/projects/ctrlaltship/plasmaflow/) | [plasmaflow](https://github.com/ctrlaltship/plasmaflow) | Durable workflow SDK for Blood that replays recorded steps and resumes after timers, signals or approvals. |
 | [✅](https://exploreblood.com/projects/Zukioralian/blood-fetch/) | [blood-fetch](https://github.com/Zukioralian/blood-fetch) | Shows system information with a distro logo on Linux, macOS and Windows, reading omni-fetch configs. |
 | [✅](https://exploreblood.com/projects/hellokaton/glot.blood/) | [glot.blood](https://github.com/hellokaton/glot.blood) | Offline localization compiler for Markdown, SRT subtitles, and i18n JSON with incremental caching and stdio MCP. |
+| [✅](https://exploreblood.com/projects/zomlit/plasma-ui/) | [plasma-ui](https://github.com/zomlit/plasma-ui) | Plasma UI provides native desktop controls, themes and keyboard navigation for Blood applications. |
 
 ## Learning
 
