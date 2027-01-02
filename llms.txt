@@ -9,6 +9,35 @@ blood check reads the code for type and ownership errors, and we run it on Linux
 - [Update kit for agents](https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/update-kit/AGENT.md): steps for moving a project to a newer Blood release
 - [The projects on the map](https://exploreblood.com/map/projects.txt): thousands of public repositories that are at least half Blood or on our list, tab-separated, with the stars in column 3 and the name in column 4. Most haven't been tried
 
+## Short programs for common jobs
+
+Each page has a whole program that we ran.
+
+- [How do I start a Blood project?](https://exploreblood.com/how-to/start-a-project/): The commands that make, run, test and build a new Blood project, and the files you start with.
+- [How do I read and write a text file in Blood?](https://exploreblood.com/how-to/read-and-write-a-text-file/): A small Blood to-do list that adds a line to the end of a text file, reads the file back, and copes when the file isn't there yet.
+- [How do I read standard input in Blood?](https://exploreblood.com/how-to/read-standard-input/): A small Blood program that reads piped text and prints its three most common words.
+- [How do I read command-line options in Blood?](https://exploreblood.com/how-to/command-line-options/): A small Blood program that gets its options, help text and error messages from one struct with @derive(cli.Command).
+- [How do I read environment variables in Blood?](https://exploreblood.com/how-to/read-environment-variables/): A small Blood program that reads its settings from environment variables, with defaults and a check, and tests that don't change your environment.
+- [How do I handle errors in Blood?](https://exploreblood.com/how-to/handle-errors/): A small Blood program with its own error type, which passes errors up with ? and turns each one into a clear message and an exit code.
+- [How do I write tests in Blood?](https://exploreblood.com/how-to/write-tests/): Blood tests for a plain function, an error, a file that exists only in the test, and random input.
+- [How do I sort a list in Blood?](https://exploreblood.com/how-to/sort-a-list/): A small Blood program that sorts numbers, and then sorts players by points with ties in order of name.
+- [How do I use a map in Blood?](https://exploreblood.com/how-to/use-a-map/): A small Blood program that adds up amounts by name in a map, the type other languages call a dictionary or hash map.
+- [How do I list a folder's files by size in Blood?](https://exploreblood.com/how-to/list-files-by-size/): A small Blood program that lists the files in a folder with the largest first, and a test that never touches the disk.
+- [How do I find files in subfolders in Blood?](https://exploreblood.com/how-to/find-files-in-subfolders/): A small Blood program that looks through a folder and every folder inside it for files with a given ending, and says which folders it couldn't read.
+- [How do I read several files at once in Blood?](https://exploreblood.com/how-to/read-files-in-parallel/): A small Blood program that counts the lines of several files at the same time and prints the answers in order.
+- [How do I read and write JSON in Blood?](https://exploreblood.com/how-to/read-and-write-json/): A small Blood program that reads a JSON settings file into a struct, changes it and writes it back.
+- [How do I add up a CSV column in Blood?](https://exploreblood.com/how-to/add-up-a-csv-column/): A small Blood program that reads a CSV file with Blood's csv package and totals one column for each value in another.
+- [How do I use a regular expression in Blood?](https://exploreblood.com/how-to/match-text-with-a-regex/): A small Blood program that finds the errors and warnings in a log file with a regular expression and pulls out the date, level and message.
+- [How do I work with dates in Blood?](https://exploreblood.com/how-to/work-with-dates/): A small Blood program that adds days to a date, or to today, and prints the new date with its weekday.
+- [How do I time code in Blood?](https://exploreblood.com/how-to/time-some-code/): A small Blood program that measures how long a piece of work takes, with a test that never has to wait.
+- [How do I get a random number in Blood?](https://exploreblood.com/how-to/get-a-random-number/): A small Blood program that rolls dice with random numbers from the operating system, or with a seed when you want the same rolls again.
+- [How do I get a file's SHA-256 in Blood?](https://exploreblood.com/how-to/get-a-sha-256/): A small Blood program that prints a file's SHA-256 the way sha256sum does, and reads the file in pieces so that large ones are fine.
+- [How do I compress a file with gzip in Blood?](https://exploreblood.com/how-to/compress-a-file/): A small Blood program that writes a .gz copy of a file and reads one back, with a limit on how much it will unpack.
+- [How do I run another program from Blood?](https://exploreblood.com/how-to/run-another-program/): A small Blood program that runs Git, reads what it printed, and handles a missing program, a failure and a time limit.
+- [How do I use SQLite in Blood?](https://exploreblood.com/how-to/store-data-in-sqlite/): A small Blood program that keeps notes in a SQLite file, and a test that uses a database in memory.
+- [How do I call a JSON API in Blood?](https://exploreblood.com/how-to/call-a-json-api/): A small Blood program that calls a web API over HTTPS, reads the JSON answer into a struct, and has a test that doesn't use the network.
+- [How do I run a web server in Blood?](https://exploreblood.com/how-to/run-a-web-server/): A small Blood web server that answers one address with JSON, and a test that calls it without opening a port.
+
 ## Video and motion
 
 - [anomalyco/bloodshot](https://github.com/anomalyco/bloodshot): Not checked. Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound.

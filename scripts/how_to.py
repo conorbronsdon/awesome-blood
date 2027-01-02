@@ -48,17 +48,21 @@ def block(name, code, number):
             f'<pre class="code" id="c{number}" tabindex="0">{color(code)}</pre>\n')
 
 
+def guides(root):
+    path = root / "how-to/guides.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+
+
 def pages(root, page):
     """The pages by path: one for each program, and one that lists them. They don't depend on our list, so a change there can't break them."""
-    folder = root / "how-to"
+    folder, every = root / "how-to", guides(root)
     if not (folder / "guides.json").exists():
         return {}
-    guides = json.loads((folder / "guides.json").read_text(encoding="utf-8"))
     tested = json.loads((folder / "tested.json").read_text(encoding="utf-8"))
     day = datetime.date.fromisoformat(tested["date"])
     ran = f"We ran this program and its tests on Blood {html.escape(tested['blood'])} on {day.day} {day:%B %Y}, on Linux."
     out = {}
-    for g in guides:
+    for g in every:
         def read(name):
             return (folder / g["folder"] / name).read_text(encoding="utf-8").rstrip("\n")
         body = f'<h1>{html.escape(g["title"])}</h1>\n<p>{text(g["intro"])}</p>\n<p class="soft">{ran}</p>\n<section class="card">\n<h2>The program</h2>\n'
@@ -79,11 +83,11 @@ def pages(root, page):
         for repo, what in g["projects"]:
             body += f'<li><a href="https://github.com/{html.escape(repo)}">{html.escape(repo)}</a>: {text(what)}</li>\n'
         body += "</ul>\n</section>\n<p id=\"said\" role=\"status\"></p>\n"
-        others = "".join(f'<li><a href="../{html.escape(o["folder"])}/">{html.escape(o["short"])}</a></li>\n' for o in guides if o is not g)
+        others = "".join(f'<li><a href="../{html.escape(o["folder"])}/">{html.escape(o["short"])}</a></li>\n' for o in every if o is not g)
         body += f'<section class="card">\n<h2>More how-tos</h2>\n<ul>\n{others}</ul>\n</section>\n'
         where = f"{WHERE}{g['folder']}/"
         out[root / where / "index.html"] = page(where, g["title"], g["about"], body, COPY, style=STYLE)
-    rows = "".join(f'<section class="card">\n<h2><a href="{html.escape(g["folder"])}/">{html.escape(g["short"])}</a></h2>\n<p>{text(g["about"])}</p>\n</section>\n' for g in guides)
+    rows = "".join(f'<section class="card">\n<h2><a href="{html.escape(g["folder"])}/">{html.escape(g["short"])}</a></h2>\n<p>{text(g["about"])}</p>\n</section>\n' for g in every)
     body = (f'<h1>How do I do that in Blood?</h1>\n<p>Short programs for common jobs. Copy one, run it, then change it.</p>\n'
             f'<p class="soft">We ran every program and its tests on Blood {html.escape(tested["blood"])} on {day.day} {day:%B %Y}, on Linux.</p>\n{rows}')
     out[root / WHERE / "index.html"] = page(WHERE, "How do I do that in Blood?", f"Short Blood programs for common jobs, each one run on Blood {tested['blood']}.", body)

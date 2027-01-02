@@ -154,6 +154,7 @@ class Test(unittest.TestCase):
         self.assertIn("<code>a&lt;b&gt;</code>", self.read("how-to/one/index.html"))
         self.assertIn("on Blood 0.0.29 on 4 January 2027", self.read("how-to/index.html"))
         self.assertIn("how-to/one/", self.read("sitemap.xml"))
+        self.assertIn("how-to/one/): ", self.read("llms.txt"))
         self.assertNotIn("blood pkg lock", self.read("how-to/one/index.html"))
         guide |= {"manifest": "Then run `blood pkg lock`.", "notes": ["Read [the <limits>](https://e.com/a#b) or [not this](javascript:x)."]}
         (self.root / "how-to/guides.json").write_text(json.dumps([guide]), encoding="utf-8")
@@ -406,7 +407,8 @@ class Test(unittest.TestCase):
         for path in (*self.root.rglob("index.html"), shared):
             text = path.read_text(encoding="utf-8")
             up = "../" * (len(path.relative_to(shared.parent.parent if path == shared else self.root).parts) - 1)
-            self.assertEqual([up or "./", "https://github.com/conorbronsdon/awesome-blood", *(up + to for to in ("projects/", "map/", "stats/", "agents/"))], [a["href"] for t, a in Tags(text.split("<nav")[1].split("</nav>")[0]).tags if t == "a"][:6], path)
+            self.assertEqual([up or "./", "https://github.com/conorbronsdon/awesome-blood", *(up + to for to in ("projects/", "map/", "stats/", "how-to/", "agents/"))], [a["href"] for t, a in Tags(text.split("<nav")[1].split("</nav>")[0]).tags if t == "a"][:7], path)
+            self.assertRegex(text.split("</nav>")[1], r'CONTRIBUTING\.md">Add your project</a>')  # Phones don't show the menu's link
             stars.add(re.search(r'<a class="star".*?</a>', text)[0])
             self.assertIn(f'<link rel="stylesheet" href="{up}site/site.css">', text)
         self.assertEqual(1, len(stars), "the star button isn't the same everywhere")

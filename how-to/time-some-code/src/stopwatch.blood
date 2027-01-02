@@ -1,0 +1,29 @@
+namespace stopwatch
+
+/// Runs the work, and returns its answer and how long it took.
+pub fn timed<T>(work: () -> T) -> (T, std.time.Duration) needs { std.sys.Clock } {
+    let start = std.sys.Clock.now()
+    let answer = work()
+    (move answer, std.time.nanos(std.sys.Clock.now() - start))
+}
+
+pub fn main() needs { std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError } {
+    let random = std.rand.seeded(1)
+    let numbers: Vec<u64> = []
+    for _ in 0..1_000_000 { numbers.push(random.next()) }
+
+    let (_, took) = timed() { numbers.sort() }
+    let ms = std.text.fmt_f64_fixed(took.to_seconds_f64() * 1000.0, 1)
+    std.sys.Stdio.write_out("Sorted a million numbers in $ms ms\n")?
+}
+
+test "measures the work with a clock we control" {
+    provide { std.sys.Clock.Test } {
+        let (answer, took) = timed() {
+            std.sys.Clock.Test.advance(std.time.millis(1500))
+            42u64
+        }
+        assert answer == 42
+        assert took == std.time.millis(1500)
+    }
+}

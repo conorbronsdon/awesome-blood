@@ -1,0 +1,29 @@
+namespace ranking
+
+pub struct Player { name: str, points: u64 }
+
+/// Most points first. Players with the same points go from A to Z.
+pub fn rank(mut players: Vec<Player>) {
+    players.sort_by { a, b => b.points.cmp(a.points).then(a.name.cmp(b.name)) }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let scores = [12u64, 7, 30]
+    scores.sort()
+    std.sys.Stdio.write_out("${scores[0]} ${scores[1]} ${scores[2]}\n")?
+
+    let players = [Player { name: "Cy", points: 12 }, Player { name: "Ben", points: 30 }, Player { name: "Ana", points: 12 }].to_vec()
+    rank(mut players)
+    for player in players {
+        std.sys.Stdio.write_out("${player.points} ${player.name}\n")?
+    }
+}
+
+test "the same points go by name" {
+    let players: Vec<Player> = []
+    players.push(Player { name: "Cy", points: 12 })
+    players.push(Player { name: "Ana", points: 12 })
+    players.push(Player { name: "Ben", points: 30 })
+    rank(mut players)
+    assert players[0].name == "Ben" && players[1].name == "Ana" && players[2].name == "Cy"
+}

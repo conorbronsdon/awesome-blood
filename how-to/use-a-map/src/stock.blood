@@ -1,0 +1,36 @@
+namespace stock
+
+/// Adds to the amount for this name, starting from 0 if it's new.
+pub fn add(mut stock: Map<str, u64>, name: str, amount: u64) {
+    let _ = stock.update_or_insert_str(name, { => amount }, { have => have += amount })
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let stock = Map.new<str, u64>()
+    add(mut stock, "pears", 2)
+    add(mut stock, "apples", 3)
+    add(mut stock, "apples", 4)
+
+    let names = stock.keys()
+    names.sort()
+    for name in names {
+        std.sys.Stdio.write_out("$name: ${stock.lookup(name) ?? 0}\n")?
+    }
+    if !stock.contains("plums") { std.sys.Stdio.write_out("no plums\n")? }
+}
+
+test "adds to what's there" {
+    let stock = Map.new<str, u64>()
+    add(mut stock, "apples", 3)
+    add(mut stock, "apples", 4)
+    assert stock.lookup("apples") is .Some(7)
+    assert stock.len() == 1
+}
+
+test "a name that isn't there" {
+    let stock = Map.new<str, u64>()
+    assert stock.lookup("plums") is .None
+    add(mut stock, "plums", 1)
+    assert stock.remove("plums") is .Some(1)
+    assert stock.is_empty()
+}

@@ -239,6 +239,64 @@
     ]
   },
   {
+    "folder": "sort-a-list",
+    "title": "How do I sort a list in Blood?",
+    "short": "Sort a list",
+    "about": "A small Blood program that sorts numbers, and then sorts players by points with ties in order of name.",
+    "intro": "`sort` puts numbers or text in order. For anything else, give `sort_by` a comparison, and add a second one with `then` to settle ties. There's no package to add.",
+    "file": "src/ranking.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run",
+    "output": "7 12 30\n30 Ben\n12 Ana\n12 Cy",
+    "notes": [
+      "Swap `a` and `b` in a comparison to turn the order around. That's why `b.points` comes first here.",
+      "To sort by one thing, lowest first, `sort_by_key` is shorter: `players.sort_by_key { p => p.points }`.",
+      "Items that compare the same keep the order they had. `sort_unstable` doesn't promise that.",
+      "These sort the list itself, so sort a copy if you still need the old order.",
+      "Text sorts capital letters first, so \"Zoo\" comes before \"apple\"."
+    ],
+    "more": "Projects on our list that sort by their own rules.",
+    "projects": [
+      [
+        "mkecasewire/bloodline-daw",
+        "guesses a song's key and puts its most confident guess first."
+      ],
+      [
+        "nexxeln/btorrent",
+        "sorts waiting torrents by their place in the queue, then by number."
+      ]
+    ]
+  },
+  {
+    "folder": "use-a-map",
+    "title": "How do I use a map in Blood?",
+    "short": "Use a map",
+    "about": "A small Blood program that adds up amounts by name in a map, the type other languages call a dictionary or hash map.",
+    "intro": "`Map.new<str, u64>()` makes a map from text to numbers. `insert` sets a value, `lookup` finds one, and `update_or_insert_str` changes the value that's there or adds the first one. There's no package to add.",
+    "file": "src/stock.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run",
+    "output": "apples: 7\npears: 2\nno plums",
+    "notes": [
+      "`lookup` gives you an `Option`, because the name might not be there. `?? 0` picks a default.",
+      "`insert` replaces the value if the name is already in the map.",
+      "A map isn't alphabetical, so the program sorts the names first. `for (name, amount) in stock.entries()` goes in the order they were added, until you remove one.",
+      "For a map that stays sorted, use `std.BTreeMap`.",
+      "If strangers choose the names, as on a web server, use `std.SecureMap`. Someone could pick names that make a plain `Map` very slow."
+    ],
+    "more": "Projects on our list that build maps this way.",
+    "projects": [
+      [
+        "anveld-dev/bandage",
+        "a linter. It collects the repairs for each file in a map."
+      ],
+      [
+        "mkecasewire/bloodline-daw",
+        "groups the clips that changed by their track."
+      ]
+    ]
+  },
+  {
     "folder": "list-files-by-size",
     "title": "How do I list a folder's files by size in Blood?",
     "short": "List files by size",
@@ -442,6 +500,37 @@
       [
         "arxhr007/blood-bank",
         "more than 200 command-line tools. Its `bdays` tool reads dates this way."
+      ]
+    ]
+  },
+  {
+    "folder": "time-some-code",
+    "check": "any",
+    "title": "How do I time code in Blood?",
+    "short": "Time some code",
+    "about": "A small Blood program that measures how long a piece of work takes, with a test that never has to wait.",
+    "intro": "Read `std.sys.Clock.now()` before and after the work, and take one from the other. It counts in nanoseconds. There's no package to add.",
+    "file": "src/stopwatch.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run --release",
+    "says": "The time is different on every run. We got:",
+    "output": "Sorted a million numbers in 124.2 ms",
+    "notes": [
+      "Measure with `--release`. Without it, the same sort took three to four times as long.",
+      "`now` is only good for measuring. For the date and time, use `std.sys.Clock.wall()`.",
+      "`Clock.Test` stands still until the test moves it, so the test checks an exact time and takes none.",
+      "To wait, use `std.time.sleep(std.time.seconds(2))`.",
+      "`blood bench` is made for careful comparisons."
+    ],
+    "more": "Projects on our list that use the clock.",
+    "projects": [
+      [
+        "anomalyco/bloodshot",
+        "a film studio in code from the makers of Blood. It times how long each worker takes to get its files."
+      ],
+      [
+        "infinitytmbots/discord.blood",
+        "its tests move the clock a day ahead to check Discord's login limit."
       ]
     ]
   },

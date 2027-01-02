@@ -7,6 +7,7 @@ import json
 import re
 
 import everything
+import how_to
 import popular
 import project_pages
 import release_report
@@ -480,7 +481,7 @@ def data(items, state, blood, date, guide, site):
     return json.dumps(head, indent=1, ensure_ascii=False)[:-2] + ',\n "projects": [\n' + ",\n".join(lines) + "\n ]\n}\n"
 
 
-def llms(items, state, blood, day, site, answers):
+def llms(items, state, blood, day, site, answers, guides):
     out = f"""# Awesome Blood
 
 > Which of the {len(items)} listed projects written in the Blood programming language pass `blood check` on Blood {blood}. Last full check: {day}.
@@ -492,6 +493,8 @@ def llms(items, state, blood, day, site, answers):
 - [Update kit for agents]({RAW}update-kit/AGENT.md): steps for moving a project to a newer Blood release
 - [The projects on the map]({site}map/projects.txt): thousands of public repositories that are at least half Blood or on our list, tab-separated, with the stars in column 3 and the name in column 4. Most haven't been tried
 """
+    if guides:
+        out += "\n## Short programs for common jobs\n\nEach page has a whole program that we ran.\n\n" + "".join(f"- [{g['title']}]({site}how-to/{g['folder']}/): {g['about']}\n" for g in guides)
     for section in dict.fromkeys(r["section"] for r in items):
         out += f"\n## {section}\n\n"
         for r in items:
@@ -558,5 +561,5 @@ def pages(root, items, state, info, day, report, page, answers, site, world, own
         root / "agents/index.html": page("agents/", "Blood project results for coding agents", f"Which Blood projects pass blood check on {blood}, as JSON and plain text, with the commit we tried and what to run next.",
                                          agents(items, state, blood, day, guide, site, answers)),
         root / "agents/projects.json": data(items, state, blood, info["date"], guide, site),
-        root / "llms.txt": llms(items, state, blood, day, site, answers),
+        root / "llms.txt": llms(items, state, blood, day, site, answers, how_to.guides(root)),
     }

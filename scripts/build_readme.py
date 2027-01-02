@@ -117,12 +117,16 @@ STAR = ('<a class="star" href="https://github.com/conorbronsdon/awesome-blood" a
         'Star</a>')
 
 
+# Under every page but the home page, which has its own. On a phone the menu has no room for it. stats/index.html has it too.
+ADD = '<footer class="soft"><p><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add your project</a> with a one-line pull request.</p></footer>\n'
+
+
 def menu(where):
     """The links at the top of every page. stats/index.html has the same ones."""
     up = "../" * where.count("/")
-    links = [("projects/", "Results"), ("map/", "Map"), ("stats/", "Stats"), ("agents/", "Agents")]
+    links = [("projects/", "Results"), ("map/", "Map"), ("stats/", "Stats"), ("how-to/", "How-tos"), ("agents/", "Agents")]
     return (f'<nav aria-label="Site"><a class="home" href="{up or "./"}" aria-label="Awesome Blood, home"{"" if where else " aria-current=page"}>Awesome Blood</a>{STAR}'
-            + "".join(f'<a href="{up}{to}"{" aria-current=page" if to == where else ""}>{name}</a>' for to, name in links)
+            + "".join(f'<a href="{up}{to}"{" aria-current=page" if to == where else " aria-current=true" if where.startswith(to) else ""}>{name}</a>' for to, name in links)
             + '<a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>')
 
 
@@ -159,7 +163,7 @@ def page(where, title, about, body, script="", style=""):
 <main>
 {body}
 </main>
-{f"<script>{chr(10)}{script}{chr(10)}</script>{chr(10)}" if script else ""}</body>
+{ADD if where else ""}{f"<script>{chr(10)}{script}{chr(10)}</script>{chr(10)}" if script else ""}</body>
 </html>
 """
 
