@@ -1,0 +1,44 @@
+namespace wordcount
+
+pub struct Count { word: str, times: u64 }
+
+/// The most common words, and in alphabetical order where there's a tie.
+pub fn top(text: str, n: u64) -> Vec<Count> {
+    let seen = Map.new<str, u64>()
+    for word in std.text.split_whitespace(std.text.lower(text)) {
+        let times = seen.get(word) ?? 0
+        seen.insert(word.clone(), times + 1)
+    }
+    let out = Vec.new<Count>()
+    for (word, times) in seen.entries() { out.push(Count { word: word.clone(), times: times }) }
+    out.sort_by { a, b =>
+        if a.times == b.times { a.word.cmp(b.word) } else { b.times.cmp(a.times) }
+    }
+    out.truncate(n)
+    out
+}
+
+pub fn main() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let input = std.sys.Stdio.read_all_bytes(std.u64.MAX)?
+    let text = try { input.to_str()? } catch {
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("the input isn't UTF-8 text")
+            return 1
+        },
+    }
+    for count in top(text, 3) {
+        std.sys.Stdio.write_out("${count.times} ${count.word}\n")?
+    }
+    0
+}
+
+test "most common first, then by the alphabet" {
+    let found = top("b a Blood b blood a BLOOD c", 3)
+    assert found.len() == 3
+    assert found[0].word == "blood" && found[0].times == 3
+    assert found[1].word == "a" && found[2].word == "b"
+}
+
+test "no words" {
+    assert top(" \n", 3).len() == 0
+}

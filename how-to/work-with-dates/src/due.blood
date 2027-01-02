@@ -1,0 +1,47 @@
+namespace due
+
+/// The day that many days after another, or before it if `days` is negative.
+pub fn after(start: std.time.Date, days: i64) -> Option<std.time.Date> {
+    std.time.add_days_checked(start, days)
+}
+
+pub fn main() -> u8 needs { std.sys.Clock, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let args = std.os.args()
+    if args.len() == 0 || args.len() > 2 {
+        std.sys.Stdio.eprintln("usage: due [YYYY-MM-DD] DAYS")
+        return 2
+    }
+    let today = std.time.local(std.sys.Clock.wall())?.date
+    try {
+        let start = if args.len() == 2 { std.time.parse_date(args[0])? } else { today }
+        let days = std.num.parse_i64(args[args.len() - 1])?
+        let .Some(day) = after(start, days) else {
+            std.sys.Stdio.eprintln("that's too far away")
+            return 2
+        }
+        let name = std.time.weekday_long(std.time.weekday(day))
+        std.sys.Stdio.write_out("${std.time.format_date(day)} $name\n")?
+        0
+    } catch {
+        std.Malformed { .. } | std.Overflow { .. } => {
+            std.sys.Stdio.eprintln("use a date like 2026-12-22 and a whole number of days")
+            2
+        },
+        _ => ?,
+    }
+}
+
+test "leap days and year ends" {
+    let leap = std.time.parse_date("2028-02-28")?
+    assert after(leap, 1) is .Some(d) && std.time.format_date(d) == "2028-02-29"
+    let last = std.time.parse_date("2026-12-31")?
+    assert after(last, 1) is .Some(d) && std.time.format_date(d) == "2027-01-01"
+}
+
+test "a day that doesn't exist is refused" {
+    let refused = try {
+        std.time.parse_date("2026-02-30")?
+        false
+    } catch { std.Malformed { .. } => true }
+    assert refused
+}

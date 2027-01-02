@@ -281,5 +281,105 @@
         "a BitTorrent client."
       ]
     ]
+  },
+  {
+    "folder": "read-standard-input",
+    "title": "How do I read standard input in Blood?",
+    "short": "Read standard input",
+    "about": "A small Blood program that reads piped text and prints its three most common words.",
+    "intro": "Call `std.sys.Stdio.read_all_bytes`, then turn the bytes into text with `to_str`. There's no package to add.",
+    "file": "src/wordcount.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "echo \"the cat and the dog and the bird\" | blood run",
+    "output": "3 the\n2 and\n1 bird",
+    "then": "You can give it a file the same way:",
+    "extra": [
+      "blood run < package.blood",
+      "1 \"wordcount\",\n1 \"wordcount.main\"\n1 entry:"
+    ],
+    "notes": [
+      "PowerShell has no `<`. Use `Get-Content package.blood | blood run` there.",
+      "The number you give `read_all_bytes` is the most bytes it will take. `std.u64.MAX` means no limit, so use a smaller one for input you don't trust.",
+      "`to_str` fails if the bytes aren't UTF-8 text. This program then says so and stops with exit code 1.",
+      "It reads everything before it starts counting, so it doesn't suit input that never ends.",
+      "`top` takes the text and gives back a list, so the tests don't need any input."
+    ],
+    "more": "Projects on our list that read standard input.",
+    "projects": [
+      [
+        "yanstd888/bloodwall",
+        "a firewall for Claude Code hooks."
+      ],
+      [
+        "ohernandezdev/pdfblood",
+        "reads, edits and fills PDFs."
+      ]
+    ]
+  },
+  {
+    "folder": "read-environment-variables",
+    "title": "How do I read environment variables in Blood?",
+    "short": "Read environment variables",
+    "about": "A small Blood program that reads its settings from environment variables, with defaults and a check, and tests that don't change your environment.",
+    "intro": "`std.sys.Env.var_non_empty` gives you the value, or nothing if it isn't set or is empty. Add `??` and a default. There's no package to add.",
+    "file": "src/settings.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run",
+    "output": "Would listen on localhost:8080",
+    "then": "Set a variable for one run, in Bash or Zsh:",
+    "extra": [
+      "PORT=9000 blood run",
+      "Would listen on localhost:9000"
+    ],
+    "notes": [
+      "In PowerShell, run `$env:PORT = \"9000\"` first and then `blood run`. It stays set until you close that window.",
+      "`std.sys.Env.var` tells a variable that's set but empty from one that isn't set.",
+      "`std.num.parse_u16` only takes 0 to 65535, so a port that's too big fails there. Port 0 is refused too.",
+      "The tests swap in `std.sys.Env.Fixed` with their own values, so nothing on your computer changes the result."
+    ],
+    "more": "Projects on our list that read environment variables.",
+    "projects": [
+      [
+        "galfrevn/typ0",
+        "a coding agent for the terminal."
+      ],
+      [
+        "anomalyco/blood-web",
+        "the official web framework."
+      ]
+    ]
+  },
+  {
+    "folder": "work-with-dates",
+    "title": "How do I work with dates in Blood?",
+    "short": "Work with dates",
+    "about": "A small Blood program that adds days to a date, or to today, and prints the new date with its weekday.",
+    "intro": "Use `std.time`. `parse_date` reads a date such as 2026-12-22, `add_days_checked` moves it, and `weekday` names the day. There's no package to add.",
+    "file": "src/due.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run -- 2026-12-22 30",
+    "output": "2027-01-21 Thursday",
+    "then": "A negative number goes back:",
+    "extra": [
+      "blood run -- 2026-12-22 -30",
+      "2026-11-22 Sunday"
+    ],
+    "notes": [
+      "Leave the date out, as in `blood run -- 30`, and it counts from today in your time zone. Use `std.time.utc` for today in UTC.",
+      "`parse_date` refuses days that don't exist, such as 2026-02-30.",
+      "`std.time.add_months` adds months instead of days.",
+      "`today` needs `std.sys.Clock`, so `main` has to say that it uses the clock. `after` doesn't, which makes it easy to test."
+    ],
+    "more": "Projects on our list that work with dates and times.",
+    "projects": [
+      [
+        "AidenGeunGeun/Vein",
+        "turns recordings into timestamped transcripts on a Mac."
+      ],
+      [
+        "arxhr007/blood-bank",
+        "more than 200 command-line tools. Its `bdays` tool reads dates this way."
+      ]
+    ]
   }
 ]
