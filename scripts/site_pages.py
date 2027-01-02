@@ -72,6 +72,7 @@ main > .hero { position: relative; z-index: 1; isolation: isolate; width: auto; 
 #answers p { padding: .6rem .7rem; text-shadow: none; }
 
 .now { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: .8rem 3rem; padding-top: 1.3rem; }
+.now h3 { margin: 0 0 .4rem; font-size: 1.5rem; font-weight: 800; font-stretch: 75%; line-height: 1.1; }
 .tested { padding-top: 1rem; }
 .tested > p { margin: .7rem 0 1.5rem; font-size: 1.1rem; }
 .tested > h2, .short h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); font-weight: 880; font-stretch: 66%; word-spacing: .1em; line-height: .95; text-wrap: balance; }
@@ -412,7 +413,7 @@ def release(report, listed):
     need = [f"{new} now {'needs' if new == 1 else 'need'} {code}"] if new else []
     if already:
         need.append(f"{already} already needed it" if new else f"{already} {'needs' if already == 1 else 'need'} {code}, as before")
-    return f'<p>{lead}{" " + ", and ".join(need) + "." if need else ""} <a href="releases/{report["blood"]}/">See what changed</a></p>\n'
+    return f'<div><h3><a href="releases/{report["blood"]}/">What changed with Blood {report["blood"]}</a></h3><p>{lead}{" " + ", and ".join(need) + "." if need else ""} <a href="releases/">Every release</a></p></div>\n'
 
 
 def said(p, answers):

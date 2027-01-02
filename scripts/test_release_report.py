@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+from xml.etree import ElementTree
 
 import apply_results
 import build_readme
@@ -53,6 +54,7 @@ class Report(unittest.TestCase):
         files = build_readme.pages(build_readme.rows())
         self.index = files[self.root / "projects/index.html"]
         self.sitemap = files[self.root / "sitemap.xml"]
+        self.archive, self.feed = files[self.root / "releases/index.html"], files[self.root / "releases/feed.xml"]
         return files[self.root / f"releases/{version}/index.html"]
 
     def test_a_new_commit_fixes_what_stopped_passing_later(self):
@@ -67,6 +69,24 @@ class Report(unittest.TestCase):
         text = self.page()
         self.assertIn("<p>We tried 20 projects that passed on 0.0.28 again, at the same commit. All still pass.</p>", text)
         self.assertNotIn("Of the ", text)
+
+    def test_a_release_can_be_shared(self):
+        self.start(stop=("pass", A), needs=("pass", A))
+        self.check(stop=(A, "older"), needs=(A, "update"))
+        text = self.page()
+        self.assertIn('<pre id="post">We ran blood check on the same commits of 22 Blood projects that passed on 0.0.28, now with Blood 0.0.29:\n\n20 pass with no changes\n1 passes after an update\n1 stopped passing\n\n', text)
+        self.assertIn("art/card.jpg", text)
+        for name in ("20-1-1", "21-1-1"):  # The second has other numbers, so nothing shows it
+            (self.root / "releases/0.0.29").mkdir(exist_ok=True)
+            (self.root / f"releases/0.0.29/{name}.png").write_bytes(b"")
+        text = self.page()
+        self.assertIn('og:image" content="https://exploreblood.com/releases/0.0.29/20-1-1.png">', text)
+        self.assertIn('<img src="20-1-1.png"', text)
+        self.assertNotIn("21-1-1", text + self.archive)
+        self.assertIn('<img src="0.0.29/20-1-1.png"', self.archive)
+        item, = ElementTree.fromstring(self.feed).iter("item")
+        self.assertEqual(("https://exploreblood.com/releases/0.0.29/", "Thu, 31 Dec 2026 00:00:00 +0000", "22 projects, 0.0.28 to 0.0.29: 20 pass with no changes, 1 pass after an update, 1 stopped passing"), tuple(item.findtext(t) for t in ("link", "pubDate", "description")))
+        self.assertEqual(1, self.sitemap.count("/releases/</loc>"))
 
     def test_the_same_commit_is_compared(self):
         self.start(kept=("pass", A), stop=("pass", A), needs=("pass", A), still=("update", A), lost=("update", A), never=("older", A), better=("older", A))
@@ -141,7 +161,8 @@ class Report(unittest.TestCase):
         self.check("0.0.30", "2027-01-04", one=(A, "older"))
         self.assertEqual({"one": "update"}, self.kinds())
         self.assertEqual({"one": "stopped"}, self.kinds("0.0.30"))
-        self.assertIn('<a href="../0.0.29/">Blood 0.0.29</a>', self.page("0.0.30"))
+        self.assertIn('<a href="../0.0.29/">The one before: Blood 0.0.29</a>', self.page("0.0.30"))
+        self.assertIn('<a href="../0.0.30/">The newest: Blood 0.0.30</a>', self.page("0.0.29"))
         self.assertIn('<a href="../releases/0.0.30/">What changed with Blood 0.0.30</a>', self.index)
         self.assertIn("/releases/0.0.29/</loc>", self.sitemap)
 

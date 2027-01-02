@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>What each Blood release changed</title>
+<link>https://exploreblood.com/releases/</link>
+<description>How many Blood projects on our list still pass blood check, for each new release.</description>
+<item><title>Blood 0.0.30: what still passes</title><link>https://exploreblood.com/releases/0.0.30/</link><guid>https://exploreblood.com/releases/0.0.30/</guid><pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate><description>70 projects, 0.0.29 to 0.0.30: 41 pass with no changes, 29 pass after an update, 0 stopped passing</description></item>
+<item><title>Blood 0.0.29: what still passes</title><link>https://exploreblood.com/releases/0.0.29/</link><guid>https://exploreblood.com/releases/0.0.29/</guid><pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate><description>65 projects, 0.0.28 to 0.0.29: 30 pass with no changes, 19 pass after an update, 16 stopped passing</description></item>
+</channel></rss>

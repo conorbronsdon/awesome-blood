@@ -15,6 +15,7 @@ what we changed. A project we first check later in a release has nothing to comp
   silent   [reason, commit, date] of the latest check, if it gave no answer
 """
 import datetime
+import email.utils
 import html
 import json
 import re
@@ -36,7 +37,17 @@ COPY = """for (const b of document.querySelectorAll('.copy')) {
 }"""
 STYLE = """.names { columns: 2 20rem; column-gap: 3rem; margin: 0; padding: 0; list-style: none; }
 .names li { padding-block: .45rem; border-bottom: 1px solid var(--line); break-inside: avoid; }
-.names a:first-child { font-weight: 700; }"""
+.names a:first-child { font-weight: 700; }
+.share > * { display: grid; gap: .8rem; align-content: start; justify-items: start; margin-bottom: 1.2rem; }
+.share pre { width: 100%; }
+.share img { display: block; width: 100%; height: auto; border-radius: .5rem; }"""
+PICTURE = re.compile(r"\d+-\d+-\d+\.png")
+PAST = """.past { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2.5rem 3rem; margin-top: 2rem; padding: 0; list-style: none; }
+.past li { display: grid; gap: .5rem; align-content: start; }
+.past img { display: block; width: 100%; height: auto; margin-bottom: .9rem; border-radius: .5rem; }
+.past a { color: inherit; text-decoration: none; }
+.past h2 { font-size: 2.2rem; }
+.past a:hover h2, .past a:focus-visible h2 { text-decoration: underline 3px var(--hot); text-underline-offset: .2em; }"""
 KIT = "https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/README.md"
 
 
@@ -99,6 +110,26 @@ def kind(p):
     return "started" if p["same"] in PASSING else "neither"
 
 
+def compared(projects):
+    """How many pass as published, pass after an update and stopped passing, of those we could compare."""
+    kinds = [kind(p) for p in projects.values()]
+    return tuple(kinds.count(k) for k in ("kept", "update", "stopped"))
+
+
+def picture(report):
+    """The picture of a release, from the top of the repository. Its name has the numbers, so a page never shows it with others.
+    The weekly job draws it, and until then there's none."""
+    return f"releases/{report['blood']}/{'-'.join(map(str, compared(report['projects'])))}.png"
+
+
+def post(report, link):
+    """A few lines to share."""
+    kept, update, stopped = compared(report["projects"])
+    passes = lambda n: f"{n} {'passes' if n == 1 else 'pass'}"
+    return (f"We ran blood check on the same commits of {count(kept + update + stopped, 'Blood project', 'Blood projects')} that passed on {report['before']}, now with Blood {report['blood']}:\n\n"
+            f"{passes(kept)} with no changes\n{passes(update)} after an update\n{stopped} stopped passing\n\n{link}")
+
+
 def fixed(p):
     """It passes on this release, at another commit than the one that didn't pass on the release before, when we first tried this
     one, or that passed before and doesn't on this one.
@@ -140,7 +171,7 @@ def reports(root):
         found.append(json.loads(path.read_text(encoding="utf-8")))
         if not re.fullmatch(r"\d+\.\d+\.\d+", path.stem) or not sound(found[-1], path.stem):
             sys.exit(f"releases/{path.name}: a value that release_report.py doesn't write")
-    return sorted(found, key=lambda r: [int(n) for n in r["blood"].split(".")], reverse=True)
+    return sorted(found, key=order, reverse=True)
 
 
 def tried_again(compared, still, before, where):
@@ -152,11 +183,21 @@ def tried_again(compared, still, before, where):
     return f"We tried {compared} projects{where} that passed on {before} again, at the same commit. {some}."
 
 
-def body(report, others):
+def order(report):
+    return [int(n) for n in report["blood"].split(".")]
+
+
+def said(report):
+    """The numbers in words, as the picture has them."""
+    kept, update, stopped = compared(report["projects"])
+    return f"{count(kept + update + stopped, 'project', 'projects')}, {report['before']} to {report['blood']}: {kept} pass with no changes, {update} pass after an update, {stopped} stopped passing"
+
+
+def body(report, others, root, site):
     blood, before, projects = report["blood"], report["before"], report["projects"]
     groups = {k: {repo: p for repo, p in projects.items() if kind(p) == k} for k in ("kept", "update", "stopped", "started", "neither", "changed", "silent", "new")}
     size = {k: len(g) for k, g in groups.items()}
-    compared = size["kept"] + size["update"] + size["stopped"]
+    again = size["kept"] + size["update"] + size["stopped"]
     already = {repo: p for repo, p in groups["update"].items() if p["before"][0] == "update"}
     newly = {repo: p for repo, p in groups["update"].items() if repo not in already}
     repaired = {repo: p for repo, p in projects.items() if fixed(p)}
@@ -187,10 +228,20 @@ def body(report, others):
     quiet = [p["silent"][0] for p in groups["silent"].values()]
     late = {repo: p for repo, p in projects.items() if "now" in p and "silent" in p}
     dates = f"First tried on {day(report['started'])}" + (f", last changed on {day(report['updated'])}" if report["updated"] != report["started"] else "")
-    older = "".join(f'<a href="../{r["blood"]}/">Blood {r["blood"]}</a>' for r in others)
+    older = next((r["blood"] for r in others if order(r) < order(report)), None)
+    links = (f'<a href="../{others[0]["blood"]}/">The newest: Blood {others[0]["blood"]}</a>' if others and order(others[0]) > order(report) else "") + (f'<a href="../{older}/">The one before: Blood {older}</a>' if older else "") + '<a href="../">Every release</a>'
+    shown = picture(report)
+    share = f"""<section class="part" id="share">
+<h2>Share this</h2>
+<div class="two share"><div>
+<pre id="post">{html.escape(post(report, f"{site}releases/{blood}/"))}</pre>
+<button class="copy" type="button" data-from="post" aria-live="polite" hidden>Copy the text</button></div>
+{f'<p><a href="{shown.split("/")[-1]}" download="blood-{blood}.png"><img src="{shown.split("/")[-1]}" width="1280" height="720" alt="{said(report)}" loading="lazy"></a><a href="{shown.split("/")[-1]}" download="blood-{blood}.png">Download the picture</a></p>{chr(10)}' if (root / shown).exists() else ""}</div>
+</section>
+""" if again else ""
     still = size["kept"] + size["update"]
-    lead = tried_again(compared, still, before, "")
-    if not compared:
+    lead = tried_again(again, still, before, "")
+    if not again:
         lead = f"We have no project yet that passed on {before} and that we could try again at the same commit."
     if groups["update"]:
         lead += f" {size['update']} {'needs' if size['update'] == 1 else 'need'} <code>blood pkg update</code>" + (", as before." if not newly else f", including {len(newly)} that didn't before." if already else ".")
@@ -221,7 +272,8 @@ def body(report, others):
 <div class="key">
 {strip}</div>
 <p class="soft">Only projects on our list that passed on {before} and that we tried again at the same commit count here. Passing means <code>blood check</code>. {dates}, all on Linux. A result here says nothing about a project's quality.</p>
-{f'<p><a href="#fixed">{count(len(repaired), "project", "projects")}</a> {"was" if len(repaired) == 1 else "were"} fixed by a new commit.</p>{chr(10)}' if repaired else ""}{f'<p class="links">Other releases: {older}</p>{chr(10)}' if older else ""}{gone}<div class="two">
+{f'<p><a href="#fixed">{count(len(repaired), "project", "projects")}</a> {"was" if len(repaired) == 1 else "were"} fixed by a new commit.</p>{chr(10)}' if repaired else ""}<p class="links">{links}{'<a href="#share">Share this</a>' if again else ''}</p>
+{gone}<div class="two">
 <section class="part" id="update">
 {need}</section>
 <section class="part">
@@ -234,7 +286,7 @@ blood check --all-errors</pre>
 <p class="soft">{enough}If errors are left, read the <a href="https://github.com/anomalyco/blood/releases/tag/v{blood}">release notes for {blood}</a> and the <a href="{KIT}">update kit</a>.</p>
 </section>
 </div>
-{mended}<section class="part">
+{mended}{share}<section class="part">
 <details><summary>Not in the counts above, and why</summary>
 <p>These hadn't passed, had changed or gave no answer. We use the last answer we got:</p>
 <ul>
@@ -247,14 +299,43 @@ blood check --all-errors</pre>
 </section>"""
 
 
-def pages(root, listed, page):
-    """The page for each release, by path. LISTED is repo to package folder. A project that left the list, or that we now
-    check in another folder, isn't counted or named."""
+def archive(every, root, site):
+    """All releases on one page, newest first, and a feed with one line for each."""
+    parts = items = ""
+    for report in every:
+        blood, before = report["blood"], report["before"]
+        if not any(compared(report["projects"])):
+            continue
+        shown, text = picture(report), said(report)
+        kept, update, stopped = compared(report["projects"])
+        parts += f"""<li><a href="{blood}/">{f'<img src="{shown[len("releases/"):]}" width="1280" height="720" alt="" loading="lazy">' if (root / shown).exists() else ""}<h2>Blood {blood}</h2></a>
+<p>{tried_again(kept + update + stopped, kept + update, before, "")}{f" {update} {'needs' if update == 1 else 'need'} <code>blood pkg update</code>." if update else ""}</p><p class="soft">First tried on {day(report["started"])}.</p></li>
+"""
+        date = email.utils.format_datetime(datetime.datetime.combine(datetime.date.fromisoformat(report["started"]), datetime.time(), datetime.timezone.utc))
+        items += f"<item><title>Blood {blood}: what still passes</title><link>{site}releases/{blood}/</link><guid>{site}releases/{blood}/</guid><pubDate>{date}</pubDate><description>{html.escape(text)}</description></item>\n"
+    feed = (f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n<title>What each Blood release changed</title>\n<link>{site}releases/</link>\n'
+            f"<description>How many Blood projects on our list still pass blood check, for each new release.</description>\n{items}</channel></rss>\n")
+    return f"""<h1>What each Blood release changed</h1>
+<p>When a new Blood comes out, we run <code>blood check</code> again on the same commits of the projects on our list. Then Blood is the only thing we changed.</p>
+<p class="links"><a href="feed.xml">Follow new releases by RSS</a><a href="../projects/">Our list</a></p>
+<ul class="past">
+{parts}</ul>""", feed
+
+
+def pages(root, listed, page, site):
+    """The page for each release, by path, one with all of them and a feed. LISTED is repo to package folder. A project that left
+    the list, or that we now check in another folder, isn't counted or named."""
     out, every = {}, reports(root)
     for report in every:
         report["projects"] = {repo: p for repo, p in report["projects"].items() if listed.get(repo) == p["package"]}
+    for report in every:
         blood = report["blood"]
         where = f"releases/{blood}/"
         about = f"Which Blood projects on our list stopped passing on {blood}, which only need blood pkg update, and which were fixed. The same commits, tried on {report['before']} and {blood}."
-        out[root / where / "index.html"] = page(where, f"What changed with Blood {blood}?", about, body(report, [r for r in every if r is not report]), COPY, STYLE)
+        image = (picture(report), said(report)) if (root / picture(report)).exists() else None
+        out[root / where / "index.html"] = page(where, f"What changed with Blood {blood}?", about, body(report, [r for r in every if r is not report], root, site), COPY, STYLE, image)
+    if every:
+        text, out[root / "releases/feed.xml"] = archive(every, root, site)
+        newest = next((r for r in every if (root / picture(r)).exists()), None)
+        out[root / "releases/index.html"] = page("releases/", "What each Blood release changed", "How many Blood projects still pass blood check on each new release of the language, tried at the same commits.", text, "", PAST, newest and (picture(newest), said(newest)))
     return out

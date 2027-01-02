@@ -57,7 +57,7 @@ To show your own numbers, change `PASSED`, `TIMED_OUT` and `TOTAL` at the top of
 
 ## The release clip
 
-![70 projects, 0.0.29 to 0.0.30: 41 pass with no changes, 29 pass after one command and 0 broke, in dripping red numbers](release.png)
+![70 projects, 0.0.29 to 0.0.30: 41 pass with no changes, 29 pass after an update and 0 stopped passing, in dripping red numbers](release.png)
 
 [src/release.blood](src/release.blood) draws an 8.5-second clip for a new Blood release: what happened to the projects on our list that passed on the version before it. To draw the one for 0.0.30:
 
@@ -69,6 +69,8 @@ ffmpeg -framerate 30 -i frames/%05d.png -c:v libx264 -crf 16 -pix_fmt yuv420p re
 ```
 
 The numbers are the width, the first frame, the step and the last frame. Then come the two versions, and how many projects pass with no changes, pass after `blood pkg update` and don't pass. These are from [our 0.0.30 report](https://exploreblood.com/releases/0.0.30/). One run draws one frame at a time, so start several with different first frames and a bigger step to use more of your processor.
+
+Frame 165, where the numbers have settled, is the picture on each [release page](https://exploreblood.com/releases/). The weekly check draws a new one when the numbers change, and [release_picture.py](../scripts/release_picture.py) packs it.
 
 ## The whale on the home page
 

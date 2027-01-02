@@ -450,7 +450,7 @@ class Test(unittest.TestCase):
         for path in (*self.root.rglob("index.html"), shared):
             text = path.read_text(encoding="utf-8")
             up = "../" * (len(path.relative_to(shared.parent.parent if path == shared else self.root).parts) - 1)
-            self.assertEqual([up or "./", "https://github.com/conorbronsdon/awesome-blood", *(up + to for to in ("explore/", "map/", "stats/", "how-to/", "agents/"))], [a["href"] for t, a in Tags(text.split("<nav")[1].split("</nav>")[0]).tags if t == "a"][:7], path)
+            self.assertEqual([up or "./", "https://github.com/conorbronsdon/awesome-blood", *(up + to for to in ("explore/", "map/", "releases/", "stats/", "how-to/", "agents/"))], [a["href"] for t, a in Tags(text.split("<nav")[1].split("</nav>")[0]).tags if t == "a"][:8], path)
             self.assertRegex(text.split("</nav>")[1], r'CONTRIBUTING\.md">Add your project</a>')  # Phones don't show the menu's link
             stars.add(re.search(r'<a class="star".*?</a>', text)[0])
             self.assertIn(f'<link rel="stylesheet" href="{up}site/site.css">', text)
