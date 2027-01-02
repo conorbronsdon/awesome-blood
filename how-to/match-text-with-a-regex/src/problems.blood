@@ -1,0 +1,36 @@
+namespace problems
+
+pub struct Problem { day: str, level: str, message: str }
+
+pub fn find(text: str) -> Vec<Problem> fails { regex.Refused } {
+    let line = regex.Matcher.compile(r#"^(\d{4}-\d{2}-\d{2}) (ERROR|WARN) (.*)$"#, regex.CompileOptions {})?
+    let out = Vec.new<Problem>()
+    for each in text.lines() {
+        if line.captures(each) is .Some(found) {
+            out.push(Problem {
+                day: found.text(each, 1) ?? "",
+                level: found.text(each, 2) ?? "",
+                message: found.text(each, 3) ?? "",
+            })
+        }
+    }
+    out
+}
+
+pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, regex.Refused } {
+    let args = std.os.args()
+    let path = if args.len() > 0 { args[0] } else { "app.log" }
+    for problem in find(std.sys.Fs.read_text(path)?)? {
+        std.sys.Stdio.write_out("${problem.level} on ${problem.day}: ${problem.message}\n")?
+    }
+}
+
+test "only errors and warnings match" {
+    let found = find("2026-12-22 INFO started\n2026-12-22 ERROR disk full\nERROR no date\n")?
+    assert found.len() == 1
+    assert found[0].day == "2026-12-22" && found[0].level == "ERROR" && found[0].message == "disk full"
+}
+
+test "no text" {
+    assert find("")?.len() == 0
+}

@@ -335,7 +335,7 @@
       "In PowerShell, run `$env:PORT = \"9000\"` first and then `blood run`. It stays set until you close that window.",
       "`std.sys.Env.var` tells a variable that's set but empty from one that isn't set.",
       "`std.num.parse_u16` only takes 0 to 65535, so a port that's too big fails there. Port 0 is refused too.",
-      "The tests swap in `std.sys.Env.Fixed` with their own values, so nothing on your computer changes the result."
+      "The tests swap in `std.sys.Env.Empty` or `std.sys.Env.Fixed`, so nothing on your computer changes the result."
     ],
     "more": "Projects on our list that read environment variables.",
     "projects": [
@@ -379,6 +379,92 @@
       [
         "arxhr007/blood-bank",
         "more than 200 command-line tools. Its `bdays` tool reads dates this way."
+      ]
+    ]
+  },
+  {
+    "folder": "match-text-with-a-regex",
+    "title": "How do I use a regular expression in Blood?",
+    "short": "Match text with a regex",
+    "about": "A small Blood program that finds the errors and warnings in a log file with a regular expression and pulls out the date, level and message.",
+    "intro": "Add the `regex` package, which comes with Blood. Compile the pattern once with `regex.Matcher.compile`, then call `captures` on each line and read the groups by number.",
+    "file": "src/problems.blood",
+    "manifest": "This is the whole `package.blood`. After writing it, run `blood pkg lock`.",
+    "input": "app.log",
+    "run": "blood run",
+    "output": "ERROR on 2026-12-22: disk full\nWARN on 2026-12-23: slow reply",
+    "notes": [
+      "Write patterns as `r#\"...\"#`, so you don't have to double every backslash.",
+      "Group 0 is the whole match. The groups in your pattern start at 1.",
+      "`compile` fails with `regex.Refused` if the pattern has a mistake. `why` in that error says what it is.",
+      "`regex.is_match` is enough when you only need a yes or no, and `regex.find` gives you where the match starts and ends."
+    ],
+    "more": "Projects on our list that use the `regex` package.",
+    "projects": [
+      [
+        "tunnckoCoreHQ/hyper-blood",
+        "a web framework that also generates OpenAPI files."
+      ],
+      [
+        "sdairs/bloodhouse",
+        "an experiment in having agents port ClickHouse."
+      ]
+    ]
+  },
+  {
+    "folder": "find-files-in-subfolders",
+    "title": "How do I find files in subfolders in Blood?",
+    "short": "Find files in subfolders",
+    "about": "A small Blood program that looks through a folder and every folder inside it for files with a given ending, and says which folders it couldn't read.",
+    "intro": "Call `std.fs_ops.walk_dir_report`. It gives you every file and folder below the one you name, and a list of what it couldn't read. There's no package to add.",
+    "file": "src/findfiles.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run -- src .blood",
+    "output": "src/findfiles.blood",
+    "notes": [
+      "Hidden files and folders are included. It doesn't read `.gitignore`.",
+      "Links are listed as files, even when they point to a folder, and it doesn't follow them. So a link that points back up can't trap it.",
+      "On Linux, a file whose name isn't valid UTF-8 is left out, and `skipped` doesn't mention it.",
+      "`std.fs_ops.walk_dir` is shorter, but it skips folders it can't read without telling you.",
+      "The test makes its files with `std.sys.MemFs`, so nothing is written to your disk."
+    ],
+    "more": "Projects on our list that look through folders this way.",
+    "projects": [
+      [
+        "shramanb113/tfscan-blood",
+        "checks Terraform files for AWS mistakes."
+      ],
+      [
+        "AidenGeunGeun/Vein",
+        "turns recordings into timestamped transcripts on a Mac."
+      ]
+    ]
+  },
+  {
+    "folder": "get-a-sha-256",
+    "title": "How do I get a file's SHA-256 in Blood?",
+    "short": "Get a file's SHA-256",
+    "about": "A small Blood program that prints a file's SHA-256 the way sha256sum does, and reads the file in pieces so that large ones are fine.",
+    "intro": "Make a `std.crypto.Sha256`, give it the file one piece at a time with `update`, and call `finish`. There's no package to add.",
+    "file": "src/checksum.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run -- package.blood",
+    "output": "3f5ed386c0e6cadb8a8d65156e4fd0c5a110dd3fb2dae391648f8493166da93e  package.blood",
+    "notes": [
+      "If you get a different answer, check that your `package.blood` ends with one newline. Every byte counts.",
+      "For text or bytes you already have, `std.crypto.sha256` does it in one call.",
+      "We compared a 300 MB file with `sha256sum` and the two agreed.",
+      "Don't store passwords as a plain SHA-256. The `crypto` package has `pbkdf2` for that."
+    ],
+    "more": "Projects on our list that use SHA-256.",
+    "projects": [
+      [
+        "tunnckoCoreHQ/hyper-blood",
+        "a web framework. Its passkey code uses `std.crypto.sha256`."
+      ],
+      [
+        "Skeegan123/bloodspatial",
+        "rebuilds a 3D scene from photos."
       ]
     ]
   }

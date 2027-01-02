@@ -1,0 +1,5 @@
+Package {
+    name: "problems"
+    entry: "problems.main"
+    deps: [Dep { name: "regex", source: .Blood, caps: [] }]
+}
