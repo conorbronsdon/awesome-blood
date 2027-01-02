@@ -136,3 +136,4 @@ Porting and developer tools	shramanb113/tfscan-blood	.	pass	e97aa81047eb	Scans A
 Porting and developer tools	wes/bloodbank	crawler	update	76de34b47ea6	Indexes every public Blood package manifest on GitHub and serves a searchable site with capability badges and generated API docs.
 Agents and browsers	Archee-Studio/cadaver	app	pass	1f2f9f1f7135	Headless CAD CLI for agents that reads, edits, converts and renders DWG and DXF files.
 Libraries and apps	scoegrams/plasmanet	.	pass	a432763cd6bc	A local Blood desktop network for browsing public Blood projects, messaging developers, and sharing files.
+Libraries and apps	compnew2006/blood-guillotine	.	pass	08f977a8e8db	Sheet-cutting planner with a Blood packing core compiled to WebAssembly, an Arabic/English browser UI with animated SVG cut plans, and a JSON CLI.

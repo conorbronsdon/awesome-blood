@@ -33,7 +33,7 @@
 <a href="#update"><span class="t small update" aria-hidden="true"><i></i></span><span><strong>29</strong> <span class=go>Pass after an update</span></span></a>
 <div><span class="t small older" aria-hidden="true"><i></i></span><span><strong>0</strong> <span>Stopped passing</span></span></div>
 </div>
-<p class="soft">Only projects on our list that we could try at the same commit count here, and passing means <code>blood check</code>. First tried on 1 January 2027, last changed on 2 January 2027, all on Linux. A result here says nothing about a project's quality.</p>
+<p class="soft">Only projects on our list that passed on 0.0.29 and that we tried again at the same commit count here. Passing means <code>blood check</code>. First tried on 1 January 2027, last changed on 2 January 2027, all on Linux. A result here says nothing about a project's quality.</p>
 <p><a href="#fixed">8 projects</a> were fixed by a new commit.</p>
 <p class="links">Other releases: <a href="../0.0.29/">Blood 0.0.29</a></p>
 <div class="two">
@@ -82,12 +82,12 @@
 blood pkg update
 blood check --all-errors</pre>
 <button class="copy" type="button" data-from="commands" aria-live="polite" hidden>Copy the commands</button>
-<p class="soft">It was enough for 29 of the 29 that don't pass as published now. If errors are left, read the <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.30">release notes for 0.0.30</a> and the <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/README.md">update kit</a>.</p>
+<p class="soft">Of the 29 projects that passed on 0.0.29 and don't pass as published at the same commit, 29 pass after <code>blood pkg update</code>. If errors are left, read the <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.30">release notes for 0.0.30</a> and the <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/README.md">update kit</a>.</p>
 </section>
 </div>
 <section class="part" id="fixed">
 <h2>Fixed: 8</h2>
-<p class="soft">An older commit didn't pass on 0.0.29 or 0.0.30. Another commit passes on 0.0.30.</p>
+<p class="soft">An older commit of these didn't pass on 0.0.29, on 0.0.30 or on both. Another commit passes on 0.0.30.</p>
 <ul class="names">
 <li><a href="../../projects/codepawl/marrow/">codepawl/marrow</a> at <a href="https://github.com/codepawl/marrow/tree/614f9910d160">614f991</a></li>
 <li><a href="../../projects/culpritsql/blood-mssql/">culpritsql/blood-mssql</a> at <a href="https://github.com/culpritsql/blood-mssql/tree/54803938dd9e">5480393</a></li>
@@ -100,8 +100,8 @@ blood check --all-errors</pre>
 </ul>
 </section>
 <section class="part">
-<details><summary>Not compared, and why</summary>
-<p>We can't tell what the release did to these. The counts use the last answer we got:</p>
+<details><summary>Not in the counts above, and why</summary>
+<p>These hadn't passed, had changed or gave no answer. We use the last answer we got:</p>
 <ul>
 <li>20 projects were at another commit by the time we tried 0.0.30. 16 pass, 2 pass after an update and 2 don't pass. 0 of those that don't pass did on 0.0.29, and either the release or the project's own changes could be why.</li>
 <li>32 projects don't pass on either release, at the same commit.</li>

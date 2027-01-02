@@ -106,7 +106,7 @@ class Report(unittest.TestCase):
         self.assertNotIn("silent", self.projects()["a/slow"])
         self.check(date="2027-01-11", slow=(B, "timed-out"))
         self.assertEqual({"slow": "stopped"}, self.kinds())
-        self.assertIn("The counts use the last answer we got", self.page())
+        self.assertIn("We use the last answer we got", self.page())
 
     def test_no_result_on_the_release_before(self):
         self.start(["quiet"], quiet=("pass", A), fresh=("untested", "-"))
