@@ -31,7 +31,7 @@ class Test(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
         (self.root / "scripts").mkdir()
-        for script in (SCRIPT, SCRIPT.with_name("breaks.py"), SCRIPT.with_name("how_to.py"), SCRIPT.with_name("project_pages.py"), SCRIPT.with_name("release_report.py"), SCRIPT.with_name("site_pages.py"), SCRIPT.with_name("everything.py"), SCRIPT.with_name("popular.py")):
+        for script in (SCRIPT, SCRIPT.with_name("breaks.py"), SCRIPT.with_name("how_to.py"), SCRIPT.with_name("project_pages.py"), SCRIPT.with_name("release_report.py"), SCRIPT.with_name("site_pages.py"), SCRIPT.with_name("everything.py"), SCRIPT.with_name("explore_page.py"), SCRIPT.with_name("popular.py")):
             shutil.copy(script, self.root / "scripts")
         (self.root / "README.md").write_text("<!-- checked:start -->\n<!-- checked:end -->\n<!-- projects:start -->\n<!-- projects:end -->\n")
 
@@ -172,7 +172,7 @@ class Test(unittest.TestCase):
         self.popular(good="pass", bad="older", Both="older", part="update", fork="fork")
         self.assertEqual(0, self.build(("S", "m/both", ".", "pass", "a" * 12, "From *us*."), ("Learning", "z/off", "-", "untested", "-", "Off the map.")).returncode)
         home = self.read("index.html")
-        self.assertIn("<strong>6</strong> <span>Blood projects</span>", home)
+        self.assertIn("<strong>7</strong> <span>Blood projects</span>", home)
         # Most stars first. Our own result counts for a project that's on our list. Every one links to its page.
         self.assertEqual({"good: Passes": ("t pass", "projects/m/good/"), "part: Passes after an update": ("t update", "projects/m/part/"), "bad: Doesn't pass": ("t older", "projects/m/bad/"),
                           "fork: No package to check": ("t untested", "projects/m/fork/"), "new: Not tried yet": ("t untested", "projects/m/new/"),
@@ -184,7 +184,11 @@ class Test(unittest.TestCase):
         self.assertFalse((self.root / "projects/m/few").exists())
         # The counts start with what's mostly Blood: not part or little. Few and off are in "no result yet".
         self.assertEqual({"pass": "2", "update": "0", "older": "1", "untested": "4"}, self.key())
-        self.assertIn("4 projects have a result on 0.0.29", home)
+        self.assertEqual(7, sum(map(int, self.key().values())))  # The same number as in the headline
+        self.assertIn("3 of these projects have a result on 0.0.29, and so does 1 project that is less than half Blood.", home)
+        explore = self.read("explore/index.html")
+        self.assertIn("<strong>7</strong> projects", explore)
+        self.assertEqual(7, explore.split('id="hits"')[1].split("</ul>")[0].count("<li>"))
 
     def records(self, folder, version, before, **projects):
         """A file of releases/. Each project is its package and its record."""
@@ -407,7 +411,7 @@ class Test(unittest.TestCase):
         for path in (*self.root.rglob("index.html"), shared):
             text = path.read_text(encoding="utf-8")
             up = "../" * (len(path.relative_to(shared.parent.parent if path == shared else self.root).parts) - 1)
-            self.assertEqual([up or "./", "https://github.com/conorbronsdon/awesome-blood", *(up + to for to in ("projects/", "map/", "stats/", "how-to/", "agents/"))], [a["href"] for t, a in Tags(text.split("<nav")[1].split("</nav>")[0]).tags if t == "a"][:7], path)
+            self.assertEqual([up or "./", "https://github.com/conorbronsdon/awesome-blood", *(up + to for to in ("explore/", "map/", "stats/", "how-to/", "agents/"))], [a["href"] for t, a in Tags(text.split("<nav")[1].split("</nav>")[0]).tags if t == "a"][:7], path)
             self.assertRegex(text.split("</nav>")[1], r'CONTRIBUTING\.md">Add your project</a>')  # Phones don't show the menu's link
             stars.add(re.search(r'<a class="star".*?</a>', text)[0])
             self.assertIn(f'<link rel="stylesheet" href="{up}site/site.css">', text)

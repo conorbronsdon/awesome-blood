@@ -31,7 +31,7 @@ class Submission(unittest.TestCase):
         self.git(self.work, "config", "user.email", "t@example.invalid")
         self.git(self.work, "remote", "add", "origin", str(self.hub))
         (self.work / "scripts").mkdir()
-        for script in (README_SCRIPT, README_SCRIPT.with_name("breaks.py"), README_SCRIPT.with_name("how_to.py"), README_SCRIPT.with_name("project_pages.py"), README_SCRIPT.with_name("release_report.py"), README_SCRIPT.with_name("site_pages.py"), README_SCRIPT.with_name("everything.py"), README_SCRIPT.with_name("popular.py")):
+        for script in (README_SCRIPT, README_SCRIPT.with_name("breaks.py"), README_SCRIPT.with_name("how_to.py"), README_SCRIPT.with_name("explore_page.py"), README_SCRIPT.with_name("project_pages.py"), README_SCRIPT.with_name("release_report.py"), README_SCRIPT.with_name("site_pages.py"), README_SCRIPT.with_name("everything.py"), README_SCRIPT.with_name("popular.py")):
             shutil.copy(script, self.work / "scripts")
         (self.work / "checked.json").write_text('{"blood": "0.0.26", "date": "2026-12-29"}')
         (self.work / "projects.tsv").write_text(HEAD + OLD)

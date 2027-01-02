@@ -27,6 +27,11 @@ def amount(share):
     return next(key for key, _, _, least in SHARES if share is None or share >= least)
 
 
+def mostly(p):
+    """Whether it counts as a Blood project where the site says how many there are. One on our list always does, and so do those that the map doesn't have yet."""
+    return p["listed"] or amount(p["share"]) == "most"
+
+
 def on_map(root):
     """The projects of the map, by lowercase name, then those that are less than half Blood."""
     lines, about = read(root / "map/projects.txt"), read(root / "map/about.txt")[1:]
@@ -72,4 +77,5 @@ def load(root, items, state, blood, prose):
     gaining = sorted((p for p in mostly if p["gained"]), key=lambda p: (-p["gained"], p["repo"].lower()))
     fresh = sorted((p for p in mostly if p["new"]), key=lambda p: (-p["stars"], p["repo"].lower()))
     return {"total": total, "rows": rows, "all": everyone, "since": since, "shares": any(p["share"] is not None for p in everyone),
+            "day": datetime.date.fromisoformat(days[-1]).isoformat() if days else datetime.date.today().isoformat(),
             "gaining": gaining if len(days) > 1 else [], "before": datetime.date.fromisoformat(days[-2]) if len(days) > 1 else None, "fresh": fresh}

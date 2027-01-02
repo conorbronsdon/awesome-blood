@@ -91,7 +91,7 @@ jobs:
             git diff --exit-code --stat "$GITHUB_SHA" FETCH_HEAD -- map/regions.tsv map/subcategories.tsv map/stars.txt map/refresh.py map/find.py map/src art/glyphs.txt
             # The home page is made from this data too
             python3 scripts/build_readme.py
-            git add README.md badges projects releases index.html agents llms.txt sitemap.xml
+            git add README.md badges projects releases explore index.html agents llms.txt sitemap.xml
             git commit -q --amend --no-edit
             if git push origin HEAD:main; then exit 0; fi
           done

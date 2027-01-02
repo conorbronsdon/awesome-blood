@@ -15,6 +15,7 @@ from pathlib import Path
 
 import breaks
 import everything
+import explore_page
 import how_to
 import project_pages
 import release_report
@@ -124,7 +125,7 @@ ADD = '<footer class="soft"><p><a href="https://github.com/conorbronsdon/awesome
 def menu(where):
     """The links at the top of every page. stats/index.html has the same ones."""
     up = "../" * where.count("/")
-    links = [("projects/", "Results"), ("map/", "Map"), ("stats/", "Stats"), ("how-to/", "How-tos"), ("agents/", "Agents")]
+    links = [("explore/", "Explore"), ("map/", "Map"), ("stats/", "Stats"), ("how-to/", "How-tos"), ("agents/", "Agents")]
     return (f'<nav aria-label="Site"><a class="home" href="{up or "./"}" aria-label="Awesome Blood, home"{"" if where else " aria-current=page"}>Awesome Blood</a>{STAR}'
             + "".join(f'<a href="{up}{to}"{" aria-current=page" if to == where else " aria-current=true" if where.startswith(to) else ""}>{name}</a>' for to, name in links)
             + '<a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>')
@@ -203,9 +204,10 @@ def pages(items):
     out |= project_pages.pages(ROOT, items, world, info, day, bool(causes), (page, prose, tube, lambda r: result(r, info), ANSWERS, BADGES, SITE))
     own = sorted({p.parent.relative_to(ROOT).as_posix()[len("projects/"):] for p in out if p.name == "feed.xml"}, key=str.lower)
     out |= site_pages.pages(ROOT, items, lambda r: result(r, info), info, day, next((r for r in release_report.reports(ROOT) if r["blood"] == blood), None), page, ANSWERS, SITE, world, {name.lower() for name in own})
+    out |= explore_page.pages(ROOT, world, blood, day, ANSWERS, page, {name.lower(): name for name in own})
     guides = how_to.pages(ROOT, page)
     out |= guides
-    links = ["", "map/", "stats/", "projects/", "agents/", *(f"{p.parent.relative_to(ROOT).as_posix()}/" for p in [*releases, *guides]), *(f"projects/{name}/" for name in own)]
+    links = ["", "explore/", "map/", "stats/", "projects/", "agents/", *(f"{p.parent.relative_to(ROOT).as_posix()}/" for p in [*releases, *guides]), *(f"projects/{name}/" for name in own)]
     out[ROOT / "sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                  + "".join(f"  <url><loc>{SITE}{link}</loc></url>\n" for link in links) + "</urlset>\n")
     return out
@@ -222,7 +224,7 @@ def main():
     new = put(put(old, CHECKED, checked()), (START, END), "\n" + tables(rows()))
     files = badges(rows()) | pages(rows())
     # Everything in projects/ is ours. A project can have any name, so its path says nothing about what a file is.
-    there = {p for kind in ("badges/*/*.svg", "projects/**/*", "releases/*/index.html", "how-to/index.html", "how-to/*/index.html", "index.html", "agents/*", "llms.txt", "sitemap.xml") for p in ROOT.glob(kind) if p.is_file()}
+    there = {p for kind in ("badges/*/*.svg", "projects/**/*", "releases/*/index.html", "explore/*", "how-to/index.html", "how-to/*/index.html", "index.html", "agents/*", "llms.txt", "sitemap.xml") for p in ROOT.glob(kind) if p.is_file()}
     if "--check" in sys.argv[1:]:
         if new != old or there != set(files) or any(p.read_text(encoding="utf-8") != text for p, text in files.items()):
             sys.exit("README.md, a badge or a page is out of date: run python3 scripts/build_readme.py")

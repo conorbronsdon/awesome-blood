@@ -47,6 +47,8 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
 .open { margin-top: auto; padding-block: 2rem 3rem; }
 .button { display: inline-block; padding: 1rem 1.5rem; border-radius: .6rem; background: var(--hot); color: #240d12; font-weight: 750; font-size: 1.1rem; text-decoration: none; }
 .button:hover { background: #ff8a7f; color: #240d12; }
+.plain { margin-left: .6rem; background: var(--ink); }
+.plain:hover { background: #fff; }
 /* A search brings the tubes up to the search box. */
 .searching .hero { min-height: 0; padding-bottom: 2rem; }
 .searching .open { display: none; }
@@ -137,7 +139,8 @@ main > .hero { position: relative; isolation: isolate; overflow: hidden; width: 
   /* Each group is a shelf that scrolls sideways, or hundreds of tubes would push the rest off the page. */
   .rack div { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1.25rem; padding: .7rem 1.25rem .5rem; }
   .open { padding-bottom: 1.6rem; }
-  .button { width: 100%; padding-inline: .5rem; font-size: min(1rem, 4.2vw); text-align: center; white-space: nowrap; }
+  .open { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .button { margin: 0; padding-inline: .4rem; font-size: min(1rem, 4.2vw); text-align: center; white-space: nowrap; }
   .key button { flex-basis: 45%; padding: .6rem .5rem; }
   .key button:nth-child(3) { border-left: 0; }
   .key button:nth-child(n+3) { border-top: 1px solid var(--edge); }
@@ -302,14 +305,16 @@ for (const box of [$('kind'), $('listed'), $('new'), ...boxes]) box.addEventList
 for (const key of keys) key.addEventListener('click', () => { result = result === key.value ? '' : key.value; again(); });
 $('more').addEventListener('click', () => { const next = list.children.length; limit += MORE; show(true); list.children[next]?.querySelector('a').focus(); });
 const get = name => fetch('map/' + name).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(text => text.split('\\n').slice(0, -1));
-const known = new Set(projects.map(p => p.repo.toLowerCase()));
+const known = new Map(projects.map(p => [p.repo.toLowerCase(), p]));
 // Those that are less than half Blood have a file of their own, with their share and description.
 const rest = Promise.all([get('projects.txt'), boxes.length ? get('partly.txt') : []]).then(([lines, partly]) => {
   [...lines, ...partly].forEach((text, i) => {
     const [region, hours, stars, repo, share = '', about = ''] = text.split('\\t'), n = i < lines.length ? i : undefined;
-    if (!/^[\\w.-]+\\/[\\w.-]+$/.test(repo || '') || known.has(repo.toLowerCase())) return;
-    const kind = regions[region];
+    if (!/^[\\w.-]+\\/[\\w.-]+$/.test(repo || '')) return;
+    const key = repo.toLowerCase(), kind = regions[region];
+    if (known.has(key)) { if (share) known.get(key).share = share; return; } // One can be in both files, and the second knows how much Blood it has
     projects.push({ n, repo, kind, stars: Number(stars), share, result: 'untested', listed: '', new: Number(hours) > Number(list.dataset.since) ? '1' : '', about, words: `${repo} ${about}`.toLowerCase() });
+    known.set(key, projects[projects.length - 1]);
   });
   projects.sort((a, b) => b.stars - a.stars);
   loaded = true;
@@ -357,9 +362,17 @@ def plain(text):
     return re.sub(r"<(?=\w+:)", "< ", re.sub("[*`]", "", text).replace("](", "] ("))
 
 
+def words(text):
+    """The text of a description that is HTML already."""
+    return html.unescape(re.sub(r"<[^>]*>", "", text))
+
+
 def tried(r):
     """Whether the weekly check tries it."""
     return r["package"] != "-"
+
+
+HAS = ("project that is", "projects that are")
 
 
 def count(n, one, many):
@@ -405,12 +418,13 @@ def home(items, world, blood, day, report, answers, own):
         shelves[p["kind"]] += f'<a class="t {s}" data-n="{n}" href="{address(p)}" aria-label="{title(p)}: {said(p)}"><i></i></a>\n'
     rack = "".join(f'<section style="--cap:{CAPS[i]}"><h2>{kind}</h2><div>\n{tubes}</div></section>\n' for i, (kind, tubes) in enumerate(shelves.items()) if tubes)
     kinds = "".join(f'<option value="{kind}">{kind}</option>' for kind in everything.REGIONS)
-    near = [p for p in every if p["listed"] or everything.amount(p["share"]) == "most"]  # As many as the headline says, and ours that the map lacks
+    near = [p for p in every if everything.mostly(p)]
     labels = [answers[s][0] for s in ORDER[:3]] + ["No result yet"]
     key = "".join(f'<button type="button" value="{s}" aria-pressed="false"><span class="t small {s}" aria-hidden="true"><i></i></span><span><strong>{sum(p["result"] == s for p in near):,}</strong> {label}</span></button>\n' for s, label in zip(ORDER, labels))
     shares = "".join(f'<label><input type="checkbox" name="share" value="{k}"{" checked" if k == "most" else ""}> {name} <span class="soft">{what}</span></label>' for k, name, what, _ in everything.SHARES)
     shares = f'<fieldset><legend>How much Blood</legend>{shares}</fieldset>' if world["shares"] else ""
-    tried = sum(p["result"] != "untested" for p in rows)
+    tried = sum(p["result"] != "untested" for p in near)
+    others = sum(p["result"] != "untested" for p in rows) - tried
     before = world["before"]
     gaining = short(world["gaining"], "gaining", "Gaining stars", f"The most new stars since {before.day} {before:%B}." if before else "", lambda p: f"+{p['gained']:,}", own)
     fresh = short(world["fresh"], "fresh", "New this week", "Started in the seven days before the last map update, most stars first.", lambda p: count(p["stars"], "star", "stars"), own)
@@ -418,15 +432,15 @@ def home(items, world, blood, day, report, answers, own):
 <section class="hero">
 <div class="whale" id="whale"><picture><source media="(max-width: 44rem)" srcset="art/whale-dark-phone.webp"><img src="art/whale-dark-1600.webp" srcset="art/whale-dark-1600.webp 1600w, art/whale-dark-2560.webp 2560w" sizes="max(100vw, min(176vh, 110rem))" width="1600" height="900" alt="" fetchpriority="high"></picture></div>
 <div class="in top">
-<h1><span>Explore</span> <strong>{world["total"] or len(rows):,}</strong> <span>Blood projects</span></h1>
+<h1><span>Explore</span> <strong>{len(near):,}</strong> <span>Blood projects</span></h1>
 <div><p>See which ones pass <code>blood check</code> on the newest release. We try our list and many popular projects each time Blood has a new version. We read the code. We don't run it.</p>
 <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name or what it does" aria-label="Search Blood projects"></div>
 </div>
-<p class="in open"><a class="button" href="map/">See them on the whale map</a><button id="still" type="button" hidden>Pause the whale</button></p>
+<p class="in open"><a class="button" href="explore/">Explore them all</a><a class="button plain" href="map/">See the whale map</a><button id="still" type="button" hidden>Pause the whale</button></p>
 </section>
 <section class="tested" aria-labelledby="now">
 <div class="now"><h2 id="now">What passes on Blood {blood}?</h2>
-<div>{release(report, {r["repo"]: r["package"] for r in items})}<p class="soft">{count(tried, "project has", "projects have")} a result on {blood}. Last full check: {day}, on Linux. It looks for type and ownership errors, and says nothing about security or quality.</p></div></div>
+<div>{release(report, {r["repo"]: r["package"] for r in items})}<p class="soft">{count(tried, "of these projects has", "of these projects have")} a result on {blood}{f", and so {'does' if others == 1 else 'do'} {count(others, *HAS)} less than half Blood" if others else ""}. Last full check: {day}, on Linux. It looks for type and ownership errors, and says nothing about security or quality.</p></div></div>
 <div class="key" role="group" aria-label="Show one result">
 {key}</div>
 <div class="pick"><label><input type="checkbox" id="listed"> Awesome list</label><label><input type="checkbox" id="new"> New this week</label>{shares}<select id="kind" aria-label="Kind of project"><option value="">Every kind</option>{kinds}</select><p id="count" role="status"></p></div>
@@ -554,10 +568,11 @@ def pages(root, items, state, info, day, report, page, answers, site, world, own
     blood = info["blood"]
     newest = f"update-kit/{blood}.md"
     guide = BLOB + (newest if (root / newest).exists() else "update-kit/README.md")
-    about = f"Search {world['total'] or len(world['rows']):,} projects written in the Blood programming language, and see which ones pass blood check on Blood {blood}, the newest release we've tried."
+    total = sum(everything.mostly(p) for p in world["all"])
+    about = f"Search {total:,} projects written in the Blood programming language, and see which ones pass blood check on Blood {blood}, the newest release we've tried."
     body = home(items, world, blood, day, report, answers, own)
     return {
-        root / "index.html": page("", f"Awesome Blood: {world['total'] or len(world['rows']):,} Blood projects, and which pass on {blood}", about, body, SEARCH_SCRIPT + HOME_SCRIPT, style=HOME_STYLE),
+        root / "index.html": page("", f"Awesome Blood: {total:,} Blood projects, and which pass on {blood}", about, body, SEARCH_SCRIPT + HOME_SCRIPT, style=HOME_STYLE),
         root / "agents/index.html": page("agents/", "Blood project results for coding agents", f"Which Blood projects pass blood check on {blood}, as JSON and plain text, with the commit we tried and what to run next.",
                                          agents(items, state, blood, day, guide, site, answers)),
         root / "agents/projects.json": data(items, state, blood, info["date"], guide, site),
