@@ -10,6 +10,7 @@ Usage: check_how_to.py [FOLDER ...]                (default: all of them; each r
   any     it has to print something, and the second command, if there is one, has to match
   server  leave it running while the second command asks it something
 "extra_exit" is the exit code of a second command that has to fail. Its error message is compared.
+"starter" is the name of a project that `blood new` has to make with the same files as the page shows.
 """
 import contextlib
 import datetime
@@ -85,6 +86,11 @@ def check(guide, work):
 
 def follow(guide, folder):
     shutil.copytree(HOW / guide["folder"], folder)
+    if "starter" in guide:
+        command = f"blood new {guide['starter']}"
+        run(command, folder.parent)
+        for name in ("package.blood", guide["file"]):
+            same(f"{command}, {name}", (folder.parent / guide["starter"] / name).read_text(encoding="utf-8"), (folder / name).read_text(encoding="utf-8"))
     if "blood pkg lock" in guide["manifest"]:
         try:
             run("blood pkg lock", folder)

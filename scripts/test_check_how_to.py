@@ -19,6 +19,7 @@ BLOOD = """#!/bin/sh
 echo "$*" >> calls
 case "$1" in
   pkg) touch package.lock ;;
+  new) mkdir "$2"; echo Package > "$2/package.blood"; echo starter > "$2/main.blood" ;;
   check|test) [ ! -e broken-$1 ] ;;
   run) shift; [ "$1" != -- ] || shift; sh ./program "$@" ;;
 esac
@@ -134,6 +135,14 @@ class CheckHowTo(unittest.TestCase):
         self.assertIn("but the page says", self.go()[1])
         self.guide(program, extra=["blood run", ""], **more)
         self.assertIn("exit code 0", self.go()[1])
+
+    def test_a_starter_has_to_be_what_blood_new_writes(self):
+        folder = self.guide("echo hi", file="main.blood", starter="hello")
+        (folder / "package.blood").write_text("Package\n")
+        (folder / "main.blood").write_text("starter\n")
+        self.assertEqual((0, "pass one\n"), self.go())
+        (folder / "main.blood").write_text("an older starter\n")
+        self.assertIn("FAIL one: blood new hello, main.blood: it printed\nstarter", self.go()[1])
 
     def test_commands_can_set_variables_and_use_pipes(self):
         self.guide('echo "$NAME $(cat)"', run="echo there | NAME=hi blood run", output="hi there")

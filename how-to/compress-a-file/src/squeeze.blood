@@ -1,0 +1,53 @@
+namespace squeeze
+
+const LIMIT: u64 = 100_000_000
+
+/// Writes a compressed copy next to the file, and returns its name.
+pub fn pack(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
+    let packed = "$path.gz"
+    std.sys.Fs.write(packed, std.compress.gzip.compress(std.sys.Fs.read(path)?))?
+    packed
+}
+
+/// What was in a compressed file. It fails if that's more than LIMIT bytes.
+pub fn unpack(path: str) -> Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError, std.compress.gzip.Error } {
+    std.compress.gzip.decompress(std.sys.Fs.read(path)?, LIMIT)?
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.compress.gzip.Error } {
+    let args = std.os.args()
+    if args.len() != 1 {
+        std.sys.Stdio.eprintln("usage: squeeze FILE")
+        return 2
+    }
+    if args[0].ends_with(".gz") {
+        std.sys.Stdio.write_out(unpack(args[0])?)?
+    } else {
+        std.sys.Stdio.write_out("Wrote ${pack(args[0])?}\n")?
+    }
+    0
+}
+
+test "a file comes back the same" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.write("/notes.txt", b"blood blood blood blood blood blood blood blood")?
+        let packed = pack("/notes.txt")?
+        assert packed == "/notes.txt.gz"
+        assert std.sys.Fs.read(packed)?.len() < 47
+        assert unpack(packed)? == std.sys.Fs.read("/notes.txt")?
+    }
+}
+
+test "a damaged file is refused" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.write("/notes.txt", b"blood")?
+        let bytes = std.sys.Fs.read(pack("/notes.txt")?)?
+        bytes.truncate(bytes.len() - 1)
+        std.sys.Fs.write("/short.gz", bytes)?
+        let refused = try { unpack("/short.gz")?; false } catch {
+            std.compress.gzip.Error.Truncated => true,
+            _ => ?,
+        }
+        assert refused
+    }
+}

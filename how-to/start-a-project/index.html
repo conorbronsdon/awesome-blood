@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>How do I start a Blood project?</title>
+<meta name="description" content="The commands that make, run, test and build a new Blood project, and the files you start with.">
+<link rel="canonical" href="https://exploreblood.com/how-to/start-a-project/">
+<meta property="og:title" content="How do I start a Blood project?">
+<meta property="og:description" content="The commands that make, run, test and build a new Blood project, and the files you start with.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://exploreblood.com/how-to/start-a-project/">
+<meta property="og:image" content="https://exploreblood.com/art/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../map/icon.svg">
+<meta name="theme-color" content="#261016">
+<link rel="preload" href="../../site/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../site/site.css">
+<style>
+code, pre { font-family: ui-monospace, Consolas, Menlo, monospace, monospace; }
+pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-height: 1.55; tab-size: 4; }
+.file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; }
+.step { font-weight: 650; }
+.code b { color: #ff8d80; font-weight: 600; } .code i { color: #b79a92; font-style: normal; } .code .str { color: #f0cf85; }
+#said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<nav aria-label="Site"><a class="home" href="../../" aria-label="Awesome Blood, home">Awesome Blood</a><a class="star" href="https://github.com/conorbronsdon/awesome-blood" aria-label="Star Awesome Blood on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Star</a><a href="../../projects/">Results</a><a href="../../map/">Map</a><a href="../../stats/">Stats</a><a href="../../agents/">Agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>
+<main>
+<h1>How do I start a Blood project?</h1>
+<p><code>blood new hello</code> makes a folder called <code>hello</code> with a small program and a test in it. If you don&#x27;t have Blood yet, <a href="https://github.com/anomalyco/blood#get-started">install it</a> first.</p>
+<p class="soft">We ran this program and its tests on Blood 0.0.30 on 1 January 2027, on Linux.</p>
+<section class="card">
+<h2>The program</h2>
+<p>These are the two files you&#x27;ll change. <code>package.blood</code> names the project and says where it starts.</p>
+<div class="file"><code>package.blood</code><button data-copy="c1" aria-label="Copy package.blood" hidden>Copy</button></div>
+<pre class="code" id="c1" tabindex="0">Package {
+    name: <span class="str">&quot;hello&quot;</span>
+    version: <span class="str">&quot;0.1.0&quot;</span>
+    entry: <span class="str">&quot;hello.main&quot;</span>
+}</pre>
+<div class="file"><code>main.blood</code><button data-copy="c2" aria-label="Copy main.blood" hidden>Copy</button></div>
+<pre class="code" id="c2" tabindex="0"><b>namespace</b> hello
+
+<b>pub</b> <b>fn</b> greet() -&gt; str {
+    <span class="str">&quot;hello from hello\n&quot;</span>
+}
+
+<b>pub</b> <b>fn</b> main() <b>needs</b> { std.sys.Stdio } <b>fails</b> { std.sys.IoError } {
+    std.sys.Stdio.write_out(greet())?
+}
+
+<b>test</b> <span class="str">&quot;greets&quot;</span> {
+    <b>assert</b> greet() == <span class="str">&quot;hello from hello\n&quot;</span>
+}</pre>
+<p><a href="https://github.com/conorbronsdon/awesome-blood/tree/main/how-to/start-a-project">All the files on GitHub</a></p>
+</section>
+<section class="card">
+<h2>Run it</h2>
+<p>Run these in the folder that has <code>package.blood</code>.</p>
+<pre class="code" tabindex="0">blood run</pre>
+<p>It prints:</p>
+<pre class="code" tabindex="0">hello from hello</pre>
+<p>To get a program you can run without Blood, build it:</p>
+<pre class="code" tabindex="0">blood build &amp;&amp; ./hello</pre>
+<p>It prints:</p>
+<pre class="code" tabindex="0">ok: built hello.main -&gt; hello
+hello from hello</pre>
+<p><code>blood test</code> runs its tests.</p>
+</section>
+<section class="card">
+<h2>Good to know</h2>
+<ul>
+<li><code>blood check</code> finds mistakes without running anything.</li>
+<li><code>blood build</code> optimizes the program. While you&#x27;re still changing it, <code>blood build --dev</code> skips most of that.</li>
+<li>On Linux, this program is one file that needs only the system&#x27;s C library.</li>
+<li><code>blood new mylib --lib</code> starts a library, which has no <code>main</code>.</li>
+<li>The folder also gets an <code>AGENTS.md</code>, which points coding agents to the docs built into Blood. <code>blood guide</code> shows them to you too.</li>
+</ul>
+</section>
+<section class="card">
+<h2>See it in larger projects</h2>
+<p>Two projects on our list to read next.</p>
+<ul>
+<li><a href="https://github.com/kaumnen/uq">kaumnen/uq</a>: a command-line tool that queries and edits YAML, JSON and more.</li>
+<li><a href="https://github.com/anomalyco/switchblade">anomalyco/switchblade</a>: a keyboard launcher from the makers of Blood.</li>
+</ul>
+</section>
+<p id="said" role="status"></p>
+<section class="card">
+<h2>More how-tos</h2>
+<ul>
+<li><a href="../read-and-write-a-text-file/">Read and write a text file</a></li>
+<li><a href="../read-standard-input/">Read standard input</a></li>
+<li><a href="../command-line-options/">Read command-line options</a></li>
+<li><a href="../read-environment-variables/">Read environment variables</a></li>
+<li><a href="../handle-errors/">Handle errors</a></li>
+<li><a href="../write-tests/">Write tests</a></li>
+<li><a href="../list-files-by-size/">List files by size</a></li>
+<li><a href="../find-files-in-subfolders/">Find files in subfolders</a></li>
+<li><a href="../read-files-in-parallel/">Read several files at once</a></li>
+<li><a href="../read-and-write-json/">Read and write JSON</a></li>
+<li><a href="../add-up-a-csv-column/">Add up a CSV column</a></li>
+<li><a href="../match-text-with-a-regex/">Match text with a regex</a></li>
+<li><a href="../work-with-dates/">Work with dates</a></li>
+<li><a href="../get-a-random-number/">Get a random number</a></li>
+<li><a href="../get-a-sha-256/">Get a file&#x27;s SHA-256</a></li>
+<li><a href="../compress-a-file/">Compress a file</a></li>
+<li><a href="../run-another-program/">Run another program</a></li>
+<li><a href="../store-data-in-sqlite/">Store data in SQLite</a></li>
+<li><a href="../call-a-json-api/">Call a JSON API</a></li>
+<li><a href="../run-a-web-server/">Run a web server</a></li>
+</ul>
+</section>
+
+</main>
+<script>
+for (const button of document.querySelectorAll('button[data-copy]')) {
+  button.hidden = !navigator.clipboard;
+  button.onclick = async () => {
+    const said = document.getElementById('said');
+    try { await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent + '\n'); button.textContent = said.textContent = 'Copied'; }
+    catch { button.textContent = said.textContent = 'Select the code to copy it'; }
+    setTimeout(() => { button.textContent = 'Copy'; said.textContent = ''; }, 2000);
+  };
+}
+</script>
+</body>
+</html>

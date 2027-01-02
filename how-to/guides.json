@@ -1,5 +1,40 @@
 [
   {
+    "folder": "start-a-project",
+    "starter": "hello",
+    "title": "How do I start a Blood project?",
+    "short": "Start a project",
+    "about": "The commands that make, run, test and build a new Blood project, and the files you start with.",
+    "intro": "`blood new hello` makes a folder called `hello` with a small program and a test in it. If you don't have Blood yet, [install it](https://github.com/anomalyco/blood#get-started) first.",
+    "file": "main.blood",
+    "manifest": "These are the two files you'll change. `package.blood` names the project and says where it starts.",
+    "run": "blood run",
+    "output": "hello from hello",
+    "then": "To get a program you can run without Blood, build it:",
+    "extra": [
+      "blood build && ./hello",
+      "ok: built hello.main -> hello\nhello from hello"
+    ],
+    "notes": [
+      "`blood check` finds mistakes without running anything.",
+      "`blood build` optimizes the program. While you're still changing it, `blood build --dev` skips most of that.",
+      "On Linux, this program is one file that needs only the system's C library.",
+      "`blood new mylib --lib` starts a library, which has no `main`.",
+      "The folder also gets an `AGENTS.md`, which points coding agents to the docs built into Blood. `blood guide` shows them to you too."
+    ],
+    "more": "Two projects on our list to read next.",
+    "projects": [
+      [
+        "kaumnen/uq",
+        "a command-line tool that queries and edits YAML, JSON and more."
+      ],
+      [
+        "anomalyco/switchblade",
+        "a keyboard launcher from the makers of Blood."
+      ]
+    ]
+  },
+  {
     "folder": "read-and-write-a-text-file",
     "title": "How do I read and write a text file in Blood?",
     "short": "Read and write a text file",
@@ -168,6 +203,38 @@
       [
         "haalp/paint2blood",
         "ports functions from other languages and checks that they match."
+      ]
+    ]
+  },
+  {
+    "folder": "write-tests",
+    "check": "any",
+    "title": "How do I write tests in Blood?",
+    "short": "Write tests",
+    "about": "Blood tests for a plain function, an error, a file that exists only in the test, and random input.",
+    "intro": "Put a `test` next to the code it checks, and say what should be true with `assert`. `blood test` finds and runs them all. There's no package to add.",
+    "file": "src/parking.blood",
+    "manifest": "This is the whole `package.blood`. Tests don't need a `main`.",
+    "run": "blood test",
+    "says": "The last line it prints is the result:",
+    "output": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0",
+    "notes": [
+      "When an `==` fails, Blood shows both sides, such as `6 != 4`, and the command that runs that test again.",
+      "Inside a test, `?` fails the test if the call fails.",
+      "`MemFs` is a file system in memory, so the test never touches your disk.",
+      "A test with `(seed: u64)` runs eight times with different seeds. `blood test --seeds 100` runs only those tests, with 100 seeds. When we broke `price` on purpose, eight seeds missed it and 100 found it.",
+      "`blood test -k free` runs only the tests with \"free\" in their name.",
+      "Blood remembers tests that passed. If nothing they use has changed, it counts them as `cached` instead of running them again."
+    ],
+    "more": "Projects on our list with tests worth reading.",
+    "projects": [
+      [
+        "kaumnen/uq",
+        "its time tests set the clock, the time zone and the files themselves."
+      ],
+      [
+        "nexxeln/btorrent",
+        "a BitTorrent library. One test feeds it random nonsense from a pretend router."
       ]
     ]
   },
@@ -438,6 +505,41 @@
       [
         "Skeegan123/bloodspatial",
         "rebuilds a 3D scene from photos."
+      ]
+    ]
+  },
+  {
+    "folder": "compress-a-file",
+    "title": "How do I compress a file with gzip in Blood?",
+    "short": "Compress a file",
+    "about": "A small Blood program that writes a .gz copy of a file and reads one back, with a limit on how much it will unpack.",
+    "intro": "`std.compress.gzip.compress` takes bytes and gives you the compressed ones. `decompress` turns them back, up to a limit you set. There's no package to add.",
+    "file": "src/squeeze.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "input": "notes.txt",
+    "run": "blood run -- notes.txt",
+    "output": "Wrote notes.txt.gz",
+    "then": "The usual `gzip` tool can read it:",
+    "extra": [
+      "gzip -dc notes.txt.gz",
+      "Buy milk\nWalk the dog"
+    ],
+    "notes": [
+      "Give it a name that ends in `.gz`, and it prints what's inside: `blood run -- notes.txt.gz`.",
+      "A tiny compressed file can unpack to something huge. Past the limit, `decompress` fails with `OutputTooLarge`.",
+      "It replaces `notes.txt.gz` if that's already there.",
+      "This reads the whole file into memory. For very large files, look at `std.compress.gzip.Reader`.",
+      "`compress_level` takes a level as well, if you'd rather have speed or a smaller file."
+    ],
+    "more": "Projects on our list that use gzip.",
+    "projects": [
+      [
+        "kllymx/firecrawl-blood",
+        "unpacks web pages that arrive compressed, with a limit."
+      ],
+      [
+        "anomalyco/switchblade",
+        "unpacks the settings it imports, and says so if they're too large."
       ]
     ]
   },
