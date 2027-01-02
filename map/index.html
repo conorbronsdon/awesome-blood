@@ -335,14 +335,22 @@ float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 4
 // When the blood that comes in at the blowhole gets to a place.
 float land(vec3 p) { return 1. + .17 * length(p - HOLE); }
 float ramp(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0., 1.); return t * t * (3. - 2. * t); }
-// The tail beats, the flippers follow and the body rises and sinks. The same sum as in heave.
+// The body bends along its length, the flukes tip a little later and the fins swing from the shoulder. The same sums as in stroke.
+float spine(float x) { float u = (x + 7.) / 14., a = max(0., u - .5), b = max(0., u - .78), c = max(0., .3 - u); return 3.6 * a * a + 22. * b * b - 1.6 * c * c; }
+float rise(float x, float t) { float f = ramp(-4., 8., x); return 1.6 * f * f * (sin(t - x * .3) - .95) + .16 * sin(t - 2.2); }
 vec3 swim(vec3 p) {
-  float f = ramp(-4., 8., p.x), t = beat.x;
-  p.y += beat.y * (.62 * f * f * sin(t - p.x * .3) + .13 * sin(t * .5) + .3 * ramp(1.3, 3.4, abs(p.z)) * (1. - f) * sin(t * .8 - abs(p.z)) + beat.z * (f * f - .15));
-  return p;
+  float t = beat.x * .8, side = p.z < 0. ? -1. : 1., down = p.y + .75, away = p.z * side - .95, far = clamp((away * 2.2 - down * 2.5) / 11.1, 0., 1.);
+  float f = ramp(-4., 8., p.x), hold = ramp(.03, .3, far) * ramp(.6, 1.1, p.z * side) * (1. - ramp(.8, 2., p.x));
+  if (hold > 0.) {
+    float g = beat.y * hold * (.12 + .56 * sin(t * .5 - far * .9));
+    p.y = -.75 + down * cos(g) + away * sin(g);
+    p.z = side * (.95 + away * cos(g) - down * sin(g));
+  }
+  float x = min(p.x, 7.), mid = spine(x), dx = p.x - x, dy = p.y - mid;
+  float g = atan(beat.y * (rise(x + .05, t) - rise(x - .05, t)) * 10.) + beat.y * .42 * ramp(6.2, 7.2, p.x) * sin(t - 3.1);
+  return vec3(x + dx * cos(g) - dy * sin(g), mid + beat.y * rise(x, t) + dx * sin(g) + dy * cos(g) + beat.z * (f * f - .15), p.z);
 }
 vec4 look(vec3 p) {
-  p = swim(p);
   float x = p.x * turn.x + p.z * turn.y, z = p.z * turn.x - p.x * turn.y;
   float y = p.y * turn.z - z * turn.w, d = p.y * turn.w + z * turn.z;
   float k = lens.x * lens.y / max(.5, lens.y - (d - focus.z));
@@ -390,6 +398,8 @@ void main() {
     cell = vec4(normalize(vec3(.8 * sin(a), .7 * cos(a * .7 + g), .8)), 1.);
     p1 = p0;
   }
+  // A fish swims by itself.
+  if (kind.x < 6.5 || kind.x > 7.5) { p0 = swim(p0); p1 = swim(p1); }
   vec4 sa = look(p0), sb = look(p1);
   float ka = ramp(lens.z, lens.z * .55, sa.z), kb = ramp(lens.z, lens.z * .55, sb.z);
   if (kind.x == 3.) { ka = kb = ramp(lens.z + 1.2, lens.z + .8, sa.z); }
@@ -510,7 +520,7 @@ class Whale {
     this.landing = [];
     this.scale = Math.min(2, Math.max(1.5, devicePixelRatio || 1));
     this.view = { at: [0, 0, 0], zoom: 1, yaw: .18, pitch: .16 };
-    this.clock = 0;
+    this.clock = 4.9;  // The tail is up
     this.pulse = 0;
     this.reach = 0;
   }
@@ -614,8 +624,9 @@ class Whale {
     this.fill(this.drops, new Float32Array(out));
     this.splashed = 0;
   }
-  // How much a poke still shakes the body.
+  // How much a poke still shakes the body, and how far it moves in the picture.
   flinch() { return this.poked < 4 ? 1.1 * Math.sin(this.poked * 5.5) * Math.exp(-this.poked * 1.5) * (1 - ramp(2.5, 4, this.poked)) : 0; }
+  shake(l) { return .7 * l.much * this.flinch(); }
   mark(project, value) {
     if (!project || special(project)) return;
     const gl = this.gl;
@@ -666,18 +677,29 @@ class Whale {
     const narrow = this.w <= 760, open = document.body.classList.contains('open');
     const z = v.at[2] * cy - v.at[0] * sy;
     return { cy, sy, cp, sp, fx: v.at[0] * cy + v.at[2] * sy, fy: v.at[1] * cp - z * sp, fz: v.at[1] * sp + z * cp,
-      k: Math.min(this.w / 17.6, this.h / 7.6) * v.zoom, far: 24 / Math.sqrt(v.zoom), cut: 2.4 / Math.max(.001, v.zoom - .99),
+      k: Math.min(this.w / 18.3, this.h / (narrow ? 7.6 : 9.4)) * v.zoom, far: 24 / Math.sqrt(v.zoom), cut: 2.4 / Math.max(.001, v.zoom - .99),
       // Leaves room for the card.
-      mx: (open && !narrow ? (this.w - 384) / 2 : this.w / 2) + (narrow ? 0 : this.w * .012 / v.zoom), my: this.h * (open && narrow ? .36 : .53),
-      much: .7 / v.zoom };
+      mx: (open && !narrow ? (this.w - 384) / 2 : this.w / 2) + (narrow ? 0 : this.w * .004 / v.zoom), my: this.h * (narrow ? open ? .36 : .53 : .49),
+      much: 1 / v.zoom };
   }
-  heave(l, x, z) {
-    const f = ramp(-4, 8, x), t = this.clock, side = Math.abs(z);
-    return l.much * (.62 * f * f * Math.sin(t - x * .3) + .13 * Math.sin(t * .5) + .3 * ramp(1.3, 3.4, side) * (1 - f) * Math.sin(t * .8 - side) + this.flinch() * (f * f - .15));
+  stroke(l, p) {
+    const t = this.clock * .8, much = l.much, side = p[2] < 0 ? -1 : 1, down = p[1] + .75, away = p[2] * side - .95, far = clamp((away * 2.2 - down * 2.5) / 11.1, 0, 1);
+    const hold = ramp(.03, .3, far) * ramp(.6, 1.1, p[2] * side) * (1 - ramp(.8, 2, p[0]));
+    let [, y, z] = p;
+    if (hold > 0) {
+      const g = much * hold * (.12 + .56 * Math.sin(t * .5 - far * .9));
+      y = -.75 + down * Math.cos(g) + away * Math.sin(g);
+      z = side * (.95 + away * Math.cos(g) - down * Math.sin(g));
+    }
+    const rise = x => 1.6 * ramp(-4, 8, x) ** 2 * (Math.sin(t - x * .3) - .95) + .16 * Math.sin(t - 2.2);
+    const x = Math.min(p[0], 7), u = (x + 7) / 14, mid = 3.6 * Math.max(0, u - .5) ** 2 + 22 * Math.max(0, u - .78) ** 2 - 1.6 * Math.max(0, .3 - u) ** 2;
+    const g = Math.atan(much * (rise(x + .05) - rise(x - .05)) * 10) + much * .42 * ramp(6.2, 7.2, p[0]) * Math.sin(t - 3.1), dx = p[0] - x, dy = y - mid;
+    return [x + dx * Math.cos(g) - dy * Math.sin(g), mid + much * rise(x) + dx * Math.sin(g) + dy * Math.cos(g) + this.shake(l) * (ramp(-4, 8, p[0]) ** 2 - .15), z];
   }
-  look(l, p) {
-    const py = p[1] + this.heave(l, p[0], p[2]);
-    const x = p[0] * l.cy + p[2] * l.sy, z = p[2] * l.cy - p[0] * l.sy, y = py * l.cp - z * l.sp, d = py * l.sp + z * l.cp;
+  look(l, p) { return this.spot(l, this.stroke(l, p)); }
+  // The same for what doesn't move with the whale.
+  spot(l, p) {
+    const x = p[0] * l.cy + p[2] * l.sy, z = p[2] * l.cy - p[0] * l.sy, y = p[1] * l.cp - z * l.sp, d = p[1] * l.sp + z * l.cp;
     const k = l.k * l.far / Math.max(.5, l.far - (d - l.fz));
     return { x: l.mx + (x - l.fx) * k, y: l.my - (y - l.fy) * k, z: d - l.fz, k };
   }
@@ -705,7 +727,7 @@ class Whale {
       // It glides between strokes of the tail.
       f.beat += gap * (7 + 3 * Math.sin(f.age * .9));
       f.on += gap * f.speed * (1 + .25 * Math.sin(f.age * .9));
-      const m = f.from.map((v, q) => v + f.ahead[q] * f.on + up[q] * f.size * .35 * Math.sin(f.age * 1.1 + f.size)), s = this.look(l, m);
+      const m = f.from.map((v, q) => v + f.ahead[q] * f.on + up[q] * f.size * .35 * Math.sin(f.age * 1.1 + f.size)), s = this.spot(l, m);
       const inside = s.x > -60 && s.x < this.w + 60 && s.y > -60 && s.y < this.h + 60;
       f.seen = f.seen || inside;
       if ((f.seen && !inside) || f.age > 60) return false;
@@ -718,10 +740,7 @@ class Whale {
     // From the nose (0) to the tail (1), u up and v towards us, all in lengths of the fish.
     const at = (s, u = 0, v = 0) => {
       const bend = .13 * s * s * Math.sin(f.beat - s * 3);
-      const p = [0, 1, 2].map(q => m[q] + f.size * (f.ahead[q] * (.5 - s) + up[q] * (u + bend * .55) + near[q] * (v + bend)));
-      // The shader moves everything with the whale. A fish swims by itself.
-      p[1] -= this.heave(l, p[0], p[2]);
-      return p;
+      return [0, 1, 2].map(q => m[q] + f.size * (f.ahead[q] * (.5 - s) + up[q] * (u + bend * .55) + near[q] * (v + bend)));
     };
     const piece = (a, b, wa, wb, hue = 0) => out.push(...a, ...b, wa * f.size, wb * f.size, 0, 0, 7, hue);
     piece(at(.1), at(.3), .09, .16);
@@ -761,7 +780,7 @@ class Whale {
     gl.uniform4f(this.names.lens, l.k * d, l.far, l.cut, 0);
     gl.uniform2f(this.names.size, this.canvas.width, this.canvas.height);
     gl.uniform2f(this.names.middle, l.mx * d, this.canvas.height - l.my * d);
-    gl.uniform4f(this.names.beat, this.clock, l.much, this.flinch(), this.pulse * (this.reach + .3));
+    gl.uniform4f(this.names.beat, this.clock, l.much, this.shake(l), this.pulse * (this.reach + .3));
     gl.uniform2f(this.names.blow, this.blow, this.puffed);
     gl.uniform4f(this.names.poke, ...this.touch, this.poked);
     gl.uniform1f(this.names.splash, this.splashed);
