@@ -8,11 +8,13 @@
   <url><loc>https://exploreblood.com/releases/0.0.30/</loc></url>
   <url><loc>https://exploreblood.com/releases/0.0.29/</loc></url>
   <url><loc>https://exploreblood.com/releases/what-breaks/</loc></url>
+  <url><loc>https://exploreblood.com/how-to/start-a-project/</loc></url>
   <url><loc>https://exploreblood.com/how-to/read-and-write-a-text-file/</loc></url>
   <url><loc>https://exploreblood.com/how-to/read-standard-input/</loc></url>
   <url><loc>https://exploreblood.com/how-to/command-line-options/</loc></url>
   <url><loc>https://exploreblood.com/how-to/read-environment-variables/</loc></url>
   <url><loc>https://exploreblood.com/how-to/handle-errors/</loc></url>
+  <url><loc>https://exploreblood.com/how-to/write-tests/</loc></url>
   <url><loc>https://exploreblood.com/how-to/list-files-by-size/</loc></url>
   <url><loc>https://exploreblood.com/how-to/find-files-in-subfolders/</loc></url>
   <url><loc>https://exploreblood.com/how-to/read-files-in-parallel/</loc></url>
@@ -22,6 +24,7 @@
   <url><loc>https://exploreblood.com/how-to/work-with-dates/</loc></url>
   <url><loc>https://exploreblood.com/how-to/get-a-random-number/</loc></url>
   <url><loc>https://exploreblood.com/how-to/get-a-sha-256/</loc></url>
+  <url><loc>https://exploreblood.com/how-to/compress-a-file/</loc></url>
   <url><loc>https://exploreblood.com/how-to/run-another-program/</loc></url>
   <url><loc>https://exploreblood.com/how-to/store-data-in-sqlite/</loc></url>
   <url><loc>https://exploreblood.com/how-to/call-a-json-api/</loc></url>

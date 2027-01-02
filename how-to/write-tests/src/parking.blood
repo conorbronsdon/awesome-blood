@@ -1,0 +1,40 @@
+namespace parking
+
+@derive(Copy)
+pub enum Problem { TooLong { hours: u64 } }
+
+/// The first hour is free, then it's $2 an hour. You can't stay longer than a day.
+pub fn price(hours: u64) -> u64 fails { Problem } {
+    if hours > 24 { fail Problem.TooLong { hours } }
+    if hours == 0 { 0 } else { (hours - 1) * 2 }
+}
+
+/// The price for the number of hours in a file.
+pub fn price_from(path: str) -> u64 needs { std.sys.Fs } fails { Problem, std.sys.IoError, std.Malformed, std.Overflow } {
+    price(std.num.parse_u64(std.sys.Fs.read_text(path)?)?)?
+}
+
+test "the first hour is free" {
+    assert price(1)? == 0
+    assert price(3)? == 4
+}
+
+test "a stay longer than a day is refused" {
+    let refused = try { price(25)?; false } catch {
+        Problem.TooLong { hours } => hours == 25,
+    }
+    assert refused
+}
+
+test "reads the hours from a file" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.write("/hours.txt", b"5")?
+        assert price_from("/hours.txt")? == 8
+    }
+}
+
+test "staying longer never costs less" (seed: u64) {
+    let random = std.rand.seeded(seed)
+    let hours = random.below(24)
+    assert price(hours + 1)? >= price(hours)?
+}
