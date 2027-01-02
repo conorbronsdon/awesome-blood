@@ -120,7 +120,7 @@ Libraries and apps	desboisGIT/hematite	.	pass	e460da823d6e	Library for f64 array
 Libraries and apps	codepawl/marrow	.	pass	0ef82380c3ec	Trains and runs models on the CPU, CUDA and Apple Metal.
 Libraries and apps	fcaravaca/hemocharts	.	pass	62502c39d937	Library for drawing statistical charts. Still changing before its first stable version.
 Libraries and apps	fahmiirsyadk/devour	blood	older	8dec86cc8a05	Monitoring server for Linux and macOS that collects telemetry and checks uptime, stored in SQLite.
-Libraries and apps	blood-sdks/supabase-blood	sdk	untested	-	Unofficial Supabase SDK for the database, sign-in, storage, edge functions and realtime.
+Libraries and apps	blood-sdks/supabase-blood	sdk	pass	4c15e6d980ca	Unofficial Supabase SDK for the database, sign-in, storage, edge functions and realtime.
 Libraries and apps	maria-rcks/bernel	.	pass	936e4b4491c1	Kernel that boots in a virtual machine and runs Linux programs. Early work.
 Libraries and apps	jackoregankenny/mitosis	.	pass	7cfd9c3307fc	Runs and forks small Linux virtual machines. Unaudited, so not for untrusted code.
 Libraries and apps	obselate/vkblood	.	pass	de490c70e786	Vulkan loader for Linux, with a Blood wrapper. Covers part of the API.
