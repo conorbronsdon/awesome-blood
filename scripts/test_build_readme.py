@@ -359,9 +359,9 @@ class Test(unittest.TestCase):
         projects = {"a/kept": one("pass", "pass"), "a/new": one("pass", "update"), "a/already": one("update", "update"), "a/old": one("older", "older"), "a/moved": one("pass", "older") | {"package": "x"}, "b/gone": one("pass", "older")}
         report, listed = {"blood": "0.0.30", "before": "0.0.29", "projects": projects}, {name: "." for name in projects if name != "b/gone"}
         said = re.sub("<[^>]+>", "", site_pages.release(report, listed))
-        self.assertIn("All 3 projects on our list that passed on 0.0.29, at the same commit, still pass. 1 now needs blood pkg update, and 1 already needed it.", said)
+        self.assertIn("We tried 3 projects on our list that passed on 0.0.29 again, at the same commit. All still pass. 1 now needs blood pkg update, and 1 already needed it.", said)
         projects["a/stopped"], listed["a/stopped"] = one("pass", "older"), "."
-        self.assertIn("Of the 4 projects on our list that passed on 0.0.29, at the same commit, 3 still pass and 1 doesn't.", site_pages.release(report, listed))
+        self.assertIn("We tried 4 projects on our list that passed on 0.0.29 again, at the same commit. 3 still pass and 1 doesn't.", site_pages.release(report, listed))
         self.assertEqual("", site_pages.release(report | {"before": None}, listed))
         self.assertEqual("", site_pages.release(None, listed))
 

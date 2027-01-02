@@ -142,6 +142,15 @@ def reports(root):
     return sorted(found, key=lambda r: [int(n) for n in r["blood"].split(".")], reverse=True)
 
 
+def tried_again(compared, still, before, where):
+    """What happened to those we could compare. Others that passed on BEFORE have changed or gave no answer, so this doesn't speak for them."""
+    lost = compared - still
+    if compared == 1:
+        return f"We tried one project{where} that passed on {before} again, at the same commit. It {'still passes' if still else 'no longer passes'}."
+    some = "All still pass" if not lost else "None still pass" if not still else f"{still} still {'passes' if still == 1 else 'pass'} and {lost} {'does' if lost == 1 else 'do'}n't"
+    return f"We tried {compared} projects{where} that passed on {before} again, at the same commit. {some}."
+
+
 def body(report, others):
     blood, before, projects = report["blood"], report["before"], report["projects"]
     groups = {k: {repo: p for repo, p in projects.items() if kind(p) == k} for k in ("kept", "update", "stopped", "started", "neither", "changed", "silent", "new")}
@@ -179,9 +188,7 @@ def body(report, others):
     dates = f"First tried on {day(report['started'])}" + (f", last changed on {day(report['updated'])}" if report["updated"] != report["started"] else "")
     older = "".join(f'<a href="../{r["blood"]}/">Blood {r["blood"]}</a>' for r in others)
     still = size["kept"] + size["update"]
-    lead = f"All {compared} projects that passed on {before} still pass." if compared and still == compared else f"{still} of the {compared} projects that passed on {before} still pass, and {size['stopped']} {'does' if size['stopped'] == 1 else 'do'}n't."
-    if compared == 1:
-        lead = f"The one project that passed on {before} {'still passes' if still else 'no longer passes'}."
+    lead = tried_again(compared, still, before, "")
     if not compared:
         lead = f"We have no project yet that we could try on both {before} and {blood}."
     if groups["update"]:
@@ -194,7 +201,7 @@ def body(report, others):
     strip = (cell("pass", size["kept"], "Pass as published") + cell("update", size["update"], "Pass after an update", "update")
              + cell("older", size["stopped"], "Stopped passing", "stopped"))
     asked = size["update"] + size["stopped"]
-    enough = f"It was enough for {size['update']} of the {count(asked, 'project', 'projects')} that passed on {before} and {'does' if asked == 1 else 'do'}n't pass as published now. " if asked else ""
+    enough = f"It was enough for {size['update']} of the {asked} that {'does' if asked == 1 else 'do'}n't pass as published now. " if asked else ""
     gone = f"""<section class="part" id="stopped">
 <h2>Stopped passing: {size["stopped"]}</h2>
 <p class="soft">These passed on {before}. The same commit doesn't pass on {blood}, even after <code>blood pkg update</code> if Blood asked for it. A dependency that couldn't be downloaded would look the same to us, and Blood may not be the reason every time.</p>
@@ -205,14 +212,14 @@ def body(report, others):
         need += f"<details><summary>{count(len(already), 'project', 'projects')} already needed it on {before}</summary>\n{items(already, update)}</details>\n"
     mended = f"""<section class="part" id="fixed">
 <h2>Fixed: {len(repaired)}</h2>
-<p class="soft">These didn't pass on {before}, or when we first tried {blood}. Another commit passes on {blood}.</p>
+<p class="soft">An older commit didn't pass on {before} or {blood}. Another commit passes on {blood}.</p>
 {items(repaired, lambda repo, p: f" at {commit(repo, p['now'][1])}")}</section>
 """ if repaired else ""
     return f"""<h1>What changed with Blood {blood}?</h1>
 <p>{lead}</p>
 <div class="key">
 {strip}</div>
-<p class="soft">We tried the same commit of {count(compared, "project", "projects")} on our list that passed <code>blood check</code> on Blood {before}. {dates}, all on Linux. A result here says nothing about a project's quality.</p>
+<p class="soft">Only projects on our list that we could try at the same commit count here, and passing means <code>blood check</code>. {dates}, all on Linux. A result here says nothing about a project's quality.</p>
 {f'<p><a href="#fixed">{count(len(repaired), "project", "projects")}</a> {"was" if len(repaired) == 1 else "were"} fixed by a new commit.</p>{chr(10)}' if repaired else ""}{f'<p class="links">Other releases: {older}</p>{chr(10)}' if older else ""}{gone}<div class="two">
 <section class="part" id="update">
 {need}</section>

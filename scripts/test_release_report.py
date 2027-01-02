@@ -64,7 +64,7 @@ class Report(unittest.TestCase):
         self.start()
         self.check()
         text = self.page()
-        self.assertIn("<p>All 20 projects that passed on 0.0.28 still pass.</p>", text)
+        self.assertIn("<p>We tried 20 projects that passed on 0.0.28 again, at the same commit. All still pass.</p>", text)
         self.assertNotIn("It was enough for", text)
 
     def test_the_same_commit_is_compared(self):
@@ -72,8 +72,7 @@ class Report(unittest.TestCase):
         self.check(kept=(A, "pass"), stop=(A, "older"), needs=(A, "update"), still=(A, "update"), lost=(A, "older"), never=(A, "older"), better=(A, "pass"))
         self.assertEqual({"kept": "kept", "stop": "stopped", "needs": "update", "still": "update", "lost": "stopped", "never": "neither", "better": "started"}, self.kinds())
         text = self.page()
-        self.assertIn("<p>23 of the 25 projects that passed on 0.0.28 still pass, and 2 don't. 2 need <code>blood pkg update</code>, including 1 that didn't before.</p>", text)
-        self.assertIn("the same commit of 25 projects on our list that passed <code>blood check</code> on Blood 0.0.28.", text)
+        self.assertIn("<p>We tried 25 projects that passed on 0.0.28 again, at the same commit. 23 still pass and 2 don't. 2 need <code>blood pkg update</code>, including 1 that didn't before.</p>", text)
         self.assertEqual(["21", "2", "2"], re.findall(r"<strong>(\d+)</strong>", text))
         new, old = text.split("<details><summary>1 project already needed it on 0.0.28</summary>")
         self.assertIn(">a/needs</a>", new.split("New on 0.0.29: 1 needs an update")[1])
@@ -94,7 +93,7 @@ class Report(unittest.TestCase):
         self.check(slow=(A, "timed-out"), gone=("-", "clone-failed"), stuck=(A, "update-failed"), moved=(B, "update-failed"))
         self.assertEqual({"silent"}, set(self.kinds().values()))
         text = self.page()
-        self.assertIn("the same commit of 20 projects", text)
+        self.assertIn("We tried 20 projects that passed on 0.0.28 again, at the same commit.", text)
         self.assertIn("4 projects haven't given an answer on 0.0.29 yet: 1 ran out of time, 1 couldn't be downloaded, and 2 had another problem.", text)
         self.assertNotIn("<h2>Stopped passing", text)
 
@@ -150,7 +149,7 @@ class Report(unittest.TestCase):
         self.check("0.0.30", "2027-01-04", one=(A, "pass"))
         self.check("0.0.29", "2027-01-11", one=(A, "older"))
         self.assertEqual({"one": "stopped"}, self.kinds())
-        self.assertIn("that passed <code>blood check</code> on Blood 0.0.28.", self.page())
+        self.assertIn("projects that passed on 0.0.28 again", self.page())
         self.assertIn('<a href="../releases/0.0.29/">What changed with Blood 0.0.29</a>', self.index)
 
     def test_a_folder_edited_before_the_next_release_is_not_compared(self):
@@ -188,7 +187,7 @@ class Report(unittest.TestCase):
             self.check(date=date, new=found)
             text = self.page()
             self.assertIn(said, text)
-            self.assertIn("the same commit of 20 projects", text)
+            self.assertIn("We tried 20 projects that passed on 0.0.28 again, at the same commit.", text)
             self.assertNotIn("<h2>Stopped passing", text)
             self.assertNotIn("<h2>Fixed", text)
             self.assertNotIn("a/new", text)
@@ -218,7 +217,7 @@ class Report(unittest.TestCase):
         self.check(date="2027-01-04", slow=(A, "pass"))
         text = self.page()
         self.assertNotIn("a/slow", text)
-        self.assertIn("the same commit of 21 projects", text)
+        self.assertIn("We tried 21 projects that passed on 0.0.28 again, at the same commit.", text)
         self.assertIn("0 projects haven't given an answer on 0.0.29 yet", text)
 
     def test_a_value_that_could_change_the_page_is_refused(self):

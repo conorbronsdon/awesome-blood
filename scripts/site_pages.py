@@ -407,11 +407,7 @@ def release(report, listed):
         return ""
     all_ = kept + update + stopped
     new = update - already
-    who = f"on our list that passed on {report['before']}, at the same commit,"
-    if stopped == 0:
-        lead = f"The one project {who} still passes." if all_ == 1 else f"All {all_} projects {who} still pass."
-    else:
-        lead = f"Of the {count(all_, 'project', 'projects')} {who} {kept + update} still {'passes' if kept + update == 1 else 'pass'} and {stopped} {'does' if stopped == 1 else 'do'}n't."
+    lead = release_report.tried_again(all_, kept + update, report["before"], " on our list")
     code = "<code>blood pkg update</code>"
     need = [f"{new} now {'needs' if new == 1 else 'need'} {code}"] if new else []
     if already:
