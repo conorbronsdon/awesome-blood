@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>blood-web on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/anomalyco/blood-web/</link>
+<link>https://exploreblood.com/projects/anomalyco/blood-web/</link>
 <description>Whether anomalyco/blood-web passes blood check on each Blood release.</description>
-<item><title>blood-web passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/anomalyco/blood-web/</link><guid isPermaLink="false">anomalyco/blood-web@0.0.30/first/pass</guid><description>anomalyco/blood-web passes blood check on Blood 0.0.30, on Linux.</description></item>
-<item><title>blood-web passes on Blood 0.0.29</title><link>https://conorbronsdon.github.io/awesome-blood/projects/anomalyco/blood-web/</link><guid isPermaLink="false">anomalyco/blood-web@0.0.29/first/pass</guid><description>anomalyco/blood-web passes blood check on Blood 0.0.29, on Linux.</description></item>
+<item><title>blood-web passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/anomalyco/blood-web/</link><guid isPermaLink="false">anomalyco/blood-web@0.0.30/first/pass</guid><description>anomalyco/blood-web passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>blood-web passes on Blood 0.0.29</title><link>https://exploreblood.com/projects/anomalyco/blood-web/</link><guid isPermaLink="false">anomalyco/blood-web@0.0.29/first/pass</guid><description>anomalyco/blood-web passes blood check on Blood 0.0.29, on Linux.</description></item>
 </channel></rss>

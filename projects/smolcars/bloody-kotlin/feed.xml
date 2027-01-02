@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>bloody-kotlin on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/smolcars/bloody-kotlin/</link>
+<link>https://exploreblood.com/projects/smolcars/bloody-kotlin/</link>
 <description>Whether smolcars/bloody-kotlin passes blood check on each Blood release.</description>
-<item><title>bloody-kotlin passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/smolcars/bloody-kotlin/</link><guid isPermaLink="false">smolcars/bloody-kotlin@0.0.30/first/pass</guid><description>smolcars/bloody-kotlin passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>bloody-kotlin passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/smolcars/bloody-kotlin/</link><guid isPermaLink="false">smolcars/bloody-kotlin@0.0.30/first/pass</guid><description>smolcars/bloody-kotlin passes blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

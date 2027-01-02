@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>BloodMagick on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/thevilledev/BloodMagick/</link>
+<link>https://exploreblood.com/projects/thevilledev/BloodMagick/</link>
 <description>Whether thevilledev/BloodMagick passes blood check on each Blood release.</description>
-<item><title>BloodMagick passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/thevilledev/BloodMagick/</link><guid isPermaLink="false">thevilledev/BloodMagick@0.0.30/first/update</guid><description>thevilledev/BloodMagick passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
-<item><title>BloodMagick passes after an update on Blood 0.0.29</title><link>https://conorbronsdon.github.io/awesome-blood/projects/thevilledev/BloodMagick/</link><guid isPermaLink="false">thevilledev/BloodMagick@0.0.29/first/update</guid><description>thevilledev/BloodMagick passes blood check on Blood 0.0.29 after blood pkg update, on Linux.</description></item>
+<item><title>BloodMagick passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/thevilledev/BloodMagick/</link><guid isPermaLink="false">thevilledev/BloodMagick@0.0.30/first/update</guid><description>thevilledev/BloodMagick passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>BloodMagick passes after an update on Blood 0.0.29</title><link>https://exploreblood.com/projects/thevilledev/BloodMagick/</link><guid isPermaLink="false">thevilledev/BloodMagick@0.0.29/first/update</guid><description>thevilledev/BloodMagick passes blood check on Blood 0.0.29 after blood pkg update, on Linux.</description></item>
 </channel></rss>

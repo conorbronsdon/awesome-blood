@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>napkin-canvas on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/rassul-red/napkin-canvas/</link>
+<link>https://exploreblood.com/projects/rassul-red/napkin-canvas/</link>
 <description>Whether rassul-red/napkin-canvas passes blood check on each Blood release.</description>
-<item><title>napkin-canvas doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/rassul-red/napkin-canvas/</link><guid isPermaLink="false">rassul-red/napkin-canvas@0.0.30/first/older</guid><description>rassul-red/napkin-canvas doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>napkin-canvas doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/rassul-red/napkin-canvas/</link><guid isPermaLink="false">rassul-red/napkin-canvas@0.0.30/first/older</guid><description>rassul-red/napkin-canvas doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

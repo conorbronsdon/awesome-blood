@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>llmgateway on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/theopenco/llmgateway/</link>
+<link>https://exploreblood.com/projects/theopenco/llmgateway/</link>
 <description>Whether theopenco/llmgateway passes blood check on each Blood release.</description>
-<item><title>llmgateway doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/theopenco/llmgateway/</link><guid isPermaLink="false">theopenco/llmgateway@0.0.30/first/older</guid><description>theopenco/llmgateway doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>llmgateway doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/theopenco/llmgateway/</link><guid isPermaLink="false">theopenco/llmgateway@0.0.30/first/older</guid><description>theopenco/llmgateway doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

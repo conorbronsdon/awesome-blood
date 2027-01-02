@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>nativescript-android-blood on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/herefishyfish/nativescript-android-blood/</link>
+<link>https://exploreblood.com/projects/herefishyfish/nativescript-android-blood/</link>
 <description>Whether herefishyfish/nativescript-android-blood passes blood check on each Blood release.</description>
-<item><title>nativescript-android-blood doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/herefishyfish/nativescript-android-blood/</link><guid isPermaLink="false">herefishyfish/nativescript-android-blood@0.0.30/first/older</guid><description>herefishyfish/nativescript-android-blood doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>nativescript-android-blood doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/herefishyfish/nativescript-android-blood/</link><guid isPermaLink="false">herefishyfish/nativescript-android-blood@0.0.30/first/older</guid><description>herefishyfish/nativescript-android-blood doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

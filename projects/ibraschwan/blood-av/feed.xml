@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>blood-av on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/ibraschwan/blood-av/</link>
+<link>https://exploreblood.com/projects/ibraschwan/blood-av/</link>
 <description>Whether ibraschwan/blood-av passes blood check on each Blood release.</description>
-<item><title>blood-av passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/ibraschwan/blood-av/</link><guid isPermaLink="false">ibraschwan/blood-av@0.0.30/first/pass</guid><description>ibraschwan/blood-av passes blood check on Blood 0.0.30, on Linux.</description></item>
-<item><title>blood-av passes on Blood 0.0.29</title><link>https://conorbronsdon.github.io/awesome-blood/projects/ibraschwan/blood-av/</link><guid isPermaLink="false">ibraschwan/blood-av@0.0.29/first/pass</guid><description>ibraschwan/blood-av passes blood check on Blood 0.0.29, on Linux.</description></item>
+<item><title>blood-av passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/ibraschwan/blood-av/</link><guid isPermaLink="false">ibraschwan/blood-av@0.0.30/first/pass</guid><description>ibraschwan/blood-av passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>blood-av passes on Blood 0.0.29</title><link>https://exploreblood.com/projects/ibraschwan/blood-av/</link><guid isPermaLink="false">ibraschwan/blood-av@0.0.29/first/pass</guid><description>ibraschwan/blood-av passes blood check on Blood 0.0.29, on Linux.</description></item>
 </channel></rss>

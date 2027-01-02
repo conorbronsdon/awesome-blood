@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>blood-glass on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/cmdr-chara/blood-glass/</link>
+<link>https://exploreblood.com/projects/cmdr-chara/blood-glass/</link>
 <description>Whether cmdr-chara/blood-glass passes blood check on each Blood release.</description>
-<item><title>blood-glass passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/cmdr-chara/blood-glass/</link><guid isPermaLink="false">cmdr-chara/blood-glass@0.0.30/first/update</guid><description>cmdr-chara/blood-glass passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>blood-glass passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/cmdr-chara/blood-glass/</link><guid isPermaLink="false">cmdr-chara/blood-glass@0.0.30/first/update</guid><description>cmdr-chara/blood-glass passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
 </channel></rss>

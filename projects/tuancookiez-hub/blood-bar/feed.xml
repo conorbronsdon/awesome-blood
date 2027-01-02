@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>blood-bar on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/tuancookiez-hub/blood-bar/</link>
+<link>https://exploreblood.com/projects/tuancookiez-hub/blood-bar/</link>
 <description>Whether tuancookiez-hub/blood-bar passes blood check on each Blood release.</description>
-<item><title>blood-bar passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/tuancookiez-hub/blood-bar/</link><guid isPermaLink="false">tuancookiez-hub/blood-bar@0.0.30/first/pass</guid><description>tuancookiez-hub/blood-bar passes blood check on Blood 0.0.30, on Linux.</description></item>
-<item><title>blood-bar passes on Blood 0.0.29</title><link>https://conorbronsdon.github.io/awesome-blood/projects/tuancookiez-hub/blood-bar/</link><guid isPermaLink="false">tuancookiez-hub/blood-bar@0.0.29/first/pass</guid><description>tuancookiez-hub/blood-bar passes blood check on Blood 0.0.29, on Linux.</description></item>
+<item><title>blood-bar passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/tuancookiez-hub/blood-bar/</link><guid isPermaLink="false">tuancookiez-hub/blood-bar@0.0.30/first/pass</guid><description>tuancookiez-hub/blood-bar passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>blood-bar passes on Blood 0.0.29</title><link>https://exploreblood.com/projects/tuancookiez-hub/blood-bar/</link><guid isPermaLink="false">tuancookiez-hub/blood-bar@0.0.29/first/pass</guid><description>tuancookiez-hub/blood-bar passes blood check on Blood 0.0.29, on Linux.</description></item>
 </channel></rss>

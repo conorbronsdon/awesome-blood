@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>r10n on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/pruthivithejan/r10n/</link>
+<link>https://exploreblood.com/projects/pruthivithejan/r10n/</link>
 <description>Whether pruthivithejan/r10n passes blood check on each Blood release.</description>
-<item><title>r10n doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/pruthivithejan/r10n/</link><guid isPermaLink="false">pruthivithejan/r10n@0.0.30/first/older</guid><description>pruthivithejan/r10n doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>r10n doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/pruthivithejan/r10n/</link><guid isPermaLink="false">pruthivithejan/r10n@0.0.30/first/older</guid><description>pruthivithejan/r10n doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

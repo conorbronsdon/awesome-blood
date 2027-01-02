@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>blooddrop on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/Solvely-Colin/blooddrop/</link>
+<link>https://exploreblood.com/projects/Solvely-Colin/blooddrop/</link>
 <description>Whether Solvely-Colin/blooddrop passes blood check on each Blood release.</description>
-<item><title>blooddrop doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/Solvely-Colin/blooddrop/</link><guid isPermaLink="false">Solvely-Colin/blooddrop@0.0.30/first/older</guid><description>Solvely-Colin/blooddrop doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>blooddrop doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/Solvely-Colin/blooddrop/</link><guid isPermaLink="false">Solvely-Colin/blooddrop@0.0.30/first/older</guid><description>Solvely-Colin/blooddrop doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

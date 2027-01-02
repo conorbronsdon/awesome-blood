@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>vixen on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/adonm/vixen/</link>
+<link>https://exploreblood.com/projects/adonm/vixen/</link>
 <description>Whether adonm/vixen passes blood check on each Blood release.</description>
-<item><title>vixen passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/adonm/vixen/</link><guid isPermaLink="false">adonm/vixen@0.0.30/first/pass</guid><description>adonm/vixen passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>vixen passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/adonm/vixen/</link><guid isPermaLink="false">adonm/vixen@0.0.30/first/pass</guid><description>adonm/vixen passes blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

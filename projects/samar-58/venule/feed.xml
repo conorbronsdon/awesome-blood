@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>venule on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/samar-58/venule/</link>
+<link>https://exploreblood.com/projects/samar-58/venule/</link>
 <description>Whether samar-58/venule passes blood check on each Blood release.</description>
-<item><title>venule doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/samar-58/venule/</link><guid isPermaLink="false">samar-58/venule@0.0.30/first/older</guid><description>samar-58/venule doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>venule doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/samar-58/venule/</link><guid isPermaLink="false">samar-58/venule@0.0.30/first/older</guid><description>samar-58/venule doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

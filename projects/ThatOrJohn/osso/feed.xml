@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>osso on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/ThatOrJohn/osso/</link>
+<link>https://exploreblood.com/projects/ThatOrJohn/osso/</link>
 <description>Whether ThatOrJohn/osso passes blood check on each Blood release.</description>
-<item><title>osso passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/ThatOrJohn/osso/</link><guid isPermaLink="false">ThatOrJohn/osso@0.0.30/first/pass</guid><description>ThatOrJohn/osso passes blood check on Blood 0.0.30, on Linux.</description></item>
-<item><title>osso passes on Blood 0.0.29</title><link>https://conorbronsdon.github.io/awesome-blood/projects/ThatOrJohn/osso/</link><guid isPermaLink="false">ThatOrJohn/osso@0.0.29/first/pass</guid><description>ThatOrJohn/osso passes blood check on Blood 0.0.29, on Linux.</description></item>
+<item><title>osso passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/ThatOrJohn/osso/</link><guid isPermaLink="false">ThatOrJohn/osso@0.0.30/first/pass</guid><description>ThatOrJohn/osso passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>osso passes on Blood 0.0.29</title><link>https://exploreblood.com/projects/ThatOrJohn/osso/</link><guid isPermaLink="false">ThatOrJohn/osso@0.0.29/first/pass</guid><description>ThatOrJohn/osso passes blood check on Blood 0.0.29, on Linux.</description></item>
 </channel></rss>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>discord.blood on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/infinitytmbots/discord.blood/</link>
+<link>https://exploreblood.com/projects/infinitytmbots/discord.blood/</link>
 <description>Whether infinitytmbots/discord.blood passes blood check on each Blood release.</description>
-<item><title>discord.blood passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/infinitytmbots/discord.blood/</link><guid isPermaLink="false">infinitytmbots/discord.blood@0.0.30/first/update</guid><description>infinitytmbots/discord.blood passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
-<item><title>discord.blood passes after an update on Blood 0.0.29</title><link>https://conorbronsdon.github.io/awesome-blood/projects/infinitytmbots/discord.blood/</link><guid isPermaLink="false">infinitytmbots/discord.blood@0.0.29/first/update</guid><description>infinitytmbots/discord.blood passes blood check on Blood 0.0.29 after blood pkg update, on Linux.</description></item>
+<item><title>discord.blood passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/infinitytmbots/discord.blood/</link><guid isPermaLink="false">infinitytmbots/discord.blood@0.0.30/first/update</guid><description>infinitytmbots/discord.blood passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>discord.blood passes after an update on Blood 0.0.29</title><link>https://exploreblood.com/projects/infinitytmbots/discord.blood/</link><guid isPermaLink="false">infinitytmbots/discord.blood@0.0.29/first/update</guid><description>infinitytmbots/discord.blood passes blood check on Blood 0.0.29 after blood pkg update, on Linux.</description></item>
 </channel></rss>

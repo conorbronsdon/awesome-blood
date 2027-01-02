@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>science-audit on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/marcusbuffett/science-audit/</link>
+<link>https://exploreblood.com/projects/marcusbuffett/science-audit/</link>
 <description>Whether marcusbuffett/science-audit passes blood check on each Blood release.</description>
-<item><title>science-audit passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/marcusbuffett/science-audit/</link><guid isPermaLink="false">marcusbuffett/science-audit@0.0.30/first/update</guid><description>marcusbuffett/science-audit passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>science-audit passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/marcusbuffett/science-audit/</link><guid isPermaLink="false">marcusbuffett/science-audit@0.0.30/first/update</guid><description>marcusbuffett/science-audit passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
 </channel></rss>

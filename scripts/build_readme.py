@@ -25,7 +25,7 @@ MARKS = {"pass": "✅", "update": "🔧", "older": "🕰️", "untested": "➖",
 BADGES = {"pass": ("passes check", "#1a7f37"), "update": ("passes after update", "#1a7f37"), "older": ("doesn't pass", "#6e7781"), "untested": ("not checked", "#6e7781")}
 START, END = "<!-- projects:start -->\n", "<!-- projects:end -->"
 CHECKED = "<!-- checked:start -->\n", "<!-- checked:end -->"
-SITE = "https://conorbronsdon.github.io/awesome-blood/"
+SITE = "https://exploreblood.com/"
 # What a page says about each result: the short answer, then what it means.
 ANSWERS = {
     "pass": ("Passes", "It passes <code>blood check</code> as published."),

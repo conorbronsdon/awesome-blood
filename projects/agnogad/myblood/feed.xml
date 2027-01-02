@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>myblood on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/agnogad/myblood/</link>
+<link>https://exploreblood.com/projects/agnogad/myblood/</link>
 <description>Whether agnogad/myblood passes blood check on each Blood release.</description>
-<item><title>myblood doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/agnogad/myblood/</link><guid isPermaLink="false">agnogad/myblood@0.0.30/first/older</guid><description>agnogad/myblood doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>myblood doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/agnogad/myblood/</link><guid isPermaLink="false">agnogad/myblood@0.0.30/first/older</guid><description>agnogad/myblood doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

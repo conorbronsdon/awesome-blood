@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>brigade on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/sddamico/brigade/</link>
+<link>https://exploreblood.com/projects/sddamico/brigade/</link>
 <description>Whether sddamico/brigade passes blood check on each Blood release.</description>
-<item><title>brigade passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/sddamico/brigade/</link><guid isPermaLink="false">sddamico/brigade@0.0.30/first/pass</guid><description>sddamico/brigade passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>brigade passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/sddamico/brigade/</link><guid isPermaLink="false">sddamico/brigade@0.0.30/first/pass</guid><description>sddamico/brigade passes blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

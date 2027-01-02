@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>hexengine on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/abdelkareemkobo/hexengine/</link>
+<link>https://exploreblood.com/projects/abdelkareemkobo/hexengine/</link>
 <description>Whether abdelkareemkobo/hexengine passes blood check on each Blood release.</description>
-<item><title>hexengine passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/abdelkareemkobo/hexengine/</link><guid isPermaLink="false">abdelkareemkobo/hexengine@0.0.30/first/pass</guid><description>abdelkareemkobo/hexengine passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>hexengine passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/abdelkareemkobo/hexengine/</link><guid isPermaLink="false">abdelkareemkobo/hexengine@0.0.30/first/pass</guid><description>abdelkareemkobo/hexengine passes blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

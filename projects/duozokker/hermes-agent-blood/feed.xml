@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>hermes-agent-blood on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/duozokker/hermes-agent-blood/</link>
+<link>https://exploreblood.com/projects/duozokker/hermes-agent-blood/</link>
 <description>Whether duozokker/hermes-agent-blood passes blood check on each Blood release.</description>
-<item><title>hermes-agent-blood doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/duozokker/hermes-agent-blood/</link><guid isPermaLink="false">duozokker/hermes-agent-blood@0.0.30/first/older</guid><description>duozokker/hermes-agent-blood doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>hermes-agent-blood doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/duozokker/hermes-agent-blood/</link><guid isPermaLink="false">duozokker/hermes-agent-blood@0.0.30/first/older</guid><description>duozokker/hermes-agent-blood doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

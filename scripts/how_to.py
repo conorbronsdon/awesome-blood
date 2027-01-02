@@ -26,8 +26,9 @@ TOKEN = re.compile(r'(?P<i>//[^\n]*)|(?P<s>r(?P<hash>#+)".*?"(?P=hash)|"(?:\\.|[
 
 
 def text(words):
-    """Plain words as HTML. Only `code` means anything."""
-    return re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(words))
+    """Plain words as HTML. Only `code` and [words](https://...) mean anything."""
+    words = re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(words))
+    return re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", r'<a href="\2">\1</a>', words)
 
 
 def color(code):
@@ -64,10 +65,14 @@ def pages(root, page):
         body += f'<p>{text(g["manifest"])}</p>\n' + block("package.blood", read("package.blood"), 1)
         body += block(g["file"], read(g["file"]), 2)
         body += f'<p><a href="{SOURCE}{html.escape(g["folder"])}">All the files on GitHub</a></p>\n</section>\n<section class="card">\n<h2>Run it</h2>\n<p>Run these in the folder that has <code>package.blood</code>.</p>\n'
+        if "blood pkg lock" in g["manifest"]:  # Without the lock file, Blood stops with an error
+            body += '<p>Do this once first. Blood needs the <code>package.lock</code> it writes:</p>\n<pre class="code" tabindex="0">blood pkg lock</pre>\n<p>Then:</p>\n'
         if "input" in g:
             body += f'<p>With this <code>{html.escape(g["input"])}</code>:</p>\n<pre class="code" tabindex="0">{html.escape(read(g["input"]))}</pre>\n'
         for command, answer in [(g["run"], g["output"]), *([g["extra"]] if "extra" in g else [])]:
-            body += f'<pre class="code" tabindex="0">{html.escape(command)}</pre>\n<p>{html.escape(g.get("says", "It prints:"))}</p>\n<pre class="code" tabindex="0">{html.escape(answer)}</pre>\n'
+            if "then" in g and command != g["run"]:
+                body += f'<p>{text(g["then"])}</p>\n'
+            body += f'<pre class="code" tabindex="0">{html.escape(command)}</pre>\n<p>{text(g.get("says", "It prints:"))}</p>\n<pre class="code" tabindex="0">{html.escape(answer)}</pre>\n'
         body += "<p><code>blood test</code> runs its tests.</p>\n</section>\n"
         body += '<section class="card">\n<h2>Good to know</h2>\n<ul>\n' + "".join(f"<li>{text(n)}</li>\n" for n in g["notes"]) + "</ul>\n</section>\n"
         body += f'<section class="card">\n<h2>See it in larger projects</h2>\n<p>{text(g["more"])}</p>\n<ul>\n'

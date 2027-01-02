@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>BloodProxy on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/dhruvkelawala/BloodProxy/</link>
+<link>https://exploreblood.com/projects/dhruvkelawala/BloodProxy/</link>
 <description>Whether dhruvkelawala/BloodProxy passes blood check on each Blood release.</description>
-<item><title>BloodProxy doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/dhruvkelawala/BloodProxy/</link><guid isPermaLink="false">dhruvkelawala/BloodProxy@0.0.30/first/older</guid><description>dhruvkelawala/BloodProxy doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>BloodProxy doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/dhruvkelawala/BloodProxy/</link><guid isPermaLink="false">dhruvkelawala/BloodProxy@0.0.30/first/older</guid><description>dhruvkelawala/BloodProxy doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

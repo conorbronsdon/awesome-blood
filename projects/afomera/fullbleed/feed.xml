@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>fullbleed on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/afomera/fullbleed/</link>
+<link>https://exploreblood.com/projects/afomera/fullbleed/</link>
 <description>Whether afomera/fullbleed passes blood check on each Blood release.</description>
-<item><title>fullbleed doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/afomera/fullbleed/</link><guid isPermaLink="false">afomera/fullbleed@0.0.30/first/older</guid><description>afomera/fullbleed doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
-<item><title>fullbleed doesn&#x27;t pass on Blood 0.0.29</title><link>https://conorbronsdon.github.io/awesome-blood/projects/afomera/fullbleed/</link><guid isPermaLink="false">afomera/fullbleed@0.0.29/first/older</guid><description>afomera/fullbleed doesn&#x27;t pass blood check on Blood 0.0.29, on Linux.</description></item>
+<item><title>fullbleed doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/afomera/fullbleed/</link><guid isPermaLink="false">afomera/fullbleed@0.0.30/first/older</guid><description>afomera/fullbleed doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>fullbleed doesn&#x27;t pass on Blood 0.0.29</title><link>https://exploreblood.com/projects/afomera/fullbleed/</link><guid isPermaLink="false">afomera/fullbleed@0.0.29/first/older</guid><description>afomera/fullbleed doesn&#x27;t pass blood check on Blood 0.0.29, on Linux.</description></item>
 </channel></rss>

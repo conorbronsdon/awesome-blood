@@ -71,7 +71,7 @@ class Test(unittest.TestCase):
             self.assertIn(f"Blood 0.0.29: {badge}", (self.root / f"badges/{repo}.svg").read_text(encoding="utf-8"))
         self.assertNotIn("We checked", self.page("a/silent"))
         self.assertIn("The package we check is in <code>cmd/tool</code>.", self.page("a/silent"))
-        self.assertIn("[➖](https://conorbronsdon.github.io/awesome-blood/projects/a/silent/)", (self.root / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("[➖](https://exploreblood.com/projects/a/silent/)", (self.root / "README.md").read_text(encoding="utf-8"))
         self.assertFalse((self.root / "projects/a/other").exists())
         self.assertIn("1 of the 5 Blood projects on our list pass", (self.root / "projects/index.html").read_text(encoding="utf-8"))
 
@@ -154,6 +154,13 @@ class Test(unittest.TestCase):
         self.assertIn("<code>a&lt;b&gt;</code>", self.read("how-to/one/index.html"))
         self.assertIn("on Blood 0.0.29 on 4 January 2027", self.read("how-to/index.html"))
         self.assertIn("how-to/one/", self.read("sitemap.xml"))
+        self.assertNotIn("blood pkg lock", self.read("how-to/one/index.html"))
+        guide |= {"manifest": "Then run `blood pkg lock`.", "notes": ["Read [the <limits>](https://e.com/a#b) or [not this](javascript:x)."]}
+        (self.root / "how-to/guides.json").write_text(json.dumps([guide]), encoding="utf-8")
+        self.assertEqual(0, self.build(row).returncode)
+        made = self.read("how-to/one/index.html")
+        self.assertLess(made.index('tabindex="0">blood pkg lock</pre>'), made.index('tabindex="0">blood run</pre>'))
+        self.assertIn('Read <a href="https://e.com/a#b">the &lt;limits&gt;</a> or [not this](javascript:x).', made)
         (self.root / "how-to/guides.json").write_text("[]")
         self.assertEqual(1, self.build(row, check=True).returncode)
         self.assertEqual(0, self.build(row).returncode)

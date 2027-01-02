@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>bloody-auth on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/aerox0/bloody-auth/</link>
+<link>https://exploreblood.com/projects/aerox0/bloody-auth/</link>
 <description>Whether aerox0/bloody-auth passes blood check on each Blood release.</description>
-<item><title>bloody-auth passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/aerox0/bloody-auth/</link><guid isPermaLink="false">aerox0/bloody-auth@0.0.30/first/update</guid><description>aerox0/bloody-auth passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>bloody-auth passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/aerox0/bloody-auth/</link><guid isPermaLink="false">aerox0/bloody-auth@0.0.30/first/update</guid><description>aerox0/bloody-auth passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
 </channel></rss>

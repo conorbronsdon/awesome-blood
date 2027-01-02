@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>drip on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/escherize/drip/</link>
+<link>https://exploreblood.com/projects/escherize/drip/</link>
 <description>Whether escherize/drip passes blood check on each Blood release.</description>
-<item><title>drip now passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/escherize/drip/</link><guid isPermaLink="false">escherize/drip@0.0.30/now/pass</guid><description>escherize/drip passes blood check on Blood 0.0.30, on Linux.</description></item>
-<item><title>drip passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/escherize/drip/</link><guid isPermaLink="false">escherize/drip@0.0.30/first/update</guid><description>escherize/drip passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>drip now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/escherize/drip/</link><guid isPermaLink="false">escherize/drip@0.0.30/now/pass</guid><description>escherize/drip passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>drip passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/escherize/drip/</link><guid isPermaLink="false">escherize/drip@0.0.30/first/update</guid><description>escherize/drip passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
 </channel></rss>

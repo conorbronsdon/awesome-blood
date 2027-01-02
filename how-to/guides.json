@@ -95,5 +95,188 @@
       ]
     ],
     "says": "It prints today's number, such as:"
+  },
+  {
+    "folder": "run-a-web-server",
+    "title": "How do I run a web server in Blood?",
+    "short": "Run a web server",
+    "about": "A small Blood web server that answers one address with JSON, and a test that calls it without opening a port.",
+    "intro": "Use Blood's `http` package. Write a layer for `http.App` with two functions: `routes` lists the addresses, and `handle` answers them.",
+    "file": "src/hello.blood",
+    "manifest": "The `http` package uses files, the network and the clock, and Blood wants you to allow each of those. This is the whole `package.blood`. After writing it, run `blood pkg lock`.",
+    "run": "blood run",
+    "output": "Listening on http://localhost:8080",
+    "extra": [
+      "curl http://localhost:8080/hello/Ada",
+      "{\"message\":\"Hello, Ada\"}"
+    ],
+    "then": "Leave it running, and in another terminal:",
+    "notes": [
+      "`req.param(0)` is the first `{...}` in the address. Parameters go by position, not by name.",
+      "The name arrives as it was sent, so `/hello/A%20b` gives `A%20b`. Blood doesn't turn `%20` back into a space here.",
+      "`http.serve` only accepts connections from your own computer. To let others in, use `http.serve_with` and set `addr` in its `ServeOptions`.",
+      "The `1` after the address is the route's id. With more than one route, give each its own number and check `req.route_id()` in `handle`."
+    ],
+    "more": "Web frameworks on our list that are built on `http`.",
+    "projects": [
+      [
+        "anomalyco/blood-web",
+        "the official web framework."
+      ],
+      [
+        "amragaey/blust",
+        "a small framework for web pages and JSON APIs."
+      ],
+      [
+        "tunnckoCoreHQ/hyper-blood",
+        "a framework that also writes your API's description."
+      ]
+    ]
+  },
+  {
+    "folder": "read-files-in-parallel",
+    "title": "How do I read several files at once in Blood?",
+    "short": "Read several files at once",
+    "about": "A small Blood program that counts the lines of several files at the same time and prints the answers in order.",
+    "intro": "Use `std.tasks.par_map`. It runs one function on every item of a list, on several processor cores, and gives the answers back in the order you asked. There's no package to add.",
+    "file": "src/lines.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run -- package.blood src/lines.blood",
+    "output": "1 package.blood\n42 src/lines.blood",
+    "notes": [
+      "`std.tasks.PoolTasks` is what runs the work on several threads. Without that `provide`, `par_map` doesn't compile.",
+      "`count_file` returns a `Result`, so one missing file doesn't stop the others. `main` names it and the program ends with exit code 1.",
+      "Each file is read in one go, so several very large files at once need a lot of memory.",
+      "If some items take much longer than others, look at `std.tasks.par_map_dynamic`. It hands out more work as threads finish."
+    ],
+    "more": "Projects that use `par_map` or `par_map_dynamic`.",
+    "projects": [
+      [
+        "anveld-dev/bandage",
+        "a linter for Blood projects."
+      ],
+      [
+        "mattmartinez/Murmur",
+        "dictation for Linux desktops."
+      ]
+    ]
+  },
+  {
+    "folder": "list-files-by-size",
+    "title": "How do I list a folder's files by size in Blood?",
+    "short": "List files by size",
+    "about": "A small Blood program that lists the files in a folder with the largest first, and a test that never touches the disk.",
+    "intro": "Use `std.sys.Fs.list` for the names and `std.sys.Fs.stat` for the sizes. `stat` doesn't read the file, so large ones don't slow it down. There's no package to add.",
+    "file": "src/sizes.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run -- samples",
+    "says": "Give it any folder. Our `samples` folder has two short text files, so it prints their sizes in bytes:",
+    "output": "46 long.txt\n14 short.txt",
+    "notes": [
+      "`e.kind` tells files from folders and symbolic links. This program only lists files, and doesn't look inside folders.",
+      "`sort_by` sorts the list in place. Returning `.Less` puts `a` before `b`, so larger files come first here.",
+      "The test uses `std.sys.MemFs`, a file system that only exists in memory. The same `list_sizes` runs on both.",
+      "A folder that doesn't exist ends the program with an error and exit code 1."
+    ],
+    "more": "Projects on our list that work with files and folders.",
+    "projects": [
+      [
+        "isturiz/zoxblood",
+        "a `cd` command that learns your folders."
+      ],
+      [
+        "consolelabs/hemorrhage",
+        "a disk cleaner for the Mac terminal."
+      ]
+    ]
+  },
+  {
+    "folder": "store-data-in-sqlite",
+    "title": "How do I use SQLite in Blood?",
+    "short": "Store data in SQLite",
+    "about": "A small Blood program that keeps notes in a SQLite file, and a test that uses a database in memory.",
+    "intro": "Use Blood's `sql` and `sql.sqlite` packages. They're written in Blood, so you don't need to install SQLite.",
+    "file": "src/notes.blood",
+    "manifest": "Blood wants you to allow what each package can use. This is the whole `package.blood`. After writing it, run `blood pkg lock`.",
+    "run": "blood run -- \"buy milk\" \"call Ada\"",
+    "output": "1 buy milk\n2 call Ada",
+    "then": "The notes are in `notes.db` now, so they're still there the next time:",
+    "extra": [
+      "blood run",
+      "1 buy milk\n2 call Ada"
+    ],
+    "notes": [
+      "`sql\"... $body\"` sends the value separately from the SQL, so quotes in a note can't break the query or change what it does.",
+      "`@derive(sql.Row)` fills the struct from columns with the same names as its fields.",
+      "The test swaps in `sql.sqlite.Memory`. The functions only ask for `sql.Db`, so they don't know the difference.",
+      "This is a new engine that reads and writes SQLite files, not the original SQLite library. Before other programs use the same file, read [File access and limits](https://github.com/anomalyco/blood/blob/v0.0.30/pkg/bsqlite/README.md#file-access-and-limits) in the README of its `bsqlite` package."
+    ],
+    "more": "A project on our list that uses `sql.sqlite`.",
+    "projects": [
+      [
+        "anomalyco/blood-web",
+        "the official web framework."
+      ]
+    ]
+  },
+  {
+    "folder": "read-and-write-json",
+    "title": "How do I read and write JSON in Blood?",
+    "short": "Read and write JSON",
+    "about": "A small Blood program that reads a JSON settings file into a struct, changes it and writes it back.",
+    "intro": "Add `@derive(std.Json)` to a struct. `std.json.decode` turns text into the struct, and `std.json.encode_pretty` turns it back. There's no package to add.",
+    "file": "src/prefs.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "input": "settings.json",
+    "run": "blood run -- settings.json",
+    "says": "It changes the file and prints what it wrote:",
+    "output": "{\n  \"name\": \"demo\",\n  \"port\": 8081,\n  \"tags\": [\n    \"a\",\n    \"b\",\n    \"new\"\n  ]\n}",
+    "notes": [
+      "Every run changes the file again, so the port goes up by one and `tags` gets another `new` each time.",
+      "Anything in the file that isn't in your struct is ignored when you read it, so it's gone once you write the file back.",
+      "`port: u64 = 8080` gives a default. A field without one has to be in the file.",
+      "Use `std.json.encode` for the same JSON on one line.",
+      "Broken JSON or a wrong type fails with `std.json.Bad`. This program then stops before it touches the file."
+    ],
+    "more": "Projects on our list that use `std.json`.",
+    "projects": [
+      [
+        "LordEmonad/bloodsynth",
+        "a sound design studio for Macs."
+      ],
+      [
+        "Thimorrow/bloodwright",
+        "a browser driver and test runner."
+      ]
+    ]
+  },
+  {
+    "folder": "run-another-program",
+    "title": "How do I run another program from Blood?",
+    "short": "Run another program",
+    "about": "A small Blood program that runs Git, reads what it printed, and handles a missing program, a failure and a time limit.",
+    "intro": "Build a `std.sys.command`, add its arguments one at a time, and pass it to `std.sys.Process.run_status`. There's no package to add.",
+    "file": "src/version.blood",
+    "manifest": "This is the whole `package.blood`.",
+    "run": "blood run",
+    "says": "It prints your version of Git, such as:",
+    "output": "Found git version 2.43.0",
+    "notes": [
+      "No shell is involved, so spaces and symbols in an argument reach the program as they are.",
+      "The time limit is in nanoseconds. When it runs out, `run_status` fails with `.TimedOut`.",
+      "`run_status` also gives you the output when the program fails. `std.sys.Process.run` fails for any exit code but 0.",
+      "`answer` only looks at a finished result, so the test doesn't need to run anything."
+    ],
+    "more": "Projects on our list that run other programs.",
+    "projects": [
+      [
+        "anomalyco/switchblade",
+        "a keyboard launcher from the makers of Blood."
+      ],
+      [
+        "Illyism/bloodtorrent",
+        "a BitTorrent client."
+      ]
+    ]
   }
 ]

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>bandage on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/anveld-dev/bandage/</link>
+<link>https://exploreblood.com/projects/anveld-dev/bandage/</link>
 <description>Whether anveld-dev/bandage passes blood check on each Blood release.</description>
-<item><title>bandage passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/anveld-dev/bandage/</link><guid isPermaLink="false">anveld-dev/bandage@0.0.30/first/update</guid><description>anveld-dev/bandage passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
-<item><title>bandage now passes on Blood 0.0.29</title><link>https://conorbronsdon.github.io/awesome-blood/projects/anveld-dev/bandage/</link><guid isPermaLink="false">anveld-dev/bandage@0.0.29/now/pass</guid><description>anveld-dev/bandage passes blood check on Blood 0.0.29, on Linux.</description></item>
-<item><title>bandage doesn&#x27;t pass on Blood 0.0.29</title><link>https://conorbronsdon.github.io/awesome-blood/projects/anveld-dev/bandage/</link><guid isPermaLink="false">anveld-dev/bandage@0.0.29/first/older</guid><description>anveld-dev/bandage doesn&#x27;t pass blood check on Blood 0.0.29, on Linux.</description></item>
+<item><title>bandage passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/anveld-dev/bandage/</link><guid isPermaLink="false">anveld-dev/bandage@0.0.30/first/update</guid><description>anveld-dev/bandage passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>bandage now passes on Blood 0.0.29</title><link>https://exploreblood.com/projects/anveld-dev/bandage/</link><guid isPermaLink="false">anveld-dev/bandage@0.0.29/now/pass</guid><description>anveld-dev/bandage passes blood check on Blood 0.0.29, on Linux.</description></item>
+<item><title>bandage doesn&#x27;t pass on Blood 0.0.29</title><link>https://exploreblood.com/projects/anveld-dev/bandage/</link><guid isPermaLink="false">anveld-dev/bandage@0.0.29/first/older</guid><description>anveld-dev/bandage doesn&#x27;t pass blood check on Blood 0.0.29, on Linux.</description></item>
 </channel></rss>

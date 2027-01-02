@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>blood-samples on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/closetheloop-dev/blood-samples/</link>
+<link>https://exploreblood.com/projects/closetheloop-dev/blood-samples/</link>
 <description>Whether closetheloop-dev/blood-samples passes blood check on each Blood release.</description>
-<item><title>blood-samples doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/closetheloop-dev/blood-samples/</link><guid isPermaLink="false">closetheloop-dev/blood-samples@0.0.30/first/older</guid><description>closetheloop-dev/blood-samples doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>blood-samples doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/closetheloop-dev/blood-samples/</link><guid isPermaLink="false">closetheloop-dev/blood-samples@0.0.30/first/older</guid><description>closetheloop-dev/blood-samples doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

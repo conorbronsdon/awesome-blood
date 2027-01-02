@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>uv-blood on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/wired-layer-co-labs/uv-blood/</link>
+<link>https://exploreblood.com/projects/wired-layer-co-labs/uv-blood/</link>
 <description>Whether wired-layer-co-labs/uv-blood passes blood check on each Blood release.</description>
-<item><title>uv-blood doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/wired-layer-co-labs/uv-blood/</link><guid isPermaLink="false">wired-layer-co-labs/uv-blood@0.0.30/first/older</guid><description>wired-layer-co-labs/uv-blood doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>uv-blood doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/wired-layer-co-labs/uv-blood/</link><guid isPermaLink="false">wired-layer-co-labs/uv-blood@0.0.30/first/older</guid><description>wired-layer-co-labs/uv-blood doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

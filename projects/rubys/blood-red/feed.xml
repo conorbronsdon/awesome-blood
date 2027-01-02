@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>blood-red on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/rubys/blood-red/</link>
+<link>https://exploreblood.com/projects/rubys/blood-red/</link>
 <description>Whether rubys/blood-red passes blood check on each Blood release.</description>
-<item><title>blood-red doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/rubys/blood-red/</link><guid isPermaLink="false">rubys/blood-red@0.0.30/first/older</guid><description>rubys/blood-red doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>blood-red doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/rubys/blood-red/</link><guid isPermaLink="false">rubys/blood-red@0.0.30/first/older</guid><description>rubys/blood-red doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

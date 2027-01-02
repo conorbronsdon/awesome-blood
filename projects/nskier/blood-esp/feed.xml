@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>blood-esp on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/nskier/blood-esp/</link>
+<link>https://exploreblood.com/projects/nskier/blood-esp/</link>
 <description>Whether nskier/blood-esp passes blood check on each Blood release.</description>
-<item><title>blood-esp passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/nskier/blood-esp/</link><guid isPermaLink="false">nskier/blood-esp@0.0.30/first/pass</guid><description>nskier/blood-esp passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>blood-esp passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/nskier/blood-esp/</link><guid isPermaLink="false">nskier/blood-esp@0.0.30/first/pass</guid><description>nskier/blood-esp passes blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

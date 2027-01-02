@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>flowscope on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/pondpilot/flowscope/</link>
+<link>https://exploreblood.com/projects/pondpilot/flowscope/</link>
 <description>Whether pondpilot/flowscope passes blood check on each Blood release.</description>
-<item><title>flowscope doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/pondpilot/flowscope/</link><guid isPermaLink="false">pondpilot/flowscope@0.0.30/first/older</guid><description>pondpilot/flowscope doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>flowscope doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/pondpilot/flowscope/</link><guid isPermaLink="false">pondpilot/flowscope@0.0.30/first/older</guid><description>pondpilot/flowscope doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

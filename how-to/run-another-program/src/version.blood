@@ -1,0 +1,39 @@
+namespace version
+
+/// Runs a program for at most 10 seconds and gives back what it printed.
+fn output_of(program: str, args: [str]) -> Result<str, str> needs { std.sys.Process } {
+    let cmd = std.sys.command(program)
+    for a in args { std.sys.arg(mut cmd, a) }
+    std.sys.timeout(mut cmd, 10_000_000_000)
+    let out = std.sys.Process.run_status(cmd) catch {
+        e => return .Err(if e.kind is .TimedOut { "$program took too long" } else { "can't run $program" }),
+    }
+    answer(program, out)
+}
+
+fn answer(program: str, out: std.sys.Output) -> Result<str, str> {
+    match out.status {
+        .Code { code } => if code == 0 { .Ok(out.stdout.trim().clone()) } else { .Err("$program failed: ${out.stderr.trim()}") },
+        _ => .Err("$program was stopped"),
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Process, std.sys.Stdio } fails { std.sys.IoError } {
+    match output_of("git", ["--version"]) {
+        .Ok(text) => {
+            std.sys.Stdio.write_out("Found $text\n")?
+            0
+        }
+        .Err(why) => {
+            std.sys.Stdio.eprintln(why)
+            1
+        }
+    }
+}
+
+test "any exit code but 0 is a failure" {
+    let good = std.sys.Output { status: .Code { code: 0 }, stdout: "v1\n", stderr: "" }
+    assert answer("tool", good) is .Ok("v1")
+    let bad = std.sys.Output { status: .Code { code: 2 }, stdout: "", stderr: "no such option\n" }
+    assert answer("tool", bad) is .Err("tool failed: no such option")
+}

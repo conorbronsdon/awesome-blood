@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>Gambit on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/gambit-agent/Gambit/</link>
+<link>https://exploreblood.com/projects/gambit-agent/Gambit/</link>
 <description>Whether gambit-agent/Gambit passes blood check on each Blood release.</description>
-<item><title>Gambit passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/gambit-agent/Gambit/</link><guid isPermaLink="false">gambit-agent/Gambit@0.0.30/first/pass</guid><description>gambit-agent/Gambit passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>Gambit passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/gambit-agent/Gambit/</link><guid isPermaLink="false">gambit-agent/Gambit@0.0.30/first/pass</guid><description>gambit-agent/Gambit passes blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

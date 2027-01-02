@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>mmh3 on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/mmh3-org/mmh3/</link>
+<link>https://exploreblood.com/projects/mmh3-org/mmh3/</link>
 <description>Whether mmh3-org/mmh3 passes blood check on each Blood release.</description>
-<item><title>mmh3 passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/mmh3-org/mmh3/</link><guid isPermaLink="false">mmh3-org/mmh3@0.0.30/first/pass</guid><description>mmh3-org/mmh3 passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>mmh3 passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/mmh3-org/mmh3/</link><guid isPermaLink="false">mmh3-org/mmh3@0.0.30/first/pass</guid><description>mmh3-org/mmh3 passes blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

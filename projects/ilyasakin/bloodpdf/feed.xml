@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>bloodpdf on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/ilyasakin/bloodpdf/</link>
+<link>https://exploreblood.com/projects/ilyasakin/bloodpdf/</link>
 <description>Whether ilyasakin/bloodpdf passes blood check on each Blood release.</description>
-<item><title>bloodpdf passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/ilyasakin/bloodpdf/</link><guid isPermaLink="false">ilyasakin/bloodpdf@0.0.30/first/pass</guid><description>ilyasakin/bloodpdf passes blood check on Blood 0.0.30, on Linux.</description></item>
-<item><title>bloodpdf passes on Blood 0.0.29</title><link>https://conorbronsdon.github.io/awesome-blood/projects/ilyasakin/bloodpdf/</link><guid isPermaLink="false">ilyasakin/bloodpdf@0.0.29/first/pass</guid><description>ilyasakin/bloodpdf passes blood check on Blood 0.0.29, on Linux.</description></item>
+<item><title>bloodpdf passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/ilyasakin/bloodpdf/</link><guid isPermaLink="false">ilyasakin/bloodpdf@0.0.30/first/pass</guid><description>ilyasakin/bloodpdf passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>bloodpdf passes on Blood 0.0.29</title><link>https://exploreblood.com/projects/ilyasakin/bloodpdf/</link><guid isPermaLink="false">ilyasakin/bloodpdf@0.0.29/first/pass</guid><description>ilyasakin/bloodpdf passes blood check on Blood 0.0.29, on Linux.</description></item>
 </channel></rss>

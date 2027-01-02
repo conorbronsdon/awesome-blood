@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>ytlines on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/danjdewhurst/ytlines/</link>
+<link>https://exploreblood.com/projects/danjdewhurst/ytlines/</link>
 <description>Whether danjdewhurst/ytlines passes blood check on each Blood release.</description>
-<item><title>ytlines doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/danjdewhurst/ytlines/</link><guid isPermaLink="false">danjdewhurst/ytlines@0.0.30/first/older</guid><description>danjdewhurst/ytlines doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
-<item><title>ytlines doesn&#x27;t pass on Blood 0.0.29</title><link>https://conorbronsdon.github.io/awesome-blood/projects/danjdewhurst/ytlines/</link><guid isPermaLink="false">danjdewhurst/ytlines@0.0.29/first/older</guid><description>danjdewhurst/ytlines doesn&#x27;t pass blood check on Blood 0.0.29, on Linux.</description></item>
+<item><title>ytlines doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/danjdewhurst/ytlines/</link><guid isPermaLink="false">danjdewhurst/ytlines@0.0.30/first/older</guid><description>danjdewhurst/ytlines doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>ytlines doesn&#x27;t pass on Blood 0.0.29</title><link>https://exploreblood.com/projects/danjdewhurst/ytlines/</link><guid isPermaLink="false">danjdewhurst/ytlines@0.0.29/first/older</guid><description>danjdewhurst/ytlines doesn&#x27;t pass blood check on Blood 0.0.29, on Linux.</description></item>
 </channel></rss>

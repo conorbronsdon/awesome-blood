@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>sgl-blood on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/stevepryde/sgl-blood/</link>
+<link>https://exploreblood.com/projects/stevepryde/sgl-blood/</link>
 <description>Whether stevepryde/sgl-blood passes blood check on each Blood release.</description>
-<item><title>sgl-blood passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/stevepryde/sgl-blood/</link><guid isPermaLink="false">stevepryde/sgl-blood@0.0.30/first/pass</guid><description>stevepryde/sgl-blood passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>sgl-blood passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/stevepryde/sgl-blood/</link><guid isPermaLink="false">stevepryde/sgl-blood@0.0.30/first/pass</guid><description>stevepryde/sgl-blood passes blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

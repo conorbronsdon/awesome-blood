@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>regicide on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/Adolanium/regicide/</link>
+<link>https://exploreblood.com/projects/Adolanium/regicide/</link>
 <description>Whether Adolanium/regicide passes blood check on each Blood release.</description>
-<item><title>regicide passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/Adolanium/regicide/</link><guid isPermaLink="false">Adolanium/regicide@0.0.30/first/pass</guid><description>Adolanium/regicide passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>regicide passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/Adolanium/regicide/</link><guid isPermaLink="false">Adolanium/regicide@0.0.30/first/pass</guid><description>Adolanium/regicide passes blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

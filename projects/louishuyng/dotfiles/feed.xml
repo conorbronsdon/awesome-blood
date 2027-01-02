@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>dotfiles on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/louishuyng/dotfiles/</link>
+<link>https://exploreblood.com/projects/louishuyng/dotfiles/</link>
 <description>Whether louishuyng/dotfiles passes blood check on each Blood release.</description>
-<item><title>dotfiles doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/louishuyng/dotfiles/</link><guid isPermaLink="false">louishuyng/dotfiles@0.0.30/first/older</guid><description>louishuyng/dotfiles doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>dotfiles doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/louishuyng/dotfiles/</link><guid isPermaLink="false">louishuyng/dotfiles@0.0.30/first/older</guid><description>louishuyng/dotfiles doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>bloodtv on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/isbkch/bloodtv/</link>
+<link>https://exploreblood.com/projects/isbkch/bloodtv/</link>
 <description>Whether isbkch/bloodtv passes blood check on each Blood release.</description>
-<item><title>bloodtv passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/isbkch/bloodtv/</link><guid isPermaLink="false">isbkch/bloodtv@0.0.30/first/update</guid><description>isbkch/bloodtv passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>bloodtv passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/isbkch/bloodtv/</link><guid isPermaLink="false">isbkch/bloodtv@0.0.30/first/update</guid><description>isbkch/bloodtv passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
 </channel></rss>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>kayato-stereo on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/Nachklang-io/kayato-stereo/</link>
+<link>https://exploreblood.com/projects/Nachklang-io/kayato-stereo/</link>
 <description>Whether Nachklang-io/kayato-stereo passes blood check on each Blood release.</description>
-<item><title>kayato-stereo doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/Nachklang-io/kayato-stereo/</link><guid isPermaLink="false">Nachklang-io/kayato-stereo@0.0.30/first/older</guid><description>Nachklang-io/kayato-stereo doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>kayato-stereo doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/Nachklang-io/kayato-stereo/</link><guid isPermaLink="false">Nachklang-io/kayato-stereo@0.0.30/first/older</guid><description>Nachklang-io/kayato-stereo doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

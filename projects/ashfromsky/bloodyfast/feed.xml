@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>bloodyfast on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/ashfromsky/bloodyfast/</link>
+<link>https://exploreblood.com/projects/ashfromsky/bloodyfast/</link>
 <description>Whether ashfromsky/bloodyfast passes blood check on each Blood release.</description>
-<item><title>bloodyfast doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/ashfromsky/bloodyfast/</link><guid isPermaLink="false">ashfromsky/bloodyfast@0.0.30/first/older</guid><description>ashfromsky/bloodyfast doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>bloodyfast doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/ashfromsky/bloodyfast/</link><guid isPermaLink="false">ashfromsky/bloodyfast@0.0.30/first/older</guid><description>ashfromsky/bloodyfast doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

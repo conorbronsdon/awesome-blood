@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>BloodSocket on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/Maraco91/BloodSocket/</link>
+<link>https://exploreblood.com/projects/Maraco91/BloodSocket/</link>
 <description>Whether Maraco91/BloodSocket passes blood check on each Blood release.</description>
-<item><title>BloodSocket passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/Maraco91/BloodSocket/</link><guid isPermaLink="false">Maraco91/BloodSocket@0.0.30/first/pass</guid><description>Maraco91/BloodSocket passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>BloodSocket passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/Maraco91/BloodSocket/</link><guid isPermaLink="false">Maraco91/BloodSocket@0.0.30/first/pass</guid><description>Maraco91/BloodSocket passes blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

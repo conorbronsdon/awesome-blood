@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>potato-code on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/arinborgamer/potato-code/</link>
+<link>https://exploreblood.com/projects/arinborgamer/potato-code/</link>
 <description>Whether arinborgamer/potato-code passes blood check on each Blood release.</description>
-<item><title>potato-code passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/arinborgamer/potato-code/</link><guid isPermaLink="false">arinborgamer/potato-code@0.0.30/first/pass</guid><description>arinborgamer/potato-code passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>potato-code passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/arinborgamer/potato-code/</link><guid isPermaLink="false">arinborgamer/potato-code@0.0.30/first/pass</guid><description>arinborgamer/potato-code passes blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

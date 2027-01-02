@@ -6,12 +6,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>How do I add up a CSV column in Blood?</title>
 <meta name="description" content="A small Blood program that reads a CSV file with Blood&#x27;s csv package and totals one column for each value in another.">
-<link rel="canonical" href="https://conorbronsdon.github.io/awesome-blood/how-to/add-up-a-csv-column/">
+<link rel="canonical" href="https://exploreblood.com/how-to/add-up-a-csv-column/">
 <meta property="og:title" content="How do I add up a CSV column in Blood?">
 <meta property="og:description" content="A small Blood program that reads a CSV file with Blood&#x27;s csv package and totals one column for each value in another.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://conorbronsdon.github.io/awesome-blood/how-to/add-up-a-csv-column/">
-<meta property="og:image" content="https://conorbronsdon.github.io/awesome-blood/art/card.jpg">
+<meta property="og:url" content="https://exploreblood.com/how-to/add-up-a-csv-column/">
+<meta property="og:image" content="https://exploreblood.com/art/card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../map/icon.svg">
 <meta name="theme-color" content="#261016">
@@ -111,6 +111,9 @@ pre.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-heigh
 <section class="card">
 <h2>Run it</h2>
 <p>Run these in the folder that has <code>package.blood</code>.</p>
+<p>Do this once first. Blood needs the <code>package.lock</code> it writes:</p>
+<pre class="code" tabindex="0">blood pkg lock</pre>
+<p>Then:</p>
 <p>With this <code>sales.csv</code>:</p>
 <pre class="code" tabindex="0">region,item,amount
 north,&quot;Tea, green&quot;,12
@@ -144,6 +147,12 @@ south 30</pre>
 <ul>
 <li><a href="../command-line-options/">Read command-line options</a></li>
 <li><a href="../call-a-json-api/">Call a JSON API</a></li>
+<li><a href="../run-a-web-server/">Run a web server</a></li>
+<li><a href="../read-files-in-parallel/">Read several files at once</a></li>
+<li><a href="../list-files-by-size/">List files by size</a></li>
+<li><a href="../store-data-in-sqlite/">Store data in SQLite</a></li>
+<li><a href="../read-and-write-json/">Read and write JSON</a></li>
+<li><a href="../run-another-program/">Run another program</a></li>
 </ul>
 </section>
 

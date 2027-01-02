@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>blood.nix on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/sakompella/blood.nix/</link>
+<link>https://exploreblood.com/projects/sakompella/blood.nix/</link>
 <description>Whether sakompella/blood.nix passes blood check on each Blood release.</description>
-<item><title>blood.nix passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/sakompella/blood.nix/</link><guid isPermaLink="false">sakompella/blood.nix@0.0.30/first/pass</guid><description>sakompella/blood.nix passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>blood.nix passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/sakompella/blood.nix/</link><guid isPermaLink="false">sakompella/blood.nix@0.0.30/first/pass</guid><description>sakompella/blood.nix passes blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

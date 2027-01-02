@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>blood-contrib on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/yuseferi/blood-contrib/</link>
+<link>https://exploreblood.com/projects/yuseferi/blood-contrib/</link>
 <description>Whether yuseferi/blood-contrib passes blood check on each Blood release.</description>
-<item><title>blood-contrib passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/yuseferi/blood-contrib/</link><guid isPermaLink="false">yuseferi/blood-contrib@0.0.30/first/update</guid><description>yuseferi/blood-contrib passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>blood-contrib passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/yuseferi/blood-contrib/</link><guid isPermaLink="false">yuseferi/blood-contrib@0.0.30/first/update</guid><description>yuseferi/blood-contrib passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
 </channel></rss>

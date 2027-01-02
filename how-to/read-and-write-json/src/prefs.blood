@@ -1,0 +1,35 @@
+namespace prefs
+
+@derive(std.Json)
+struct Settings {
+    name: str,
+    port: u64 = 8080,
+    tags: Vec<str>,
+}
+
+pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let args = std.os.args()
+    let path = args[0]
+    let settings = std.json.decode<Settings>(std.sys.Fs.read_text(path)?)?
+    settings.port += 1
+    settings.tags.push("new")
+    let json = std.json.encode_pretty(settings)
+    std.sys.Fs.write(path, std.bytes.of_str(json))?
+    std.sys.Stdio.write_out("$json\n")?
+}
+
+test "a missing port gets the default" {
+    let s = std.json.decode<Settings>(r#"{"name": "demo", "tags": ["a"]}"#)?
+    assert s.port == 8080
+    assert s.tags[0] == "a"
+}
+
+test "a port that isn't a number is refused" {
+    let refused = try {
+        std.json.decode<Settings>(r#"{"name": "demo", "port": "x", "tags": []}"#)?
+        false
+    } catch {
+        std.json.Bad { .. } => true,
+    }
+    assert refused
+}

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>bloodlet on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/mjrusso/bloodlet/</link>
+<link>https://exploreblood.com/projects/mjrusso/bloodlet/</link>
 <description>Whether mjrusso/bloodlet passes blood check on each Blood release.</description>
-<item><title>bloodlet passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/mjrusso/bloodlet/</link><guid isPermaLink="false">mjrusso/bloodlet@0.0.30/first/update</guid><description>mjrusso/bloodlet passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>bloodlet passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/mjrusso/bloodlet/</link><guid isPermaLink="false">mjrusso/bloodlet@0.0.30/first/update</guid><description>mjrusso/bloodlet passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
 </channel></rss>

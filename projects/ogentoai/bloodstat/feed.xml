@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>bloodstat on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/ogentoai/bloodstat/</link>
+<link>https://exploreblood.com/projects/ogentoai/bloodstat/</link>
 <description>Whether ogentoai/bloodstat passes blood check on each Blood release.</description>
-<item><title>bloodstat passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/ogentoai/bloodstat/</link><guid isPermaLink="false">ogentoai/bloodstat@0.0.30/first/update</guid><description>ogentoai/bloodstat passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>bloodstat passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/ogentoai/bloodstat/</link><guid isPermaLink="false">ogentoai/bloodstat@0.0.30/first/update</guid><description>ogentoai/bloodstat passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
 </channel></rss>

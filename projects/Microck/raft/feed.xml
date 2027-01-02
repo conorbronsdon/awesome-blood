@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>raft on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/Microck/raft/</link>
+<link>https://exploreblood.com/projects/Microck/raft/</link>
 <description>Whether Microck/raft passes blood check on each Blood release.</description>
-<item><title>raft passes on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/Microck/raft/</link><guid isPermaLink="false">Microck/raft@0.0.30/first/pass</guid><description>Microck/raft passes blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>raft passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/Microck/raft/</link><guid isPermaLink="false">Microck/raft@0.0.30/first/pass</guid><description>Microck/raft passes blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

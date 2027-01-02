@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>smear on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/alecharmon/smear/</link>
+<link>https://exploreblood.com/projects/alecharmon/smear/</link>
 <description>Whether alecharmon/smear passes blood check on each Blood release.</description>
-<item><title>smear doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/alecharmon/smear/</link><guid isPermaLink="false">alecharmon/smear@0.0.30/first/older</guid><description>alecharmon/smear doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
-<item><title>smear doesn&#x27;t pass on Blood 0.0.29</title><link>https://conorbronsdon.github.io/awesome-blood/projects/alecharmon/smear/</link><guid isPermaLink="false">alecharmon/smear@0.0.29/first/older</guid><description>alecharmon/smear doesn&#x27;t pass blood check on Blood 0.0.29, on Linux.</description></item>
+<item><title>smear doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/alecharmon/smear/</link><guid isPermaLink="false">alecharmon/smear@0.0.30/first/older</guid><description>alecharmon/smear doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>smear doesn&#x27;t pass on Blood 0.0.29</title><link>https://exploreblood.com/projects/alecharmon/smear/</link><guid isPermaLink="false">alecharmon/smear@0.0.29/first/older</guid><description>alecharmon/smear doesn&#x27;t pass blood check on Blood 0.0.29, on Linux.</description></item>
 </channel></rss>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>BloodLust on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/yappologistic/BloodLust/</link>
+<link>https://exploreblood.com/projects/yappologistic/BloodLust/</link>
 <description>Whether yappologistic/BloodLust passes blood check on each Blood release.</description>
-<item><title>BloodLust passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/yappologistic/BloodLust/</link><guid isPermaLink="false">yappologistic/BloodLust@0.0.30/first/update</guid><description>yappologistic/BloodLust passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>BloodLust passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/yappologistic/BloodLust/</link><guid isPermaLink="false">yappologistic/BloodLust@0.0.30/first/update</guid><description>yappologistic/BloodLust passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
 </channel></rss>

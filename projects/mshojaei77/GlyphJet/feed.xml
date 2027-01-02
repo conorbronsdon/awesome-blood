@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>GlyphJet on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/mshojaei77/GlyphJet/</link>
+<link>https://exploreblood.com/projects/mshojaei77/GlyphJet/</link>
 <description>Whether mshojaei77/GlyphJet passes blood check on each Blood release.</description>
-<item><title>GlyphJet passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/mshojaei77/GlyphJet/</link><guid isPermaLink="false">mshojaei77/GlyphJet@0.0.30/first/update</guid><description>mshojaei77/GlyphJet passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>GlyphJet passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/mshojaei77/GlyphJet/</link><guid isPermaLink="false">mshojaei77/GlyphJet@0.0.30/first/update</guid><description>mshojaei77/GlyphJet passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
 </channel></rss>

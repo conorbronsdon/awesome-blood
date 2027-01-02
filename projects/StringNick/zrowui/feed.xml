@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>zrowui on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/StringNick/zrowui/</link>
+<link>https://exploreblood.com/projects/StringNick/zrowui/</link>
 <description>Whether StringNick/zrowui passes blood check on each Blood release.</description>
-<item><title>zrowui passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/StringNick/zrowui/</link><guid isPermaLink="false">StringNick/zrowui@0.0.30/first/update</guid><description>StringNick/zrowui passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>zrowui passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/StringNick/zrowui/</link><guid isPermaLink="false">StringNick/zrowui@0.0.30/first/update</guid><description>StringNick/zrowui passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
 </channel></rss>

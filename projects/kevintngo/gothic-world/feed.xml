@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>gothic-world on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/kevintngo/gothic-world/</link>
+<link>https://exploreblood.com/projects/kevintngo/gothic-world/</link>
 <description>Whether kevintngo/gothic-world passes blood check on each Blood release.</description>
-<item><title>gothic-world passes after an update on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/kevintngo/gothic-world/</link><guid isPermaLink="false">kevintngo/gothic-world@0.0.30/first/update</guid><description>kevintngo/gothic-world passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
+<item><title>gothic-world passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/kevintngo/gothic-world/</link><guid isPermaLink="false">kevintngo/gothic-world@0.0.30/first/update</guid><description>kevintngo/gothic-world passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
 </channel></rss>

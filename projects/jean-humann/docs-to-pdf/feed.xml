@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>docs-to-pdf on Blood</title>
-<link>https://conorbronsdon.github.io/awesome-blood/projects/jean-humann/docs-to-pdf/</link>
+<link>https://exploreblood.com/projects/jean-humann/docs-to-pdf/</link>
 <description>Whether jean-humann/docs-to-pdf passes blood check on each Blood release.</description>
-<item><title>docs-to-pdf doesn&#x27;t pass on Blood 0.0.30</title><link>https://conorbronsdon.github.io/awesome-blood/projects/jean-humann/docs-to-pdf/</link><guid isPermaLink="false">jean-humann/docs-to-pdf@0.0.30/first/older</guid><description>jean-humann/docs-to-pdf doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
+<item><title>docs-to-pdf doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/jean-humann/docs-to-pdf/</link><guid isPermaLink="false">jean-humann/docs-to-pdf@0.0.30/first/older</guid><description>jean-humann/docs-to-pdf doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>
