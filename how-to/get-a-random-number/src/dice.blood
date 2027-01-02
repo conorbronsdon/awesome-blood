@@ -1,0 +1,43 @@
+namespace dice
+
+/// Five rolls that nobody can predict.
+pub fn roll() -> Vec<u64> needs { std.sys.Random } fails { std.os.Errno } {
+    let rolls = Vec.new<u64>()
+    for _ in 0..5 { rolls.push(std.rand.below(6)? + 1) }
+    rolls
+}
+
+/// Five rolls that are the same every time for the same seed.
+pub fn replay(seed: u64) -> Vec<u64> {
+    let random = std.rand.seeded(seed)
+    let rolls = Vec.new<u64>()
+    for _ in 0..5 { rolls.push(random.below(6) + 1) }
+    rolls
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Random, std.sys.Stdio } fails { std.sys.IoError, std.os.Errno } {
+    let args = std.os.args()
+    let rolls = if args.len() == 0 { roll()? } else {
+        let seed = std.num.parse_u64(args[0]) catch {
+            _ => {
+                std.sys.Stdio.eprintln("the seed has to be a whole number")
+                return 2
+            },
+        }
+        replay(seed)
+    }
+    for number in rolls { std.sys.Stdio.write_out("$number\n")? }
+    0
+}
+
+test "every roll is from 1 to 6" {
+    for seed in 0..200 {
+        for number in replay(seed) { assert number >= 1 && number <= 6 }
+    }
+}
+
+test "the same seed gives the same rolls" {
+    let first = replay(42)
+    let second = replay(42)
+    for i in 0..5 { assert first[i] == second[i] }
+}
