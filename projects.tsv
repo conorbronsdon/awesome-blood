@@ -99,6 +99,7 @@ Libraries and apps	thevilledev/BloodMagick	.	update	ca8c555d6351	Runs everyday I
 Libraries and apps	luisfelipeluis49/blood-pdf	.	pass	3031d2b8db9a	Turns HTML and CSS into PDF without a browser, as WebAssembly for servers and web pages.
 Libraries and apps	Joseluk/bbox3d	pkg/bbox3d	pass	16ed1bce7acc	Physics engine for 3D games, reworked from Box3D without calling C code.
 Libraries and apps	y0u-0/blood-supercluster	.	pass	7d6986b2fc48	Groups nearby points on a map into clusters, as a Blood version of Supercluster.
+Libraries and apps	blood-sdks/firebase-blood	.	untested	-	Unofficial server-side Firebase SDK for Auth, Firestore, Realtime Database, Cloud Messaging and Storage.
 Libraries and apps	sauryagur/bloodtop	.	older	710392e296b2	Terminal monitor for Linux with processor, memory, disk and network use and a process tree.
 Libraries and apps	saboorsarem/Blood-Office	.	pass	83c84d4e2f92	Desktop office suite with a word processor, spreadsheet and slides.
 Libraries and apps	tuancookiez-hub/bone-native	.	update	3842ba724a5d	Builds iPhone and Android apps with the phone's own views. Early work.
