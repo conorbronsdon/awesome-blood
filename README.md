@@ -97,6 +97,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [🔧](https://exploreblood.com/projects/kriai/drip/) | [drip](https://github.com/kriai/drip) | Hold-to-talk dictation for the Mac that types at the cursor and hears you through the separate blood-stt program. |
 | [➖](https://exploreblood.com/projects/mkecasewire/bloodline-daw/) | [bloodline-daw](https://github.com/mkecasewire/bloodline-daw) | Digital audio workstation for the browser, with recording, a note editor, effects, a loop launcher and Ableton Live import. |
 | [✅](https://exploreblood.com/projects/joenilan/signalloom/) | [signalloom](https://github.com/joenilan/signalloom) | Signal Loom combines spectral scrubbing, granular sampling, a polyphonic synth and repeated pitch shifting in one desktop app. |
+| [✅](https://exploreblood.com/projects/joenilan/beacn-link-linux/) | [beacn-link-linux](https://github.com/joenilan/beacn-link-linux) | LinX routes Linux application audio to the four Link Out channels on BEACN Studio. |
 
 ## Agents and browsers
 
