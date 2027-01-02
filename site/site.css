@@ -66,7 +66,7 @@ li::marker { color: var(--hot); }
 .t.small i { border-radius: 0 0 .6rem .6rem; }
 
 /* The name and the button, then the links on a row of their own. The home page leaves room for both rows at the same width. */
-@media (max-width: 50rem) {
+@media (max-width: 54rem) {
   nav { gap: 0; padding-block: .6rem; font-size: .95rem; justify-content: space-between; }
   nav .home { width: calc(100% - 7rem); }
   nav .star { margin-right: 0; }
