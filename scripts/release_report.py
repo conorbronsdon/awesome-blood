@@ -190,7 +190,7 @@ def body(report, others):
     still = size["kept"] + size["update"]
     lead = tried_again(compared, still, before, "")
     if not compared:
-        lead = f"We have no project yet that we could try on both {before} and {blood}."
+        lead = f"We have no project yet that passed on {before} and that we could try again at the same commit."
     if groups["update"]:
         lead += f" {size['update']} {'needs' if size['update'] == 1 else 'need'} <code>blood pkg update</code>" + (", as before." if not newly else f", including {len(newly)} that didn't before." if already else ".")
 
@@ -201,7 +201,7 @@ def body(report, others):
     strip = (cell("pass", size["kept"], "Pass as published") + cell("update", size["update"], "Pass after an update", "update")
              + cell("older", size["stopped"], "Stopped passing", "stopped"))
     asked = size["update"] + size["stopped"]
-    enough = f"It was enough for {size['update']} of the {asked} that {'does' if asked == 1 else 'do'}n't pass as published now. " if asked else ""
+    enough = f"Of the {count(asked, 'project', 'projects')} that passed on {before} and {'does' if asked == 1 else 'do'}n't pass as published at the same commit, {size['update']} {'passes' if size['update'] == 1 else 'pass'} after <code>blood pkg update</code>. " if asked else ""
     gone = f"""<section class="part" id="stopped">
 <h2>Stopped passing: {size["stopped"]}</h2>
 <p class="soft">These passed on {before}. The same commit doesn't pass on {blood}, even after <code>blood pkg update</code> if Blood asked for it. A dependency that couldn't be downloaded would look the same to us, and Blood may not be the reason every time.</p>
@@ -212,14 +212,14 @@ def body(report, others):
         need += f"<details><summary>{count(len(already), 'project', 'projects')} already needed it on {before}</summary>\n{items(already, update)}</details>\n"
     mended = f"""<section class="part" id="fixed">
 <h2>Fixed: {len(repaired)}</h2>
-<p class="soft">An older commit didn't pass on {before} or {blood}. Another commit passes on {blood}.</p>
+<p class="soft">An older commit of these didn't pass on {before}, on {blood} or on both. Another commit passes on {blood}.</p>
 {items(repaired, lambda repo, p: f" at {commit(repo, p['now'][1])}")}</section>
 """ if repaired else ""
     return f"""<h1>What changed with Blood {blood}?</h1>
 <p>{lead}</p>
 <div class="key">
 {strip}</div>
-<p class="soft">Only projects on our list that we could try at the same commit count here, and passing means <code>blood check</code>. {dates}, all on Linux. A result here says nothing about a project's quality.</p>
+<p class="soft">Only projects on our list that passed on {before} and that we tried again at the same commit count here. Passing means <code>blood check</code>. {dates}, all on Linux. A result here says nothing about a project's quality.</p>
 {f'<p><a href="#fixed">{count(len(repaired), "project", "projects")}</a> {"was" if len(repaired) == 1 else "were"} fixed by a new commit.</p>{chr(10)}' if repaired else ""}{f'<p class="links">Other releases: {older}</p>{chr(10)}' if older else ""}{gone}<div class="two">
 <section class="part" id="update">
 {need}</section>
@@ -234,8 +234,8 @@ blood check --all-errors</pre>
 </section>
 </div>
 {mended}<section class="part">
-<details><summary>Not compared, and why</summary>
-<p>We can't tell what the release did to these. The counts use the last answer we got:</p>
+<details><summary>Not in the counts above, and why</summary>
+<p>These hadn't passed, had changed or gave no answer. We use the last answer we got:</p>
 <ul>
 <li>{count(size["changed"], "project was", "projects were")} at another commit by the time we tried {blood}. {now.count("pass")} pass, {now.count("update")} pass after an update and {now.count("older")} don't pass. {lost} of those that don't pass did on {before}, and either the release or the project's own changes could be why.</li>
 <li>{count(size["neither"], "project doesn't", "projects don't")} pass on either release, at the same commit.</li>

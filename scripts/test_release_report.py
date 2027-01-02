@@ -65,13 +65,14 @@ class Report(unittest.TestCase):
         self.check()
         text = self.page()
         self.assertIn("<p>We tried 20 projects that passed on 0.0.28 again, at the same commit. All still pass.</p>", text)
-        self.assertNotIn("It was enough for", text)
+        self.assertNotIn("Of the ", text)
 
     def test_the_same_commit_is_compared(self):
         self.start(kept=("pass", A), stop=("pass", A), needs=("pass", A), still=("update", A), lost=("update", A), never=("older", A), better=("older", A))
         self.check(kept=(A, "pass"), stop=(A, "older"), needs=(A, "update"), still=(A, "update"), lost=(A, "older"), never=(A, "older"), better=(A, "pass"))
         self.assertEqual({"kept": "kept", "stop": "stopped", "needs": "update", "still": "update", "lost": "stopped", "never": "neither", "better": "started"}, self.kinds())
         text = self.page()
+        self.assertIn("Of the 4 projects that passed on 0.0.28 and don't pass as published at the same commit, 2 pass after <code>blood pkg update</code>.", text)
         self.assertIn("<p>We tried 25 projects that passed on 0.0.28 again, at the same commit. 23 still pass and 2 don't. 2 need <code>blood pkg update</code>, including 1 that didn't before.</p>", text)
         self.assertEqual(["21", "2", "2"], re.findall(r"<strong>(\d+)</strong>", text))
         new, old = text.split("<details><summary>1 project already needed it on 0.0.28</summary>")
