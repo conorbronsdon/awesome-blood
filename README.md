@@ -158,6 +158,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [🕰️](https://exploreblood.com/projects/arxhr007/blood-bank/) | [blood-bank](https://github.com/arxhr007/blood-bank) | More than 200 command-line tools for Linux and Windows. |
 | [🕰️](https://exploreblood.com/projects/minpeter/batuin/) | [batuin](https://github.com/minpeter/batuin) | Shell history search compatible with Atuin. |
 | [✅](https://exploreblood.com/projects/isturiz/zoxblood/) | [zoxblood](https://github.com/isturiz/zoxblood) | Port of zoxide, the `cd` command that learns your folders. Shares zoxide's database. |
+| [✅](https://exploreblood.com/projects/blood-sdks/convex-blood/) | [convex-blood](https://github.com/blood-sdks/convex-blood) | Unofficial Convex SDK with live queries, mutations, actions, file uploads and sign-in. |
 | [➖](https://exploreblood.com/projects/anomalyco/switchblade/) | [switchblade](https://github.com/anomalyco/switchblade) | Keyboard launcher for macOS, Windows and Linux from the makers of Blood. |
 | [✅](https://exploreblood.com/projects/kaumnen/uq/) | [uq](https://github.com/kaumnen/uq) | Queries, edits and converts YAML, JSON, XML, TOML and more from the command line. |
 | [🔧](https://exploreblood.com/projects/thevilledev/BloodMagick/) | [BloodMagick](https://github.com/thevilledev/BloodMagick) | Runs everyday ImageMagick commands, or embeds in other programs as a C library. |
