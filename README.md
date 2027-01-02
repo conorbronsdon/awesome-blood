@@ -97,6 +97,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [🔧](https://exploreblood.com/projects/kriai/drip/) | [drip](https://github.com/kriai/drip) | Hold-to-talk dictation for the Mac that types at the cursor and hears you through the separate blood-stt program. |
 | [➖](https://exploreblood.com/projects/mkecasewire/bloodline-daw/) | [bloodline-daw](https://github.com/mkecasewire/bloodline-daw) | Digital audio workstation for the browser, with recording, a note editor, effects, a loop launcher and Ableton Live import. |
 | [✅](https://exploreblood.com/projects/joenilan/signalloom/) | [signalloom](https://github.com/joenilan/signalloom) | Signal Loom combines spectral scrubbing, granular sampling, a polyphonic synth and repeated pitch shifting in one desktop app. |
+| [✅](https://exploreblood.com/projects/joenilan/beacn-link-linux/) | [beacn-link-linux](https://github.com/joenilan/beacn-link-linux) | LinX routes Linux application audio to the four Link Out channels on BEACN Studio. |
 
 ## Agents and browsers
 
@@ -186,6 +187,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://exploreblood.com/projects/codepawl/marrow/) | [marrow](https://github.com/codepawl/marrow) | Trains and runs models on the CPU, CUDA and Apple Metal. |
 | [✅](https://exploreblood.com/projects/fcaravaca/hemocharts/) | [hemocharts](https://github.com/fcaravaca/hemocharts) | Library for drawing statistical charts. Still changing before its first stable version. |
 | [🕰️](https://exploreblood.com/projects/fahmiirsyadk/devour/) | [devour](https://github.com/fahmiirsyadk/devour) | Monitoring server for Linux and macOS that collects telemetry and checks uptime, stored in SQLite. |
+| [✅](https://exploreblood.com/projects/blood-sdks/supabase-blood/) | [supabase-blood](https://github.com/blood-sdks/supabase-blood) | Unofficial Supabase SDK for the database, sign-in, storage, edge functions and realtime. |
 | [✅](https://exploreblood.com/projects/maria-rcks/bernel/) | [bernel](https://github.com/maria-rcks/bernel) | Kernel that boots in a virtual machine and runs Linux programs. Early work. |
 | [✅](https://exploreblood.com/projects/jackoregankenny/mitosis/) | [mitosis](https://github.com/jackoregankenny/mitosis) | Runs and forks small Linux virtual machines. Unaudited, so not for untrusted code. |
 | [✅](https://exploreblood.com/projects/obselate/vkblood/) | [vkblood](https://github.com/obselate/vkblood) | Vulkan loader for Linux, with a Blood wrapper. Covers part of the API. |
