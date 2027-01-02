@@ -49,11 +49,10 @@
 <p>Embeddable PostgreSQL-dialect database written from scratch in Blood. Speaks the PG v3 wire protocol, with built-in pgvector, sub-ms branching, and &lt;1 MiB zero-import WASM.</p>
 <div class="check">
 <div class="verdict"><span class="t small older" aria-hidden="true"><i></i></span><p class="answer">Doesn't pass on Blood 0.0.30</p></div>
-<p>It doesn't pass <code>blood check</code> on this release on Linux. It may be fine on the release or system it was written for, so check its README. We checked only the package in <code>blood</code>, at <a href="https://github.com/bloodgres/bloodgres/tree/bac90fbd7355">commit bac90fb</a> on Linux.</p>
+<p>It doesn't pass <code>blood check</code> on this release on Linux. It may be fine on the release or system it was written for, so check its README. We checked only the package in <code>blood</code>, at <a href="https://github.com/bloodgres/bloodgres/tree/6e78ffad61af">commit 6e78ffa</a> on Linux.</p>
 <p>The compiler's errors include:</p>
 <ul>
 <li><a href="../../../releases/what-breaks/#std-os-libc">A call needs permission to use std.os.Libc</a></li>
-<li><a href="../../../releases/what-breaks/#view-escapes">A view outlives what it looks at</a></li>
 </ul>
 <p class="links"><a class="button" href="https://github.com/bloodgres/bloodgres">See it on GitHub</a><a href="../../../map/#bloodgres/bloodgres">Find it on the whale map</a><a href="feed.xml">RSS feed of its results</a></p>
 <p class="soft">The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run the project. Every project with a result is tried again each week. The last full check was on 2 January 2027.</p>

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>zelda-blood-recomp: does it pass on Blood 0.0.30?</title>
-<meta name="description" content="Game-specific native Zelda PC recompilation in Blood. Blood 0.0.30: doesn&#x27;t pass.">
+<meta name="description" content="Game-specific native Zelda PC recompilation in Blood. Blood 0.0.30: passes check.">
 <link rel="canonical" href="https://exploreblood.com/projects/IgorWarzocha/zelda-blood-recomp/">
 <meta property="og:title" content="zelda-blood-recomp: does it pass on Blood 0.0.30?">
-<meta property="og:description" content="Game-specific native Zelda PC recompilation in Blood. Blood 0.0.30: doesn&#x27;t pass.">
+<meta property="og:description" content="Game-specific native Zelda PC recompilation in Blood. Blood 0.0.30: passes check.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://exploreblood.com/projects/IgorWarzocha/zelda-blood-recomp/">
 <meta property="og:image" content="https://exploreblood.com/art/card.jpg">
@@ -48,12 +48,8 @@
 <h1>zelda-blood-recomp</h1>
 <p>Game-specific native Zelda PC recompilation in Blood</p>
 <div class="check">
-<div class="verdict"><span class="t small older" aria-hidden="true"><i></i></span><p class="answer">Doesn't pass on Blood 0.0.30</p></div>
-<p>It doesn't pass <code>blood check</code> on this release on Linux. It may be fine on the release or system it was written for, so check its README. We checked <a href="https://github.com/IgorWarzocha/zelda-blood-recomp/tree/03609bc3c982">commit 03609bc</a> on Linux.</p>
-<p>The compiler's errors include:</p>
-<ul>
-<li><a href="../../../releases/what-breaks/#std-os-libc">A call needs permission to use std.os.Libc</a></li>
-</ul>
+<div class="verdict"><span class="t small pass" aria-hidden="true"><i></i></span><p class="answer">Passes on Blood 0.0.30</p></div>
+<p>It passes <code>blood check</code> as published. We checked <a href="https://github.com/IgorWarzocha/zelda-blood-recomp/tree/f5363a460b8d">commit f5363a4</a> on Linux.</p>
 <p class="links"><a class="button" href="https://github.com/IgorWarzocha/zelda-blood-recomp">See it on GitHub</a><a href="../../../map/#IgorWarzocha/zelda-blood-recomp">Find it on the whale map</a><a href="feed.xml">RSS feed of its results</a></p>
 <p class="soft">The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run the project. Every project with a result is tried again each week. The last full check was on 2 January 2027.</p>
 </div>

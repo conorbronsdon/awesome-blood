@@ -3,5 +3,6 @@
 <title>pulse on Blood</title>
 <link>https://exploreblood.com/projects/simonepelosi/pulse/</link>
 <description>Whether simonepelosi/pulse passes blood check on each Blood release.</description>
+<item><title>pulse now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/simonepelosi/pulse/</link><guid isPermaLink="false">simonepelosi/pulse@0.0.30/now/pass</guid><description>simonepelosi/pulse passes blood check on Blood 0.0.30, on Linux.</description></item>
 <item><title>pulse doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/simonepelosi/pulse/</link><guid isPermaLink="false">simonepelosi/pulse@0.0.30/first/older</guid><description>simonepelosi/pulse doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

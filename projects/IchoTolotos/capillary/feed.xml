@@ -3,5 +3,6 @@
 <title>capillary on Blood</title>
 <link>https://exploreblood.com/projects/IchoTolotos/capillary/</link>
 <description>Whether IchoTolotos/capillary passes blood check on each Blood release.</description>
+<item><title>capillary now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/IchoTolotos/capillary/</link><guid isPermaLink="false">IchoTolotos/capillary@0.0.30/now/pass</guid><description>IchoTolotos/capillary passes blood check on Blood 0.0.30, on Linux.</description></item>
 <item><title>capillary doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/IchoTolotos/capillary/</link><guid isPermaLink="false">IchoTolotos/capillary@0.0.30/first/older</guid><description>IchoTolotos/capillary doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

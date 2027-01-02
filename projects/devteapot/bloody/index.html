@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>bloody: does it pass on Blood 0.0.30?</title>
-<meta name="description" content="Zero-unsafe, agent-first game engine written in Blood with pluggable ECS, Vulkan/WebGPU rendering, and WebAssembly support. Blood 0.0.30: doesn&#x27;t pass.">
+<meta name="description" content="Zero-unsafe, agent-first game engine written in Blood with pluggable ECS, Vulkan/WebGPU rendering, and WebAssembly support. Blood 0.0.30: passes check.">
 <link rel="canonical" href="https://exploreblood.com/projects/devteapot/bloody/">
 <meta property="og:title" content="bloody: does it pass on Blood 0.0.30?">
-<meta property="og:description" content="Zero-unsafe, agent-first game engine written in Blood with pluggable ECS, Vulkan/WebGPU rendering, and WebAssembly support. Blood 0.0.30: doesn&#x27;t pass.">
+<meta property="og:description" content="Zero-unsafe, agent-first game engine written in Blood with pluggable ECS, Vulkan/WebGPU rendering, and WebAssembly support. Blood 0.0.30: passes check.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://exploreblood.com/projects/devteapot/bloody/">
 <meta property="og:image" content="https://exploreblood.com/art/card.jpg">
@@ -48,12 +48,8 @@
 <h1>bloody</h1>
 <p>Zero-unsafe, agent-first game engine written in Blood with pluggable ECS, Vulkan/WebGPU rendering, and WebAssembly support</p>
 <div class="check">
-<div class="verdict"><span class="t small older" aria-hidden="true"><i></i></span><p class="answer">Doesn't pass on Blood 0.0.30</p></div>
-<p>It doesn't pass <code>blood check</code> on this release on Linux. It may be fine on the release or system it was written for, so check its README. We checked <a href="https://github.com/devteapot/bloody/tree/5276a14e734b">commit 5276a14</a> on Linux.</p>
-<p>The compiler's errors include:</p>
-<ul>
-<li><a href="../../../releases/what-breaks/#std-os-libc">A call needs permission to use std.os.Libc</a></li>
-</ul>
+<div class="verdict"><span class="t small pass" aria-hidden="true"><i></i></span><p class="answer">Passes on Blood 0.0.30</p></div>
+<p>It passes <code>blood check</code> as published. We checked <a href="https://github.com/devteapot/bloody/tree/4d85711d3ca8">commit 4d85711</a> on Linux.</p>
 <p class="links"><a class="button" href="https://github.com/devteapot/bloody">See it on GitHub</a><a href="../../../map/#devteapot/bloody">Find it on the whale map</a><a href="feed.xml">RSS feed of its results</a></p>
 <p class="soft">The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run the project. Every project with a result is tried again each week. The last full check was on 2 January 2027.</p>
 </div>

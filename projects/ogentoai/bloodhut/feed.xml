@@ -3,5 +3,6 @@
 <title>bloodhut on Blood</title>
 <link>https://exploreblood.com/projects/ogentoai/bloodhut/</link>
 <description>Whether ogentoai/bloodhut passes blood check on each Blood release.</description>
+<item><title>bloodhut now doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/ogentoai/bloodhut/</link><guid isPermaLink="false">ogentoai/bloodhut@0.0.30/now/older</guid><description>ogentoai/bloodhut doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 <item><title>bloodhut passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/ogentoai/bloodhut/</link><guid isPermaLink="false">ogentoai/bloodhut@0.0.30/first/update</guid><description>ogentoai/bloodhut passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
 </channel></rss>

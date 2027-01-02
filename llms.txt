@@ -43,9 +43,9 @@ Each page has a whole program that we ran.
 - [anomalyco/bloodshot](https://github.com/anomalyco/bloodshot): No result. Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound.
 - [tuancookiez-hub/bloodyframes](https://github.com/tuancookiez-hub/bloodyframes): Passes after an update. Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows.
 - [bikinmotion/bloodmotion](https://github.com/bikinmotion/bloodmotion): No result. Renders HTML, CSS and GSAP animation to video without a browser.
-- [regueiroangel/arteria](https://github.com/regueiroangel/arteria): Passes after an update. Motion graphics from one JSON file, with a layout check for agents.
+- [regueiroangel/arteria](https://github.com/regueiroangel/arteria): Passes. Motion graphics from one JSON file, with a layout check for agents.
 - [tripplyons/meshframe](https://github.com/tripplyons/meshframe): Passes after an update. Command-line editor for video and vector animation.
-- [BenGFly/retina](https://github.com/BenGFly/retina): Passes after an update. GPU path tracer for animated films, using Vulkan.
+- [BenGFly/retina](https://github.com/BenGFly/retina): Passes. GPU path tracer for animated films, using Vulkan.
 - [isthisben/clot](https://github.com/isthisben/clot): Passes. Screen recorder for macOS with an MCP server. Builds from source on Windows.
 - [alexeira/bloodcast](https://github.com/alexeira/bloodcast): Doesn't pass. Screen recorder for macOS and Windows that zooms to follow clicks.
 - [mneves75/bloodcut](https://github.com/mneves75/bloodcut): Doesn't pass. Video clipper for macOS.
@@ -130,7 +130,7 @@ Each page has a whole program that we ran.
 - [anomalyco/blood-watch](https://github.com/anomalyco/blood-watch): Doesn't pass. Tracks public Blood repositories on GitHub and builds a site with counts, charts and downloads.
 - [m7b-io/snav](https://github.com/m7b-io/snav): Doesn't pass. Finds and opens any symbol in a codebase from the terminal.
 - [smolcars/bloody-tsc](https://github.com/smolcars/bloody-tsc): Passes. Experimental port of the TypeScript 7 compiler.
-- [anveld-dev/bandage](https://github.com/anveld-dev/bandage): Passes after an update. Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don't compile.
+- [anveld-dev/bandage](https://github.com/anveld-dev/bandage): Passes. Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don't compile.
 - [Artemis-Development-Group/slice](https://github.com/Artemis-Development-Group/slice): Passes. Rewrite of Soong, the Android build system, that writes Ninja build files.
 - [shramanb113/tfscan-blood](https://github.com/shramanb113/tfscan-blood): Passes. Scans AWS Terraform with 375 checks ported from checkov, and its capability list keeps it off the network.
 - [wes/bloodbank](https://github.com/wes/bloodbank): Passes after an update. Indexes every public Blood package manifest on GitHub and serves a searchable site with capability badges and generated API docs.
@@ -157,7 +157,7 @@ Each page has a whole program that we ran.
 - [saboorsarem/Blood-Office](https://github.com/saboorsarem/Blood-Office): Passes. Desktop office suite with a word processor, spreadsheet and slides.
 - [tuancookiez-hub/bone-native](https://github.com/tuancookiez-hub/bone-native): Passes after an update. Builds iPhone and Android apps with the phone's own views. Early work.
 - [atresnjo/vein](https://github.com/atresnjo/vein): Doesn't pass. Builds iPhone and Mac apps with native UIKit and AppKit views.
-- [Ennyw/bloodrawr](https://github.com/Ennyw/bloodrawr): Passes after an update. Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR.
+- [Ennyw/bloodrawr](https://github.com/Ennyw/bloodrawr): Passes. Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR.
 - [gl00mt1t4n/bloodspark](https://github.com/gl00mt1t4n/bloodspark): Passes after an update. Tensor, autograd and neural network library. Work in progress.
 - [matthewp/artery](https://github.com/matthewp/artery): Passes. Framework for writing Cloudflare Workers, with templates checked when you compile.
 - [rishabhx29/serumui](https://github.com/rishabhx29/serumui): Passes. Copy-and-paste components for Blood's native UI package.
@@ -180,10 +180,10 @@ Each page has a whole program that we ran.
 - [amragaey/blust](https://github.com/amragaey/blust): Passes. Small web framework for HTTP and JSON APIs, with add-ons for auth, sessions and TLS.
 - [sdairs/bloodhouse](https://github.com/sdairs/bloodhouse): Passes. Experiment in having agents port the ClickHouse database. Not for production.
 - [SnaetWarre/Pulse](https://github.com/SnaetWarre/Pulse): Doesn't pass. Small in-memory data store that speaks the Redis protocol. Not for data you can't lose.
-- [infinitytmbots/discord.blood](https://github.com/infinitytmbots/discord.blood): Passes after an update. Library for writing Discord bots, where each command is a struct.
+- [infinitytmbots/discord.blood](https://github.com/infinitytmbots/discord.blood): Passes. Library for writing Discord bots, where each command is a struct.
 - [culpritsql/blood-mssql](https://github.com/culpritsql/blood-mssql): Passes. SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0.
 - [0mar089/Bloodycord](https://github.com/0mar089/Bloodycord): Passes after an update. Unofficial Discord client with messages and profiles. Discord may close accounts that use one.
-- [sogik/blodo](https://github.com/sogik/blodo): Doesn't pass. File explorer written in Blood.
+- [sogik/blodo](https://github.com/sogik/blodo): Passes. File explorer written in Blood.
 - [AKSAATHWIK/heart-in-blood](https://github.com/AKSAATHWIK/heart-in-blood): Passes. Beating heart made of blood cells in the browser, with a pulse that rises when you click it.
 - [yuriharrison/Tokiobleeds](https://github.com/yuriharrison/Tokiobleeds): Passes. Runs nonblocking TCP connections on one event loop with deadlines and bounded parallel jobs.
 - [useCallback/heme](https://github.com/useCallback/heme): Passes. Machine learning library: tensors, autograd, LLM training and LoRA fine-tuning, a CPU inference server, GGUF, ONNX and DataFrames.

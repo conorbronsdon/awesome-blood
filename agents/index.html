@@ -49,16 +49,16 @@
 <section class="card">
 <h2>One project, and how to check it yourself</h2>
 <pre>{
- &quot;repo&quot;: &quot;isthisben/clot&quot;,
+ &quot;repo&quot;: &quot;regueiroangel/arteria&quot;,
  &quot;result&quot;: &quot;pass&quot;,
- &quot;commit&quot;: &quot;1a3b33d6940e&quot;,
- &quot;package&quot;: &quot;src&quot;
+ &quot;commit&quot;: &quot;35272f26a89b&quot;,
+ &quot;package&quot;: &quot;engine&quot;
 }</pre>
 <p>These commands repeat our check. They download and compile someone else's code, so use a container or a spare machine:</p>
-<pre>git clone https://github.com/isthisben/clot
-cd clot
-git checkout 1a3b33d6940e
-cd src
+<pre>git clone https://github.com/regueiroangel/arteria
+cd arteria
+git checkout 35272f26a89b
+cd engine
 export BLOOD_TOOLCHAIN=local
 blood check --all-errors</pre>
 </section>

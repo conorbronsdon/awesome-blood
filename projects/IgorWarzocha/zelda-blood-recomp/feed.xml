@@ -3,5 +3,6 @@
 <title>zelda-blood-recomp on Blood</title>
 <link>https://exploreblood.com/projects/IgorWarzocha/zelda-blood-recomp/</link>
 <description>Whether IgorWarzocha/zelda-blood-recomp passes blood check on each Blood release.</description>
+<item><title>zelda-blood-recomp now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/IgorWarzocha/zelda-blood-recomp/</link><guid isPermaLink="false">IgorWarzocha/zelda-blood-recomp@0.0.30/now/pass</guid><description>IgorWarzocha/zelda-blood-recomp passes blood check on Blood 0.0.30, on Linux.</description></item>
 <item><title>zelda-blood-recomp doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/IgorWarzocha/zelda-blood-recomp/</link><guid isPermaLink="false">IgorWarzocha/zelda-blood-recomp@0.0.30/first/older</guid><description>IgorWarzocha/zelda-blood-recomp doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

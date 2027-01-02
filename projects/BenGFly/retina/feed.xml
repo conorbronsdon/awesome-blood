@@ -3,6 +3,7 @@
 <title>retina on Blood</title>
 <link>https://exploreblood.com/projects/BenGFly/retina/</link>
 <description>Whether BenGFly/retina passes blood check on each Blood release.</description>
+<item><title>retina now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/BenGFly/retina/</link><guid isPermaLink="false">BenGFly/retina@0.0.30/now/pass</guid><description>BenGFly/retina passes blood check on Blood 0.0.30, on Linux.</description></item>
 <item><title>retina passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/BenGFly/retina/</link><guid isPermaLink="false">BenGFly/retina@0.0.30/first/update</guid><description>BenGFly/retina passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
 <item><title>retina passes after an update on Blood 0.0.29</title><link>https://exploreblood.com/projects/BenGFly/retina/</link><guid isPermaLink="false">BenGFly/retina@0.0.29/first/update</guid><description>BenGFly/retina passes blood check on Blood 0.0.29 after blood pkg update, on Linux.</description></item>
 </channel></rss>

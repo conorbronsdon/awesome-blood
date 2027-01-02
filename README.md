@@ -42,9 +42,9 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [➖](https://exploreblood.com/projects/anomalyco/bloodshot/) | [bloodshot](https://github.com/anomalyco/bloodshot) | Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound. |
 | [🔧](https://exploreblood.com/projects/tuancookiez-hub/bloodyframes/) | [bloodyframes](https://github.com/tuancookiez-hub/bloodyframes) | Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows. |
 | [➖](https://exploreblood.com/projects/bikinmotion/bloodmotion/) | [bloodmotion](https://github.com/bikinmotion/bloodmotion) | Renders HTML, CSS and GSAP animation to video without a browser. |
-| [🔧](https://exploreblood.com/projects/regueiroangel/arteria/) | [arteria](https://github.com/regueiroangel/arteria) | Motion graphics from one JSON file, with a layout check for agents. |
+| [✅](https://exploreblood.com/projects/regueiroangel/arteria/) | [arteria](https://github.com/regueiroangel/arteria) | Motion graphics from one JSON file, with a layout check for agents. |
 | [🔧](https://exploreblood.com/projects/tripplyons/meshframe/) | [meshframe](https://github.com/tripplyons/meshframe) | Command-line editor for video and vector animation. |
-| [🔧](https://exploreblood.com/projects/BenGFly/retina/) | [retina](https://github.com/BenGFly/retina) | GPU path tracer for animated films, using Vulkan. |
+| [✅](https://exploreblood.com/projects/BenGFly/retina/) | [retina](https://github.com/BenGFly/retina) | GPU path tracer for animated films, using Vulkan. |
 | [✅](https://exploreblood.com/projects/isthisben/clot/) | [clot](https://github.com/isthisben/clot) | Screen recorder for macOS with an MCP server. Builds from source on Windows. |
 | [🕰️](https://exploreblood.com/projects/alexeira/bloodcast/) | [bloodcast](https://github.com/alexeira/bloodcast) | Screen recorder for macOS and Windows that zooms to follow clicks. |
 | [🕰️](https://exploreblood.com/projects/mneves75/bloodcut/) | [bloodcut](https://github.com/mneves75/bloodcut) | Video clipper for macOS. |
@@ -137,7 +137,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [🕰️](https://exploreblood.com/projects/anomalyco/blood-watch/) | [blood-watch](https://github.com/anomalyco/blood-watch) | Tracks public Blood repositories on GitHub and builds a site with counts, charts and downloads. |
 | [🕰️](https://exploreblood.com/projects/m7b-io/snav/) | [snav](https://github.com/m7b-io/snav) | Finds and opens any symbol in a codebase from the terminal. |
 | [✅](https://exploreblood.com/projects/smolcars/bloody-tsc/) | [bloody-tsc](https://github.com/smolcars/bloody-tsc) | Experimental port of the TypeScript 7 compiler. |
-| [🔧](https://exploreblood.com/projects/anveld-dev/bandage/) | [bandage](https://github.com/anveld-dev/bandage) | Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don't compile. |
+| [✅](https://exploreblood.com/projects/anveld-dev/bandage/) | [bandage](https://github.com/anveld-dev/bandage) | Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don't compile. |
 | [✅](https://exploreblood.com/projects/Artemis-Development-Group/slice/) | [slice](https://github.com/Artemis-Development-Group/slice) | Rewrite of Soong, the Android build system, that writes Ninja build files. |
 | [✅](https://exploreblood.com/projects/shramanb113/tfscan-blood/) | [tfscan-blood](https://github.com/shramanb113/tfscan-blood) | Scans AWS Terraform with 375 checks ported from checkov, and its capability list keeps it off the network. |
 | [🔧](https://exploreblood.com/projects/wes/bloodbank/) | [bloodbank](https://github.com/wes/bloodbank) | Indexes every public Blood package manifest on GitHub and serves a searchable site with capability badges and generated API docs. |
@@ -166,7 +166,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://exploreblood.com/projects/saboorsarem/Blood-Office/) | [Blood-Office](https://github.com/saboorsarem/Blood-Office) | Desktop office suite with a word processor, spreadsheet and slides. |
 | [🔧](https://exploreblood.com/projects/tuancookiez-hub/bone-native/) | [bone-native](https://github.com/tuancookiez-hub/bone-native) | Builds iPhone and Android apps with the phone's own views. Early work. |
 | [🕰️](https://exploreblood.com/projects/atresnjo/vein/) | [vein](https://github.com/atresnjo/vein) | Builds iPhone and Mac apps with native UIKit and AppKit views. |
-| [🔧](https://exploreblood.com/projects/Ennyw/bloodrawr/) | [bloodrawr](https://github.com/Ennyw/bloodrawr) | Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR. |
+| [✅](https://exploreblood.com/projects/Ennyw/bloodrawr/) | [bloodrawr](https://github.com/Ennyw/bloodrawr) | Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR. |
 | [🔧](https://exploreblood.com/projects/gl00mt1t4n/bloodspark/) | [bloodspark](https://github.com/gl00mt1t4n/bloodspark) | Tensor, autograd and neural network library. Work in progress. |
 | [✅](https://exploreblood.com/projects/matthewp/artery/) | [artery](https://github.com/matthewp/artery) | Framework for writing Cloudflare Workers, with templates checked when you compile. |
 | [✅](https://exploreblood.com/projects/rishabhx29/serumui/) | [serumui](https://github.com/rishabhx29/serumui) | Copy-and-paste components for Blood's native UI package. |
@@ -189,10 +189,10 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://exploreblood.com/projects/amragaey/blust/) | [blust](https://github.com/amragaey/blust) | Small web framework for HTTP and JSON APIs, with add-ons for auth, sessions and TLS. |
 | [✅](https://exploreblood.com/projects/sdairs/bloodhouse/) | [bloodhouse](https://github.com/sdairs/bloodhouse) | Experiment in having agents port the ClickHouse database. Not for production. |
 | [🕰️](https://exploreblood.com/projects/SnaetWarre/Pulse/) | [Pulse](https://github.com/SnaetWarre/Pulse) | Small in-memory data store that speaks the Redis protocol. Not for data you can't lose. |
-| [🔧](https://exploreblood.com/projects/infinitytmbots/discord.blood/) | [discord.blood](https://github.com/infinitytmbots/discord.blood) | Library for writing Discord bots, where each command is a struct. |
+| [✅](https://exploreblood.com/projects/infinitytmbots/discord.blood/) | [discord.blood](https://github.com/infinitytmbots/discord.blood) | Library for writing Discord bots, where each command is a struct. |
 | [✅](https://exploreblood.com/projects/culpritsql/blood-mssql/) | [blood-mssql](https://github.com/culpritsql/blood-mssql) | SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0. |
 | [🔧](https://exploreblood.com/projects/0mar089/Bloodycord/) | [Bloodycord](https://github.com/0mar089/Bloodycord) | Unofficial Discord client with messages and profiles. Discord may close accounts that use one. |
-| [🕰️](https://exploreblood.com/projects/sogik/blodo/) | [blodo](https://github.com/sogik/blodo) | File explorer written in Blood. |
+| [✅](https://exploreblood.com/projects/sogik/blodo/) | [blodo](https://github.com/sogik/blodo) | File explorer written in Blood. |
 | [✅](https://exploreblood.com/projects/AKSAATHWIK/heart-in-blood/) | [heart-in-blood](https://github.com/AKSAATHWIK/heart-in-blood) | Beating heart made of blood cells in the browser, with a pulse that rises when you click it. |
 | [✅](https://exploreblood.com/projects/yuriharrison/Tokiobleeds/) | [Tokiobleeds](https://github.com/yuriharrison/Tokiobleeds) | Runs nonblocking TCP connections on one event loop with deadlines and bounded parallel jobs. |
 | [✅](https://exploreblood.com/projects/useCallback/heme/) | [heme](https://github.com/useCallback/heme) | Machine learning library: tensors, autograd, LLM training and LoRA fine-tuning, a CPU inference server, GGUF, ONNX and DataFrames. |

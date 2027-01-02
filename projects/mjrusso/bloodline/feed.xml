@@ -3,5 +3,6 @@
 <title>bloodline on Blood</title>
 <link>https://exploreblood.com/projects/mjrusso/bloodline/</link>
 <description>Whether mjrusso/bloodline passes blood check on each Blood release.</description>
+<item><title>bloodline now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/mjrusso/bloodline/</link><guid isPermaLink="false">mjrusso/bloodline@0.0.30/now/pass</guid><description>mjrusso/bloodline passes blood check on Blood 0.0.30, on Linux.</description></item>
 <item><title>bloodline doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/mjrusso/bloodline/</link><guid isPermaLink="false">mjrusso/bloodline@0.0.30/first/older</guid><description>mjrusso/bloodline doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

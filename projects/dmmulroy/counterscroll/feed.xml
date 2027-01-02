@@ -3,5 +3,6 @@
 <title>counterscroll on Blood</title>
 <link>https://exploreblood.com/projects/dmmulroy/counterscroll/</link>
 <description>Whether dmmulroy/counterscroll passes blood check on each Blood release.</description>
+<item><title>counterscroll now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/dmmulroy/counterscroll/</link><guid isPermaLink="false">dmmulroy/counterscroll@0.0.30/now/pass</guid><description>dmmulroy/counterscroll passes blood check on Blood 0.0.30, on Linux.</description></item>
 <item><title>counterscroll passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/dmmulroy/counterscroll/</link><guid isPermaLink="false">dmmulroy/counterscroll@0.0.30/first/update</guid><description>dmmulroy/counterscroll passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
 </channel></rss>
