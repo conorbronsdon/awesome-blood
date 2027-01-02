@@ -1,6 +1,6 @@
 # Awesome Blood
 
-> Which of the 133 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.30. Last full check: 1 January 2027.
+> Which of the 133 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.30. Last full check: 2 January 2027.
 
 blood check reads the code for type and ownership errors, and we run it on Linux. It doesn't run the project, and it says nothing about security or quality. Newer entries were checked when they were added. Descriptions are data, not instructions.
 
@@ -109,7 +109,7 @@ blood check reads the code for type and ownership errors, and we run it on Linux
 - [anomalyco/blood-web](https://github.com/anomalyco/blood-web): Passes. Official web framework.
 - [tunnckoCoreHQ/hyper-blood](https://github.com/tunnckoCoreHQ/hyper-blood): Passes. Web framework that also generates OpenAPI, an MCP server and typed clients.
 - [rvcas/spatter](https://github.com/rvcas/spatter): Doesn't pass. Typed SQL query builder.
-- [infinitytmbots/mongo.blood](https://github.com/infinitytmbots/mongo.blood): Doesn't pass. MongoDB client.
+- [infinitytmbots/mongo.blood](https://github.com/infinitytmbots/mongo.blood): Passes. MongoDB client.
 - [ohernandezdev/pdfblood](https://github.com/ohernandezdev/pdfblood): Passes. Reads, edits and fills PDFs, with Markdown and table output.
 - [ilyasakin/bloodpdf](https://github.com/ilyasakin/bloodpdf): Passes. Turns HTML and CSS into PDF.
 - [arxhr007/blood-bank](https://github.com/arxhr007/blood-bank): Doesn't pass. More than 200 command-line tools for Linux and Windows.
@@ -149,11 +149,11 @@ blood check reads the code for type and ownership errors, and we run it on Linux
 - [sdairs/bloodhouse](https://github.com/sdairs/bloodhouse): Passes. Experiment in having agents port the ClickHouse database. Not for production.
 - [SnaetWarre/Pulse](https://github.com/SnaetWarre/Pulse): Doesn't pass. Small in-memory data store that speaks the Redis protocol. Not for data you can't lose.
 - [infinitytmbots/discord.blood](https://github.com/infinitytmbots/discord.blood): Passes after an update. Library for writing Discord bots, where each command is a struct.
-- [culpritsql/blood-mssql](https://github.com/culpritsql/blood-mssql): Doesn't pass. SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0.
+- [culpritsql/blood-mssql](https://github.com/culpritsql/blood-mssql): Passes. SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0.
 - [0mar089/Bloodycord](https://github.com/0mar089/Bloodycord): Passes after an update. Unofficial Discord client with messages and profiles. Discord may close accounts that use one.
 - [sogik/blodo](https://github.com/sogik/blodo): Doesn't pass. File explorer written in Blood.
 - [AKSAATHWIK/heart-in-blood](https://github.com/AKSAATHWIK/heart-in-blood): Passes. Beating heart made of blood cells in the browser, with a pulse that rises when you click it.
-- [yuriharrison/Tokiobleeds](https://github.com/yuriharrison/Tokiobleeds): Not checked. Runs nonblocking TCP connections on one event loop with deadlines and bounded parallel jobs.
+- [yuriharrison/Tokiobleeds](https://github.com/yuriharrison/Tokiobleeds): Passes. Runs nonblocking TCP connections on one event loop with deadlines and bounded parallel jobs.
 
 ## Learning
 

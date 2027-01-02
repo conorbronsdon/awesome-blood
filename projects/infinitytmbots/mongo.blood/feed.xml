@@ -3,6 +3,7 @@
 <title>mongo.blood on Blood</title>
 <link>https://exploreblood.com/projects/infinitytmbots/mongo.blood/</link>
 <description>Whether infinitytmbots/mongo.blood passes blood check on each Blood release.</description>
+<item><title>mongo.blood now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/infinitytmbots/mongo.blood/</link><guid isPermaLink="false">infinitytmbots/mongo.blood@0.0.30/now/pass</guid><description>infinitytmbots/mongo.blood passes blood check on Blood 0.0.30, on Linux.</description></item>
 <item><title>mongo.blood doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/infinitytmbots/mongo.blood/</link><guid isPermaLink="false">infinitytmbots/mongo.blood@0.0.30/first/older</guid><description>infinitytmbots/mongo.blood doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 <item><title>mongo.blood doesn&#x27;t pass on Blood 0.0.29</title><link>https://exploreblood.com/projects/infinitytmbots/mongo.blood/</link><guid isPermaLink="false">infinitytmbots/mongo.blood@0.0.29/first/older</guid><description>infinitytmbots/mongo.blood doesn&#x27;t pass blood check on Blood 0.0.29, on Linux.</description></item>
 </channel></rss>

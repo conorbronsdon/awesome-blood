@@ -3,5 +3,6 @@
 <title>bloodtest on Blood</title>
 <link>https://exploreblood.com/projects/Thimorrow/bloodtest/</link>
 <description>Whether Thimorrow/bloodtest passes blood check on each Blood release.</description>
+<item><title>bloodtest now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/Thimorrow/bloodtest/</link><guid isPermaLink="false">Thimorrow/bloodtest@0.0.30/now/pass</guid><description>Thimorrow/bloodtest passes blood check on Blood 0.0.30, on Linux.</description></item>
 <item><title>bloodtest doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/Thimorrow/bloodtest/</link><guid isPermaLink="false">Thimorrow/bloodtest@0.0.30/first/older</guid><description>Thimorrow/bloodtest doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>blood-mssql: does it pass on Blood 0.0.30?</title>
-<meta name="description" content="SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0. Blood 0.0.30: doesn&#x27;t pass.">
+<meta name="description" content="SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0. Blood 0.0.30: passes check.">
 <link rel="canonical" href="https://exploreblood.com/projects/culpritsql/blood-mssql/">
 <meta property="og:title" content="blood-mssql: does it pass on Blood 0.0.30?">
-<meta property="og:description" content="SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0. Blood 0.0.30: doesn&#x27;t pass.">
+<meta property="og:description" content="SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0. Blood 0.0.30: passes check.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://exploreblood.com/projects/culpritsql/blood-mssql/">
 <meta property="og:image" content="https://exploreblood.com/art/card.jpg">
@@ -31,16 +31,15 @@
 <p class="links"><a href="https://github.com/culpritsql/blood-mssql">culpritsql/blood-mssql on GitHub</a><a href="../../../map/#culpritsql/blood-mssql">Find it on the whale map</a><a href="feed.xml">RSS feed of its results</a></p>
 <section class="card">
 <h2>Does it pass on Blood 0.0.30?</h2>
-<div class="verdict"><span class="t small older" aria-hidden="true"><i></i></span><p class="answer">Doesn't pass</p></div>
-<p>It doesn't pass <code>blood check</code> on this release on Linux. It may be fine on the release or system it was written for, so check its README. We checked only the package in <code>mssql</code>, at <a href="https://github.com/culpritsql/blood-mssql/tree/e60c1332e5d6">commit e60c133</a> on Linux.</p>
-<p>The start of the compiler's message has none of <a href="../../../releases/what-breaks/">the common errors</a> we explain.</p>
-<p class="soft">The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run the project. Every project with a result is tried again each week. The last full check was on 1 January 2027, and newer entries were checked when they were added.</p>
+<div class="verdict"><span class="t small pass" aria-hidden="true"><i></i></span><p class="answer">Passes</p></div>
+<p>It passes <code>blood check</code> as published. We checked only the package in <code>mssql</code>, at <a href="https://github.com/culpritsql/blood-mssql/tree/691fced3083a">commit 691fced</a> on Linux.</p>
+<p class="soft">The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run the project. Every project with a result is tried again each week. The last full check was on 2 January 2027, and newer entries were checked when they were added.</p>
 </section>
 <section class="card">
 <h2>On each release</h2>
 <p class="soft">The last answer we got on each. The commits can differ, so a change isn't always because of Blood.</p>
 <ul class="results">
-<li><div><span class="t small older" aria-hidden="true"><i></i></span></div><div><strong>Blood 0.0.30</strong>: doesn't pass, at <a href="https://github.com/culpritsql/blood-mssql/tree/e60c1332e5d6">commit e60c133</a></div></li>
+<li><div><span class="t small pass" aria-hidden="true"><i></i></span></div><div><strong>Blood 0.0.30</strong>: passes, at <a href="https://github.com/culpritsql/blood-mssql/tree/691fced3083a">commit 691fced</a></div></li>
 <li><div><span class="t small older" aria-hidden="true"><i></i></span></div><div><strong>Blood 0.0.29</strong>: doesn't pass, at <a href="https://github.com/culpritsql/blood-mssql/tree/b3a540e68fc9">commit b3a540e</a></div></li>
 <li><div><span class="t small pass" aria-hidden="true"><i></i></span></div><div><strong>Blood 0.0.28</strong>: passes, at <a href="https://github.com/culpritsql/blood-mssql/tree/6cbfa42ce91e">commit 6cbfa42</a></div></li>
 </ul>
@@ -59,7 +58,7 @@
 </section>
 <section class="card">
 <h2>Is this yours? Add the badge</h2>
-<p><img src="../../../badges/culpritsql/blood-mssql.svg" alt="Blood 0.0.30: doesn't pass" height="20"></p>
+<p><img src="../../../badges/culpritsql/blood-mssql.svg" alt="Blood 0.0.30: passes check" height="20"></p>
 <p>It follows the newest result and links to this page.</p>
 <pre>[![Blood check](https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/badges/culpritsql/blood-mssql.svg)](https://exploreblood.com/projects/culpritsql/blood-mssql/)</pre>
 <p class="soft">Did a Blood release break it? The <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/README.md">update kit</a> can help.</p>
@@ -71,7 +70,7 @@
 <li><a href="../../anomalyco/blood-web/">blood-web</a>: passes</li>
 <li><a href="../../tunnckoCoreHQ/hyper-blood/">hyper-blood</a>: passes</li>
 <li><a href="../../rvcas/spatter/">spatter</a>: doesn't pass</li>
-<li><a href="../../infinitytmbots/mongo.blood/">mongo.blood</a>: doesn't pass</li>
+<li><a href="../../infinitytmbots/mongo.blood/">mongo.blood</a>: passes</li>
 <li><a href="../../ohernandezdev/pdfblood/">pdfblood</a>: passes</li>
 <li><a href="../../ilyasakin/bloodpdf/">bloodpdf</a>: passes</li>
 <li><a href="../../arxhr007/blood-bank/">blood-bank</a>: doesn't pass</li>
@@ -114,7 +113,7 @@
 <li><a href="../../0mar089/Bloodycord/">Bloodycord</a>: passes after an update</li>
 <li><a href="../../sogik/blodo/">blodo</a>: doesn't pass</li>
 <li><a href="../../AKSAATHWIK/heart-in-blood/">heart-in-blood</a>: passes</li>
-<li><a href="../../yuriharrison/Tokiobleeds/">Tokiobleeds</a>: not checked</li>
+<li><a href="../../yuriharrison/Tokiobleeds/">Tokiobleeds</a>: passes</li>
 </ul>
 </section>
 

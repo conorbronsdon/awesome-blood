@@ -3,5 +3,6 @@
 <title>BloodVault on Blood</title>
 <link>https://exploreblood.com/projects/DevModee/BloodVault/</link>
 <description>Whether DevModee/BloodVault passes blood check on each Blood release.</description>
+<item><title>BloodVault now doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/DevModee/BloodVault/</link><guid isPermaLink="false">DevModee/BloodVault@0.0.30/now/older</guid><description>DevModee/BloodVault doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 <item><title>BloodVault passes after an update on Blood 0.0.30</title><link>https://exploreblood.com/projects/DevModee/BloodVault/</link><guid isPermaLink="false">DevModee/BloodVault@0.0.30/first/update</guid><description>DevModee/BloodVault passes blood check on Blood 0.0.30 after blood pkg update, on Linux.</description></item>
 </channel></rss>

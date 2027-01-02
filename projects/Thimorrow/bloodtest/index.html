@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>bloodtest: does it pass on Blood 0.0.30?</title>
-<meta name="description" content="A JavaScript and TypeScript test runner built with Blood and JavaScriptCore. Tracks imports and reruns affected tests on macOS and Linux. Blood 0.0.30: doesn&#x27;t pass.">
+<meta name="description" content="A JavaScript and TypeScript test runner built with Blood and JavaScriptCore. Tracks imports and reruns affected tests on macOS and Linux. Blood 0.0.30: passes check.">
 <link rel="canonical" href="https://exploreblood.com/projects/Thimorrow/bloodtest/">
 <meta property="og:title" content="bloodtest: does it pass on Blood 0.0.30?">
-<meta property="og:description" content="A JavaScript and TypeScript test runner built with Blood and JavaScriptCore. Tracks imports and reruns affected tests on macOS and Linux. Blood 0.0.30: doesn&#x27;t pass.">
+<meta property="og:description" content="A JavaScript and TypeScript test runner built with Blood and JavaScriptCore. Tracks imports and reruns affected tests on macOS and Linux. Blood 0.0.30: passes check.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://exploreblood.com/projects/Thimorrow/bloodtest/">
 <meta property="og:image" content="https://exploreblood.com/art/card.jpg">
@@ -32,10 +32,9 @@
 <p class="soft">This project isn't on <a href="../../">our list</a>. It has a page because it has, or had, 5 or more stars. That isn't a recommendation, and nobody submitted or vetted it.</p>
 <section class="card">
 <h2>Does it pass on Blood 0.0.30?</h2>
-<div class="verdict"><span class="t small older" aria-hidden="true"><i></i></span><p class="answer">Doesn't pass</p></div>
-<p>It doesn't pass <code>blood check</code> on this release on Linux. It may be fine on the release or system it was written for, so check its README. We checked <a href="https://github.com/Thimorrow/bloodtest/tree/dd124cf1845a">commit dd124cf</a> on Linux.</p>
-<p>The start of the compiler's message has none of <a href="../../../releases/what-breaks/">the common errors</a> we explain.</p>
-<p class="soft">The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run the project. Every project with a result is tried again each week. The last full check was on 1 January 2027.</p>
+<div class="verdict"><span class="t small pass" aria-hidden="true"><i></i></span><p class="answer">Passes</p></div>
+<p>It passes <code>blood check</code> as published. We checked <a href="https://github.com/Thimorrow/bloodtest/tree/863272a58962">commit 863272a</a> on Linux.</p>
+<p class="soft">The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run the project. Every project with a result is tried again each week. The last full check was on 2 January 2027.</p>
 </section>
 <section class="card">
 <h2>About the project</h2>
