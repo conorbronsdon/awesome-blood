@@ -3,5 +3,6 @@
 <title>ai-dictation on Blood</title>
 <link>https://exploreblood.com/projects/edxeth/ai-dictation/</link>
 <description>Whether edxeth/ai-dictation passes blood check on each Blood release.</description>
+<item><title>ai-dictation now passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/edxeth/ai-dictation/</link><guid isPermaLink="false">edxeth/ai-dictation@0.0.30/now/pass</guid><description>edxeth/ai-dictation passes blood check on Blood 0.0.30, on Linux.</description></item>
 <item><title>ai-dictation doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/edxeth/ai-dictation/</link><guid isPermaLink="false">edxeth/ai-dictation@0.0.30/first/older</guid><description>edxeth/ai-dictation doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>

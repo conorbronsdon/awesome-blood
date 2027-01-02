@@ -51,7 +51,7 @@ blood check reads the code for type and ownership errors, and we run it on Linux
 - [ibraschwan/blood-av](https://github.com/ibraschwan/blood-av): Passes. Converts WAV, FLAC and Y4M using ffmpeg's command line.
 - [ibraschwan/blood-wave](https://github.com/ibraschwan/blood-wave): Passes. Waveform peaks from WAV files as JSON, .dat or SVG.
 - [Bloodstride-Labs/peakstride](https://github.com/Bloodstride-Labs/peakstride): Passes. Multichannel waveform summaries for editors, with C and WebAssembly interfaces.
-- [milesegan/blood-audio-metadata](https://github.com/milesegan/blood-audio-metadata): Passes after an update. Reads and writes tags in MP3, FLAC, WAV, MP4 and other audio files, ported from the Rust library lofty.
+- [milesegan/blood-audio-metadata](https://github.com/milesegan/blood-audio-metadata): Passes. Reads and writes tags in MP3, FLAC, WAV, MP4 and other audio files, ported from the Rust library lofty.
 - [yuki-uchida/aorta](https://github.com/yuki-uchida/aorta): Passes after an update. Parts for a voice agent: WebRTC, audio processing, turn-taking and a visual builder.
 - [danjdewhurst/ytlines](https://github.com/danjdewhurst/ytlines): Doesn't pass. Prints the transcript of a YouTube video from its ID, without an API key.
 - [FireS0ldier/snipsilence](https://github.com/FireS0ldier/snipsilence): Passes after an update. Cuts the pauses from speech recordings and videos, and sets their loudness. Can write a cut list for an editor instead.

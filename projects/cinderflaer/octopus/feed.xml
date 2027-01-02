@@ -3,5 +3,6 @@
 <title>octopus on Blood</title>
 <link>https://exploreblood.com/projects/cinderflaer/octopus/</link>
 <description>Whether cinderflaer/octopus passes blood check on each Blood release.</description>
+<item><title>octopus now doesn&#x27;t pass on Blood 0.0.30</title><link>https://exploreblood.com/projects/cinderflaer/octopus/</link><guid isPermaLink="false">cinderflaer/octopus@0.0.30/now/older</guid><description>cinderflaer/octopus doesn&#x27;t pass blood check on Blood 0.0.30, on Linux.</description></item>
 <item><title>octopus passes on Blood 0.0.30</title><link>https://exploreblood.com/projects/cinderflaer/octopus/</link><guid isPermaLink="false">cinderflaer/octopus@0.0.30/first/pass</guid><description>cinderflaer/octopus passes blood check on Blood 0.0.30, on Linux.</description></item>
 </channel></rss>
