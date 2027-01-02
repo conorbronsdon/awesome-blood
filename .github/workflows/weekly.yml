@@ -271,7 +271,7 @@ jobs:
             git reset -q --hard FETCH_HEAD
             # The numbers can have changed since we drew them. Then there's nothing to keep, and the next run draws new ones.
             while read -r version before pass update stopped; do
-              python3 scripts/release_picture.py keep "$version" "$before" "$pass" "$update" "$stopped" "$RUNNER_TEMP/$version/00165.png" || echo "::warning::The numbers for $version changed."
+              python3 scripts/release_picture.py keep "$version" "$before" "$pass" "$update" "$stopped" "$RUNNER_TEMP/$version/00165.png" || echo "::warning::Kept no picture for $version. Its numbers changed, or the lines above say why."
             done < "$RUNNER_TEMP/todo"
             python3 scripts/build_readme.py
             git add releases
