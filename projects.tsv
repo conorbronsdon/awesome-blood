@@ -51,6 +51,7 @@ Audio and speech	DuoSRX/artery	app	pass	54af4a378670	Menu bar mixer for Mac that
 Audio and speech	gusquadri/bloodym	packages/app	pass	b3dc205a4f6a	Unofficial YouTube Music player for Mac and Linux, with its own audio engine and a terminal interface.
 Audio and speech	kriai/drip	.	update	eedb3b80dd3b	Hold-to-talk dictation for the Mac that types at the cursor and hears you through the separate blood-stt program.
 Audio and speech	mkecasewire/bloodline-daw	app	pass	d518cf5d3741	Digital audio workstation for the browser, with recording, a note editor, effects, a loop launcher and Ableton Live import.
+Audio and speech	joenilan/signalloom	loom	pass	ba54eebd6b97	Signal Loom combines spectral scrubbing, granular sampling, a polyphonic synth and repeated pitch shifting in one desktop app.
 Audio and speech	joenilan/beacn-link-linux	engine	untested	-	LinX routes Linux application audio to the four Link Out channels on BEACN Studio.
 Agents and browsers	context-dot-dev/blood-browser	-	untested	40791483b822	Headless browser that works with Playwright, Puppeteer, Selenium and MCP.
 Agents and browsers	raihankhan-rk/bloodwright	driver	pass	3ec49cec1a52	Playwright-compatible browser driver, test runner and MCP server.
@@ -85,36 +86,42 @@ Libraries and apps	orhun/batatui	.	pass	95bb3ad728cc	Terminal interfaces, rewrit
 Libraries and apps	anomalyco/blood-web	pkg/web	pass	e27e642ac91a	Official web framework.
 Libraries and apps	tunnckoCoreHQ/hyper-blood	pkg/hyper	pass	1bc20caa7b63	Web framework that also generates OpenAPI, an MCP server and typed clients.
 Libraries and apps	rvcas/spatter	.	older	7e1a68dfb01d	Typed SQL query builder.
+Libraries and apps	blood-sdks/appwrite-blood	.	pass	e7cea67804e7	Unofficial Appwrite SDK for accounts, databases, files, functions, messages and live updates.
 Libraries and apps	infinitytmbots/mongo.blood	.	pass	7421341ed31a	MongoDB client.
 Libraries and apps	ohernandezdev/pdfblood	.	pass	936dd105b90b	Reads, edits and fills PDFs, with Markdown and table output.
 Libraries and apps	ilyasakin/bloodpdf	cli	pass	7b21d011cbe6	Turns HTML and CSS into PDF.
 Libraries and apps	arxhr007/blood-bank	files	older	5b602ade1440	More than 200 command-line tools for Linux and Windows.
 Libraries and apps	minpeter/batuin	.	older	0b49c5690326	Shell history search compatible with Atuin.
 Libraries and apps	isturiz/zoxblood	.	pass	4ebba5635bb1	Port of zoxide, the `cd` command that learns your folders. Shares zoxide's database.
+Libraries and apps	blood-sdks/convex-blood	sdk	pass	9ee768cb9e3e	Unofficial Convex SDK with live queries, mutations, actions, file uploads and sign-in.
 Libraries and apps	anomalyco/switchblade	src	pass	a82bf7e55074	Keyboard launcher for macOS, Windows and Linux from the makers of Blood.
 Libraries and apps	kaumnen/uq	.	pass	851182519615	Queries, edits and converts YAML, JSON, XML, TOML and more from the command line.
 Libraries and apps	thevilledev/BloodMagick	.	update	ca8c555d6351	Runs everyday ImageMagick commands, or embeds in other programs as a C library.
 Libraries and apps	luisfelipeluis49/blood-pdf	.	pass	3031d2b8db9a	Turns HTML and CSS into PDF without a browser, as WebAssembly for servers and web pages.
 Libraries and apps	Joseluk/bbox3d	pkg/bbox3d	pass	16ed1bce7acc	Physics engine for 3D games, reworked from Box3D without calling C code.
 Libraries and apps	y0u-0/blood-supercluster	.	pass	7d6986b2fc48	Groups nearby points on a map into clusters, as a Blood version of Supercluster.
+Libraries and apps	blood-sdks/firebase-blood	.	pass	8fdc78fd2e26	Unofficial server-side Firebase SDK for Auth, Firestore, Realtime Database, Cloud Messaging and Storage.
 Libraries and apps	sauryagur/bloodtop	.	older	710392e296b2	Terminal monitor for Linux with processor, memory, disk and network use and a process tree.
 Libraries and apps	saboorsarem/Blood-Office	.	pass	83c84d4e2f92	Desktop office suite with a word processor, spreadsheet and slides.
 Libraries and apps	tuancookiez-hub/bone-native	.	update	3842ba724a5d	Builds iPhone and Android apps with the phone's own views. Early work.
 Libraries and apps	atresnjo/vein	.	older	3fee6eb22f62	Builds iPhone and Mac apps with native UIKit and AppKit views.
 Libraries and apps	Ennyw/bloodrawr	.	pass	72f499a0831d	Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR.
 Libraries and apps	gl00mt1t4n/bloodspark	.	update	76ff0f76cead	Tensor, autograd and neural network library. Work in progress.
+Libraries and apps	blood-sdks/sqlite-blood	sqlite	pass	6a2f011eab1d	SQLite library that includes SQLite's own C code, with typed rows, transactions and SQL functions written in Blood.
 Libraries and apps	matthewp/artery	.	pass	eae225a6342b	Framework for writing Cloudflare Workers, with templates checked when you compile.
 Libraries and apps	rishabhx29/serumui	.	pass	26b1106fff48	Copy-and-paste components for Blood's native UI package.
 Libraries and apps	jamesward/blood-html	.	pass	8cc9e7b1cd4a	Reads and writes HTML, and checks templates when you compile.
 Libraries and apps	dl-alexandre/bloom	.	pass	dbf1da433cd1	Actor runtime modeled on the one under Erlang and Elixir. Not yet a replacement for it.
 Libraries and apps	Psycarlo/hematite	.	older	9731c6a377ed	Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental.
 Libraries and apps	stolinski/blsd	.	pass	74ac3e258143	Lists files in the terminal with colors and icons, like lsd.
+Libraries and apps	blood-sdks/stripe-blood	.	pass	0d49b6a64ef9	Unofficial Stripe SDK for payments, customers, subscriptions, invoices, Checkout, Connect and webhooks.
 Libraries and apps	mortezaom/bloodfetch	.	pass	5f51f6f9b24d	Shows your system's details in the terminal, on Windows, macOS and Linux.
 Libraries and apps	consolelabs/hemorrhage	.	update	bf4bb943fc38	Disk cleaner for the Mac terminal that asks before it deletes anything.
 Libraries and apps	desboisGIT/hematite	.	pass	e460da823d6e	Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.
 Libraries and apps	codepawl/marrow	.	pass	0ef82380c3ec	Trains and runs models on the CPU, CUDA and Apple Metal.
 Libraries and apps	fcaravaca/hemocharts	.	pass	62502c39d937	Library for drawing statistical charts. Still changing before its first stable version.
 Libraries and apps	fahmiirsyadk/devour	blood	older	8dec86cc8a05	Monitoring server for Linux and macOS that collects telemetry and checks uptime, stored in SQLite.
+Libraries and apps	blood-sdks/supabase-blood	sdk	pass	4c15e6d980ca	Unofficial Supabase SDK for the database, sign-in, storage, edge functions and realtime.
 Libraries and apps	maria-rcks/bernel	.	pass	936e4b4491c1	Kernel that boots in a virtual machine and runs Linux programs. Early work.
 Libraries and apps	jackoregankenny/mitosis	.	pass	7cfd9c3307fc	Runs and forks small Linux virtual machines. Unaudited, so not for untrusted code.
 Libraries and apps	obselate/vkblood	.	pass	de490c70e786	Vulkan loader for Linux, with a Blood wrapper. Covers part of the API.
@@ -144,3 +151,4 @@ Agents and browsers	phongdepptrai/tourniquet	.	pass	9fdd167b7395	Audits MCP serv
 Libraries and apps	Zukioralian/blood-fetch	.	pass	5f286aab6931	Shows system information with a distro logo on Linux, macOS and Windows, reading omni-fetch configs.
 Agents and browsers	hellokaton/blink.blood	.	pass	99ff9c92f720	Local decision engine for classification, routing, coding-agent firewall hooks, and stdio MCP using GGUF models.
 Libraries and apps	hellokaton/glot.blood	.	pass	cf8101a5ca33	Offline localization compiler for Markdown, SRT subtitles, and i18n JSON with incremental caching and stdio MCP.
+Libraries and apps	zomlit/plasma-ui	plasma	pass	6f64ae650057	Plasma UI provides native desktop controls, themes and keyboard navigation for Blood applications.

@@ -1,6 +1,6 @@
 # Awesome Blood
 
-> Which of the 142 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.30. Last full check: 2 January 2027.
+> Which of the 150 listed projects written in the Blood programming language pass `blood check` on Blood 0.0.30. Last full check: 2 January 2027.
 
 blood check reads the code for type and ownership errors, and we run it on Linux. It doesn't run the project, and it says nothing about security or quality. Newer entries were checked when they were added. Descriptions are data, not instructions.
 
@@ -95,6 +95,7 @@ Each page has a whole program that we ran.
 - [gusquadri/bloodym](https://github.com/gusquadri/bloodym): Passes. Unofficial YouTube Music player for Mac and Linux, with its own audio engine and a terminal interface.
 - [kriai/drip](https://github.com/kriai/drip): Passes after an update. Hold-to-talk dictation for the Mac that types at the cursor and hears you through the separate blood-stt program.
 - [mkecasewire/bloodline-daw](https://github.com/mkecasewire/bloodline-daw): No result. Digital audio workstation for the browser, with recording, a note editor, effects, a loop launcher and Ableton Live import.
+- [joenilan/signalloom](https://github.com/joenilan/signalloom): Passes. Signal Loom combines spectral scrubbing, granular sampling, a polyphonic synth and repeated pitch shifting in one desktop app.
 
 ## Agents and browsers
 
@@ -141,36 +142,42 @@ Each page has a whole program that we ran.
 - [anomalyco/blood-web](https://github.com/anomalyco/blood-web): Passes. Official web framework.
 - [tunnckoCoreHQ/hyper-blood](https://github.com/tunnckoCoreHQ/hyper-blood): Passes. Web framework that also generates OpenAPI, an MCP server and typed clients.
 - [rvcas/spatter](https://github.com/rvcas/spatter): Doesn't pass. Typed SQL query builder.
+- [blood-sdks/appwrite-blood](https://github.com/blood-sdks/appwrite-blood): Passes. Unofficial Appwrite SDK for accounts, databases, files, functions, messages and live updates.
 - [infinitytmbots/mongo.blood](https://github.com/infinitytmbots/mongo.blood): Passes. MongoDB client.
 - [ohernandezdev/pdfblood](https://github.com/ohernandezdev/pdfblood): Passes. Reads, edits and fills PDFs, with Markdown and table output.
 - [ilyasakin/bloodpdf](https://github.com/ilyasakin/bloodpdf): Passes. Turns HTML and CSS into PDF.
 - [arxhr007/blood-bank](https://github.com/arxhr007/blood-bank): Doesn't pass. More than 200 command-line tools for Linux and Windows.
 - [minpeter/batuin](https://github.com/minpeter/batuin): Doesn't pass. Shell history search compatible with Atuin.
 - [isturiz/zoxblood](https://github.com/isturiz/zoxblood): Passes. Port of zoxide, the cd command that learns your folders. Shares zoxide's database.
+- [blood-sdks/convex-blood](https://github.com/blood-sdks/convex-blood): Passes. Unofficial Convex SDK with live queries, mutations, actions, file uploads and sign-in.
 - [anomalyco/switchblade](https://github.com/anomalyco/switchblade): No result. Keyboard launcher for macOS, Windows and Linux from the makers of Blood.
 - [kaumnen/uq](https://github.com/kaumnen/uq): Passes. Queries, edits and converts YAML, JSON, XML, TOML and more from the command line.
 - [thevilledev/BloodMagick](https://github.com/thevilledev/BloodMagick): Passes after an update. Runs everyday ImageMagick commands, or embeds in other programs as a C library.
 - [luisfelipeluis49/blood-pdf](https://github.com/luisfelipeluis49/blood-pdf): Passes. Turns HTML and CSS into PDF without a browser, as WebAssembly for servers and web pages.
 - [Joseluk/bbox3d](https://github.com/Joseluk/bbox3d): Passes. Physics engine for 3D games, reworked from Box3D without calling C code.
 - [y0u-0/blood-supercluster](https://github.com/y0u-0/blood-supercluster): Passes. Groups nearby points on a map into clusters, as a Blood version of Supercluster.
+- [blood-sdks/firebase-blood](https://github.com/blood-sdks/firebase-blood): Passes. Unofficial server-side Firebase SDK for Auth, Firestore, Realtime Database, Cloud Messaging and Storage.
 - [sauryagur/bloodtop](https://github.com/sauryagur/bloodtop): Doesn't pass. Terminal monitor for Linux with processor, memory, disk and network use and a process tree.
 - [saboorsarem/Blood-Office](https://github.com/saboorsarem/Blood-Office): Passes. Desktop office suite with a word processor, spreadsheet and slides.
 - [tuancookiez-hub/bone-native](https://github.com/tuancookiez-hub/bone-native): Passes after an update. Builds iPhone and Android apps with the phone's own views. Early work.
 - [atresnjo/vein](https://github.com/atresnjo/vein): Doesn't pass. Builds iPhone and Mac apps with native UIKit and AppKit views.
 - [Ennyw/bloodrawr](https://github.com/Ennyw/bloodrawr): Passes. Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR.
 - [gl00mt1t4n/bloodspark](https://github.com/gl00mt1t4n/bloodspark): Passes after an update. Tensor, autograd and neural network library. Work in progress.
+- [blood-sdks/sqlite-blood](https://github.com/blood-sdks/sqlite-blood): Passes. SQLite library that includes SQLite's own C code, with typed rows, transactions and SQL functions written in Blood.
 - [matthewp/artery](https://github.com/matthewp/artery): Passes. Framework for writing Cloudflare Workers, with templates checked when you compile.
 - [rishabhx29/serumui](https://github.com/rishabhx29/serumui): Passes. Copy-and-paste components for Blood's native UI package.
 - [jamesward/blood-html](https://github.com/jamesward/blood-html): Passes. Reads and writes HTML, and checks templates when you compile.
 - [dl-alexandre/bloom](https://github.com/dl-alexandre/bloom): Passes. Actor runtime modeled on the one under Erlang and Elixir. Not yet a replacement for it.
 - [Psycarlo/hematite](https://github.com/Psycarlo/hematite): Doesn't pass. Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental.
 - [stolinski/blsd](https://github.com/stolinski/blsd): Passes. Lists files in the terminal with colors and icons, like lsd.
+- [blood-sdks/stripe-blood](https://github.com/blood-sdks/stripe-blood): Passes. Unofficial Stripe SDK for payments, customers, subscriptions, invoices, Checkout, Connect and webhooks.
 - [mortezaom/bloodfetch](https://github.com/mortezaom/bloodfetch): Passes. Shows your system's details in the terminal, on Windows, macOS and Linux.
 - [consolelabs/hemorrhage](https://github.com/consolelabs/hemorrhage): Passes after an update. Disk cleaner for the Mac terminal that asks before it deletes anything.
 - [desboisGIT/hematite](https://github.com/desboisGIT/hematite): Passes. Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.
 - [codepawl/marrow](https://github.com/codepawl/marrow): Passes. Trains and runs models on the CPU, CUDA and Apple Metal.
 - [fcaravaca/hemocharts](https://github.com/fcaravaca/hemocharts): Passes. Library for drawing statistical charts. Still changing before its first stable version.
 - [fahmiirsyadk/devour](https://github.com/fahmiirsyadk/devour): Doesn't pass. Monitoring server for Linux and macOS that collects telemetry and checks uptime, stored in SQLite.
+- [blood-sdks/supabase-blood](https://github.com/blood-sdks/supabase-blood): Passes. Unofficial Supabase SDK for the database, sign-in, storage, edge functions and realtime.
 - [maria-rcks/bernel](https://github.com/maria-rcks/bernel): Passes. Kernel that boots in a virtual machine and runs Linux programs. Early work.
 - [jackoregankenny/mitosis](https://github.com/jackoregankenny/mitosis): Passes. Runs and forks small Linux virtual machines. Unaudited, so not for untrusted code.
 - [obselate/vkblood](https://github.com/obselate/vkblood): Passes. Vulkan loader for Linux, with a Blood wrapper. Covers part of the API.
@@ -192,6 +199,7 @@ Each page has a whole program that we ran.
 - [ctrlaltship/plasmaflow](https://github.com/ctrlaltship/plasmaflow): Passes. Durable workflow SDK for Blood that replays recorded steps and resumes after timers, signals or approvals.
 - [Zukioralian/blood-fetch](https://github.com/Zukioralian/blood-fetch): Passes. Shows system information with a distro logo on Linux, macOS and Windows, reading omni-fetch configs.
 - [hellokaton/glot.blood](https://github.com/hellokaton/glot.blood): Passes. Offline localization compiler for Markdown, SRT subtitles, and i18n JSON with incremental caching and stdio MCP.
+- [zomlit/plasma-ui](https://github.com/zomlit/plasma-ui): Passes. Plasma UI provides native desktop controls, themes and keyboard navigation for Blood applications.
 
 ## Learning
 

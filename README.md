@@ -96,6 +96,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://exploreblood.com/projects/gusquadri/bloodym/) | [bloodym](https://github.com/gusquadri/bloodym) | Unofficial YouTube Music player for Mac and Linux, with its own audio engine and a terminal interface. |
 | [🔧](https://exploreblood.com/projects/kriai/drip/) | [drip](https://github.com/kriai/drip) | Hold-to-talk dictation for the Mac that types at the cursor and hears you through the separate blood-stt program. |
 | [➖](https://exploreblood.com/projects/mkecasewire/bloodline-daw/) | [bloodline-daw](https://github.com/mkecasewire/bloodline-daw) | Digital audio workstation for the browser, with recording, a note editor, effects, a loop launcher and Ableton Live import. |
+| [✅](https://exploreblood.com/projects/joenilan/signalloom/) | [signalloom](https://github.com/joenilan/signalloom) | Signal Loom combines spectral scrubbing, granular sampling, a polyphonic synth and repeated pitch shifting in one desktop app. |
 
 ## Agents and browsers
 
@@ -150,36 +151,42 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://exploreblood.com/projects/anomalyco/blood-web/) | [blood-web](https://github.com/anomalyco/blood-web) | Official web framework. |
 | [✅](https://exploreblood.com/projects/tunnckoCoreHQ/hyper-blood/) | [hyper-blood](https://github.com/tunnckoCoreHQ/hyper-blood) | Web framework that also generates OpenAPI, an MCP server and typed clients. |
 | [🕰️](https://exploreblood.com/projects/rvcas/spatter/) | [spatter](https://github.com/rvcas/spatter) | Typed SQL query builder. |
+| [✅](https://exploreblood.com/projects/blood-sdks/appwrite-blood/) | [appwrite-blood](https://github.com/blood-sdks/appwrite-blood) | Unofficial Appwrite SDK for accounts, databases, files, functions, messages and live updates. |
 | [✅](https://exploreblood.com/projects/infinitytmbots/mongo.blood/) | [mongo.blood](https://github.com/infinitytmbots/mongo.blood) | MongoDB client. |
 | [✅](https://exploreblood.com/projects/ohernandezdev/pdfblood/) | [pdfblood](https://github.com/ohernandezdev/pdfblood) | Reads, edits and fills PDFs, with Markdown and table output. |
 | [✅](https://exploreblood.com/projects/ilyasakin/bloodpdf/) | [bloodpdf](https://github.com/ilyasakin/bloodpdf) | Turns HTML and CSS into PDF. |
 | [🕰️](https://exploreblood.com/projects/arxhr007/blood-bank/) | [blood-bank](https://github.com/arxhr007/blood-bank) | More than 200 command-line tools for Linux and Windows. |
 | [🕰️](https://exploreblood.com/projects/minpeter/batuin/) | [batuin](https://github.com/minpeter/batuin) | Shell history search compatible with Atuin. |
 | [✅](https://exploreblood.com/projects/isturiz/zoxblood/) | [zoxblood](https://github.com/isturiz/zoxblood) | Port of zoxide, the `cd` command that learns your folders. Shares zoxide's database. |
+| [✅](https://exploreblood.com/projects/blood-sdks/convex-blood/) | [convex-blood](https://github.com/blood-sdks/convex-blood) | Unofficial Convex SDK with live queries, mutations, actions, file uploads and sign-in. |
 | [➖](https://exploreblood.com/projects/anomalyco/switchblade/) | [switchblade](https://github.com/anomalyco/switchblade) | Keyboard launcher for macOS, Windows and Linux from the makers of Blood. |
 | [✅](https://exploreblood.com/projects/kaumnen/uq/) | [uq](https://github.com/kaumnen/uq) | Queries, edits and converts YAML, JSON, XML, TOML and more from the command line. |
 | [🔧](https://exploreblood.com/projects/thevilledev/BloodMagick/) | [BloodMagick](https://github.com/thevilledev/BloodMagick) | Runs everyday ImageMagick commands, or embeds in other programs as a C library. |
 | [✅](https://exploreblood.com/projects/luisfelipeluis49/blood-pdf/) | [blood-pdf](https://github.com/luisfelipeluis49/blood-pdf) | Turns HTML and CSS into PDF without a browser, as WebAssembly for servers and web pages. |
 | [✅](https://exploreblood.com/projects/Joseluk/bbox3d/) | [bbox3d](https://github.com/Joseluk/bbox3d) | Physics engine for 3D games, reworked from Box3D without calling C code. |
 | [✅](https://exploreblood.com/projects/y0u-0/blood-supercluster/) | [blood-supercluster](https://github.com/y0u-0/blood-supercluster) | Groups nearby points on a map into clusters, as a Blood version of Supercluster. |
+| [✅](https://exploreblood.com/projects/blood-sdks/firebase-blood/) | [firebase-blood](https://github.com/blood-sdks/firebase-blood) | Unofficial server-side Firebase SDK for Auth, Firestore, Realtime Database, Cloud Messaging and Storage. |
 | [🕰️](https://exploreblood.com/projects/sauryagur/bloodtop/) | [bloodtop](https://github.com/sauryagur/bloodtop) | Terminal monitor for Linux with processor, memory, disk and network use and a process tree. |
 | [✅](https://exploreblood.com/projects/saboorsarem/Blood-Office/) | [Blood-Office](https://github.com/saboorsarem/Blood-Office) | Desktop office suite with a word processor, spreadsheet and slides. |
 | [🔧](https://exploreblood.com/projects/tuancookiez-hub/bone-native/) | [bone-native](https://github.com/tuancookiez-hub/bone-native) | Builds iPhone and Android apps with the phone's own views. Early work. |
 | [🕰️](https://exploreblood.com/projects/atresnjo/vein/) | [vein](https://github.com/atresnjo/vein) | Builds iPhone and Mac apps with native UIKit and AppKit views. |
 | [✅](https://exploreblood.com/projects/Ennyw/bloodrawr/) | [bloodrawr](https://github.com/Ennyw/bloodrawr) | Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR. |
 | [🔧](https://exploreblood.com/projects/gl00mt1t4n/bloodspark/) | [bloodspark](https://github.com/gl00mt1t4n/bloodspark) | Tensor, autograd and neural network library. Work in progress. |
+| [✅](https://exploreblood.com/projects/blood-sdks/sqlite-blood/) | [sqlite-blood](https://github.com/blood-sdks/sqlite-blood) | SQLite library that includes SQLite's own C code, with typed rows, transactions and SQL functions written in Blood. |
 | [✅](https://exploreblood.com/projects/matthewp/artery/) | [artery](https://github.com/matthewp/artery) | Framework for writing Cloudflare Workers, with templates checked when you compile. |
 | [✅](https://exploreblood.com/projects/rishabhx29/serumui/) | [serumui](https://github.com/rishabhx29/serumui) | Copy-and-paste components for Blood's native UI package. |
 | [✅](https://exploreblood.com/projects/jamesward/blood-html/) | [blood-html](https://github.com/jamesward/blood-html) | Reads and writes HTML, and checks templates when you compile. |
 | [✅](https://exploreblood.com/projects/dl-alexandre/bloom/) | [bloom](https://github.com/dl-alexandre/bloom) | Actor runtime modeled on the one under Erlang and Elixir. Not yet a replacement for it. |
 | [🕰️](https://exploreblood.com/projects/Psycarlo/hematite/) | [hematite](https://github.com/Psycarlo/hematite) | Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental. |
 | [✅](https://exploreblood.com/projects/stolinski/blsd/) | [blsd](https://github.com/stolinski/blsd) | Lists files in the terminal with colors and icons, like lsd. |
+| [✅](https://exploreblood.com/projects/blood-sdks/stripe-blood/) | [stripe-blood](https://github.com/blood-sdks/stripe-blood) | Unofficial Stripe SDK for payments, customers, subscriptions, invoices, Checkout, Connect and webhooks. |
 | [✅](https://exploreblood.com/projects/mortezaom/bloodfetch/) | [bloodfetch](https://github.com/mortezaom/bloodfetch) | Shows your system's details in the terminal, on Windows, macOS and Linux. |
 | [🔧](https://exploreblood.com/projects/consolelabs/hemorrhage/) | [hemorrhage](https://github.com/consolelabs/hemorrhage) | Disk cleaner for the Mac terminal that asks before it deletes anything. |
 | [✅](https://exploreblood.com/projects/desboisGIT/hematite/) | [hematite](https://github.com/desboisGIT/hematite) | Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products. |
 | [✅](https://exploreblood.com/projects/codepawl/marrow/) | [marrow](https://github.com/codepawl/marrow) | Trains and runs models on the CPU, CUDA and Apple Metal. |
 | [✅](https://exploreblood.com/projects/fcaravaca/hemocharts/) | [hemocharts](https://github.com/fcaravaca/hemocharts) | Library for drawing statistical charts. Still changing before its first stable version. |
 | [🕰️](https://exploreblood.com/projects/fahmiirsyadk/devour/) | [devour](https://github.com/fahmiirsyadk/devour) | Monitoring server for Linux and macOS that collects telemetry and checks uptime, stored in SQLite. |
+| [✅](https://exploreblood.com/projects/blood-sdks/supabase-blood/) | [supabase-blood](https://github.com/blood-sdks/supabase-blood) | Unofficial Supabase SDK for the database, sign-in, storage, edge functions and realtime. |
 | [✅](https://exploreblood.com/projects/maria-rcks/bernel/) | [bernel](https://github.com/maria-rcks/bernel) | Kernel that boots in a virtual machine and runs Linux programs. Early work. |
 | [✅](https://exploreblood.com/projects/jackoregankenny/mitosis/) | [mitosis](https://github.com/jackoregankenny/mitosis) | Runs and forks small Linux virtual machines. Unaudited, so not for untrusted code. |
 | [✅](https://exploreblood.com/projects/obselate/vkblood/) | [vkblood](https://github.com/obselate/vkblood) | Vulkan loader for Linux, with a Blood wrapper. Covers part of the API. |
@@ -201,6 +208,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | [✅](https://exploreblood.com/projects/ctrlaltship/plasmaflow/) | [plasmaflow](https://github.com/ctrlaltship/plasmaflow) | Durable workflow SDK for Blood that replays recorded steps and resumes after timers, signals or approvals. |
 | [✅](https://exploreblood.com/projects/Zukioralian/blood-fetch/) | [blood-fetch](https://github.com/Zukioralian/blood-fetch) | Shows system information with a distro logo on Linux, macOS and Windows, reading omni-fetch configs. |
 | [✅](https://exploreblood.com/projects/hellokaton/glot.blood/) | [glot.blood](https://github.com/hellokaton/glot.blood) | Offline localization compiler for Markdown, SRT subtitles, and i18n JSON with incremental caching and stdio MCP. |
+| [✅](https://exploreblood.com/projects/zomlit/plasma-ui/) | [plasma-ui](https://github.com/zomlit/plasma-ui) | Plasma UI provides native desktop controls, themes and keyboard navigation for Blood applications. |
 
 ## Learning
 

@@ -144,6 +144,12 @@
   <url><loc>https://exploreblood.com/projects/BlindMaster24/bloodmt/</loc></url>
   <url><loc>https://exploreblood.com/projects/blockgameentity/Bloody/</loc></url>
   <url><loc>https://exploreblood.com/projects/blood-labs/blood-dav/</loc></url>
+  <url><loc>https://exploreblood.com/projects/blood-sdks/appwrite-blood/</loc></url>
+  <url><loc>https://exploreblood.com/projects/blood-sdks/convex-blood/</loc></url>
+  <url><loc>https://exploreblood.com/projects/blood-sdks/firebase-blood/</loc></url>
+  <url><loc>https://exploreblood.com/projects/blood-sdks/sqlite-blood/</loc></url>
+  <url><loc>https://exploreblood.com/projects/blood-sdks/stripe-blood/</loc></url>
+  <url><loc>https://exploreblood.com/projects/blood-sdks/supabase-blood/</loc></url>
   <url><loc>https://exploreblood.com/projects/bloodfolio/bloodfolio/</loc></url>
   <url><loc>https://exploreblood.com/projects/bloodgres/bloodgres/</loc></url>
   <url><loc>https://exploreblood.com/projects/Bloodstride-Labs/peakstride/</loc></url>
@@ -317,6 +323,7 @@
   <url><loc>https://exploreblood.com/projects/jgarzik/bpython/</loc></url>
   <url><loc>https://exploreblood.com/projects/jimnguyendev/cyclops/</loc></url>
   <url><loc>https://exploreblood.com/projects/jkindrix/blood/</loc></url>
+  <url><loc>https://exploreblood.com/projects/joenilan/signalloom/</loc></url>
   <url><loc>https://exploreblood.com/projects/johnafarmer/bloodroot/</loc></url>
   <url><loc>https://exploreblood.com/projects/jonathanperis/fletch/</loc></url>
   <url><loc>https://exploreblood.com/projects/jondot/dripsynth/</loc></url>
@@ -678,5 +685,6 @@
   <url><loc>https://exploreblood.com/projects/zhabinskiy/blood-patch-six/</loc></url>
   <url><loc>https://exploreblood.com/projects/ZNZ-systems/boxcrane/</loc></url>
   <url><loc>https://exploreblood.com/projects/zombodb/aorta/</loc></url>
+  <url><loc>https://exploreblood.com/projects/zomlit/plasma-ui/</loc></url>
   <url><loc>https://exploreblood.com/projects/Zukioralian/blood-fetch/</loc></url>
 </urlset>
