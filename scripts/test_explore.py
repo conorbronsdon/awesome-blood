@@ -12,7 +12,7 @@ ALLOWED = {"kind": [0, 1, 2], "stars": [5, 100], "pushed": [1, 7], "sort": ["sta
 TRIED = [{"repo": "a/Both", "result": "pass", "listed": True, "kind": 1, "page": "a/Both", "share": 4, "about": "Ours.", "stars": 9},
          {"repo": "a/off", "result": "untested", "said": "No package to check", "listed": True, "kind": 2, "about": "Off the map.", "stars": None},
          {"repo": "a/old", "result": "older", "listed": False, "kind": 0}]
-MOST = ["0\t10\t50\ta/old", "1\t90\t9\ta/both", "0\t95\t0\ta/new", "0\t1\t3\t<b>/x", "2\t2\t7\ta/twice"]
+MOST = ["0\t10\t50\ta/old", "1\t90\t9\ta/both", "0\t95\t0\ta/new", "0\t1\t3\t<b>/x", "0\t1\t3\ta/b/c", "2\t2\t7\ta/twice"]
 PARTLY = ["1\t90\t9\ta/both\t4.0\tThe map's words\tOther", "1\t5\t200\ta/part\t30.5\tSome <b>Blood</b>\tOther", "2\t2\t7\ta/twice\t12\tIn both files\tOther"]
 START = f"{LOGIC}\nconst tried = {json.dumps(TRIED)}, allowed = {json.dumps(ALLOWED)};\nconst all = gather(tried, {json.dumps(MOST)}, {json.dumps(PARTLY)}), base = {{ ...DEFAULT }};\nconst setting = {{ saved: new Set(['a/new']), day: '2027-01-08', since: 80 }}, names = s => choose(all, {{ ...base, ...s }}, setting).hits.map(p => p.repo);\n"
 
@@ -53,9 +53,11 @@ class Test(unittest.TestCase):
               for (const key of ['list', 'fresh', 'saved']) {{ const n = choose(all, {{ ...s, [key]: true }}, setting).hits.length; if (n !== counts[key]) wrong.push([key, n, counts[key]]); }}
               return wrong;""")
             self.assertEqual([], wrong, start)
-        self.assertEqual({"blood": 2, "stars": 1}, run("return choose(all, { ...base, stars: 100 }, setting).without.blood ? { blood: choose(all, { ...base, result: ['untested'], stars: 5 }, setting).without.blood, stars: 1 } : {}"))
+        # What each filter alone keeps out. Nothing that's mostly Blood has 100 stars.
+        self.assertEqual({"blood": 1, "stars": 3}, run("return choose(all, { ...base, stars: 100 }, setting).without"))
 
     def test_an_address_keeps_the_filters(self):
+        self.assertEqual("?q=x", run("Object.defineProperty(URLSearchParams.prototype, 'size', { value: undefined }); return write({ ...base, q: 'x' })"))
         for change in ("{}", "{ q: 'a & b=c #1 <i>' }", "{ result: ['pass', 'update'], kind: [0, 2], stars: 100, pushed: 7, sort: 'new' }", "{ blood: ['most', 'part', 'little'], list: true, fresh: true, saved: true }", "{ blood: [] }"):
             self.assertTrue(run(f"const s = {{ ...base, ...{change} }}; return JSON.stringify(readAddress(write(s), allowed)) === JSON.stringify({{ ...readAddress('', allowed), ...s }})"), change)
         self.assertEqual("", run("return write(base)"))

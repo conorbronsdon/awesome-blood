@@ -42,6 +42,8 @@ def on_map(root):
     found = {}
     for row in [[*line.split("\t"), None, text] for line, text in zip(lines, about)] + [line.split("\t") for line in read(root / "map/partly.txt")]:
         region, hours, stars, repo, share, text, *_ = row  # Then the sub-category, in partly.txt
+        if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo, re.ASCII):  # The pages leave these out too
+            continue
         share, key = share and float(share), repo.lower()
         if key in found:  # One on our list can be in both files
             found[key]["share"] = share
