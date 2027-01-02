@@ -18,59 +18,88 @@
 <link rel="preload" href="../../../site/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../../site/site.css">
 <style>
+.near { columns: 2 20rem; column-gap: 3rem; }
+.near li { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--line); }
+.near .t { --w: .9rem; --h: 2.2rem; margin: 0; }
+.owner { margin-bottom: -.8rem; color: var(--soft); font-weight: 650; }
+.verdict .answer { font-size: clamp(1.7rem, 5vw, 2.3rem); }
+.check { display: grid; gap: .6rem; max-width: 46rem; margin-block: .6rem; }
+.links { align-items: center; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 1rem 1.5rem; margin: 0; }
 .facts dt { color: var(--soft); font-size: .95rem; }
 .facts dd { margin: 0; font-weight: 750; font-size: 1.15rem; overflow-wrap: anywhere; }
+.facts .soft { display: block; font-weight: 500; }
+.past { margin: 0; padding: 0; list-style: none; }
+.past li { display: grid; grid-template-columns: auto 4rem minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; padding-block: .6rem; }
+.past li + li { border-top: 1px solid var(--line); }
+.badge { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; }
+@media (max-width: 30rem) {
+  .past li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .past .t { grid-row: 1 / 3; }
+  .past a { grid-area: 1 / 3; }
+  .past span:not([class]) { grid-area: 2 / 2 / auto / -1; }
+}
 </style>
 </head>
 <body>
-<nav aria-label="Site"><a class="home" href="../../../" aria-label="Awesome Blood, home">Awesome Blood</a><a class="star" href="https://github.com/conorbronsdon/awesome-blood" aria-label="Star Awesome Blood on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Star</a><a href="../../../projects/" aria-current=true>Results</a><a href="../../../map/">Map</a><a href="../../../stats/">Stats</a><a href="../../../how-to/">How-tos</a><a href="../../../agents/">Agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>
+<nav aria-label="Site"><a class="home" href="../../../" aria-label="Awesome Blood, home">Awesome Blood</a><a class="star" href="https://github.com/conorbronsdon/awesome-blood" aria-label="Star Awesome Blood on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Star</a><a href="../../../explore/">Explore</a><a href="../../../map/">Map</a><a href="../../../stats/">Stats</a><a href="../../../how-to/">How-tos</a><a href="../../../agents/">Agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>
 <main>
+<p class="owner">anomalyco /</p>
 <h1>blood-benchmarks</h1>
 <p>Official benchmarks against Rust, C, C++, Go and Zig.</p>
-<p class="links"><a href="https://github.com/anomalyco/blood-benchmarks">anomalyco/blood-benchmarks on GitHub</a><a href="../../../map/#anomalyco/blood-benchmarks">Find it on the whale map</a><a href="feed.xml">RSS feed of its results</a></p>
-<section class="card">
-<h2>Does it pass on Blood 0.0.30?</h2>
-<div class="verdict"><span class="t small untested" aria-hidden="true"><i></i></span><p class="answer">Not checked</p></div>
+<div class="check">
+<div class="verdict"><span class="t small untested" aria-hidden="true"><i></i></span><p class="answer">No result on Blood 0.0.30</p></div>
 <p>We don't know of a package in it that we can check.</p>
+<p class="links"><a class="button" href="https://github.com/anomalyco/blood-benchmarks">See it on GitHub</a><a href="../../../map/#anomalyco/blood-benchmarks">Find it on the whale map</a><a href="feed.xml">RSS feed of its results</a></p>
 <p class="soft">The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run the project. Every project with a result is tried again each week. The last full check was on 2 January 2027, and newer entries were checked when they were added.</p>
-</section>
-<section class="card">
+</div>
+<div class="two">
+<section class="part">
 <h2>About the project</h2>
 <dl class="facts">
 <div><dt>Stars</dt><dd>52</dd></div>
-<div><dt>Blood</dt><dd>42% of the code</dd></div>
-<div><dt>Kind</dt><dd>Developer and command-line tools</dd></div>
-<div><dt>Size</dt><dd>170 files, 57,104 lines</dd></div>
+<div><dt>Blood</dt><dd>42% <span class="soft">of the code</span></dd></div>
+<div><dt>Kind on the map</dt><dd>Developer and command-line tools</dd></div>
+<div><dt>Size</dt><dd>170 files <span class="soft">57,104 lines</span></dd></div>
 <div><dt>Forks</dt><dd>7</dd></div>
 <div><dt>Last push</dt><dd>31 December 2026</dd></div>
 </dl>
 <p class="soft">Numbers from the last map update. The kind is often a guess from the name and description.</p>
 </section>
-<section class="card">
+</div>
+<section class="part">
 <h2>Is this yours? Add the badge</h2>
-<p><img src="../../../badges/anomalyco/blood-benchmarks.svg" alt="Blood 0.0.30: not checked" height="20"></p>
-<p>It follows the newest result and links to this page.</p>
-<pre>[![Blood check](https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/badges/anomalyco/blood-benchmarks.svg)](https://exploreblood.com/projects/anomalyco/blood-benchmarks/)</pre>
-<p class="soft">Did a Blood release break it? The <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/README.md">update kit</a> can help.</p>
+<div class="badge"><img src="../../../badges/anomalyco/blood-benchmarks.svg" alt="Blood 0.0.30: not checked" height="20"><button class="copy" type="button" data-from="code" aria-live="polite" hidden>Copy the Markdown</button></div>
+<details><summary>Show the Markdown</summary>
+<pre id="code">[![Blood check](https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/badges/anomalyco/blood-benchmarks.svg)](https://exploreblood.com/projects/anomalyco/blood-benchmarks/)</pre>
+</details>
+<p class="soft">It follows the newest result and links to this page. Stopped passing? Try the <a href="https://github.com/conorbronsdon/awesome-blood/blob/main/update-kit/README.md">update kit</a>.</p>
 </section>
-<section class="card">
+<section class="part">
 <h2>More in Porting and developer tools</h2>
-<ul>
-<li><a href="../../haalp/paint2blood/">paint2blood</a>: passes</li>
-<li><a href="../../lestercrafton/blood-preflight/">blood-preflight</a>: passes</li>
-<li><a href="../../hashgraph-online/blood-scanner/">blood-scanner</a>: doesn't pass</li>
-<li><a href="../../anomalyco/blood-watch/">blood-watch</a>: doesn't pass</li>
-<li><a href="../../m7b-io/snav/">snav</a>: doesn't pass</li>
-<li><a href="../../smolcars/bloody-tsc/">bloody-tsc</a>: passes</li>
-<li><a href="../../anveld-dev/bandage/">bandage</a>: passes after an update</li>
-<li><a href="../../Artemis-Development-Group/slice/">slice</a>: passes</li>
-<li><a href="../../shramanb113/tfscan-blood/">tfscan-blood</a>: passes</li>
-<li><a href="../../wes/bloodbank/">bloodbank</a>: passes after an update</li>
+<ul class="rows near">
+<li><span class="t small older" aria-hidden="true"><i></i></span><a href="../../anomalyco/blood-watch/">blood-watch</a><span class="mark">Doesn't pass</span></li>
+<li><span class="t small older" aria-hidden="true"><i></i></span><a href="../../m7b-io/snav/">snav</a><span class="mark">Doesn't pass</span></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><a href="../../smolcars/bloody-tsc/">bloody-tsc</a><span class="mark">Passes</span></li>
+<li><span class="t small update" aria-hidden="true"><i></i></span><a href="../../anveld-dev/bandage/">bandage</a><span class="mark">Passes after an update</span></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><a href="../../Artemis-Development-Group/slice/">slice</a><span class="mark">Passes</span></li>
+<li><span class="t small pass" aria-hidden="true"><i></i></span><a href="../../shramanb113/tfscan-blood/">tfscan-blood</a><span class="mark">Passes</span></li>
 </ul>
+<p><a href="../../#in-porting-and-developer-tools">See all 11</a></p>
 </section>
 
 </main>
 <footer class="soft"><p><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add your project</a> with a one-line pull request.</p></footer>
+<script>
+for (const b of document.querySelectorAll('.copy')) {
+  if (!navigator.clipboard) break;
+  const was = b.textContent;
+  b.hidden = false;
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById(b.dataset.from).textContent); b.textContent = 'Copied'; } catch { b.textContent = "Couldn't copy"; }
+    setTimeout(() => { b.textContent = was; }, 2000);
+  });
+}
+</script>
 </body>
 </html>

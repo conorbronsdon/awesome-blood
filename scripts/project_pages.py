@@ -16,15 +16,70 @@ import release_report
 
 REPOSITORY = "https://github.com/conorbronsdon/awesome-blood/blob/main/"
 SHARED = "projects/any/"
+MORE = 6  # Neighbours on the list that a page links to
 NOTE = "The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run the project."
 # Folders that GitHub Pages leaves out, that Windows can't make, so nobody there could clone this repository, or that look like a page
 AWKWARD = re.compile(r"(^|/)[._]|\.(/|$)|(^|/)(con|prn|aux|nul|com\d|lpt\d)(\.|/|$)|(^|/)(index\.html|feed\.xml)(/|$)", re.I)
 SAYS = {"pass": "passes", "update": "passes after an update", "older": "doesn't pass"}
 WHY = {"fork": "It's a fork, and we only try the original.", "list": "It's a list of projects, not a Blood program.", "no-package": "We found no <code>package.blood</code> file in it."}
 
-STYLE = """.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 1rem 1.5rem; margin: 0; }
+STYLE = """.near { columns: 2 20rem; column-gap: 3rem; }
+.near li { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--line); }
+.near .t { --w: .9rem; --h: 2.2rem; margin: 0; }
+.owner { margin-bottom: -.8rem; color: var(--soft); font-weight: 650; }
+.verdict .answer { font-size: clamp(1.7rem, 5vw, 2.3rem); }
+.check { display: grid; gap: .6rem; max-width: 46rem; margin-block: .6rem; }
+.links { align-items: center; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 1rem 1.5rem; margin: 0; }
 .facts dt { color: var(--soft); font-size: .95rem; }
-.facts dd { margin: 0; font-weight: 750; font-size: 1.15rem; overflow-wrap: anywhere; }"""
+.facts dd { margin: 0; font-weight: 750; font-size: 1.15rem; overflow-wrap: anywhere; }
+.facts .soft { display: block; font-weight: 500; }
+.past { margin: 0; padding: 0; list-style: none; }
+.past li { display: grid; grid-template-columns: auto 4rem minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; padding-block: .6rem; }
+.past li + li { border-top: 1px solid var(--line); }
+.badge { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; }
+@media (max-width: 30rem) {
+  .past li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .past .t { grid-row: 1 / 3; }
+  .past a { grid-area: 1 / 3; }
+  .past span:not([class]) { grid-area: 2 / 2 / auto / -1; }
+}"""
+
+LIST_STYLE = """.tools { position: sticky; z-index: 2; top: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); gap: .6rem; margin-inline: -.5rem; padding: .8rem .5rem; background: var(--bg); }
+.tools input { width: 100%; height: 3rem; padding-inline: 1rem; border: 0; background: var(--ink); color: #240d12; color-scheme: light; font-weight: 600; }
+.tools input::placeholder { color: #7a5550; }
+.tools select { width: 100%; height: 3rem; padding-inline: .7rem; }
+html { scroll-padding-top: 5rem; }
+.part { scroll-margin-top: .5rem; }
+.tools + .part { margin-top: .4rem; border-top: 0; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; }
+@media (max-width: 44rem) { .tools { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }"""
+
+LIST_SCRIPT = """const $ = id => document.getElementById(id), lines = [...document.querySelectorAll('.rows li')], parts = [...document.querySelectorAll('.kind')], counts = [...document.querySelectorAll('.key button')];
+const text = lines.map(li => (li.dataset.repo + ' ' + li.textContent).toLowerCase());
+let want = '';
+function show() {
+  const words = $('q').value.toLowerCase().split(/\\s+/).filter(Boolean);
+  let n = 0;
+  lines.forEach((li, i) => { li.hidden = !((!want || li.dataset.result === want) && words.every(word => text[i].includes(word))); n += !li.hidden; });
+  for (const part of parts) part.hidden = !part.querySelector('li:not([hidden])');
+  for (const b of counts) b.setAttribute('aria-pressed', b.value === want);
+  $('none').hidden = n > 0;
+  $('told').textContent = n === 1 ? '1 project' : n + ' projects';
+}
+for (const b of counts) { b.disabled = false; b.addEventListener('click', () => { want = want === b.value ? '' : b.value; show(); }); }
+$('q').addEventListener('input', show);
+// The arrow keys change a closed menu on Windows, so it keeps its choice until the reader leaves it. Tab then goes into that part.
+$('jump').addEventListener('change', () => {
+  const part = $($('jump').value);
+  if (!part) return;
+  if (part.hidden) { want = $('q').value = ''; show(); }
+  part.scrollIntoView();
+});
+$('jump').addEventListener('keydown', e => { if (e.key === 'Tab' && !e.shiftKey && $('jump').value) $($('jump').value).querySelector('h2').focus({ preventScroll: true }); });
+for (const leave of ['blur', 'pointerdown']) $('jump').addEventListener(leave, () => { $('jump').value = ''; });
+$('tools').hidden = $('only').hidden = false;
+if ($('q').value) show(); // The browser can bring back a search"""
 
 # The shared page. Everything it shows comes from strangers, so it goes in as text and never as HTML.
 SCRIPT = """const $ = id => document.getElementById(id), own = new Map(%OWN%.map(name => [name.toLowerCase(), name]));
@@ -47,13 +102,13 @@ async function show() {
     if (!row) return say(repo.split('/')[1], `We don't have ${repo} on the map. It may be new, private, renamed or not written in Blood. The map is updated every Monday.`);
     const [region, , stars, name] = row;
     say(name.split('/')[1], row[5] || '');
-    $('github').href = 'https://github.com/' + name; $('github').textContent = name + ' on GitHub';
+    $('github').href = 'https://github.com/' + name;
     const [tube, answer, why] = results.get(key) || untried;
     $('tube').innerHTML = tube; $('answer').textContent = answer; $('why').textContent = why;
     $('map').hidden = at < 0; $('map').href = '../../map/#' + name;
     const facts = [['Stars', number(stars)], ['Kind', regions[region]]];
     if (row[4]) facts.splice(1, 0, ['Blood', row[4] + '% of the code']);
-    const fill = () => $('facts').replaceChildren(...facts.map(([what, value]) => { const box = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = what; dd.textContent = value; box.append(dt, dd); return box; }));
+    const fill = () => $('facts').replaceChildren(...facts.filter(([what], i) => facts.findIndex(f => f[0] === what) === i).map(([what, value]) => { const box = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = what; dd.textContent = value; box.append(dt, dd); return box; }));
     fill();
     $('found').hidden = false;
     if (at < 0) return;
@@ -77,6 +132,16 @@ show();"""
 
 def read(path, empty):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else empty
+
+
+def slug(section):
+    return "in-" + re.sub("[^a-z0-9]+", "-", section.lower()).strip("-")
+
+
+def called(r, items):
+    """Its name on the list, with the owner if another project there has the same name."""
+    name = r["repo"].split("/")[1]
+    return html.escape(r["repo"] if sum(o["repo"].split("/")[1].lower() == name.lower() for o in items) > 1 else name)
 
 
 def date(text):
@@ -169,10 +234,7 @@ def pages(root, items, world, info, day, causes, tools):
         if left:
             long += " It's below our limits for popular projects now, so we don't try it any more."
         about = prose(listed["description"]) if listed else p["about"]
-        links = f'<a href="https://github.com/{repo}">{repo} on GitHub</a>' + (f'<a href="../../../map/#{repo}">Find it on the whale map</a>' if key in drawn else "") + '<a href="feed.xml">RSS feed of its results</a>'
-        body = f'<h1>{name}</h1>\n<p>{about}</p>\n<p class="links">{links}</p>\n'
-        if not listed:
-            body += f'<p class="soft">This project isn\'t on <a href="../../">our list</a>. It has a page because it has, or had, {popular.STARS} or more stars. That isn\'t a recommendation, and nobody submitted or vetted it.</p>\n'
+        links = f'<a class="button" href="https://github.com/{repo}">See it on GitHub</a>' + (f'<a href="../../../map/#{repo}">Find it on the whale map</a>' if key in drawn else "") + '<a href="feed.xml">RSS feed of its results</a>'
         again = "" if left else f" Every project with a result is tried again each week. The last full check was on {day}{', and newer entries were checked when they were added' if listed else ''}."
         error = errors.get(key)
         why = ""
@@ -180,71 +242,112 @@ def pages(root, items, world, info, day, causes, tools):
             kinds = breaks.classify(error["message"])
             why = "".join(f'<li><a href="../../../{breaks.WHERE}#{c.key.replace("_", "-")}">{html.escape(c.title)}</a></li>\n' for c in breaks.CAUSES if c.key in kinds)
             why = f"<p>The compiler's errors include:</p>\n<ul>\n{why}</ul>\n" if why else f'<p>The start of the compiler\'s message has none of <a href="../../../{breaks.WHERE}">the common errors</a> we explain.</p>\n'
-        body += f"""<section class="card">
-<h2>Does it pass on Blood {blood}?</h2>
-<div class="verdict">{tube(result)}<p class="answer">{short}</p></div>
+        body = f'''<p class="owner">{html.escape(p["repo"].split("/")[0])} /</p>
+<h1>{name}</h1>
+<p>{about}</p>
+<div class="check">
+<div class="verdict">{tube(result)}<p class="answer">{short} on Blood {blood}</p></div>
 <p>{long}</p>
-{why}<p class="soft">{NOTE}{again}</p>
-</section>
-"""
-        lines = "".join(f'<li><div>{tube(r["now"][0] if "now" in r else "untested")}</div><div><strong>Blood {version}</strong>: {answers[r["now"][0]][0].lower() + ", at " + at(r["now"][1]) if "now" in r else "no answer"}</div></li>\n' for version, r in past)
+{why}<p class="links">{links}</p>
+<p class="soft">{NOTE}{again}</p>
+</div>
+'''
+        line = lambda version, result, commit: f'<li>{tube(result)}<strong>{version}</strong><span>{answers[result][0] if commit else "No answer"}</span>{at(commit) if commit else ""}</li>\n'
+        lines = "".join(line(version, *r["now"]) if "now" in r else line(version, "untested", None) for version, r in past)
         if earlier:
-            lines += f'<li><div>{tube(earlier[1][0])}</div><div><strong>Blood {earlier[0]}</strong>: {answers[earlier[1][0]][0].lower()}, at {at(earlier[1][1])}</div></li>\n'
+            lines += line(earlier[0], *earlier[1])
+        body += '<div class="two">\n'
         if lines.count("<li>") > 1 or lines and not tried:  # One line would only repeat the answer above
-            body += f'<section class="card">\n<h2>On each release</h2>\n<p class="soft">The last answer we got on each. The commits can differ, so a change isn\'t always because of Blood.</p>\n<ul class="results">\n{lines}</ul>\n</section>\n'
-        size = f"{number(more['files'])} files, {number(more['lines'])} lines" if number(more.get("files")) and number(more.get("lines")) else ""
+            body += f'<section class="part">\n<h2>On each release</h2>\n<ul class="past">\n{lines}</ul>\n<p class="soft">The last answer we got on each. The commits can differ, so a change isn\'t always because of Blood.</p>\n</section>\n'
+        size = f'{number(more["files"])} files <span class="soft">{number(more["lines"])} lines</span>' if number(more.get("files")) and number(more.get("lines")) else ""
         share = more.get("share") or ("" if p["share"] is None else f"{p['share']:g}")
         before = world["before"]
         gained = f' <span class="soft">{p["gained"]:+,} since {before.day} {before:%B}</span>' if p["gained"] and before else ""
         pushed = date(more.get("pushed"))
-        facts = [("Stars", "" if p["stars"] is None else f"{p['stars']:,}{gained}"), ("Blood", share and f"{html.escape(share)}% of the code"), ("Kind", p["kind"]), ("Size", size), ("Forks", number(more.get("forks"))), ("Last push", pushed)]
-        body += ('<section class="card">\n<h2>About the project</h2>\n<dl class="facts">\n' + "".join(f"<div><dt>{what}</dt><dd>{value}</dd></div>\n" for what, value in facts if value)
-                 + '</dl>\n<p class="soft">Numbers from the last map update. The kind is often a guess from the name and description.</p>\n</section>\n')
+        facts = [("Stars", "" if p["stars"] is None else f"{p['stars']:,}{gained}"), ("Blood", share and f'{html.escape(share)}% <span class="soft">of the code</span>'), ("Kind on the map", p["kind"]), ("Size", size), ("Forks", number(more.get("forks"))), ("Last push", pushed)]
+        body += ('<section class="part">\n<h2>About the project</h2>\n<dl class="facts">\n' + "".join(f"<div><dt>{what}</dt><dd>{value}</dd></div>\n" for what, value in facts if value)
+                 + '</dl>\n<p class="soft">Numbers from the last map update. The kind is often a guess from the name and description.</p>\n</section>\n</div>\n')
         if listed:
             code = f"[![Blood check](https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/badges/{p['repo']}.svg)]({site}{where})"
-            body += f"""<section class="card">
+            body += f"""<section class="part">
 <h2>Is this yours? Add the badge</h2>
-<p><img src="../../../badges/{repo}.svg" alt="Blood {blood}: {labels[result][0]}" height="20"></p>
-<p>It follows the newest result and links to this page.</p>
-<pre>{html.escape(code)}</pre>
-<p class="soft">Did a Blood release break it? The <a href="{REPOSITORY}update-kit/README.md">update kit</a> can help.</p>
+<div class="badge"><img src="../../../badges/{repo}.svg" alt="Blood {blood}: {labels[result][0]}" height="20"><button class="copy" type="button" data-from="code" aria-live="polite" hidden>Copy the Markdown</button></div>
+<details><summary>Show the Markdown</summary>
+<pre id="code">{html.escape(code)}</pre>
+</details>
+<p class="soft">It follows the newest result and links to this page. Stopped passing? Try the <a href="{REPOSITORY}update-kit/README.md">update kit</a>.</p>
 </section>
 """
-            near = "".join(f'<li><a href="../../{html.escape(o["repo"])}/">{html.escape(o["repo"].split("/")[1])}</a>: {answers[state(o)][0].lower()}</li>\n' for o in items if o["section"] == listed["section"] and o is not listed)
+            group = [o for o in items if o["section"] == listed["section"]]
+            turn = group.index(listed) + 1
+            near = "".join(f'<li>{tube(state(o))}<a href="../../{html.escape(o["repo"])}/">{called(o, items)}</a><span class="mark">{answers[state(o)][0]}</span></li>\n' for o in (group[turn:] + group[:turn - 1])[:MORE])
             if near:
-                body += f'<section class="card">\n<h2>More in {html.escape(listed["section"])}</h2>\n<ul>\n{near}</ul>\n</section>\n'
+                body += f'<section class="part">\n<h2>More in {html.escape(listed["section"])}</h2>\n<ul class="rows near">\n{near}</ul>\n<p><a href="../../#{slug(listed["section"])}">See all {len(group)}</a></p>\n</section>\n'
         else:
-            body += f"""<section class="card">
+            body += f"""<section class="part">
 <h2>Is this yours?</h2>
-<p><a href="{REPOSITORY}CONTRIBUTING.md">Add it to our list</a> with one line, and it gets a badge. If a Blood release broke it, the <a href="{REPOSITORY}update-kit/README.md">update kit</a> can help.</p>
+<p><a href="{REPOSITORY}CONTRIBUTING.md">Add it to our list</a> with one line, and it gets a badge. Stopped passing? Try the <a href="{REPOSITORY}update-kit/README.md">update kit</a>.</p>
+<p class="soft">This project isn't on <a href="../../">our list</a>. It has a page because it has, or had, {popular.STARS} or more stars. That isn't a recommendation, and nobody submitted or vetted it.</p>
 </section>
 """
-        plain = re.sub("[*`]", "", listed["description"]) if listed else html.unescape(p["about"])
-        out[root / where / "index.html"] = page(where, f"{p['repo'].split('/')[1]}: does it pass on Blood {blood}?", f"{plain} Blood {blood}: {labels[result][0]}.".strip(), body, style=STYLE)
+        plain = (re.sub("[*`]", "", listed["description"]) if listed else html.unescape(p["about"])).strip()
+        plain += "." if re.search(r"\w$", plain) else ""
+        out[root / where / "index.html"] = page(where, f"{p['repo'].split('/')[1]}: does it pass on Blood {blood}?", f"{plain} Blood {blood}: {labels[result][0]}.".strip(), body, release_report.COPY if listed else "", STYLE)
         out[root / where / "feed.xml"] = feed(p["repo"], where, past, site)
 
     own = {p["repo"].lower() for p in mine}
-    results = [[p["repo"].lower(), [tube(p["result"]), answers[p["result"]][0], f"This is our newest result on Blood {blood}. The project's name can't be a folder here, so it has no page of its own."]] for p in world["rows"] if p["repo"].lower() not in own and p["result"] != "untested"]
+    results = [[p["repo"].lower(), [tube(p["result"]), f"{answers[p['result']][0]} on Blood {blood}", f"This is our newest result on Blood {blood}. The project's name can't be a folder here, so it has no page of its own."]] for p in world["rows"] if p["repo"].lower() not in own and p["result"] != "untested"]
     values = {"OWN": [p["repo"] for p in mine], "RESULTS": results, "REGIONS": everything.REGIONS}
     script = re.sub("%([A-Z]+)%", lambda m: json.dumps(values[m[1]]).replace("<", "\\u003c"), SCRIPT)  # In one go, because a name can hold anything
     body = f"""<h1 id="name">Any Blood project</h1>
-<p id="about">This page needs JavaScript. Without it, use the <a href="../">list of results</a>.</p>
+<p id="about" role="status">This page needs JavaScript. Without it, use the <a href="../">list of results</a>.</p>
 <div id="found" hidden>
-<p class="links"><a id="github" href="https://github.com/">GitHub</a><a id="map" href="../../map/">Find it on the whale map</a></p>
-<section class="card">
-<h2>Does it pass on Blood {blood}?</h2>
-<div class="verdict"><span id="tube">{tube("untested")}</span><p id="answer" class="answer">{answers["untested"][0]}</p></div>
+<div class="check">
+<div class="verdict"><span id="tube">{tube("untested")}</span><p id="answer" class="answer">{answers["untested"][0]} on Blood {blood}</p></div>
 <p id="why">We check the projects on our list, and popular ones with {popular.STARS} or more stars that are at least {popular.LEAST}% Blood. This page has no result for this one.</p>
-</section>
-<section class="card">
+</div>
+<p class="links"><a id="github" class="button" href="https://github.com/">See it on GitHub</a><a id="map" href="../../map/">Find it on the whale map</a></p>
+<section class="part">
 <h2>About the project</h2>
 <dl id="facts" class="facts"></dl>
 <p class="soft">Numbers from the last map update. The kind is often a guess from the name and description.</p>
 </section>
-<section class="card">
+<section class="part">
 <h2>Is this yours?</h2>
 <p><a href="{REPOSITORY}CONTRIBUTING.md">Add it to our list</a> with one line. We'll check it on each Blood release, and it gets a page and a badge of its own.</p>
 </section>
 </div>"""
     out[root / SHARED / "index.html"] = page(SHARED, "Any Blood project", "Look up any project on the map of the Blood programming language's ecosystem.", body, script, style=STYLE + "\n#found:not([hidden]) { display: grid; gap: 1rem; }")
     return out
+
+
+def listing(items, state, blood, day, links, tools):
+    """The page with all of our list, as (title, about, body, script, style). LINKS are (address, text) of other pages."""
+    prose, tube, answers = tools
+    states = [state(r) for r in items]
+    sections = dict.fromkeys(r["section"] for r in items)
+    strip = "".join(f'<button type="button" value="{s}" aria-pressed="false" disabled>{tube(s)}<span><strong>{states.count(s)}</strong> <span class="go">{answers[s][0]}</span></span></button>\n' for s in ("pass", "update", "older", "untested"))
+    body = f"""<h1>Our {len(items)} Blood projects</h1>
+<p>{states.count("pass")} pass <code>blood check</code> on Blood {blood} as published, and {states.count("update")} more pass after <code>blood pkg update</code>.</p>
+<p id="only" class="soft" hidden>Press a result to see only those projects. Press it again to see all.</p>
+<div class="key" role="group" aria-labelledby="only">
+{strip}</div>
+<div id="tools" class="tools" hidden><input id="q" type="search" placeholder="Search our list" aria-label="Search our list" autocomplete="off" spellcheck="false"><select id="jump" aria-label="Jump to a kind"><option value="">Jump to\u2026</option>
+{"".join(f'<option value="{slug(s)}">{html.escape(s)}</option>' for s in sections)}</select></div>
+<span id="told" class="seen" role="status"></span>
+<p id="none" hidden>No project on our list matches. <a href="../explore/">Search all Blood projects</a>.</p>
+"""
+    for section in sections:
+        group = [r for r in items if r["section"] == section]
+        body += f'<section class="part kind" id="{slug(section)}">\n<div class="head"><h2 tabindex="-1">{html.escape(section)}</h2><span class="soft">{sum(state(r) == "pass" for r in group)} of {len(group)} pass as published</span></div>\n<ul class="rows">\n'
+        for r in group:
+            body += (f'<li data-repo="{html.escape(r["repo"])}" data-result="{state(r)}">{tube(state(r))}<a href="{html.escape(r["repo"])}/">{called(r, items)}</a><span class="mark">{answers[state(r)][0]}</span>'
+                     f'<p class="soft">{prose(r["description"])}</p></li>\n')
+        body += "</ul>\n</section>\n"
+    body += f"""<section class="part">
+<h2>How we check</h2>
+<p class="soft">Every project with a result is tried again each week, on Linux. The last full check was on {day}, and newer entries were checked when they were added. The check reads the code for type and ownership errors. It says nothing about security or quality, and we may not have run a project.</p>
+<p class="links">{"".join(f'<a href="{to}">{text}</a>' for to, text in links)}</p>
+</section>
+"""
+    return (f"Our {len(items)} Blood projects and what passes on {blood}", f"What blood check says about {len(items)} projects written in the Blood programming language, tried again every week on the current release.", body, LIST_SCRIPT, LIST_STYLE)

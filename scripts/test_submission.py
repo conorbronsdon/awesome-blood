@@ -31,7 +31,7 @@ class Submission(unittest.TestCase):
         self.git(self.work, "config", "user.email", "t@example.invalid")
         self.git(self.work, "remote", "add", "origin", str(self.hub))
         (self.work / "scripts").mkdir()
-        for script in (README_SCRIPT, README_SCRIPT.with_name("breaks.py"), README_SCRIPT.with_name("how_to.py"), README_SCRIPT.with_name("project_pages.py"), README_SCRIPT.with_name("release_report.py"), README_SCRIPT.with_name("site_pages.py"), README_SCRIPT.with_name("everything.py"), README_SCRIPT.with_name("popular.py")):
+        for script in (README_SCRIPT, README_SCRIPT.with_name("breaks.py"), README_SCRIPT.with_name("how_to.py"), README_SCRIPT.with_name("explore_page.py"), README_SCRIPT.with_name("project_pages.py"), README_SCRIPT.with_name("release_report.py"), README_SCRIPT.with_name("site_pages.py"), README_SCRIPT.with_name("everything.py"), README_SCRIPT.with_name("popular.py")):
             shutil.copy(script, self.work / "scripts")
         (self.work / "checked.json").write_text('{"blood": "0.0.26", "date": "2026-12-29"}')
         (self.work / "projects.tsv").write_text(HEAD + OLD)
@@ -114,9 +114,9 @@ class Submission(unittest.TestCase):
                 self.assertIn("new/thing\tapps/cli\tupdate\tabcdef123456\t", self.git(self.hub, "show", "main:projects.tsv"))
                 self.assertIn("| [🔧](https://exploreblood.com/projects/new/thing/) | [thing](https://github.com/new/thing) | Turns notes", self.git(self.hub, "show", "main:README.md"))
                 page = self.git(self.hub, "show", "main:projects/new/thing/index.html")
-                self.assertIn('<p class="answer">Passes after an update</p>', page)
+                self.assertIn('<p class="answer">Passes after an update on Blood 0.0.26</p>', page)
                 self.assertIn('We checked only the package in <code>apps/cli</code>, at <a href="https://github.com/new/thing/tree/abcdef123456">commit abcdef1</a> on Linux.', page)
-                self.assertIn('<a href="new/thing/">thing</a>: passes after an update.', self.git(self.hub, "show", "main:projects/index.html"))
+                self.assertIn('<a href="new/thing/">thing</a><span class="mark">Passes after an update</span>', self.git(self.hub, "show", "main:projects/index.html"))
                 self.assertIn("new/thing", self.git(self.hub, "show", "main:index.html"))
                 self.assertIn("new/thing", self.git(self.hub, "show", "main:llms.txt"))
                 self.assertIn("new/thing", self.git(self.hub, "show", "main:agents/projects.json"))
@@ -127,7 +127,7 @@ class Submission(unittest.TestCase):
         self.pull(HEAD + OLD + ROW + "\n")
         self.assertEqual("Merged new/thing: pass", self.finish(tested="0.0.25"))
         self.assertEqual(["new/thing"], json.loads(self.git(self.hub, "show", "main:checked.json"))["unanswered"])
-        self.assertIn('<p class="answer">Not checked</p>', self.git(self.hub, "show", "main:projects/new/thing/index.html"))
+        self.assertIn('<p class="answer">No result on Blood 0.0.26</p>', self.git(self.hub, "show", "main:projects/new/thing/index.html"))
         self.assertIn("on Blood 0.0.25", self.comments[-1])
 
     def test_a_project_that_comes_back_is_in_the_release_report_again(self):

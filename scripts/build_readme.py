@@ -15,6 +15,7 @@ from pathlib import Path
 
 import breaks
 import everything
+import explore_page
 import how_to
 import project_pages
 import release_report
@@ -31,7 +32,7 @@ ANSWERS = {
     "pass": ("Passes", "It passes <code>blood check</code> as published."),
     "update": ("Passes after an update", "It passes <code>blood check</code> after <code>blood pkg update</code>, which moves the project to this release's packages."),
     "older": ("Doesn't pass", "It doesn't pass <code>blood check</code> on this release on Linux. It may be fine on the release or system it was written for, so check its README."),
-    "untested": ("Not checked", "We have no result for this release."),
+    "untested": ("No result", "We have no result for this release."),
 }
 
 
@@ -124,7 +125,7 @@ ADD = '<footer class="soft"><p><a href="https://github.com/conorbronsdon/awesome
 def menu(where):
     """The links at the top of every page. stats/index.html has the same ones."""
     up = "../" * where.count("/")
-    links = [("projects/", "Results"), ("map/", "Map"), ("stats/", "Stats"), ("how-to/", "How-tos"), ("agents/", "Agents")]
+    links = [("explore/", "Explore"), ("map/", "Map"), ("stats/", "Stats"), ("how-to/", "How-tos"), ("agents/", "Agents")]
     return (f'<nav aria-label="Site"><a class="home" href="{up or "./"}" aria-label="Awesome Blood, home"{"" if where else " aria-current=page"}>Awesome Blood</a>{STAR}'
             + "".join(f'<a href="{up}{to}"{" aria-current=page" if to == where else " aria-current=true" if where.startswith(to) else ""}>{name}</a>' for to, name in links)
             + '<a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>')
@@ -143,7 +144,7 @@ def page(where, title, about, body, script="", style=""):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action {"'none'" if where else "'self'"}">
 <title>{title}</title>
 <meta name="description" content="{about}">
 <link rel="canonical" href="{link}">
@@ -183,29 +184,17 @@ def pages(items):
         print(f"Left out the page about errors: {e}", file=sys.stderr)
     releases |= causes
     out |= causes
-    states = [result(r, info) for r in items]
-    body = f"""<h1>Which Blood projects pass on {blood}?</h1>
-<p>{states.count("pass")} of the {len(items)} Blood projects on our list pass <code>blood check</code> as published, and {states.count("update")} more pass after <code>blood pkg update</code>. {states.count("older")} don't pass on Linux, and {states.count("untested")} have no result.</p>
-<p class="soft">Every project with a result is tried again each week. The last full check was on {day}, and newer entries were checked when they were added. The check reads the code for errors. It says nothing about security or quality, and we may not have run a project.</p>
-"""
-    if report:
-        body += f'<p><a href="../releases/{blood}/">What changed with Blood {blood}</a>: the projects that stopped passing, the ones that only need an update, and the ones that were fixed.</p>\n'
-    if causes:
-        body += f'<p><a href="../{breaks.WHERE}">What breaks Blood code on {blood}</a>: the most common errors, and how to fix them.</p>\n'
-    for section in dict.fromkeys(r["section"] for r in items):
-        body += f'<section class="card">\n<h2>{html.escape(section)}</h2>\n<ul class="results">\n'
-        for r in items:
-            if r["section"] == section:
-                body += f'<li>{tube(result(r, info))}<div><a href="{html.escape(r["repo"])}/">{html.escape(r["repo"].split("/")[1])}</a>: {ANSWERS[result(r, info)][0].lower()}. <span class="soft">{prose(r["description"])}</span></div></li>\n'
-        body += "</ul>\n</section>\n"
-    out[ROOT / "projects/index.html"] = page("projects/", f"Which Blood projects pass on {blood}?", f"What blood check says about {len(items)} projects written in the Blood programming language, tried again every week on the current release.", body)
+    links = [(f"../releases/{blood}/", f"What changed with Blood {blood}")] * report + [(f"../{breaks.WHERE}", f"Common errors on {blood}")] * bool(causes)
+    title, about, body, script, style = project_pages.listing(items, lambda r: result(r, info), blood, day, links, (prose, tube, ANSWERS))
+    out[ROOT / "projects/index.html"] = page("projects/", title, about, body, script, style)
     world = everything.load(ROOT, items, lambda r: result(r, info), blood, prose)
     out |= project_pages.pages(ROOT, items, world, info, day, bool(causes), (page, prose, tube, lambda r: result(r, info), ANSWERS, BADGES, SITE))
     own = sorted({p.parent.relative_to(ROOT).as_posix()[len("projects/"):] for p in out if p.name == "feed.xml"}, key=str.lower)
-    out |= site_pages.pages(ROOT, items, lambda r: result(r, info), info, day, next((r for r in release_report.reports(ROOT) if r["blood"] == blood), None), page, ANSWERS, SITE, world, {name.lower() for name in own})
+    out |= site_pages.pages(ROOT, items, lambda r: result(r, info), info, day, next((r for r in release_report.reports(ROOT) if r["blood"] == blood), None), page, ANSWERS, SITE, world, {name.lower() for name in own}, explore_page.LOGIC)
+    out |= explore_page.pages(ROOT, world, blood, day, ANSWERS, page, {name.lower(): name for name in own})
     guides = how_to.pages(ROOT, page)
     out |= guides
-    links = ["", "map/", "stats/", "projects/", "agents/", *(f"{p.parent.relative_to(ROOT).as_posix()}/" for p in [*releases, *guides]), *(f"projects/{name}/" for name in own)]
+    links = ["", "explore/", "map/", "stats/", "projects/", "agents/", *(f"{p.parent.relative_to(ROOT).as_posix()}/" for p in [*releases, *guides]), *(f"projects/{name}/" for name in own)]
     out[ROOT / "sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                  + "".join(f"  <url><loc>{SITE}{link}</loc></url>\n" for link in links) + "</urlset>\n")
     return out
@@ -222,7 +211,7 @@ def main():
     new = put(put(old, CHECKED, checked()), (START, END), "\n" + tables(rows()))
     files = badges(rows()) | pages(rows())
     # Everything in projects/ is ours. A project can have any name, so its path says nothing about what a file is.
-    there = {p for kind in ("badges/*/*.svg", "projects/**/*", "releases/*/index.html", "how-to/index.html", "how-to/*/index.html", "index.html", "agents/*", "llms.txt", "sitemap.xml") for p in ROOT.glob(kind) if p.is_file()}
+    there = {p for kind in ("badges/*/*.svg", "projects/**/*", "releases/*/index.html", "explore/*", "how-to/index.html", "how-to/*/index.html", "index.html", "agents/*", "llms.txt", "sitemap.xml") for p in ROOT.glob(kind) if p.is_file()}
     if "--check" in sys.argv[1:]:
         if new != old or there != set(files) or any(p.read_text(encoding="utf-8") != text for p, text in files.items()):
             sys.exit("README.md, a badge or a page is out of date: run python3 scripts/build_readme.py")

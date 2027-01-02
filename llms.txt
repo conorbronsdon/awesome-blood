@@ -40,9 +40,9 @@ Each page has a whole program that we ran.
 
 ## Video and motion
 
-- [anomalyco/bloodshot](https://github.com/anomalyco/bloodshot): Not checked. Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound.
+- [anomalyco/bloodshot](https://github.com/anomalyco/bloodshot): No result. Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound.
 - [tuancookiez-hub/bloodyframes](https://github.com/tuancookiez-hub/bloodyframes): Passes after an update. Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows.
-- [bikinmotion/bloodmotion](https://github.com/bikinmotion/bloodmotion): Not checked. Renders HTML, CSS and GSAP animation to video without a browser.
+- [bikinmotion/bloodmotion](https://github.com/bikinmotion/bloodmotion): No result. Renders HTML, CSS and GSAP animation to video without a browser.
 - [regueiroangel/arteria](https://github.com/regueiroangel/arteria): Passes after an update. Motion graphics from one JSON file, with a layout check for agents.
 - [tripplyons/meshframe](https://github.com/tripplyons/meshframe): Passes after an update. Command-line editor for video and vector animation.
 - [BenGFly/retina](https://github.com/BenGFly/retina): Passes after an update. GPU path tracer for animated films, using Vulkan.
@@ -67,7 +67,7 @@ Each page has a whole program that we ran.
 - [NovusEdge/serum](https://github.com/NovusEdge/serum): Passes after an update. Looping shaders for Blood's shader package, with labelled controls.
 - [alecharmon/smear](https://github.com/alecharmon/smear): Doesn't pass. Media toolkit for Linux and macOS that takes FFmpeg's arguments and hands FFmpeg what it can't do itself.
 - [withabdul/bloodframes](https://github.com/withabdul/bloodframes): Passes after an update. Turns a film written as one HTML file into video without a browser. Uses FFmpeg to read and write files.
-- [OxFrancesco/scar](https://github.com/OxFrancesco/scar): Not checked. Videos from code or one JSON file, after Remotion but unofficial. Was called Blotion.
+- [OxFrancesco/scar](https://github.com/OxFrancesco/scar): No result. Videos from code or one JSON file, after Remotion but unofficial. Was called Blotion.
 - [mubarakmarafa/vessel](https://github.com/mubarakmarafa/vessel): Doesn't pass. Node-based motion graphics editor for Macs with Apple silicon that can react to audio.
 - [eSaadster/blood-drop](https://github.com/eSaadster/blood-drop): Passes after an update. Small framework for drawing a film frame by frame, with lettering, a 3D camera and sound.
 
@@ -88,17 +88,17 @@ Each page has a whole program that we ran.
 - [Heman10x-NGU/whisper.blood](https://github.com/Heman10x-NGU/whisper.blood): Doesn't pass. English speech-to-text with the Whisper models, for Macs with Apple silicon.
 - [mahimairaja/tinyasr.blood](https://github.com/mahimairaja/tinyasr.blood): Passes. Speech-to-text with the TinyASR model, for Macs with Apple silicon.
 - [nirtamir2/glance](https://github.com/nirtamir2/glance): Passes. Live English and Hebrew captions for whatever a Mac is playing, made on the device.
-- [LordEmonad/bloodsynth](https://github.com/LordEmonad/bloodsynth): Not checked. Sound design studio for Macs with Apple silicon that turns a written brief into sound you can edit. Early work.
+- [LordEmonad/bloodsynth](https://github.com/LordEmonad/bloodsynth): No result. Sound design studio for Macs with Apple silicon that turns a written brief into sound you can edit. Early work.
 - [JalopyMusic/blood-orng](https://github.com/JalopyMusic/blood-orng): Passes. Framework for making VST3 audio plug-ins on Mac, Windows and Linux.
 - [ThatOrJohn/osso](https://github.com/ThatOrJohn/osso): Passes. Music workstation for Macs with Apple silicon, with instruments, effects and a piano roll. GPL-3.0.
 - [DuoSRX/artery](https://github.com/DuoSRX/artery): Passes. Menu bar mixer for Mac that balances game sound against voice chat.
 - [gusquadri/bloodym](https://github.com/gusquadri/bloodym): Passes. Unofficial YouTube Music player for Mac and Linux, with its own audio engine and a terminal interface.
 - [kriai/drip](https://github.com/kriai/drip): Passes after an update. Hold-to-talk dictation for the Mac that types at the cursor and hears you through the separate blood-stt program.
-- [mkecasewire/bloodline-daw](https://github.com/mkecasewire/bloodline-daw): Not checked. Digital audio workstation for the browser, with recording, a note editor, effects, a loop launcher and Ableton Live import.
+- [mkecasewire/bloodline-daw](https://github.com/mkecasewire/bloodline-daw): No result. Digital audio workstation for the browser, with recording, a note editor, effects, a loop launcher and Ableton Live import.
 
 ## Agents and browsers
 
-- [context-dot-dev/blood-browser](https://github.com/context-dot-dev/blood-browser): Not checked. Headless browser that works with Playwright, Puppeteer, Selenium and MCP.
+- [context-dot-dev/blood-browser](https://github.com/context-dot-dev/blood-browser): No result. Headless browser that works with Playwright, Puppeteer, Selenium and MCP.
 - [raihankhan-rk/bloodwright](https://github.com/raihankhan-rk/bloodwright): Passes. Playwright-compatible browser driver, test runner and MCP server.
 - [robzilla1738/blood-computer-use](https://github.com/robzilla1738/blood-computer-use): Passes after an update. Lets an agent use Mac apps in the background.
 - [kllymx/firecrawl-blood](https://github.com/kllymx/firecrawl-blood): Doesn't pass. Scrape, crawl and map websites locally, after Firecrawl. AGPL-3.0.
@@ -124,7 +124,7 @@ Each page has a whole program that we ran.
 - [haalp/paint2blood](https://github.com/haalp/paint2blood): Passes. Ports Python, Go, TypeScript and Rust functions and keeps the ones that match the original.
 - [lestercrafton/blood-preflight](https://github.com/lestercrafton/blood-preflight): Passes. Finds code that breaks between Blood releases.
 - [hashgraph-online/blood-scanner](https://github.com/hashgraph-online/blood-scanner): Doesn't pass. Security scanner and linter for Blood projects.
-- [anomalyco/blood-benchmarks](https://github.com/anomalyco/blood-benchmarks): Not checked. Official benchmarks against Rust, C, C++, Go and Zig.
+- [anomalyco/blood-benchmarks](https://github.com/anomalyco/blood-benchmarks): No result. Official benchmarks against Rust, C, C++, Go and Zig.
 - [anomalyco/blood-watch](https://github.com/anomalyco/blood-watch): Doesn't pass. Tracks public Blood repositories on GitHub and builds a site with counts, charts and downloads.
 - [m7b-io/snav](https://github.com/m7b-io/snav): Doesn't pass. Finds and opens any symbol in a codebase from the terminal.
 - [smolcars/bloody-tsc](https://github.com/smolcars/bloody-tsc): Passes. Experimental port of the TypeScript 7 compiler.
@@ -145,7 +145,7 @@ Each page has a whole program that we ran.
 - [arxhr007/blood-bank](https://github.com/arxhr007/blood-bank): Doesn't pass. More than 200 command-line tools for Linux and Windows.
 - [minpeter/batuin](https://github.com/minpeter/batuin): Doesn't pass. Shell history search compatible with Atuin.
 - [isturiz/zoxblood](https://github.com/isturiz/zoxblood): Passes. Port of zoxide, the cd command that learns your folders. Shares zoxide's database.
-- [anomalyco/switchblade](https://github.com/anomalyco/switchblade): Not checked. Keyboard launcher for macOS, Windows and Linux from the makers of Blood.
+- [anomalyco/switchblade](https://github.com/anomalyco/switchblade): No result. Keyboard launcher for macOS, Windows and Linux from the makers of Blood.
 - [kaumnen/uq](https://github.com/kaumnen/uq): Passes. Queries, edits and converts YAML, JSON, XML, TOML and more from the command line.
 - [thevilledev/BloodMagick](https://github.com/thevilledev/BloodMagick): Passes after an update. Runs everyday ImageMagick commands, or embeds in other programs as a C library.
 - [luisfelipeluis49/blood-pdf](https://github.com/luisfelipeluis49/blood-pdf): Passes. Turns HTML and CSS into PDF without a browser, as WebAssembly for servers and web pages.

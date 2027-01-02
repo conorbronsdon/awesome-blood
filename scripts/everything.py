@@ -23,8 +23,13 @@ def read(path):
 
 
 def amount(share):
-    """Which box a share belongs to. One we don't know counts as mostly Blood, because map/projects.txt has only those and our list."""
+    """Which box a share belongs to. One we don't know counts as mostly Blood, because map/projects.txt has only those and our list, and map/partly.txt has the share of any on our list with less."""
     return next(key for key, _, _, least in SHARES if share is None or share >= least)
+
+
+def mostly(p):
+    """Whether it counts as a Blood project where the site says how many there are."""
+    return amount(p["share"]) == "most"
 
 
 def on_map(root):
@@ -37,6 +42,8 @@ def on_map(root):
     found = {}
     for row in [[*line.split("\t"), None, text] for line, text in zip(lines, about)] + [line.split("\t") for line in read(root / "map/partly.txt")]:
         region, hours, stars, repo, share, text, *_ = row  # Then the sub-category, in partly.txt
+        if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo, re.ASCII):  # The pages leave these out too
+            continue
         share, key = share and float(share), repo.lower()
         if key in found:  # One on our list can be in both files
             found[key]["share"] = share
@@ -68,8 +75,9 @@ def load(root, items, state, blood, prose):
     shared = {p["repo"].lower(): p for p in rows}
     everyone = [shared.get(key, p | {"result": "untested", "said": "Not tried yet", "listed": False}) for key, p in known.items()]
     everyone += [p for p in rows if p["repo"].lower() not in known]
-    mostly = [p for p in everyone if amount(p["share"]) == "most"]
-    gaining = sorted((p for p in mostly if p["gained"]), key=lambda p: (-p["gained"], p["repo"].lower()))
-    fresh = sorted((p for p in mostly if p["new"]), key=lambda p: (-p["stars"], p["repo"].lower()))
+    near = [p for p in everyone if mostly(p)]
+    gaining = sorted((p for p in near if p["gained"]), key=lambda p: (-p["gained"], p["repo"].lower()))
+    fresh = sorted((p for p in near if p["new"]), key=lambda p: (-p["stars"], p["repo"].lower()))
     return {"total": total, "rows": rows, "all": everyone, "since": since, "shares": any(p["share"] is not None for p in everyone),
+            "day": datetime.date.fromisoformat(days[-1]).isoformat() if days else datetime.date.today().isoformat(),
             "gaining": gaining if len(days) > 1 else [], "before": datetime.date.fromisoformat(days[-2]) if len(days) > 1 else None, "fresh": fresh}

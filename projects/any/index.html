@@ -18,30 +18,47 @@
 <link rel="preload" href="../../site/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../site/site.css">
 <style>
+.near { columns: 2 20rem; column-gap: 3rem; }
+.near li { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--line); }
+.near .t { --w: .9rem; --h: 2.2rem; margin: 0; }
+.owner { margin-bottom: -.8rem; color: var(--soft); font-weight: 650; }
+.verdict .answer { font-size: clamp(1.7rem, 5vw, 2.3rem); }
+.check { display: grid; gap: .6rem; max-width: 46rem; margin-block: .6rem; }
+.links { align-items: center; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 1rem 1.5rem; margin: 0; }
 .facts dt { color: var(--soft); font-size: .95rem; }
 .facts dd { margin: 0; font-weight: 750; font-size: 1.15rem; overflow-wrap: anywhere; }
+.facts .soft { display: block; font-weight: 500; }
+.past { margin: 0; padding: 0; list-style: none; }
+.past li { display: grid; grid-template-columns: auto 4rem minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; padding-block: .6rem; }
+.past li + li { border-top: 1px solid var(--line); }
+.badge { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; }
+@media (max-width: 30rem) {
+  .past li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .past .t { grid-row: 1 / 3; }
+  .past a { grid-area: 1 / 3; }
+  .past span:not([class]) { grid-area: 2 / 2 / auto / -1; }
+}
 #found:not([hidden]) { display: grid; gap: 1rem; }
 </style>
 </head>
 <body>
-<nav aria-label="Site"><a class="home" href="../../" aria-label="Awesome Blood, home">Awesome Blood</a><a class="star" href="https://github.com/conorbronsdon/awesome-blood" aria-label="Star Awesome Blood on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Star</a><a href="../../projects/" aria-current=true>Results</a><a href="../../map/">Map</a><a href="../../stats/">Stats</a><a href="../../how-to/">How-tos</a><a href="../../agents/">Agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>
+<nav aria-label="Site"><a class="home" href="../../" aria-label="Awesome Blood, home">Awesome Blood</a><a class="star" href="https://github.com/conorbronsdon/awesome-blood" aria-label="Star Awesome Blood on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Star</a><a href="../../explore/">Explore</a><a href="../../map/">Map</a><a href="../../stats/">Stats</a><a href="../../how-to/">How-tos</a><a href="../../agents/">Agents</a><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add yours</a></nav>
 <main>
 <h1 id="name">Any Blood project</h1>
-<p id="about">This page needs JavaScript. Without it, use the <a href="../">list of results</a>.</p>
+<p id="about" role="status">This page needs JavaScript. Without it, use the <a href="../">list of results</a>.</p>
 <div id="found" hidden>
-<p class="links"><a id="github" href="https://github.com/">GitHub</a><a id="map" href="../../map/">Find it on the whale map</a></p>
-<section class="card">
-<h2>Does it pass on Blood 0.0.30?</h2>
-<div class="verdict"><span id="tube"><span class="t small untested" aria-hidden="true"><i></i></span></span><p id="answer" class="answer">Not checked</p></div>
+<div class="check">
+<div class="verdict"><span id="tube"><span class="t small untested" aria-hidden="true"><i></i></span></span><p id="answer" class="answer">No result on Blood 0.0.30</p></div>
 <p id="why">We check the projects on our list, and popular ones with 5 or more stars that are at least 10% Blood. This page has no result for this one.</p>
-</section>
-<section class="card">
+</div>
+<p class="links"><a id="github" class="button" href="https://github.com/">See it on GitHub</a><a id="map" href="../../map/">Find it on the whale map</a></p>
+<section class="part">
 <h2>About the project</h2>
 <dl id="facts" class="facts"></dl>
 <p class="soft">Numbers from the last map update. The kind is often a guess from the name and description.</p>
 </section>
-<section class="card">
+<section class="part">
 <h2>Is this yours?</h2>
 <p><a href="https://github.com/conorbronsdon/awesome-blood/blob/main/CONTRIBUTING.md">Add it to our list</a> with one line. We'll check it on each Blood release, and it gets a page and a badge of its own.</p>
 </section>
@@ -69,13 +86,13 @@ async function show() {
     if (!row) return say(repo.split('/')[1], `We don't have ${repo} on the map. It may be new, private, renamed or not written in Blood. The map is updated every Monday.`);
     const [region, , stars, name] = row;
     say(name.split('/')[1], row[5] || '');
-    $('github').href = 'https://github.com/' + name; $('github').textContent = name + ' on GitHub';
+    $('github').href = 'https://github.com/' + name;
     const [tube, answer, why] = results.get(key) || untried;
     $('tube').innerHTML = tube; $('answer').textContent = answer; $('why').textContent = why;
     $('map').hidden = at < 0; $('map').href = '../../map/#' + name;
     const facts = [['Stars', number(stars)], ['Kind', regions[region]]];
     if (row[4]) facts.splice(1, 0, ['Blood', row[4] + '% of the code']);
-    const fill = () => $('facts').replaceChildren(...facts.map(([what, value]) => { const box = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = what; dd.textContent = value; box.append(dt, dd); return box; }));
+    const fill = () => $('facts').replaceChildren(...facts.filter(([what], i) => facts.findIndex(f => f[0] === what) === i).map(([what, value]) => { const box = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = what; dd.textContent = value; box.append(dt, dd); return box; }));
     fill();
     $('found').hidden = false;
     if (at < 0) return;
